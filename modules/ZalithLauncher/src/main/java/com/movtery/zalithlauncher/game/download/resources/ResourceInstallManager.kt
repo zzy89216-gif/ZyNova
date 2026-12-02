@@ -85,9 +85,11 @@ sealed class ResourceMatchException(
     )
 
     /**
-     * Fabric API 被列入下载黑名单
+     * 受保护的前置 API 被列入下载黑名单
      *
-     * 它只能由 Fabric 安装流程自动加入；手动安装会和自动加入的那一份形成两个副本。
+     * 「模组 API 锁死」开启时，它只能由 Fabric 安装流程自动加入；
+     * 手动安装会和自动加入的那一份形成两个副本。
+     * 该开关关闭后不会再抛出这个异常。
      */
     class Blacklisted : ResourceMatchException(
         "Fabric API is installed automatically and cannot be downloaded manually"

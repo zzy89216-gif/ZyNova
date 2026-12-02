@@ -37,6 +37,10 @@ import com.movtery.zalithlauncher.setting.AllSettings
  * **内置模组加载器对应的整套前置 API**。这样 Quilt / Legacy Fabric 玩家
  * 也会得到和 Fabric 玩家完全一致的待遇：搜不到、装不上、删不掉、禁不掉、
  * AI 也拦得住，同一个实例里只会存在一份。
+ *
+ * 议题 #103：以上是**默认行为**，可以在「设置 → 高级设置 → 模组 API 锁死」
+ * 里整体关闭（[isApiLockEnabled]）。关闭后这些 API 按普通模组处理，
+ * 统一走 [isProjectLocked] / [isDeleteProtected] / [isDisableProtected] 判断。
  */
 object ModIdentity {
 
@@ -45,7 +49,8 @@ object ModIdentity {
      *
      * 这些模组是整条模组加载器链路的地基：玩家手动删掉 / 禁用其中一个，
      * 依赖它的成百上千个模组在启动时就会连锁崩溃，而且玩家很难从崩溃日志
-     * 里看出「原来是我删了 API」。所以启动器层面直接锁死。
+     * 里看出「原来是我删了 API」。所以启动器层面默认直接锁死；用户可以在
+     * 「设置 → 高级设置」关闭「模组 API 锁死」后自行承担风险。
      *
      * @param modId 模组元数据里 `id` 的规范值
      * @param modIdAliases 同一个组件在历史版本 / 分支里出现过的其它 modId
