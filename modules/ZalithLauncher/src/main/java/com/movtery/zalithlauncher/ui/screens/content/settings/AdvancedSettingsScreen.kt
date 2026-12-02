@@ -220,6 +220,25 @@ fun AdvancedSettingsScreen(
                     )
                 }
             }
+
+            //议题 #103：模组前置 API 锁（放在高级设置最底部，默认开启）
+            AnimatedItem(scope) { yOffset ->
+                SettingsCardColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
+                ) {
+                    SectionLabel(stringResource(R.string.settings_advanced_mod_title))
+
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Single,
+                        unit = AllSettings.modApiLockEnabled,
+                        title = stringResource(R.string.settings_mod_api_lock_title),
+                        summary = stringResource(R.string.settings_mod_api_lock_summary)
+                    )
+                }
+            }
         }
     }
 }

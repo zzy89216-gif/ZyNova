@@ -75,6 +75,7 @@ import com.movtery.zalithlauncher.game.addons.modloader.optifine.OptiFineVersion
 import com.movtery.zalithlauncher.game.download.game.GameDownloadInfo
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager.isVersionExists
+import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedColumn
 import com.movtery.zalithlauncher.ui.components.SimpleTextInputField
@@ -134,8 +135,12 @@ private class AddonsViewModel(
         {
             addonList.fabricAPIList = it
             //检查用户是否已经选择了 Fabric Loader
-            if (currentAddon.fabricVersion.value != null) {
-                //如果已经选择，这里将会自动选择 Fabric API
+            if (
+                currentAddon.fabricVersion.value != null &&
+                AllSettings.modApiLockEnabled.getValue()
+            ) {
+                //如果已经选择，这里将会自动选择 Fabric API。
+                //关闭「模组 API 锁死」后不再自动补齐，由用户在列表里自己选择
                 currentAddon.fabricAPIVersion.value = it?.firstOrNull()
             }
         }
@@ -153,8 +158,12 @@ private class AddonsViewModel(
         {
             addonList.legacyFabricAPIList = it
             //检查用户是否已经选择了 Legacy Fabric
-            if (currentAddon.legacyFabricVersion.value != null) {
-                //如果已经选择，这里将会自动选择 Legacy Fabric API
+            if (
+                currentAddon.legacyFabricVersion.value != null &&
+                AllSettings.modApiLockEnabled.getValue()
+            ) {
+                //如果已经选择，这里将会自动选择 Legacy Fabric API。
+                //关闭「模组 API 锁死」后不再自动补齐，由用户在列表里自己选择
                 currentAddon.legacyFabricAPIVersion.value = it?.firstOrNull()
             }
         }
@@ -172,8 +181,12 @@ private class AddonsViewModel(
         {
             addonList.quiltAPIList = it
             //检查用户是否已经选择了 Quilt Loader
-            if (currentAddon.quiltVersion.value != null) {
-                //如果已经选择，这里将会自动选择 Quilted Fabric API
+            if (
+                currentAddon.quiltVersion.value != null &&
+                AllSettings.modApiLockEnabled.getValue()
+            ) {
+                //如果已经选择，这里将会自动选择 Quilted Fabric API。
+                //关闭「模组 API 锁死」后不再自动补齐，由用户在列表里自己选择
                 currentAddon.quiltAPIVersion.value = it?.firstOrNull()
             }
         }
@@ -244,15 +257,19 @@ fun DownloadGameWithAddonScreen(
         AddonsViewModel(key.gameVersion, loaderSupports)
     }
 
-    //选择 Fabric 后必须同时安装 Fabric API：
-    //· 正在加载 → 只提示「正在加载中」，按钮暂时不可用，但不算「禁止安装」
-    //· 加载完成但仍没有 → 才拒绝下载
+    //「模组 API 锁死」（设置 → 高级设置，默认开启）：
+    //· 开启：选择 Fabric 后必须同时安装 Fabric API —— 正在加载时只提示、不算禁止安装；
+    //  加载完成但仍没有才拒绝下载
+    //· 关闭：不再强制，由用户在下面出现的 Fabric API 列表里自己决定装不装
+    val apiLockEnabled = AllSettings.modApiLockEnabled.state
     val fabricVersion = viewModel.currentAddon.fabricVersion.value
     val fabricAPIVersion = viewModel.currentAddon.fabricAPIVersion.value
-    val fabricAPILoading = loaderSupports.isFabricSupports &&
+    val fabricAPILoading = apiLockEnabled &&
+            loaderSupports.isFabricSupports &&
             fabricVersion != null &&
             viewModel.currentAddon.fabricAPIState == AddonState.Loading
     val fabricAPIBlockedMessage = if (
+        apiLockEnabled &&
         loaderSupports.isFabricSupports &&
         fabricVersion != null &&
         !fabricAPILoading &&
@@ -416,8 +433,9 @@ fun DownloadGameWithAddonScreen(
                                 onValueChanged = { version ->
                                     viewModel.refreshIcon()
                                     //如果用户手动选择了 Fabric
-                                    if (version != null) {
-                                        //这里将会自动选择最新的 Fabric API
+                                    if (version != null && apiLockEnabled) {
+                                        //这里将会自动选择最新的 Fabric API；
+                                        //关闭「模组 API 锁死」后不自动补齐，由用户在下面的列表里选
                                         val lastAPIVersion =
                                             viewModel.addonList.fabricAPIList?.firstOrNull()
                                         viewModel.currentAddon.fabricAPIVersion.value = lastAPIVersion
@@ -428,6 +446,22 @@ fun DownloadGameWithAddonScreen(
                         }
                     }
 
+                    //关闭「模组 API 锁死」后，Fabric API 与 Quilt / Legacy Fabric 一样
+                    //变成可选的列表项：装不装、装哪个版本都由用户决定
+                    if (!apiLockEnabled) {
+                        AnimatedItem(scope) { yOffset ->
+                            FabricAPIList(
+                                modifier = Modifier.offset {
+                                    IntOffset(
+                                        x = 0,
+                                        y = yOffset.roundToPx()
+                                    )
+                                },
+                                currentAddon = viewModel.currentAddon,
+                                addonList = viewModel.addonList
+                            ) { viewModel.reloadFabricAPI() }
+                        }
+                    }
                 }
 
                 if (loaderSupports.isLegacyFabricSupports) {
@@ -461,8 +495,9 @@ fun DownloadGameWithAddonScreen(
                                 onValueChanged = { version ->
                                     viewModel.refreshIcon()
                                     //如果用户手动选择了 Legacy Fabric
-                                    if (version != null) {
-                                        //这里将会自动选择最新的 Legacy Fabric API
+                                    if (version != null && apiLockEnabled) {
+                                        //这里将会自动选择最新的 Legacy Fabric API；
+                                        //关闭「模组 API 锁死」后不自动补齐，由用户在下面的列表里选
                                         val lastAPIVersion =
                                             viewModel.addonList.legacyFabricAPIList?.firstOrNull()
                                         viewModel.currentAddon.legacyFabricAPIVersion.value = lastAPIVersion
@@ -519,8 +554,9 @@ fun DownloadGameWithAddonScreen(
                                 onValueChanged = { version ->
                                     viewModel.refreshIcon()
                                     //如果用户手动选择了 Quilt
-                                    if (version != null) {
-                                        //这里将会自动选择最新的 Quilted Fabric API
+                                    if (version != null && apiLockEnabled) {
+                                        //这里将会自动选择最新的 Quilted Fabric API；
+                                        //关闭「模组 API 锁死」后不自动补齐，由用户在下面的列表里选
                                         val lastAPIVersion =
                                             viewModel.addonList.quiltAPIList?.firstOrNull()
                                         viewModel.currentAddon.quiltAPIVersion.value = lastAPIVersion

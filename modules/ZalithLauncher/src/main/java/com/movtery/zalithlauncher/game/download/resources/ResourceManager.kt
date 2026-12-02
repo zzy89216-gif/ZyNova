@@ -115,8 +115,9 @@ object ResourceManager {
         type: ResourceType,
         instance: Version
     ): ResourceVersion {
-        //手动下载 Fabric API 一律拒绝（由 Fabric 安装流程自动加入）
-        if (ModIdentity.isProtectedApiProject(platform, projectId)) {
+        //「模组 API 锁死」开启时，手动下载 Fabric API 一律拒绝（由 Fabric 安装流程自动加入）；
+        //关闭后按普通模组处理，允许用户自己安装
+        if (ModIdentity.isProjectLocked(platform, projectId)) {
             throw ResourceMatchException.Blacklisted()
         }
         return ResourceInstallManager.resolveCompatibleVersion(
@@ -142,8 +143,9 @@ object ResourceManager {
         instance: Version,
         onProgress: (ResourceDownloadProgress) -> Unit = {}
     ): ResourceInstallResult {
-        //兜底：即使调用方绕过 matchVersion，也不允许手动安装 Fabric API
-        if (ModIdentity.isProtectedApiProject(version.provider, version.projectId)) {
+        //兜底：即使调用方绕过 matchVersion，也不允许手动安装被锁死的前置 API
+        //（关闭「模组 API 锁死」后不再拦截）
+        if (ModIdentity.isProjectLocked(version.provider, version.projectId)) {
             throw ResourceMatchException.Blacklisted()
         }
         val plan = ResourceInstallManager.buildInstallPlan(

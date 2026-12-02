@@ -1347,4 +1347,7 @@ Bunları elle kurun, aksi hâlde oyun açılırken çökebilir.</string>
     <string name="home_feed_manage_add">Ekle</string>
     <!-- 28.3.2：渲染器详细参数标题（四个渲染器） -->
     <string name="settings_advanced_renderer_title">İşleyici ayrıntıları (dört işleyicinin tümü)</string>
+    <string name="settings_advanced_mod_title">Modlar ve gerekli API\'ler</string>
+    <string name="settings_mod_api_lock_title">Mod API kilidi</string>
+    <string name="settings_mod_api_lock_summary">Açık: Fabric, Quilt veya Legacy Fabric seçildiğinde ilgili API otomatik eklenir ve bu API mod yönetiminde ayrı ayrı silinemez veya devre dışı bırakılamaz. Kapalı: hiçbir şey otomatik eklenmez; elle yükleme, silme ve devre dışı bırakma serbesttir, API\'leri yükleyip yüklememek kullanıcıya kalmıştır.</string>
 </resources>
