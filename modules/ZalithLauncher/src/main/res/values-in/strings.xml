@@ -1365,4 +1365,7 @@ Pasang manual, jika tidak game bisa gagal saat dijalankan.</string>
     <string name="home_feed_manage_add">Tambah</string>
     <!-- 28.3.2：渲染器详细参数标题（四个渲染器） -->
     <string name="settings_advanced_renderer_title">Detail perender (keempat perender)</string>
+    <string name="settings_advanced_mod_title">Mod dan API wajib</string>
+    <string name="settings_mod_api_lock_title">Kunci API mod</string>
+    <string name="settings_mod_api_lock_summary">Aktif: memilih Fabric, Quilt, atau Legacy Fabric otomatis menambahkan API yang sesuai, dan API itu tidak bisa dihapus atau dinonaktifkan di pengelolaan mod. Nonaktif: tidak ada yang ditambahkan otomatis dan pemasangan manual, penghapusan, serta penonaktifan diizinkan; pasang atau lewati API-nya sesuai keinginan.</string>
 </resources>

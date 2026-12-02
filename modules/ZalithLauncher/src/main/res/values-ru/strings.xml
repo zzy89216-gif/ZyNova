@@ -1359,4 +1359,7 @@
     <string name="home_feed_manage_add">Добавить</string>
     <!-- 28.3.2：渲染器详细参数标题（四个渲染器） -->
     <string name="settings_advanced_renderer_title">Параметры визуализатора (все четыре визуализатора)</string>
+    <string name="settings_advanced_mod_title">Моды и обязательные API</string>
+    <string name="settings_mod_api_lock_title">Блокировка API модов</string>
+    <string name="settings_mod_api_lock_summary">Включено: при выборе Fabric, Quilt или Legacy Fabric соответствующий API добавляется автоматически, и его нельзя удалить или отключить в управлении модами. Выключено: автоматического добавления нет, ручная установка, удаление и отключение разрешены; устанавливать ли эти API, решает пользователь.</string>
 </resources>

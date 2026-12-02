@@ -2001,4 +2001,7 @@
     <string name="home_feed_manage_drag_hint">拖曳以排序</string>
     <string name="home_feed_manage_remove">刪除</string>
     <string name="home_feed_manage_add">新增</string>
+    <string name="settings_advanced_mod_title">模組與前置 API</string>
+    <string name="settings_mod_api_lock_title">模組 API 鎖死</string>
+    <string name="settings_mod_api_lock_summary">開啟時，選擇 Fabric / Quilt / Legacy Fabric 會自動補齊對應的前置 API，模組管理裡也不能單獨刪除或停用。關閉後不再自動補齊，也不會攔截手動安裝；前置 API 當作一般模組處理，裝不裝由你自己決定。</string>
 </resources>

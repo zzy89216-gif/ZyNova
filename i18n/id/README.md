@@ -10,10 +10,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.4.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 
 ---
 
@@ -23,7 +23,16 @@ Idenya satu: **lebih sedikit ketukan**. Daripada menumpahkan dua puluh pengatura
 
 ## ✨ Perubahan terbaru
 
-**28.4.0** (terbaru): perubahan utama:
+**28.5.0** (terbaru): perubahan utama:
+
+- **Perbaikan mogok 26.4**: Mogok seri Minecraft 26.4 tepat setelah menekan mulai pada jalur render Vulkan diperbaiki: pustaka native shaderc bawaan tidak cocok dengan LWJGL 3.4.1 dan diganti dengan build yang cocok; perangkat yang sudah memasang komponen ini akan membongkarnya sekali lagi setelah pembaruan (sekitar 15 MB). Versi lama dengan LWJGL 3.3.3 tidak terpengaruh.
+- **Sakelar «kunci API mod»**: di bagian paling bawah Pengaturan → Pengaturan lanjutan, aktif secara bawaan. Saat dimatikan, API prasyarat Fabric / Quilt / Legacy Fabric tidak lagi ditambahkan otomatis; halaman pemasangan tetap mencentang API prasyarat terbaru secara bawaan tetapi Anda bisa membatalkannya; API prasyarat bisa dicari, dipasang manual, dihapus, atau dinonaktifkan seperti mod biasa.
+- **Sinkronisasi upstream**: diperbaiki pemberitahuan pembaruan berulang untuk versi mod yang sama, tampilan durasi bermain save yang tidak pas, bola melayang yang keluar layar setelah ukuran jendela berubah, pointer null pada pemeriksaan aturan, komponen JRE 25 yang salah dianggap perlu dibongkar ulang, dan teks gagal memuat mod yang kehilangan gaya; nama tampilan driver Turnip bawaan kini versi sebenarnya, Turnip 24.3.4.
+- **Keamanan**: Base64 intrinsics dinonaktifkan pada runtime x86_64 yang terdampak (perangkat arm64 tidak terdampak).
+- **Tombol dan tata letak kontrol**: format yang sama dengan upstream (editorVersion 12), dan berkas tata letak yang diekspor dari salah satu sisi bisa diimpor di sisi lain; disinkronkan perbaikan upstream untuk penulisan atomik saat menyimpan tata letak, penanganan pointer setelah ukuran layar berubah, ukuran minimum seret joystick, dan kunci Ctrl bawaan untuk joystick baru; tata letak bawaan kini sama dengan versi upstream saat ini.
+- Tampilan tetap seperti 28.4.0.
+
+**28.4.0** (versi stabil): perubahan utama:
 
 - Halaman utama dirombak: dunia terakhir + daftar lengkap dunia + feed kustom.
 - Halaman «Personalisasi» dihapus, judul detail perender diperbaiki, tautan Discord diperbarui.

@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.game.version.mod
 
 import com.movtery.zalithlauncher.game.download.assets.platform.Platform
+import com.movtery.zalithlauncher.setting.AllSettings
 
 /**
  * 模组的稳定身份与「受保护前置 API」判定
@@ -36,6 +37,10 @@ import com.movtery.zalithlauncher.game.download.assets.platform.Platform
  * **内置模组加载器对应的整套前置 API**。这样 Quilt / Legacy Fabric 玩家
  * 也会得到和 Fabric 玩家完全一致的待遇：搜不到、装不上、删不掉、禁不掉、
  * AI 也拦得住，同一个实例里只会存在一份。
+ *
+ * 议题 #103：以上是**默认行为**，可以在「设置 → 高级设置 → 模组 API 锁死」
+ * 里整体关闭（[isApiLockEnabled]）。关闭后这些 API 按普通模组处理，
+ * 统一走 [isProjectLocked] / [isDeleteProtected] / [isDisableProtected] 判断。
  */
 object ModIdentity {
 
@@ -44,7 +49,8 @@ object ModIdentity {
      *
      * 这些模组是整条模组加载器链路的地基：玩家手动删掉 / 禁用其中一个，
      * 依赖它的成百上千个模组在启动时就会连锁崩溃，而且玩家很难从崩溃日志
-     * 里看出「原来是我删了 API」。所以启动器层面直接锁死。
+     * 里看出「原来是我删了 API」。所以启动器层面默认直接锁死；用户可以在
+     * 「设置 → 高级设置」关闭「模组 API 锁死」后自行承担风险。
      *
      * @param modId 模组元数据里 `id` 的规范值
      * @param modIdAliases 同一个组件在历史版本 / 分支里出现过的其它 modId
@@ -101,6 +107,30 @@ object ModIdentity {
     /** Fabric API 在 fabric.mod.json 里的模组 ID（保留给旧调用点） */
     const val FABRIC_API_MOD_ID = "fabric-api"
 
+    /**
+     * 「模组 API 锁死」是否开启（设置 → 高级设置，默认开启）
+     *
+     * 开启时保持历史的受保护行为；关闭后不再自动补齐、拦截或锁死前置 API，
+     * 由用户自己决定是否安装、删除或禁用。
+     *
+     * 判定与行为实现统一走这里，不要在调用方各自写一份开关判断。
+     *
+     * 读的是设置的缓存状态（设置项在启动 / 进入界面时会 `init()`，
+     * 开关本身也会即时更新该状态），避免在模组列表这类高频组合里反复读 MMKV。
+     * 万一还没初始化，返回的是默认值 true —— 与历史行为一致。
+     */
+    val isApiLockEnabled: Boolean
+        get() = AllSettings.modApiLockEnabled.state
+
+    /**
+     * 该平台项目是否被「模组 API 锁死」拦截
+     *
+     * 锁开启时，受保护的前置 API 不出现在资源搜索里，也不允许手动安装；
+     * 锁关闭后一律返回 false，让这些项目按普通模组处理。
+     */
+    fun isProjectLocked(platform: Platform, projectId: String): Boolean =
+        isApiLockEnabled && isProtectedApiProject(platform, projectId)
+
     /** 所有受保护组件的规范 modId */
     val protectedModIds: Set<String> = ProtectedApi.entries.map { it.modId }.toSet()
 
@@ -149,15 +179,19 @@ object ModIdentity {
      *
      * 前置 API 是大量模组的必需依赖，被单独删掉后游戏会在启动时崩溃，
      * 因此模组管理界面不允许直接删除它；删除整个实例仍然走实例管理流程，不受此限制。
+     * 「模组 API 锁死」关闭后不再拦截（由用户自己承担后果）。
      */
-    fun isDeleteProtected(localMod: LocalMod): Boolean = isProtectedApi(localMod)
+    fun isDeleteProtected(localMod: LocalMod): Boolean =
+        isApiLockEnabled && isProtectedApi(localMod)
 
     /**
      * 是否禁止在模组管理界面直接禁用
      *
      * 禁用前置 API 与删除它的后果完全一样（游戏启动即崩），所以一并锁死。
+     * 「模组 API 锁死」关闭后不再拦截（由用户自己承担后果）。
      */
-    fun isDisableProtected(localMod: LocalMod): Boolean = isProtectedApi(localMod)
+    fun isDisableProtected(localMod: LocalMod): Boolean =
+        isApiLockEnabled && isProtectedApi(localMod)
 
     /**
      * 去重时使用的规范项目键

@@ -762,9 +762,9 @@ fun ModsManagerScreen(
                                 }
                             },
                             onDisable = { mod ->
-                                //受保护的前置 API（Fabric / Quilted / Legacy Fabric API）
-                                //禁用与删除的后果一样：依赖它的模组会在启动时连锁崩溃。
-                                //界面上已经不给入口，这里是第二道保险。
+                                //「模组 API 锁死」开启时，受保护的前置 API
+                                //（Fabric / Quilted / Legacy Fabric API）禁用与删除的后果一样：
+                                //依赖它的模组会在启动时连锁崩溃。界面上已经不给入口，这里是第二道保险。
                                 if (!ModIdentity.isDisableProtected(mod.localMod)) {
                                     viewModel.doInScope {
                                         withContext(Dispatchers.IO) {
@@ -1159,7 +1159,8 @@ private fun ModItemLayout(
     val context = LocalContext.current
 
     val projectInfo = mod.projectInfo
-    //受保护的前置 API（Fabric / Quilted / Legacy Fabric API）不展示删除与禁用入口
+    //「模组 API 锁死」开启时，受保护的前置 API（Fabric / Quilted / Legacy Fabric API）
+    //不展示删除与禁用入口
     val deleteProtected = ModIdentity.isDeleteProtected(mod.localMod)
 
     LaunchedEffect(mod) {

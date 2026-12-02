@@ -10,10 +10,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.4.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 
 ---
 
@@ -23,7 +23,16 @@ Ideea: **mai puține atingeri**. În loc să-ți arunce în față douăzeci de 
 
 ## ✨ Modificări recente
 
-**28.4.0** (cea mai nouă): principalele modificări:
+**28.5.0** (cea mai nouă): principalele modificări:
+
+- **Reparată blocarea la 26.4**: Reparată blocarea seriei Minecraft 26.4 imediat după apăsarea startului pe calea de randare Vulkan: biblioteca nativă shaderc inclusă nu se potrivea cu LWJGL 3.4.1 și a fost înlocuită cu o compilare potrivită; dispozitivele care au deja instalată această componentă o vor dezarhiva încă o dată după actualizare (aproximativ 15 MB). Versiunile mai vechi cu LWJGL 3.3.3 nu sunt afectate.
+- **Comutatorul „blocarea API-urilor pentru moduri”**: în partea de jos a Setări → Setări avansate, activ implicit. Când este dezactivat, API-urile prerequisite pentru Fabric / Quilt / Legacy Fabric nu mai sunt completate automat; pagina de instalare bifează în continuare implicit cel mai recent API prerequisite, dar îl poți debifa; API-urile prerequisite pot fi căutate, instalate manual, șterse sau dezactivate ca un mod obișnuit.
+- **Sincronizare cu upstream**: reparate anunțul repetat de actualizare pentru aceeași versiune de mod, afișarea deplasată a timpului de joc în salvări, bula flotantă care ieșea de pe ecran după schimbarea dimensiunii ferestrei, un pointer null la verificarea regulilor, componenta JRE 25 semnalată greșit ca necesitând dezarhivare și lipsa stilului la textul de eroare la încărcarea modurilor; driverul Turnip integrat afișează acum versiunea reală, Turnip 24.3.4.
+- **Securitate**: Base64 intrinsics dezactivate pe runtime-urile x86_64 afectate (dispozitivele arm64 nu sunt afectate).
+- **Taste și machete de control**: același format ca upstream (editorVersion 12); fișierele de machetă exportate dintr-o parte pot fi importate în cealaltă; sincronizate corectările upstream pentru scrierea atomică la salvarea machetei, gestionarea pointerului după schimbarea dimensiunii ecranului, dimensiunea minimă la tragerea joystick-ului și blocarea Ctrl implicită a joystick-urilor noi; macheta implicită inclusă corespunde acum versiunii actuale din upstream.
+- Aspectul rămâne ca în 28.4.0.
+
+**28.4.0** (versiune stabilă): principalele modificări:
 
 - Pagina principală refăcută: ultimele lumi + lista completă a lumilor + flux personalizat.
 - Pagina „Personalizare” eliminată, titlul detaliilor rendererului corectat, link Discord actualizat.

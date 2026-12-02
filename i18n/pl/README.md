@@ -10,10 +10,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.4.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 
 ---
 
@@ -23,7 +23,16 @@ Pomysł jest jeden: **mniej kliknięć**. Zamiast wyrzucać na ekran dwadzieści
 
 ## ✨ Najnowsze zmiany
 
-**28.4.0** (najnowsza): najważniejsze zmiany:
+**28.5.0** (najnowsza): najważniejsze zmiany:
+
+- **Naprawiono awarię przy 26.4**: Naprawiono awarię serii Minecraft 26.4 zaraz po naciśnięciu startu na ścieżce renderowania Vulkan: dołączona biblioteka natywna shaderc nie pasowała do LWJGL 3.4.1 i została zastąpiona pasującą kompilacją; urządzenia, które mają już ten komponent, rozpakują go jeszcze raz po aktualizacji (około 15 MB). Starsze wersje z LWJGL 3.3.3 nie są dotknięte.
+- **Przełącznik „blokada API modów”**: na samym dole Ustawienia → Ustawienia zaawansowane, domyślnie włączony. Po wyłączeniu wymagane API Fabric / Quilt / Legacy Fabric nie są już dodawane automatycznie; strona instalacji nadal domyślnie zaznacza najnowsze wymagane API, ale można je odznaczyć; wymagane API można wyszukiwać, instalować ręcznie, usuwać lub wyłączać jak zwykłe mody.
+- **Synchronizacja z upstream**: naprawiono powtarzające się powiadomienie o aktualizacji tego samego moda, przesunięte wyświetlanie czasu gry w zapisach, pływającą kropkę wychodzącą poza ekran po zmianie rozmiaru okna, wskaźnik null w ocenie reguł, błędne uznanie komponentu JRE 25 za wymagający rozpakowania oraz brak stylu w tekście błędu ładowania moda; wbudowany sterownik Turnip pokazuje teraz rzeczywistą wersję Turnip 24.3.4.
+- **Bezpieczeństwo**: wyłączono Base64 intrinsics w dotkniętych środowiskach uruchomieniowych x86_64 (urządzenia arm64 nie są dotknięte).
+- **Klawisze i układy sterowania**: ten sam format co upstream (editorVersion 12); pliki układów wyeksportowane po jednej stronie importują się po drugiej; zsynchronizowano poprawki upstream: atomowy zapis przy zapisie układu, obsługa wskaźnika po zmianie rozmiaru ekranu, minimalny rozmiar przeciągania joysticka i domyślna blokada Ctrl nowego joysticka; wbudowany układ domyślny odpowiada teraz bieżącej wersji upstream.
+- Wygląd pozostaje jak w 28.4.0.
+
+**28.4.0** (wersja stabilna): najważniejsze zmiany:
 
 - Przebudowana strona główna: ostatnie światy + pełna lista światów + własny kanał informacyjny.
 - Usunięto stronę „Personalizacja”, poprawiono tytuł szczegółów renderera, zaktualizowano link Discord.

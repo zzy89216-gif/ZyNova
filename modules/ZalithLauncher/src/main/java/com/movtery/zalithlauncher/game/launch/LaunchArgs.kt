@@ -44,6 +44,7 @@ import com.movtery.zalithlauncher.utils.file.child
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.ServerAddress
 import com.movtery.zalithlauncher.utils.string.insertJSONValueList
+import com.movtery.zalithlauncher.utils.string.isBiggerOrEqualTo
 import com.movtery.zalithlauncher.utils.string.isEmptyOrBlank
 import com.movtery.zalithlauncher.utils.string.isLowerTo
 import com.movtery.zalithlauncher.utils.string.isNotEmptyOrBlank
@@ -228,6 +229,13 @@ class LaunchArgs(
         argsList.add("-Dminecraft.client.jar=${clientJar.absolutePath}")
         argsList.add("-Dminecraft.launcher.brand=${BuildKeys.LAUNCHER_NAME}")
         argsList.add("-Dminecraft.launcher.version=${BuildConfig.VERSION_NAME}")
+
+        // CVE-2026-114938：受影响的游戏运行时（x86_64 上的部分 JDK 版本）须关闭 Base64 intrinsic，
+        // 否则运行时可能因 intrinsics 缺陷而崩溃。判定逻辑见文件末尾的 shouldDisableBase64Intrinsics()，
+        // 与上游 ZalithLauncher2 提交 f57fb243 保持一致（判定依据引自 HMCL 的 Base64Utils）。
+        if (runtime.shouldDisableBase64Intrinsics()) {
+            argsList.add("-XX:-UseBASE64Intrinsics")
+        }
 
         return argsList
     }
@@ -425,3 +433,35 @@ fun detectLwjglVersion(manifest: GameManifest): Int {
  * 版本 >= 3.4.1 -> 3.4.1 组件；否则（含 LWJGL2 桥接场景）-> 3.3.3 组件
  */
 fun lwjglVersionDir(lwjglVersion: Int): String = if (lwjglVersion >= 341) "3.4.1" else "3.3.3"
+
+/**
+ * 判断该运行时是否需要禁用 JVM 的 Base64 intrinsic（CVE-2026-114938）。
+ *
+ * 移植自上游 ZalithLauncher2 提交 f57fb243（fix: 为受 CVE-2026-114938 影响的游戏运行时禁用
+ * Base64 intrinsics），版本区间判定依据与其注释的 HMCL Base64Utils 一致：
+ * https://github.com/HMCL-dev/HMCL/blob/ade3d687bf435f593c05a0f8ac364b147c7827dc/HMCLCore/src/main/java/org/jackhuang/hmcl/util/Base64Utils.java
+ *
+ * - 仅有 x86_64 / amd64 受该 intrinsic 影响，arm / aarch64 / x86 不加参数；
+ * - JDK 8 没有该 intrinsic 也没有此开关，不加参数；
+ * - 无修复版本的受影响版本线（18 / 19 / 20 / 22 / 23 / 24 / 26）整条线受影响；
+ * - 其余版本线以修复版本为界，取到运行时的 java.version 判断。
+ */
+fun Runtime.shouldDisableBase64Intrinsics(): Boolean {
+    val arch = arch ?: return false
+    // JDK 8 无该 intrinsic 也无此 flag，arm/aarch64 不受影响，均不添加
+    return !(arch != "x86_64" && arch != "amd64") && when (javaVersion) {
+        // 无修复版本的受影响版本线，全部受影响
+        18, 19, 20, 22, 23, 24, 26 -> true
+        // 17.0.6 才引入该 intrinsic，17.0.21.1 起修复
+        17 -> versionString != null &&
+                versionString.isBiggerOrEqualTo("17.0.6") &&
+                versionString.isLowerTo("17.0.21.1")
+        // 21.0.13.1 起修复
+        21 -> versionString != null && versionString.isLowerTo("21.0.13.1")
+        // 25.0.5.1 起修复
+        25 -> versionString != null && versionString.isLowerTo("25.0.5.1")
+        // 27.0.1.1 起修复
+        27 -> versionString != null && versionString.isLowerTo("27.0.1.1")
+        else -> false
+    }
+}

@@ -10,10 +10,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.4.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 
 ---
 
@@ -29,7 +29,16 @@ La promesse tient en trois mots : **moins de clics**. Plutôt que d'étaler des 
 
 ## ✨ Changements récents
 
-**28.4.0** (dernière) : principaux changements :
+**28.5.0** (dernière) : principaux changements :
+
+- **Correctif du plantage 26.4** : Le plantage de la série Minecraft 26.4 juste après avoir appuyé sur lancer, sur le chemin de rendu Vulkan, est corrigé : la bibliothèque native shaderc fournie ne correspondait pas à LWJGL 3.4.1 et a été remplacée par une compilation adaptée ; les appareils ayant déjà installé ce composant le décompresseront une fois de plus après la mise à jour (environ 15 Mo). Les anciennes versions sous LWJGL 3.3.3 ne sont pas concernées.
+- **Interrupteur « verrouillage de l'API des mods »** : tout en bas de Réglages → Réglages avancés, activé par défaut. Une fois désactivé, les API requises de Fabric / Quilt / Legacy Fabric ne sont plus complétées automatiquement ; la page d'installation coche toujours par défaut la dernière API requise, mais vous pouvez la décocher ; les API requises se recherchent, s'installent à la main, se suppriment ou se désactivent comme un mod ordinaire.
+- **Synchronisation avec l'amont** : correction du rappel de mise à jour répété pour une même version de mod, de l'affichage décalé de la durée de jeu des sauvegardes, de la bulle flottante qui sortait de l'écran après un changement de taille de fenêtre, d'un pointeur nul dans l'évaluation des règles, du composant JRE 25 faussement signalé comme à décompresser et du style manquant dans le texte d'échec de chargement d'un mod ; le pilote Turnip intégré affiche désormais sa version réelle, Turnip 24.3.4.
+- **Sécurité** : les Base64 intrinsics sont désactivés sur les environnements d'exécution x86_64 concernés (les appareils arm64 ne sont pas concernés).
+- **Raccourcis et dispositions des contrôles** : même format que l'amont (editorVersion 12), et les fichiers de disposition exportés d'un côté s'importent de l'autre ; reprise des correctifs amont pour l'écriture atomique à l'enregistrement d'une disposition, la gestion du pointeur après un changement de taille d'écran, la taille minimale de glissement du joystick et le verrouillage Ctrl par défaut des nouveaux joysticks ; la disposition par défaut intégrée correspond désormais à la version amont actuelle.
+- L'apparence reste celle de 28.4.0.
+
+**28.4.0** (version stable) : principaux changements :
 
 - Page d’accueil repensée : mondes récents + liste complète des mondes + fil personnalisé.
 - Page « Personnalisation » supprimée, titre des détails du moteur corrigé, lien Discord mis à jour.

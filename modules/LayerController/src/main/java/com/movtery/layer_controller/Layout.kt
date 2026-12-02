@@ -171,6 +171,11 @@ private fun BoxWithConstraintsScope.BaseControlBoxLayout(
         }
     }
 
+    //屏幕大小变化导致 touchProcessor 重建时，指针事件回调里必须读到最新的处理器与回调，
+    //否则仍会用旧状态处理（上游 44029f42 修复）
+    val currentTouchProcessor by rememberUpdatedState(touchProcessor)
+    val currentMarkPointerAsMoveOnly by rememberUpdatedState(markPointerAsMoveOnly)
+
     Box(
         modifier = modifier
             .pointerInput(reversedLayers, hideLayerWhen) {
@@ -200,13 +205,13 @@ private fun BoxWithConstraintsScope.BaseControlBoxLayout(
                                 isCursorGrabbing = currentIsCursorGrabbing,
                             )
 
-                            touchProcessor.processFrame(
+                            currentTouchProcessor.processFrame(
                                 session = pointerEventBus,
                                 change = change,
                                 visibleWidgets = visibleWidgets,
                                 allLayers = reversedLayers,
                                 consumeEvent = { it.consume() },
-                                markPointerAsMoveOnly = markPointerAsMoveOnly,
+                                markPointerAsMoveOnly = currentMarkPointerAsMoveOnly,
                             )
                         }
                     }

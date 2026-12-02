@@ -1360,4 +1360,7 @@ Hãy cài thủ công, nếu không trò chơi có thể bị treo khi khởi ch
     <string name="home_feed_manage_add">Thêm</string>
     <!-- 28.3.2：渲染器详细参数标题（四个渲染器） -->
     <string name="settings_advanced_renderer_title">Chi tiết renderer (cả bốn renderer)</string>
+    <string name="settings_advanced_mod_title">Mod và API bắt buộc</string>
+    <string name="settings_mod_api_lock_title">Khóa API mod</string>
+    <string name="settings_mod_api_lock_summary">Bật: khi chọn Fabric, Quilt hoặc Legacy Fabric, API tương ứng sẽ được tự động thêm vào và không thể xóa hay tắt riêng trong quản lý mod. Tắt: không tự động thêm, cho phép tự cài đặt, xóa hoặc tắt; việc có cài các API này hay không do bạn quyết định.</string>
 </resources>

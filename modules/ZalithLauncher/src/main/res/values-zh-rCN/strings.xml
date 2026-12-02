@@ -2099,4 +2099,7 @@
     <string name="world_list_empty">没有符合当前搜索或筛选条件的世界。</string>
     <string name="world_list_never_played">从未游玩</string>
     <string name="world_list_title">全部世界</string>
+    <string name="settings_advanced_mod_title">模组与前置 API</string>
+    <string name="settings_mod_api_lock_title">模组 API 锁死</string>
+    <string name="settings_mod_api_lock_summary">开启时，选择 Fabric / Quilt / Legacy Fabric 会自动补齐对应的前置 API，模组管理里也不能单独删除或禁用。关闭后不再自动补齐，也不会拦截手动安装；前置 API 按普通模组处理，装不装由你自己决定。</string>
 </resources>

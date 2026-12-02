@@ -77,7 +77,8 @@ internal fun contentTools(): List<AITool> = listOf(
             启用或禁用一个模组（通过把文件重命名为 .disabled 实现，可随时恢复）。
             这是**排查模组冲突最安全的手段**：先禁用一半模组看是否还崩，
             而不是直接删除。用户说「帮我找出是哪个模组导致的」时优先用它。
-            ⚠️ Fabric API 是受保护的前置依赖，**不能禁用**。
+            ⚠️ Fabric API 默认是受保护的前置依赖，**不能禁用**；只有用户在
+            设置 → 高级设置里关闭「模组 API 锁死」后才允许。
         """.trimIndent(),
         parameters = AIToolSchema.objectSchema(
             properties = mapOf(
@@ -95,10 +96,11 @@ internal fun contentTools(): List<AITool> = listOf(
         val target = findModFile(modsDir, args.str("mod")!!)
             ?: throw IllegalStateException("在 mods 目录里找不到模组：${args.str("mod")}")
 
-        //Fabric API 是受保护的前置依赖，不允许通过 AI 禁用
+        //Fabric API 默认是受保护的前置依赖，不允许通过 AI 禁用
+        //（关闭「模组 API 锁死」后按普通模组处理，isDisableProtected 会返回 false）
         val targetMod = AllModReader(modsDir).readAllLocals()
             .firstOrNull { it.file.absolutePath == target.absolutePath }
-        if (!enabled && targetMod != null && ModIdentity.isProtectedApi(targetMod)) {
+        if (!enabled && targetMod != null && ModIdentity.isDisableProtected(targetMod)) {
             throw IllegalStateException(
                 "Fabric API 是受保护的前置依赖，不能禁用。它必须保持启用，缺失或停用都会让大量模组无法工作。"
             )
@@ -137,8 +139,9 @@ internal fun contentTools(): List<AITool> = listOf(
         val target = findModFile(modsDir, args.str("mod")!!)
             ?: throw IllegalStateException("在 mods 目录里找不到模组：${args.str("mod")}")
 
-        //Fabric API 是大量模组的必需前置，删掉后游戏会直接崩溃；
-        //与模组管理界面保持一致，识别必须使用元数据 ID，而不是显示名称
+        //Fabric API 默认是大量模组的必需前置，删掉后游戏会直接崩溃；
+        //与模组管理界面保持一致，识别必须使用元数据 ID，而不是显示名称。
+        //关闭「模组 API 锁死」后 isDeleteProtected 返回 false，允许删除。
         val targetMod = AllModReader(modsDir).readAllLocals()
             .firstOrNull { it.file.absolutePath == target.absolutePath }
         if (targetMod != null && ModIdentity.isDeleteProtected(targetMod)) {

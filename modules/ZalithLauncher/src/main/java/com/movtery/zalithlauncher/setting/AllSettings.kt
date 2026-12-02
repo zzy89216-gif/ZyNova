@@ -1074,6 +1074,22 @@ object AllSettings : SettingsRegistry() {
      */
     val showSponsorship = boolSetting("showSponsorship", true)
 
+    // ── 模组前置 API 锁（议题 #103）──────────────────────────────
+    /**
+     * 模组 API 锁死（设置 → 高级设置，默认开启）
+     *
+     * 开启时保持既有行为：安装 Fabric / Quilt / Legacy Fabric 时会自动补齐
+     * 对应的前置 API，这些 API 不出现在资源搜索里、不能手动安装，
+     * 模组管理中也不能单独删除或禁用，AI 工具同样拦截。
+     *
+     * 关闭后上述限制全部解除：不再自动补齐前置 API，允许手动搜索、安装、
+     * 删除或禁用；是否安装 Fabric API 等前置由用户自己决定。
+     *
+     * 读取方：`ModIdentity`（模组身份与受保护前置判定）。默认值为 true，
+     * 老用户没有这个键时行为与升级前完全一致。
+     */
+    val modApiLockEnabled = boolSetting("modApiLockEnabled", true)
+
     /**
      * 搜索模组的初始搜索平台
      */

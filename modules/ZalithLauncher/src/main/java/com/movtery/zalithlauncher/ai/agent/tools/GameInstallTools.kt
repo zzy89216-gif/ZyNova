@@ -42,6 +42,7 @@ import com.movtery.zalithlauncher.game.download.game.GameInstaller
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersion
 import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersions
+import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.toAndroidString
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -99,7 +100,7 @@ private fun installGameTool() = aiTool(
 
         ⚠️ 安装是**静默后台任务**：调用后立即返回「已开始」，不要谎称「已经装好」。
         需要汇报真实进度或结果时用 install_status；装完用 list_instances 确认。
-        ⚠️ Fabric / Quilt / Legacy Fabric 会**自动**把对应的 API 模组装上，不要另外再装一遍。
+        ⚠️ ${if (AllSettings.modApiLockEnabled.getValue()) "Fabric / Quilt / Legacy Fabric 会**自动**把对应的 API 模组装上，不要另外再装一遍。" else "「模组 API 锁死」已关闭：Fabric / Quilt / Legacy Fabric 不会自动安装对应的 API 模组，需要时再装。"}
         ⚠️ 可以**同时并行安装多个**：每次调用都是一个独立的后台任务（顶部任务条各占一条）。
         唯一限制是**实例名不能重复**：同名实例已经在装 / 已经存在时会明确拒绝，
         想同时装同一个游戏版本的多个实例，用 name 参数给它们不同的名字。
@@ -168,7 +169,10 @@ private suspend fun buildInstallInfo(
                 ?: throw IllegalStateException("拉取 Fabric Loader 版本列表失败（网络或镜像问题）。稍后再试，或换个加载器。")
             val pick = pickFabricLike(list.map { it.version to it.stable }, loaderVersion)
                 ?: throw IllegalStateException("Fabric 没有适用于 Minecraft $gameVersion 的加载器版本。")
-            val api = fetch("Fabric API") { FabricAPIVersions.fetchVersionList(gameVersion) }?.firstOrNull()
+            //「模组 API 锁死」关闭后不再自动补齐前置 API，由用户自己决定
+            val api = if (AllSettings.modApiLockEnabled.getValue()) {
+                fetch("Fabric API") { FabricAPIVersions.fetchVersionList(gameVersion) }?.firstOrNull()
+            } else null
             GameDownloadInfo(
                 gameVersion = gameVersion,
                 customVersionName = name("${ModLoader.FABRIC.displayName} $pick"),
@@ -183,7 +187,9 @@ private suspend fun buildInstallInfo(
                 ?: throw IllegalStateException("拉取 Quilt Loader 版本列表失败（网络或镜像问题）。")
             val pick = pickFabricLike(list.map { it.version to true }, loaderVersion)
                 ?: throw IllegalStateException("Quilt 没有适用于 Minecraft $gameVersion 的加载器版本。")
-            val api = fetch("Quilted Fabric API") { QuiltAPIVersions.fetchVersionList(gameVersion) }?.firstOrNull()
+            val api = if (AllSettings.modApiLockEnabled.getValue()) {
+                fetch("Quilted Fabric API") { QuiltAPIVersions.fetchVersionList(gameVersion) }?.firstOrNull()
+            } else null
             GameDownloadInfo(
                 gameVersion = gameVersion,
                 customVersionName = name("${ModLoader.QUILT.displayName} $pick"),
@@ -198,7 +204,9 @@ private suspend fun buildInstallInfo(
                 ?: throw IllegalStateException("拉取 Legacy Fabric 版本列表失败（网络或镜像问题）。")
             val pick = pickFabricLike(list.map { it.version to it.stable }, loaderVersion)
                 ?: throw IllegalStateException("Legacy Fabric 没有适用于 Minecraft $gameVersion 的加载器版本。")
-            val api = fetch("Legacy Fabric API") { LegacyFabricAPIVersions.fetchVersionList(gameVersion) }?.firstOrNull()
+            val api = if (AllSettings.modApiLockEnabled.getValue()) {
+                fetch("Legacy Fabric API") { LegacyFabricAPIVersions.fetchVersionList(gameVersion) }?.firstOrNull()
+            } else null
             GameDownloadInfo(
                 gameVersion = gameVersion,
                 customVersionName = name("${ModLoader.LEGACY_FABRIC.displayName} $pick"),
