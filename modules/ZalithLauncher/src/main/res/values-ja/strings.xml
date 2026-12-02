@@ -1350,4 +1350,7 @@
     <string name="home_feed_manage_add">追加</string>
     <!-- 28.3.2：渲染器详细参数标题（四个渲染器） -->
     <string name="settings_advanced_renderer_title">レンダラーの詳細（4 つのレンダラーすべて）</string>
+    <string name="settings_advanced_mod_title">モッドと前提 API</string>
+    <string name="settings_mod_api_lock_title">モッド API のロック</string>
+    <string name="settings_mod_api_lock_summary">オンの場合、Fabric / Quilt / Legacy Fabric を選ぶと対応する前提 API が自動で追加され、モッド管理から個別に削除・無効化できません。オフの場合、自動追加は行われず、手動でのインストール・削除・無効化が可能になります。前提 API をインストールするかどうかは自分で決められます。</string>
 </resources>

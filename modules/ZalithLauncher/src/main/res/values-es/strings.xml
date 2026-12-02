@@ -1232,4 +1232,7 @@
     <string name="home_feed_manage_add">Añadir</string>
     <!-- 28.3.2：渲染器详细参数标题（四个渲染器） -->
     <string name="settings_advanced_renderer_title">Detalles del renderizador (los cuatro renderizadores)</string>
+    <string name="settings_advanced_mod_title">Mods y API requeridas</string>
+    <string name="settings_mod_api_lock_title">Bloqueo de API de mods</string>
+    <string name="settings_mod_api_lock_summary">Activado: al elegir Fabric, Quilt o Legacy Fabric se añade automáticamente la API correspondiente, y esa API no se puede eliminar ni desactivar en la gestión de mods. Desactivado: no se añade nada automáticamente y se permite instalar, eliminar o desactivar manualmente; la decisión de instalar esas API queda en tus manos.</string>
 </resources>
