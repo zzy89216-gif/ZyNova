@@ -210,17 +210,18 @@ private fun DownloadDialog(
         val selectedVersions = remember { mutableStateListOf(version0) }
 
         //拆分依赖项目、可选项目
-        //Fabric API 由 Fabric 安装流程自动加入，不在下载 UI 里展示
+        //「模组 API 锁死」开启时，Fabric API 由 Fabric 安装流程自动加入，不在下载 UI 里展示；
+        //关闭后按普通前置展示，允许用户手动点进去安装
         val dependencies = remember(dependencyProjects) {
             dependencyProjects.filter {
                 it.first.type == PlatformDependencyType.REQUIRED &&
-                        !ModIdentity.isProtectedApiProject(it.first.platform, it.first.projectId)
+                        !ModIdentity.isProjectLocked(it.first.platform, it.first.projectId)
             }
         }
         val optionals = remember(dependencyProjects) {
             dependencyProjects.filter {
                 it.first.type == PlatformDependencyType.OPTIONAL &&
-                        !ModIdentity.isProtectedApiProject(it.first.platform, it.first.projectId)
+                        !ModIdentity.isProjectLocked(it.first.platform, it.first.projectId)
             }
         }
         val hasDeps = dependencies.isNotEmpty() || optionals.isNotEmpty()

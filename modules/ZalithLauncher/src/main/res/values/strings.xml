@@ -2128,4 +2128,7 @@
     <string name="world_list_empty">No worlds match the current search or filters.</string>
     <string name="world_list_never_played">Never played</string>
     <string name="world_list_title">All worlds</string>
+    <string name="settings_advanced_mod_title">Mods and required APIs</string>
+    <string name="settings_mod_api_lock_title">Mod API lock</string>
+    <string name="settings_mod_api_lock_summary">On: choosing Fabric, Quilt or Legacy Fabric adds the matching API automatically, and that API cannot be deleted or disabled in mod management. Off: nothing is added automatically and manual install, deletion and disabling are allowed; install or skip the APIs yourself.</string>
 </resources>

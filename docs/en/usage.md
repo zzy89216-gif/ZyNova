@@ -26,7 +26,7 @@
 
 - To open the instance page: tap an instance entry in the **Versions** list.
 - **Version settings** changes Java, memory, renderer, resolution and JVM arguments.
-- **Mod management** enables, disables or deletes mods; Fabric API is added by the Fabric flow and must not be installed twice by hand.
+- **Mod management** enables, disables or deletes mods; with the default "Mod API lock" on, Fabric API is added by the Fabric flow and must not be installed twice by hand. Turn that lock off in Settings → Advanced settings to treat it as an ordinary mod.
 - **Run log** lives on the version overview page; when something crashes, share the log from there first.
 
 ### Deleting an installed version

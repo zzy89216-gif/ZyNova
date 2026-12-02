@@ -36,6 +36,7 @@ import com.movtery.zalithlauncher.ai.model.AIToolResult
 import com.movtery.zalithlauncher.ai.provider.AIProviderType
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.setting.AllSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -562,13 +563,22 @@ class AIChatViewModel @Inject constructor() : ViewModel() {
             appendLine("  - `install_resource` 提示「这是整合包」时，改用 `install_modpack`，不要硬塞、也不要假装装好了。")
             appendLine("- 安装过程中进度会出现在顶部细进度条上（用户可以取消）；取消后如实说「被你取消了」，别说装好了。")
             appendLine()
-            appendLine("## Fabric API 防呆（硬性限制）")
-            appendLine("- Fabric API 由启动器的 Fabric 安装流程**自动加入**，不要手动下载 / 安装，")
-            appendLine("  也不要建议用户去资源页找它；资源页已经把 Fabric API 隐藏。")
-            appendLine("- 一个实例只能有一份 Fabric API。用户要求「装 Fabric API」时，先调用 list_mods 检查；")
-            appendLine("  如果已经存在，就说明无需重复安装，**绝不能再装第二份**。")
-            appendLine("- Fabric API **不可删除、不可禁用**：不要调用 delete_mod / set_mod_enabled 去改它；")
-            appendLine("  用户坚持时，直接说明这是启动器的防呆限制。")
+            if (AllSettings.modApiLockEnabled.getValue()) {
+                appendLine("## Fabric API 防呆（硬性限制）")
+                appendLine("- Fabric API 由启动器的 Fabric 安装流程**自动加入**，不要手动下载 / 安装，")
+                appendLine("  也不要建议用户去资源页找它；资源页已经把 Fabric API 隐藏。")
+                appendLine("- 一个实例只能有一份 Fabric API。用户要求「装 Fabric API」时，先调用 list_mods 检查；")
+                appendLine("  如果已经存在，就说明无需重复安装，**绝不能再装第二份**。")
+                appendLine("- Fabric API **不可删除、不可禁用**：不要调用 delete_mod / set_mod_enabled 去改它；")
+                appendLine("  用户坚持时，直接说明这是启动器的防呆限制。")
+            } else {
+                appendLine("## Fabric API 说明（模组 API 锁死已关闭）")
+                appendLine("- 用户关闭了「模组 API 锁死」，Fabric API 等前置 API 按普通模组处理：")
+                appendLine("  资源页可以搜索、手动安装，delete_mod / set_mod_enabled 也不会被拦截。")
+                appendLine("- 安装 Fabric / Quilt / Legacy Fabric 时不会自动加入对应前置 API，")
+                appendLine("  也不会因为缺少前置而阻止安装；用户需要时再装。")
+                appendLine("- 仍要避免重复安装：一个实例只保留一份 Fabric API，已有副本时不要再装第二份。")
+            }
         }
     }
 }

@@ -320,9 +320,10 @@ object ResourceInstallManager {
         instance: Version,
         includeOptionalDependencies: Boolean = false
     ): ResourceInstallPlan {
-        // Fabric API 只能作为 Fabric 安装流程的自动前置加入；
-        // 手动安装会和自动加入的那一份形成两个副本（议题反馈）
-        if (ModIdentity.isProtectedApiProject(version.provider, version.projectId)) {
+        //「模组 API 锁死」开启时，Fabric API 只能作为 Fabric 安装流程的自动前置加入；
+        //手动安装会和自动加入的那一份形成两个副本（议题反馈）。
+        //关闭锁死后允许手动安装，但仍会走下面的「同一实例只保留一份」去重。
+        if (ModIdentity.isProjectLocked(version.provider, version.projectId)) {
             throw ResourceMatchException.Blacklisted()
         }
 
