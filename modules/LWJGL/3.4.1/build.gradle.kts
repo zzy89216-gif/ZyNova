@@ -22,6 +22,11 @@ fun writeVersion(file: File, inputs: List<File>) {
 val lwjglVersion = "3.4.1"
 group = "org.lwjgl.glfw"
 
+// 3.4.1 的原生库（libshaderc.so 等）不在 jar 里，由 libs/ 下的同名 AAR 随包提供。
+// 只替换 AAR 中的 native 时 jar 内容不变，若不把 AAR 也计入 version，
+// 已安装过组件的设备会认为组件仍是最新的，继续使用旧的 native。
+val nativesAar = File(rootDir, "modules/ZalithLauncher/libs/lwjgl-$lwjglVersion-natives-release.aar")
+
 configurations {
     create("lwjglModules") {
         isCanBeResolved = true
@@ -45,6 +50,8 @@ tasks.jar {
     // 被排除的模块只经 doLast 复制、不参与合并，需显式声明为输入，
     // 否则更新这些 jar 后任务会误判 UP-TO-DATE，导致 copy 与 version 不更新
     inputs.files(configurations["lwjglModules"])
+    // native 由 AAR 提供，AAR 变了也要重新生成 version
+    inputs.file(nativesAar)
 
     // Modules to copy over to the components directory instead of patching and merging
     val excludedModules = arrayOf(
@@ -99,7 +106,11 @@ tasks.jar {
             from(excludedModulesFileList)
             into(archiveFile.get().asFile.parentFile)
         }
-        writeVersion(versionFile, listOf(archiveFile.get().asFile) + excludedModulesFileList)
+        require(nativesAar.isFile) { "Missing LWJGL natives AAR: $nativesAar" }
+        writeVersion(
+            versionFile,
+            listOf(archiveFile.get().asFile) + excludedModulesFileList + listOf(nativesAar)
+        )
     }
     // Adds the jank to outputs
     outputs.file(versionFile)
