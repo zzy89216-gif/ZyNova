@@ -10,10 +10,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.4.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 
 ---
 
@@ -23,7 +23,16 @@ Trình khởi chạy **Minecraft: Java Edition** trên Android, phát triển đ
 
 ## ✨ Thay đổi gần đây
 
-**28.4.0** (mới nhất): thay đổi chính:
+**28.5.0** (mới nhất): thay đổi chính:
+
+- **Sửa lỗi thoát khi khởi chạy 26.4**: Đã sửa lỗi dòng Minecraft 26.4 thoát ngay sau khi nhấn khởi chạy trên đường render Vulkan: thư viện gốc shaderc đi kèm không khớp với LWJGL 3.4.1 và đã thay bằng bản dựng khớp; máy đã cài thành phần này sẽ giải nén lại một lần sau khi cập nhật (khoảng 15 MB). Các phiên bản cũ dùng LWJGL 3.3.3 không bị ảnh hưởng.
+- **Công tắc «khoá API mod»**: ở cuối Cài đặt → Cài đặt nâng cao, bật theo mặc định. Khi tắt, API tiên quyết của Fabric / Quilt / Legacy Fabric không còn được tự động bổ sung; trang cài đặt vẫn tích sẵn API tiên quyết mới nhất nhưng bạn có thể bỏ tích; API tiên quyết có thể tìm kiếm, cài thủ công, xoá hoặc vô hiệu hoá như mod thường.
+- **Đồng bộ thượng nguồn**: đã sửa việc nhắc cập nhật lặp lại cho cùng một phiên bản mod, hiển thị lệch thời gian chơi của bản lưu, bóng nổi chạy ra ngoài màn hình sau khi đổi kích thước cửa sổ, con trỏ null khi xét quy tắc, thành phần JRE 25 bị nhận nhầm là cần giải nén lại và văn bản lỗi tải mod thiếu định dạng; tên hiển thị của trình điều khiển Turnip tích hợp nay là phiên bản thực Turnip 24.3.4.
+- **Bảo mật**: tắt Base64 intrinsics trên các môi trường chạy x86_64 bị ảnh hưởng (thiết bị arm64 không bị ảnh hưởng).
+- **Phím và bố cục điều khiển**: cùng định dạng với thượng nguồn (editorVersion 12); tệp bố cục xuất từ bên nào cũng nhập được ở bên kia; đã đồng bộ các bản sửa của thượng nguồn: ghi nguyên tử khi lưu bố cục, xử lý con trỏ sau khi đổi kích thước màn hình, kích thước kéo nhỏ nhất của cần điều khiển và khoá Ctrl mặc định cho cần điều khiển mới; bố cục mặc định tích hợp nay khớp với phiên bản hiện tại của thượng nguồn.
+- Giao diện giữ như 28.4.0.
+
+**28.4.0** (bản chính thức): thay đổi chính:
 
 - Trang chủ làm mới: thế giới gần đây + danh sách đầy đủ + bảng tin tùy chỉnh.
 - Bỏ trang «Cá nhân hóa», sửa tiêu đề chi tiết renderer, cập nhật liên kết Discord.

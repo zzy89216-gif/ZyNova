@@ -10,10 +10,10 @@
 
 # ZyNova
 
-> 📌 **今本：28.4.0** · [沿革](../../meta/CHANGELOG.md) · [新出](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **今本：28.5.0** · [沿革](../../meta/CHANGELOG.md) · [新出](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 
 ---
 
@@ -29,7 +29,16 @@
 
 ## ✨ 近事
 
-**28.4.0**（今本）之要：
+**28.5.0**（今本）之要：
+
+- **正 26.4 啟即潰之患**：Vulkan 渲染之路，按啟即潰者，因隨包 shaderc 原生之庫與 LWJGL 3.4.1 不合，今易以合者；已裝此件之器，升級後復解一次（約十五 MB）。LWJGL 3.3.3 之舊本無與焉。
+- **增「模組 API 鎖死」之開關**：置於「設置 → 高級設置」之末，預設開。閉之則不復自補 Fabric / Quilt / Legacy Fabric 之前置 API；安裝之頁仍預勾最新之前置 API，而可自去之；前置 API 可如常模組搜索、手裝、刪、禁。
+- **合於上游**：正模組同版屢促更新、存檔戲時顯示錯位、窗變而浮球出屏、規則判定之空指、JRE 25 之件誤判當復解、模組載敗之文缺飾；內置 Turnip 驅之顯名，改為其實本 Turnip 24.3.4。
+- **安防**：於所涉 x86_64 運行時禁用 Base64 intrinsics（arm64 之器不與）。
+- **鍵位與控制之局**：與上游同式（editorVersion 12），兩邊所出之局文可相入；同步佈局保存之原子寫、屏變後之指針處置、搖桿拖拽之最小尺寸、新搖桿預設 Ctrl 鎖；內置預設之局亦同上游今本。
+- 界面之觀仍如 28.4.0。
+
+**28.4.0**（正式之版）之要：
 
 - 首頁改之：近戲諸界 + 諸界全錄 + 自定主頁資訊。
 - 去「個性」之頁，正渲染器詳目之名，並新 Discord 之鏈。

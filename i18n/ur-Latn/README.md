@@ -10,10 +10,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.4.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 
 ---
 
@@ -23,7 +23,16 @@ Soch sirf ek hai: **kam taps**. Bees settings samne rakhne ke bajaye launcher pe
 
 ## ✨ Haal ki tabdeeliyan
 
-**28.4.0** (latest): aham tabdeeliyan:
+**28.5.0** (latest): aham tabdeeliyan:
+
+- **26.4 crash fix**: Vulkan rendering path par start dabane ke foran baad Minecraft 26.4 series ka crash theek kiya: saath aane wali shaderc native library LWJGL 3.4.1 se match nahi karti thi, matching build use ki gayi; jis device par yeh component pehle se install hai wo update ke baad ek baar dobara unpack karega (taqreeban 15 MB). LWJGL 3.3.3 wale purane versions mutasir nahi hote.
+- **«Mod API lock» switch**: Settings → Advanced settings ke sab se neeche, default on. Off karne par Fabric / Quilt / Legacy Fabric ki prerequisite API khud se add nahi hoti; install page ab bhi latest prerequisite API default taur par tick karta hai magar aap hata sakte hain; prerequisite API ko aam mods ki tarah search, manually install, delete ya disable kiya ja sakta hai.
+- **Upstream sync**: same mod version ke baar baar update prompt, saves mein playtime ka ghalat display, window size badalne ke baad floating ball ka screen se bahar jana, rule check mein null pointer, JRE 25 component ka ghalat tor par dobara unpack zaroori samajhna, aur mod load fail text mein style ki kami theek ki; built-in Turnip driver ka display name ab us ka asli version Turnip 24.3.4 hai.
+- **Security**: mutasir x86_64 runtimes par Base64 intrinsics disable kiye gaye (arm64 devices mutasir nahi).
+- **Keys aur control layouts**: upstream jaisa hi format (editorVersion 12); dono taraf se export kiye gaye layout files ek doosre mein import ho sakte hain; upstream ki yeh fixes sync ki gayin: layout save karte waqt atomic write, screen size badalne ke baad pointer handling, joystick drag ki minimum size, aur naye joysticks ka default Ctrl lock; built-in default layout ab upstream ke mojooda version jaisa hai.
+- Look 28.4.0 jaisa hi hai.
+
+**28.4.0** (stable version): aham tabdeeliyan:
 
 - Home naya: haali worlds + poori world list + custom home feed.
 - «Personalization» page hata diya, renderer details ka title theek kiya, Discord link update.

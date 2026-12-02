@@ -10,10 +10,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.4.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 
 本版彙整先前全部預發行的內容；預發行 Release 已移除，僅保留正式版。
 
@@ -31,7 +31,16 @@ Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原�
 
 ## ✨ 最近變更
 
-**28.4.0**（最新）：主要變更
+**28.5.0**（最新）：主要變更
+
+- **修正 26.4 啟動即崩潰**：修正 Minecraft 26.4 系列在 Vulkan 渲染路徑下按下啟動後立即崩潰的問題：隨附的 shaderc 原生程式庫與 LWJGL 3.4.1 不相容，已換成相符的建置；已安裝過此元件的裝置升級後會重新解壓一次（約 15MB）。使用 LWJGL 3.3.3 的舊版本不受影響。
+- **新增「模組 API 鎖死」開關**：位於設定 → 進階設定的最底部，預設開啟。關閉後不再自動補齊 Fabric / Quilt / Legacy Fabric 前置 API；安裝頁仍預設勾選最新前置 API，但可自行取消；前置 API 可像一般模組一樣搜尋、手動安裝、刪除或停用。
+- **上游同步**：修正模組同一版本反覆提示更新、存檔遊玩時長顯示錯位、懸浮球在視窗尺寸變化後跑出螢幕、規則判定的空指標、JRE 25 元件被誤判需要重新解壓、模組載入失敗文案缺少樣式；內建 Turnip 驅動的顯示名稱改為實際版本 Turnip 24.3.4。
+- **安全**：在受影響的 x86_64 執行環境停用 Base64 intrinsics（arm64 裝置不受影響）。
+- **按鍵與控制配置**：與上游採用同一套格式（editorVersion 12），雙方匯出的配置檔可互相匯入；同步上游的配置儲存原子寫入、螢幕尺寸變化後的指標處理、搖桿拖曳最小尺寸、新搖桿預設 Ctrl 鎖定，內建預設配置同步為上游目前版本。
+- 介面視覺與 28.4.0 保持一致。
+
+**28.4.0**（正式版）：主要變更
 
 - 首頁改版：最近遊玩世界＋全部世界清單＋自訂首頁資訊。
 - 移除「個人化」頁面、修正渲染器詳細參數標題、更新 Discord 連結。

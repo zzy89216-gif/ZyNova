@@ -10,10 +10,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.4.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 
 ---
 
@@ -23,7 +23,16 @@ Fikir tek: **daha az dokunuş**. Yirmi ayarı önüne dökmek yerine önce kendi
 
 ## ✨ Son değişiklikler
 
-**28.4.0** (en yeni): önemli değişiklikler:
+**28.5.0** (en yeni): önemli değişiklikler:
+
+- **26.4 çökmesi düzeltildi**: Vulkan render yolunda başlatmaya basıldıktan hemen sonra Minecraft 26.4 serisinin çökmesi düzeltildi: paketle gelen shaderc yerel kitaplığı LWJGL 3.4.1 ile eşleşmiyordu, eşleşen derlemeyle değiştirildi; bu bileşeni daha önce kurmuş cihazlar güncellemeden sonra bir kez daha paketi açar (yaklaşık 15 MB). LWJGL 3.3.3'teki eski sürümler etkilenmez.
+- **«Mod API kilidi» anahtarı**: Ayarlar → Gelişmiş ayarlar'ın en altında, varsayılan olarak açık. Kapatıldığında Fabric / Quilt / Legacy Fabric için gerekli API'ler artık otomatik tamamlanmaz; kurulum sayfası en güncel gerekli API'yi yine varsayılan olarak işaretler ama siz kaldırabilirsiniz; gerekli API'ler normal modlar gibi aranabilir, elle kurulabilir, silinebilir veya devre dışı bırakılabilir.
+- **Upstream eşitlemesi**: aynı mod sürümü için tekrarlanan güncelleme uyarısı, kayıtlarda oyun süresinin kaymış gösterimi, pencere boyutu değişince ekran dışına çıkan yüzen top, kural denetimindeki boş gösterici, JRE 25 bileşeninin yeniden paket açması gerekiyormuş gibi yanlış görülmesi ve mod yükleme hatası metnindeki eksik stil düzeltildi; yerleşik Turnip sürücüsünün görünen adı artık gerçek sürümü olan Turnip 24.3.4.
+- **Güvenlik**: etkilenen x86_64 çalışma zamanlarında Base64 intrinsics devre dışı bırakıldı (arm64 cihazlar etkilenmez).
+- **Tuş atamaları ve kontrol düzenleri**: upstream ile aynı biçim (editorVersion 12); iki tarafta dışa aktarılan düzen dosyaları karşılıklı içe aktarılabilir; düzen kaydederken atomik yazma, ekran boyutu değiştikten sonra işaretçi işleme, joystick sürüklemede en küçük boyut ve yeni joystick'lerde varsayılan Ctrl kilidi upstream düzeltmeleriyle eşitlendi; yerleşik varsayılan düzen artık upstream'in güncel sürümüyle aynı.
+- Görünüm 28.4.0 ile aynı.
+
+**28.4.0** (kararlı sürüm): önemli değişiklikler:
 
 - Ana sayfa yenilendi: son dünyalar + tam dünya listesi + özel ana sayfa akışı.
 - «Kişiselleştirme» sayfası kaldırıldı, oluşturucu ayrıntıları başlığı düzeltildi, Discord bağlantısı güncellendi.
