@@ -10,10 +10,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.4.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 
 ---
 
@@ -29,7 +29,16 @@ Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스�
 
 ## ✨ 최근 변경 사항
 
-**28.4.0**(최신) 주요 변경 사항:
+**28.5.0**(최신) 주요 변경 사항:
+
+- **26.4 계열 실행 크래시 수정**: Vulkan 렌더링 경로에서 실행을 누른 직후 Minecraft 26.4 계열이 종료되던 문제를 수정했습니다. 번들 shaderc 네이티브 라이브러리가 LWJGL 3.4.1과 맞지 않아 일치하는 빌드로 교체했습니다. 이 구성 요소를 이미 설치한 기기는 업데이트 후 한 번 다시 압축을 풉니다(약 15MB). LWJGL 3.3.3 구버전은 영향을 받지 않습니다.
+- **'모드 API 잠금' 스위치**: 설정 → 고급 설정 맨 아래에 추가, 기본으로 켜짐. 끄면 Fabric / Quilt / Legacy Fabric 필수 API가 자동으로 보충되지 않으며, 설치 화면은 여전히 최신 필수 API를 기본으로 선택하지만 직접 해제할 수 있습니다. 필수 API는 일반 모드처럼 검색·수동 설치·삭제·비활성화할 수 있습니다.
+- **업스트림 동기화**: 같은 버전의 모드에 업데이트 알림이 반복되던 문제, 저장 세계의 플레이 시간 표시 어긋남, 창 크기 변경 후 플로팅 볼이 화면 밖으로 나가던 문제, 규칙 판정의 널 포인터, JRE 25 구성 요소가 다시 압축 해제 필요로 잘못 판단되던 문제, 모드 로딩 실패 문구에 스타일이 빠지던 문제를 수정했습니다. 내장 Turnip 드라이버 표시 이름은 실제 버전인 Turnip 24.3.4로 바뀌었습니다.
+- **보안**: 영향을 받는 x86_64 런타임에서 Base64 intrinsics를 비활성화했습니다(arm64 기기는 영향 없음).
+- **키 설정과 컨트롤 레이아웃**: 업스트림과 같은 형식(editorVersion 12)을 쓰며, 양쪽에서 내보낸 레이아웃 파일을 서로 가져올 수 있습니다. 업스트림의 레이아웃 저장 원자적 쓰기, 화면 크기 변경 후 포인터 처리, 조이스틱 드래그 최소 크기, 새 조이스틱의 기본 Ctrl 잠금을 동기화했고, 내장 기본 레이아웃도 업스트림 현재 버전에 맞췄습니다.
+- 화면 디자인은 28.4.0과 동일합니다.
+
+**28.4.0**(정식 버전) 주요 변경 사항:
 
 - 홈 화면 개편: 최근 월드 + 전체 월드 목록 + 사용자 지정 홈 피드.
 - «개인 설정» 페이지 제거, 렌더러 세부 정보 제목 수정, Discord 링크 갱신.

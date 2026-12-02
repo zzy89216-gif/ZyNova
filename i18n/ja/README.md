@@ -10,10 +10,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.4.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.0** · [Changelog](../../meta/CHANGELOG.md) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 
 ---
 
@@ -23,7 +23,16 @@ Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 
 
 ## ✨ 最近の変更
 
-**28.4.0**（最新）の主な変更点：
+**28.5.0**（最新）の主な変更点：
+
+- **26.4 系の起動クラッシュを修正**：Vulkan レンダリング経路で起動を押した直後に Minecraft 26.4 系がクラッシュする問題を修正しました。同梱の shaderc ネイティブライブラリが LWJGL 3.4.1 と一致していなかったため、一致するビルドに差し替えています。このコンポーネントを導入済みの端末では、アップデート後に一度だけ再展開します（約 15MB）。LWJGL 3.3.3 の旧バージョンは影響を受けません。
+- **「MOD API ロック」スイッチ**：設定 → 詳細設定の最下部に新設、既定はオン。オフにすると Fabric / Quilt / Legacy Fabric の前提 API を自動で補わなくなり、インストール画面は引き続き最新の前提 API を既定でチェックしますが、自分で外せます。前提 API は通常の MOD と同じように検索・手動インストール・削除・無効化ができます。
+- **上流同期**：同じバージョンの MOD に更新通知が繰り返し出る問題、ワールドのプレイ時間表示のずれ、ウィンドウサイズ変更後にフローティングボールが画面外に出る問題、ルール判定のヌルポインタ、JRE 25 コンポーネントが再展開必要と誤判定される問題、MOD 読み込み失敗時の文言にスタイルが欠ける問題を修正しました。内蔵 Turnip ドライバーの表示名は実際のバージョン Turnip 24.3.4 になりました。
+- **セキュリティ**：影響のある x86_64 ランタイムで Base64 intrinsics を無効化しました（arm64 端末は影響を受けません）。
+- **キー設定とコントロールレイアウト**：上流と同じ形式（editorVersion 12）を維持し、双方で書き出したレイアウトファイルを相互にインポートできます。上流のレイアウト保存時のアトミック書き込み、画面サイズ変更後のポインタ処理、ジョイスティックのドラッグ最小サイズ、新しいジョイスティックの既定 Ctrl ロックを同期し、内蔵の既定レイアウトも上流の現行バージョンに合わせました。
+- 画面の見た目は 28.4.0 のままです。
+
+**28.4.0**（正式版）の主な変更点：
 
 - ホーム画面を刷新：最近のワールド＋全ワールド一覧＋カスタムホーム情報。
 - 「パーソナライズ」ページを廃止、レンダラー詳細のタイトルを修正、Discord リンクを更新。
