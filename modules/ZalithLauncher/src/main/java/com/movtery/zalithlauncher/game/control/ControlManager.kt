@@ -198,7 +198,7 @@ object ControlManager {
                 layout.saveToFile(data.file)
             } catch (e: Exception) {
                 submitError(e)
-                FileUtils.deleteQuietly(data.file)
+                //保存失败时不再删除原有布局文件，避免用户布局直接丢失（上游 5168dc20 修复）
             }
             refresh()
         }
