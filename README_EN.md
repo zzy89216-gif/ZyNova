@@ -10,7 +10,7 @@
 **A Minecraft: Java Edition launcher for Android** · maintained from ZalithLauncher2 · GPL-3.0
 
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.4.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0)
+[![Release](https://img.shields.io/badge/Release-28.5.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0)
 [![Docs](https://img.shields.io/badge/Docs-78%20articles-blue)](docs/en/README.md)
 
 One rule: **fewer taps**. Decide for you first, ask only when it cannot; installing games, modpacks and mods, resolving dependencies and reading crash logs is delegated to the AI wherever possible.
@@ -52,18 +52,17 @@ If the fingerprint does not match, **do not install it** — download again from
 
 Networks in China: mirrors are used on demand and fall back to the official source; CurseForge may need a mirror, Modrinth usually works directly. On errors, try another network or turn off proxies first.
 
-## What's new in 28.4.0
+## What's new in 28.5.0
 
-**28.4.0 stable** reworks the home screen, removes the Personalization page and fixes a batch of issues on top of the 28.3.0 stable release. **The look of the UI stays the same as 28.3.0** — this build does not include dynamic glass, real refraction, magnetic snapping or the motion system.
+**28.5.0 stable** fixes issues and syncs upstream changes on top of 28.4.0. **The look of the UI stays the same as 28.4.0**; the only new item is the "Mod API lock" switch in Settings → Advanced settings.
 
-- **Old home cards removed** (#100): the grouped-by-instance world cards in the middle of the home page are gone; worlds are reached through "Recent worlds + View all".
-- **Home redesign** (#91): the top of the home screen now shows your four most recently played worlds, and **View all** opens the full world list (search, sorting, filters by instance and game version, launch right from the list); a new **Custom home** feed below the world section (Minecraft news / Java version updates / Modrinth / CurseForge / Minecraft community) can be added to, removed, hidden and reordered, and offline never blocks launching.
-- **Personalization removed**: the top-bar palette entry and the Personalization page are gone; appearance settings (theme, wallpaper, corner radius, glass, background blur and more) still live under **Settings → Launcher**.
-- **Deleting a version**: the progress screen is now truly full screen — it covers the whole display, the back key no longer dismisses it by accident, and you can cancel at any time.
-- **Renderer wording fix**: the "Renderer advanced settings" title in Advanced settings no longer claims the wrong number of renderers (three → four).
-- **Unstable optimisation reverted**: the list caching / async plugin loading from 28.3.2 caused crashes in several resource manager screens; all of it is reverted in this build. Performance work will be revisited separately.
+- **Minecraft 26.4 builds now start** (#101): fixed an immediate crash on the Vulkan render path — the bundled shaderc native library did not match LWJGL 3.4.1 (15 missing exports), and a matching build is now bundled. Devices that already unpacked the component re-extract it once after the upgrade (about 15MB). LWJGL 3.3.3 versions are unaffected.
+- **"Mod API lock" switch** (#103): at the bottom of Settings → Advanced settings, on by default. When off, Fabric / Quilt / Legacy Fabric installs no longer add the matching API automatically and are not blocked when it is missing; the install page still pre-selects the latest API by default, and you can uncheck it or pick another version. Those APIs can then be searched, installed, deleted or disabled like ordinary mods.
+- **Upstream sync** (#102): fixed mods repeatedly reporting an update for the same version, save play-time display overlap, the floating ball going off-screen after a window size change, a null-pointer in rule checks, JRE 25 being misdetected as needing re-extraction, and missing style on mod load-failure text; the built-in Turnip driver is now labelled with its actual version (Turnip 24.3.4).
+- **Security**: Base64 intrinsics are disabled on affected x86_64 runtimes (CVE-2026-114938); arm64 devices are unaffected.
+- **Key mappings and control layouts**: both launchers share one format (editorVersion 12), so layout files exported by either side can be imported by the other. Includes atomic layout saving, pointer handling after screen-size changes, a minimum size when resizing the joystick, Ctrl lock by default on new joysticks, and the built-in default layout synced to the upstream version.
 
-Everything from earlier versions (the 28.3.0 roll-up of 28.2.2–28.2.4, the music player, device-aware renderer selection, 53 AI tools and the #65–#83 fixes) is included — see [CHANGELOG.md](meta/CHANGELOG.md).
+Older content (28.4.0 home redesign / Personalization page removal / full-screen version deletion, and everything from 28.3.0: 28.2.2–28.2.4, music player, automatic renderer selection, 53 AI tools, #65–#83 fixes) is all included; see [CHANGELOG.md](meta/CHANGELOG.md).
 
 ## Docs and feedback
 

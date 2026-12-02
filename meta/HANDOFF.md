@@ -49,14 +49,48 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.3.3**（`launcher_version_code=283300`，**预发行 / 测试版**，已由 `28.3.2` 分支合并回 `main` 并发布；界面视觉保持 28.3.0）；
+- 当前版本 **28.5.0**（`launcher_version_code=285000`，**正式版**，已发布；界面视觉保持 28.4.0）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
 
 ## 二、当前版本与进度
 
-**当前版本：28.4.0**（`launcher_version_code=284000`，**正式版**，已发布）
+**当前版本：28.5.0**（`launcher_version_code=285000`，**正式版**，已发布）
+
+### 28.5.0 正式版（26.4 崩溃修复 + 模组 API 锁开关 + 上游同步 + 键位兼容）
+
+- **分支**：`28.5.0`（基于 `28.4.1`）。`28.4.1` 曾作为预发行版发布，已按维护者要求撤回
+  （Release 与 tag 删除），内容并入本版；本版另补「关闭模组 API 锁后安装页仍默认勾选前置 API」。
+- **议题 #101（26.4 系列启动崩溃）**：`modules/ZalithLauncher/libs/lwjgl-3.4.1-natives-release.aar`
+  换成上游 ZalithLauncher2 `0570d599` 同款（4 个 ABI 的 `libshaderc.so` 补齐
+  `spvSoftwareVersionString` / `spvSoftwareVersionDetailsString` 等 15 个导出符号，SPIRV-Tools 2026.4）；
+  `modules/LWJGL/3.4.1/build.gradle.kts` 的 `writeVersion` 把该 AAR 计入 SHA-1 并声明为任务输入，
+  重新生成 `assets/app_runtime/lwjgl/3.4.1/version`——否则已安装过 3.4.1 组件的设备升级后仍用旧 native。
+  LWJGL 3.3.3 的 AAR 与构建脚本零改动（3.3.3 的 shaderc 绑定没有 `SPV` 类，不会碰这些符号）。
+  只替换 `libshaderc` 一个 native，未动 LWJGL Java 绑定 / Pojav 后端 / SDL。
+- **议题 #103（模组 API 锁开关）**：`AllSettings.modApiLockEnabled`（MMKV，默认 `true`），判定统一收口到
+  `ModIdentity.isApiLockEnabled` / `isProjectLocked` / `isDeleteProtected` / `isDisableProtected`。
+  原锁死点：安装页自动补齐与缺少前置拒绝、Modrinth / CurseForge 搜索过滤、`ResourceManager` /
+  `ResourceInstallManager` 的 `Blacklisted`、依赖弹窗、模组管理删除 / 禁用、AI 工具与系统提示。
+  关闭后全部放开，但「同一实例只保留一份前置 API」的去重（#22）始终生效；关闭时安装页仍默认勾选
+  最新前置 API，用户可取消或换版本，缺前置不阻止下载。UI 在「设置 → 高级设置」最底部
+  「模组与前置 API」分组，复用 `SectionLabel` + `SwitchSettingsCard`。
+- **议题 #102（上游同步）**：内置 Turnip 显示名（上游 `92ca48ac`）；CVE-2026-114938 禁用 Base64
+  intrinsics（`f57fb243`，`Runtime.shouldDisableBase64Intrinsics()` + `-XX:-UseBASE64Intrinsics`，
+  单测 `Base64IntrinsicsTest`）；6 条历史修复：存档游玩时长（`34c5a8ed`）、悬浮球越界（`12a5f5ff`）、
+  规则判定 NPE（`7b24ce83`）、JRE 25 `version` 换行误判（`fa4103be`）、加载失败文案样式（`d6d05a9a`）、
+  模组更新误报（`b2fd2734`）。**未同步**：Sliders 的 material3 alpha28 迁移（`7ff22382`，等依赖升级再做）、
+  VirGL 颜色缓冲（`0bb6ea84`，native 需真机验证）、账号报错重构 / NoteWeaver / 样式收藏柜等与本地
+  架构冲突或属新功能的上游改动。
+- **键位与控制布局（维护者要求双向兼容）**：`LayerController` 4 处上游修复——屏幕尺寸变化后的指针处理器
+  （`44029f42`）、原子写入且失败不再删原布局（`5168dc20`）、摇杆拖拽最小尺寸（`8279a649`）、
+  新建摇杆默认 Ctrl 锁定（`d8778311`）；`assets/default_layout.json` 同步上游 v12。双向兼容结论：
+  `InputMap` 键名 / 键码表与上游逐文件一致，布局 schema 与 `EDITOR_VERSION=12` 一致、
+  `ignoreUnknownKeys=true`、1→12 转换链完整，两边导出的布局文件可以互相导入。
+  已知差距：上游「样式收藏柜」未移植，上游布局若引用其样式会回退默认样式（不崩溃）。
+- **版本号** `28.5.0 / 285000`；APK 重新构建，已发布 tag 不改写；25 种语言介绍页、CHANGELOG、
+  用户文档（`install-game` / `usage` 等）同步到 28.5.0 口径。
 
 ### 28.4.0 正式版（汇总 28.3.2–28.3.3）
 
