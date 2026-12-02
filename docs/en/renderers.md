@@ -25,7 +25,7 @@
 
 ## MobileGlues
 
-- Settings → Renderers → MobileGlues:
+- Settings → Renderer → MobileGlues:
   - **OpenGL version**: 4.0 by default; lower it when the driver does not support it.
   - **ANGLE backend**: off by default; keep it off if clouds/water/particle order look wrong.
   - **multidraw order**: only change it when block/entity drawing is broken; the default order comes from upstream.
@@ -33,7 +33,7 @@
 
 ## Ironized Zink
 
-- Settings → Renderers → Ironized Zink (the config shows on this page, or tap its status card):
+- Settings → Renderer → Ironized Zink (the config shows on this page, or tap its status card):
   - **Presets**: Potato / Performance / Default / Max Compatibility — they write the
     performance and compatibility switches only; the OpenGL version below is never touched.
   - **OpenGL version**: 3.3 – 4.6. All presets are tuned for 4.6; if the driver cannot

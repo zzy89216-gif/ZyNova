@@ -9,7 +9,7 @@
 - Outside the music page, a compact "now playing" mini bar sits right below the top bar: song title on the left,
   play / pause and previous / next on the right; tap the bar to open the music page. It also shows while paused,
   and hides itself while nothing has been played yet or when there is no current track.
-- Appearance options (theme, wallpaper, corner radius, glass, background blur and more) live under **Settings → Launcher**; the top bar no longer has a separate **Personalization** entry.
+- Appearance options (theme, wallpaper, corner radius, glass, background blur and more) live under **Settings → Basics**; the top bar no longer has a separate **Personalization** entry.
 
 ## Downloading and installing the game
 
@@ -42,10 +42,10 @@
 
 ## Home
 
-The home screen is **card-based** by default (switch between Blank / Card Home / Load from Local / Load from URL under Settings → Launcher → Home → Home type). From top to bottom:
+The home screen is **card-based** by default (switch between Blank / Card Home / Load from Local / Load from URL under Settings → Basics → Home → Home type). From top to bottom:
 
 1. **Recently played**: worlds you played last, aggregated across instances, up to four of them. Tap one to launch it; the fifth card, **View all**, opens the **All worlds** list with search, sorting and filtering by instance / game version — see [Installing or importing worlds](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-world.md).
-2. **Custom home**: news cards below the worlds section (Minecraft news / Java version updates / Modrinth / CurseForge / Minecraft community), **on by default**. The switch (Custom home feed) is under Settings → Launcher, and cards can be added, removed, hidden or dragged into a new order. When offline or when a request fails it uses the local cache and never blocks the rest of the home page — see [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md).
+2. **Custom home**: news cards below the worlds section (Minecraft news / Java version updates / Modrinth / CurseForge / Minecraft community), **on by default**. The switch (Custom home feed) is under Settings → Basics, and cards can be added, removed, hidden or dragged into a new order. When offline or when a request fails it uses the local cache and never blocks the rest of the home page — see [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md).
 
 ## Export
 
@@ -71,7 +71,7 @@ The home screen is **card-based** by default (switch between Blank / Card Home /
 | Share a log | Crash screen top-right / Version overview → Run log |
 | Configure AI | Settings → AI settings |
 | Find a particular world | Home → "Recently played" → "View all" |
-| Turn the home feed off | Settings → Launcher |
+| Turn the home feed off | Settings → Basics |
 
 ## Back key and ESC in game
 

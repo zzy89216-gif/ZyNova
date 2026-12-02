@@ -21,7 +21,7 @@ The experimental LTW renderer only ships arm64 libraries, so it never shows up o
 
 1. Choose language and theme (Settings → Basics).
 2. Open the Download page, pick a Minecraft version and loader, and install the game.
-3. Check Settings → Renderers: keep "Auto" unless you hit graphics problems.
+3. Check Settings → Renderer: keep "Auto" unless you hit graphics problems.
 4. Sign in on the Accounts page (Microsoft / offline / third-party).
 5. Go back home, pick the instance and start it.
 

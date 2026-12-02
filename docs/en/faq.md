@@ -26,6 +26,9 @@ cancel at any time; cancelling restores the version when possible and tells you 
 **Does the AI delete things?** In full-control mode it can execute writes; use confirm mode if unsure.
 **Logs private?** They may contain IDs and paths; review before sharing.
 
+**How do I report a problem?** Open a GitHub issue with the matching template; if you are unsure, pick
+"Other / Unsure", or ask on Discord first.
+
 **How can I reach you outside GitHub and Discord?**
 There is only one project mailbox, and it works everywhere:
 

@@ -3,7 +3,7 @@
 Welcome to ZyNova's custom homepage! You can use **Markdown** syntax to write your homepage!   
 In addition to standard Markdown, you can also use the following extension components to enrich your homepage.
 
-### Extension Rules
+## Extension Rules
 - **Comments**:
     - Lines starting with `//` are ignored. You can use comments to explain certain content.
     - However, comment lines inside Markdown code blocks are NOT ignored.
@@ -15,7 +15,7 @@ In addition to standard Markdown, you can also use the following extension compo
 
 ---
 
-### Random Text Block
+## Random Text Block
 Place multiple text segments within a block. When the homepage loads, one of the segments will be randomly displayed.
 
 **Syntax**  
@@ -36,7 +36,7 @@ This is the third piece of text
 
 ---
 
-### Card Component
+## Card Component
 Used to wrap content inside a container with a background and rounded corners.
 
 **Syntax:**
@@ -85,7 +85,7 @@ contentPadding=(4, 4, 12, 12)
 
 ---
 
-### Button Component
+## Button Component
 Creates a clickable button.
 
 **Syntax:**
@@ -126,7 +126,7 @@ Creates a clickable button.
 
 ---
 
-### Horizontal Layout (`Row`)
+## Horizontal Layout (`Row`)
 Lays out multiple components or layout components horizontally.  
 This component aligns with the Row component in Jetpack Compose.
 
@@ -186,7 +186,7 @@ This component aligns with the Row component in Jetpack Compose.
 
 ---
 
-### Vertical Layout (`Column`)
+## Vertical Layout (`Column`)
 Lays out multiple components or layout components vertically.  
 This component aligns with the Column component in Jetpack Compose.
 
@@ -221,7 +221,7 @@ This component aligns with the Column component in Jetpack Compose.
 
 ---
 
-### Layout Nesting
+## Layout Nesting
 `Row` and `Column` components support nesting within each other. You can achieve complex interface layouts through nesting.
 
 **Example:**
@@ -244,7 +244,7 @@ This component aligns with the Column component in Jetpack Compose.
 
 ---
 
-### Image Component
+## Image Component
 Although Markdown already includes syntax for defining images, it is not very flexible (e.g., you cannot adjust position, width, etc.).  
 We can use the advanced image component to solve this problem.
 

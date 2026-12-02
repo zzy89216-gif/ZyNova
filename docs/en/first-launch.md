@@ -31,7 +31,7 @@ launcher data into `/ZyNova/.Minecraft`:
 
 ## 3. After you are in
 
-1. Choose language and theme in Settings → Basic.
+1. Choose language and theme in Settings → Basics.
 2. Install a game version from Download.
 3. Keep Settings → Renderer on Auto. The list only shows renderers your device can actually run.
 4. Sign in from the account page.

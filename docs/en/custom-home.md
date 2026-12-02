@@ -5,7 +5,7 @@ The card-based home screen has a news area at the very bottom (below the world s
 It is **on by default**, so there is content without any setup.
 
 Only the **card home** shows this area; switch the home type under
-Settings → Launcher → Home → Home type (Blank / Card Home / Load from Local / Load from URL).
+Settings → Basics → Home → Home type (Blank / Card Home / Load from Local / Load from URL).
 The feed is decorative and never affects launching or downloading.
 
 ## Preset cards
@@ -22,7 +22,7 @@ Each card shows up to three entries; tapping one opens the source page in your b
 
 ## Switch and management
 
-- **Master switch**: Settings → Launcher → **Custom home feed**. When off, the home screen does not load
+- **Master switch**: Settings → Basics → **Custom home feed**. When off, the home screen does not load
   the feed at all (no network calls, no cache reads).
 - **Manage**: **Manage custom home cards** in the same place opens the management dialog:
   - long-press the handle on the left to drag a card into a new order;

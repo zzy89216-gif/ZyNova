@@ -25,7 +25,7 @@
 
 ## MobileGlues
 
-- 设置 → 渲染器 → MobileGlues：
+- 设置 → 渲染设置 → MobileGlues：
   - **OpenGL 版本**：默认 4.0；驱动不支持更高版本时往下调。
   - **ANGLE 后端**：默认关闭；云层穿透、水/粒子顺序异常时保持关闭。
   - **multidraw 顺序**：只有方块/实体绘制异常时才需要改；默认顺序由上游决定。
@@ -33,7 +33,7 @@
 
 ## Ironized Zink
 
-- 设置 → 渲染器 → Ironized Zink（选中后本页会直接显示配置，也可在状态卡片进详细页）：
+- 设置 → 渲染设置 → Ironized Zink（选中后本页会直接显示配置，也可在状态卡片进详细页）：
   - **预设**：Potato / Performance / Default / Max Compatibility 四个官方预设，
     一次性写入性能与兼容性开关；**不会**改动下面的 OpenGL 版本。
   - **OpenGL 版本**：3.3 – 4.6。四个预设都是按 4.6 调的；驱动转译不了 4.6 时
