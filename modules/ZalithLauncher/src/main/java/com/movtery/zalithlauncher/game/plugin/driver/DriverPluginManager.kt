@@ -49,7 +49,7 @@ object DriverPluginManager: ApkPluginManager() {
                 id = AllSettings.vulkanDriver.defaultValue,
                 appName = "",
                 appVersion = "",
-                name = "Turnip",
+                name = "Turnip 24.3.4",
                 path = applicationInfo.nativeLibraryDir,
                 isLauncher = true
             )
