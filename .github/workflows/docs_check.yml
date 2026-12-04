@@ -1,0 +1,32 @@
+name: Docs Check
+
+# 文档独立检查：只改文档时也能快速发现问题（不必等 19 分钟的 APK 构建）。
+# 维护者 2026-12 要求把文档检查做成独立工作流；检查项见 .github/scripts/check_docs.py。
+on:
+  push:
+    paths:
+      - "**.md"
+      - "docs/**"
+      - "i18n/**"
+      - "README.md"
+      - "README_EN.md"
+      - ".github/scripts/check_docs.py"
+      - ".github/workflows/docs_check.yml"
+  pull_request:
+    paths:
+      - "**.md"
+      - "docs/**"
+      - "i18n/**"
+      - "README.md"
+      - "README_EN.md"
+  workflow_dispatch:
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check documentation
+        run: python3 .github/scripts/check_docs.py

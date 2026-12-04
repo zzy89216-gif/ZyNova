@@ -127,7 +127,10 @@ push 到 main 会触发 `build_apk.yml`，**约 19 分钟**。**红构建不许�
 > 发版前已经要求人工确认过绿构建，单测偶发失败不应该卡住热修发版。
 > 模块有 `universal` 产品风味，单测任务按变体拆开，所以用模块级聚合任务 `test`（debug / release 各跑一遍，测试量小，暂不优化）。
 
-> 🕒 **只改文档不会触发编译**：`build_apk.yml` 加了 `paths-ignore`（`**.md`、`docs/**`、`LICENSE`、`ISSUE_TEMPLATE` 等）。
+> 🧩 **工作流分工**：只改文档 → `Docs Check`；改代码 → `Code Check`（编译 + 单测）；任何 push → `Commit Check`（密钥/大文件/提交信息）；
+> 打 APK 才用 `Build ZyNova APK`（push main / 手动 / 发布）。
+>
+> 🕒 **只改文档不会触发编译**：`build_apk.yml` 加了 `paths-ignore`（`**.md`、`docs/**`、`LICENSE`、`.github/**` 等）。
 > 整次 push 只碰这些路径时，工作流不会启动——以前改个错别字也要等 19 分钟，维护者嫌慢。
 > 确实想手动跑一次：Actions → **Build ZyNova APK** → *Run workflow*（`workflow_dispatch`）。
 > 发版时的编译不走这个工作流，走 `release_ci.yml` → `build.yml`。
@@ -181,7 +184,8 @@ POST /repos/zzy89216-gif/ZyNova/releases
 4. **用户文档里不要写内部版本号**（如「27.9.0 起」）：那些版本用户从没见过。用行为描述代替。
 5. **不要写一次性表述**：类似「只提供 LTS」「只保留一个 Release」「这是第一个（或最后一个）公开版本」说法，发一次就过期。
 6. **版本号只能有一个来源**（`gradle.properties`），文档里的数字必须与它一致。
-7. **改完必须全量检查**：坏链、中英对齐、索引登记、版本一致、CHANGELOG 首条。
+7. **改完必须全量检查**：坏链、中英对齐、索引登记、版本一致、CHANGELOG 首条；
+   本地可以跑 `python3 .github/scripts/check_docs.py`，push 后 `Docs Check` 工作流也会跑同一套检查。
 8. **`meta/THIRD_PARTY_NOTICES.md` 有两个副本**：`meta/` 仓库版 + `modules/ZalithLauncher/src/main/assets/licenses/` 的 APK 内版本。
    应用内「第三方声明」页渲染的是**APK 里那份**，所以改动必须两边同步，**并且跟着一次真实构建走**——
    只改仓库会造成「应用内文本 ≠ 仓库文本」。
@@ -229,8 +233,12 @@ PY
   **以后不要再照做**。
 - 曾经为了把「18 岁按钮禁用」「地区误放行」两个已修 Bug 打进包，**用最新 main 重发过同版本号的 v28.1.0**。
   以后遇到「线上包是旧代码」这种情况，同样处理：先等新构建绿 → 删旧 Release/tag → 用完整 SHA 重建。
-- 曾经加过一个文档自检脚本 + `Docs Check` 工作流，后来**按维护者要求删除了**。
-  现在文档检查靠本节第五部分的命令 / 人工检查，**不要擅自把它加回 CI**。
+- **CI 工作流（维护者 2026-12 要求重新拆分并保留）**：
+  `docs_check.yml`（文档检查：中英成对 / 索引 / 坏链 / 用户文档无版本号 / i18n 同步）、
+  `code_check.yml`（编译 + 单测，不打 APK，改代码几分钟出结果）、
+  `commit_check.yml`（提交审议：密钥 / 超大文件 / 提交信息 / 作者）、
+  `build_apk.yml`（main 或手动触发时打 APK）、`release_ci.yml` + `build.yml`（发布时打 Release 资产）。
+  这几个工作流**不要删**、不要合并成一个大工作流；脚本在 `.github/scripts/`，本地也能直接跑。
 - 维护者要「正常维护、正常修 Bug、正常发版」，**不要**在标题、版本名、文档里加「LTS / 长期支持」这类标签。
 - **所有文档一律严肃写实**（`README.md` / `README_EN.md` / `i18n` 各语言介绍页 / `docs/` / `meta/CHANGELOG.md` / `meta/HANDOFF.md` / `meta/THIRD_PARTY_NOTICES.md` / GitHub Release 说明）：不玩梗、不用颜文字 / 亚文化用语 / 段子；只写事实，不写预期；不能写不存在的功能，也不能把没修的写成修好了。
 - **发版待办不再写进文档**，统一放在 Issue 里跟踪。<br>

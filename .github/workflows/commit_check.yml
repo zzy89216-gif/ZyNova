@@ -1,0 +1,23 @@
+name: Commit Check
+
+# 提交审议：只审提交本身（密钥 / 超大文件 / 提交信息 / 作者），几秒出结果。
+# 与 Docs Check、Code Check 互补，互不重复。
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Audit commits
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+          GITHUB_EVENT_AFTER: ${{ github.sha }}
+        run: python3 .github/scripts/check_commit.py

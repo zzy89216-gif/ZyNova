@@ -2884,13 +2884,18 @@ unset GITHUB_TOKEN
 
 ## 七、GitHub Actions 编译流程
 
-仓库中共有 3 个 workflow：
+仓库中共有 6 个 workflow（**维护者 2026-12 要求拆分并保留，不要合并成一个**）：
 
 | 文件 | 触发 | 作用 |
 |---|---|---|
-| `.github/workflows/build_apk.yml` | push 到 `main` + 手动 `workflow_dispatch` | 通用版本验证编译（push 后最快的编译闸门） |
+| `.github/workflows/docs_check.yml` | 改动 `**.md` / `docs/**` / `i18n/**` | 文档检查：中英成对、索引登记、坏链 0、用户文档无内部版本号、i18n 同步（脚本 `.github/scripts/check_docs.py`） |
+| `.github/workflows/code_check.yml` | 改动 `modules/**` / gradle / workflows | 编译 + 单测（`./gradlew ZalithLauncher:test`），不打包；改代码几分钟出结果 |
+| `.github/workflows/commit_check.yml` | 所有 push / PR | 提交审议：密钥、超大文件、提交信息 / 作者（脚本 `.github/scripts/check_commit.py`） |
+| `.github/workflows/build_apk.yml` | push 到 `main` + 手动 `workflow_dispatch` | 通用版本验证编译（push 后最快的编译闸门）；只改文档 / `.github/**` 不触发 |
 | `.github/workflows/build.yml` | 手动 / 被 `release_ci.yml` 调用 | 通用版本 Release 构建，上传 APK 与 `mapping.txt` |
 | `.github/workflows/release_ci.yml` | Release 发布（`release: published`） | 调用 `build.yml`，打包 mapping 并自动上传全部产物 |
+
+本地等价命令：`python3 .github/scripts/check_docs.py`、`python3 .github/scripts/check_commit.py`。
 
 - 编译命令：`./gradlew ZalithLauncher:assembleRelease`（**不再传 `-Darch`**）
 - 产物：`ZyNova-<版本>.apk`（通用）+ `mapping.universal.zip`
