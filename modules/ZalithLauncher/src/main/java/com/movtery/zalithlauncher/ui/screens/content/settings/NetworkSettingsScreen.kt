@@ -124,6 +124,7 @@ fun NetworkSettingsScreen(
                         unit = AllSettings.assetPlatformSource,
                         items = MirrorSourceType.entries,
                         title = stringResource(R.string.settings_launcher_mirror_asset_platform_source_title),
+                        summary = stringResource(R.string.hint_network_asset_platform_source),
                         getItemText = { stringResource(it.textRes) }
                     )
                 }

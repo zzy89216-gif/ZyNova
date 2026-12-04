@@ -8,12 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.1 (pre-release)** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.1%20pre-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.1)
+[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
 
 Android-നുള്ള **Minecraft: Java Edition** ലോഞ്ചർ. ZalithLauncher2-ന്റെ കോഡിൽ നിന്ന് സ്വതന്ത്രമായി വികസിപ്പിച്ച് പ്രസിദ്ധീകരിക്കുന്നു; ഇത് ഔദ്യോഗിക ബിൽഡ് അല്ല.
+
+**28.5.2 അപ്ഡേറ്റ്**: ഹോം പേജ് ഇഷ്‌ടാനുസൃതമാക്കൽ "ക്രമീകരണങ്ങൾ → അടിസ്ഥാന ക്രമീകരണങ്ങൾ → ഹോം പേജ്" എന്നതിലെ രണ്ട് ഇംപോർട്ട് എൻട്രികളായി ലളിതമാക്കി (ലോക്കൽ ഫയലിൽ നിന്ന് / ലിങ്കിൽ നിന്ന്); ഓരോ ക്രമീകരണവും മാറ്റുന്നതിന് മുൻപ് AI അതിന്റെ വിവരണവും അനുവദനീയമായ മൂല്യങ്ങളും വായിക്കും, യഥാർത്ഥ പ്രവർത്തനവുമായി പൊരുത്തപ്പെടാത്ത ചില ഇന്റർഫേസ് ടെക്സ്റ്റുകളും തിരുത്തി.
 
 ## ഡൗൺലോഡ്
 

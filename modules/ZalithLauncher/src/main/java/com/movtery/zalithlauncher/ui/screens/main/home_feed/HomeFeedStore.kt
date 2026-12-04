@@ -30,8 +30,8 @@ import com.movtery.zalithlauncher.setting.AllSettings
  * 「添加」= 追加到顺序列表末尾；「删除」= 从顺序列表移除；「隐藏」= 进隐藏集合，
  * 之后还能在管理页重新打开。这样以后新增预设卡片时不会打乱老用户的排序。
  *
- * 读取方：主页资讯区块（`HomeFeedSection`）与设置里的管理弹窗
- * （`HomeFeedManageDialog`）。
+ * 读取方：主页资讯区块（`HomeFeedSection`）与设置里的管理页
+ * （`HomeFeedManageContent`）。
  */
 object HomeFeedStore {
     /**

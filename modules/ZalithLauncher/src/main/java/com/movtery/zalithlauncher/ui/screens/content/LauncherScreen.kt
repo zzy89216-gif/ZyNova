@@ -168,12 +168,7 @@ fun LauncherScreen(
                     navigateToVersions(version)
                 }
             }
-            //主页管理（28.5.1）：资讯卡片 + 自定义主页管理的独立全屏页面
-            val toHomePageManageScreen: () -> Unit = {
-                backStackViewModel.mainScreen.navigateTo(NormalNavKey.HomePageManage)
-            }
-
-            //内容区域：默认主页 / 卡片主页 / 自定义主页 都在 ContentMenu 内部，此处不做任何裁剪
+            //内容区域：默认主页 / 卡片主页 都在 ContentMenu 内部，此处不做任何裁剪
             Row(modifier = Modifier.fillMaxSize()) {
                 if (dockedSide == ActionMenuSide.START) {
                     Spacer(modifier = Modifier.weight(ActionMenuWeight))
@@ -199,9 +194,7 @@ fun LauncherScreen(
                         //主页「最近游玩的 4 个世界」区块的「更多」→ 全部世界列表页
                         onOpenWorldList = {
                             backStackViewModel.mainScreen.navigateTo(NormalNavKey.WorldList)
-                        },
-                        //卡片主页顶部「主页管理」入口 → 主页管理全屏页
-                        onOpenHomePageManage = toHomePageManageScreen
+                        }
                     )
                 }
 
@@ -256,7 +249,6 @@ private fun ContentMenu(
     onJoinServer: (Version, String) -> Unit = { _, _ -> },
     onOpenDownload: () -> Unit = {},
     onOpenWorldList: () -> Unit = {},
-    onOpenHomePageManage: () -> Unit = {},
 ) {
     val yOffset by swapAnimateDpAsState(
         targetValue = (-40).dp,
@@ -343,9 +335,7 @@ private fun ContentMenu(
                         onJoinServer = onJoinServer,
                         //空状态里的「下载一个实例」：直接进下载 → 游戏本体
                         onOpenDownload = onOpenDownload,
-                        onOpenWorldList = onOpenWorldList,
-                        //主页管理入口（资讯卡片 + 自定义主页）
-                        onOpenHomePageManage = onOpenHomePageManage
+                        onOpenWorldList = onOpenWorldList
                     )
                 }
             }

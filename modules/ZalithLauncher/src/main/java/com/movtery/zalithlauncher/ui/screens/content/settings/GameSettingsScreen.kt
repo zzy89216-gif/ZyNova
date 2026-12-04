@@ -138,7 +138,7 @@ fun GameSettingsScreen(
                         position = CardPosition.Top,
                         unit = AllSettings.versionIsolation,
                         title = stringResource(R.string.settings_game_version_isolation_title),
-                        summary = stringResource(R.string.settings_game_version_isolation_summary)
+                        summary = stringResource(R.string.hint_game_version_isolation)
                     )
 
                     SwitchSettingsCard(
@@ -146,7 +146,7 @@ fun GameSettingsScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.skipGameIntegrityCheck,
                         title = stringResource(R.string.settings_game_skip_game_integrity_check_title),
-                        summary = stringResource(R.string.settings_game_skip_game_integrity_check_summary)
+                        summary = stringResource(R.string.hint_game_skip_integrity_check)
                     )
 
                     TextInputSettingsCard(
@@ -174,7 +174,7 @@ fun GameSettingsScreen(
                             unit = AllSettings.javaRuntime,
                             items = RuntimesManager.getRuntimes().filter { it.isCompatible() },
                             title = stringResource(R.string.settings_game_java_runtime_title),
-                            summary = stringResource(R.string.settings_game_java_runtime_summary),
+                            summary = stringResource(R.string.hint_game_java_runtime),
                             getItemText = { it.name },
                             getItemId = { it.name }
                         )
@@ -256,7 +256,7 @@ fun GameSettingsScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.ramAllocation,
                         title = stringResource(R.string.settings_game_java_memory_title),
-                        summary = stringResource(R.string.settings_game_java_memory_summary),
+                        summary = stringResource(R.string.hint_game_java_memory),
                         valueRange = AllSettings.ramAllocation.floatRange.start..getMaxMemoryForSettings(LocalContext.current).toFloat(),
                         suffix = "MB",
                         fineTuningControl = true,
@@ -281,7 +281,7 @@ fun GameSettingsScreen(
                         position = CardPosition.Bottom,
                         unit = AllSettings.jvmArgs,
                         title = stringResource(R.string.settings_game_jvm_args_title),
-                        summary = stringResource(R.string.settings_game_jvm_args_summary)
+                        summary = stringResource(R.string.hint_game_jvm_args)
                     )
                 }
             }
@@ -297,7 +297,7 @@ fun GameSettingsScreen(
                         position = CardPosition.Top,
                         unit = AllSettings.showLogAutomatic,
                         title = stringResource(R.string.settings_game_show_log_automatic_title),
-                        summary = stringResource(R.string.settings_game_show_log_automatic_summary)
+                        summary = stringResource(R.string.hint_game_show_log_automatic)
                     )
 
                     IntSliderSettingsCard(
@@ -305,7 +305,7 @@ fun GameSettingsScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.logTextSize,
                         title = stringResource(R.string.settings_game_log_text_size_title),
-                        summary = stringResource(R.string.settings_game_log_text_size_summary),
+                        summary = stringResource(R.string.hint_game_log_text_size),
                         valueRange = AllSettings.logTextSize.floatRange,
                         suffix = "Sp",
                         fineTuningControl = true
@@ -316,7 +316,7 @@ fun GameSettingsScreen(
                         position = CardPosition.Bottom,
                         unit = AllSettings.logBufferFlushInterval,
                         title = stringResource(R.string.settings_game_log_buffer_flush_interval_title),
-                        summary = stringResource(R.string.settings_game_log_buffer_flush_interval_summary),
+                        summary = stringResource(R.string.hint_game_log_flush_interval),
                         valueRange = AllSettings.logBufferFlushInterval.floatRange,
                         suffix = "ms",
                         fineTuningControl = true

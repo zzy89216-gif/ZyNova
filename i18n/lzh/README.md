@@ -8,12 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.1 (pre-release)** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.1%20pre-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.1)
+[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
 
 夫 ZyNova 者，Android 之上 **Minecraft: Java Edition** 之啟動器也。本 ZalithLauncher2 之源，別加修治而自布之，非官物也。
+
+**28.5.2 新更**：主頁之自定，省為「設置 → 基礎設置 → 主頁」下二導入之門（自本土導入、自連結導入）；AI 改設置前，先閱其説明與合法之值，並正部分界面之文。
 
 ## 下載
 

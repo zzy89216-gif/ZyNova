@@ -42,11 +42,13 @@
 
 ## Home
 
-The home screen is **card-based** by default (switch between Blank / Card Home / Load from Local / Load from URL / Custom pages under Settings → Basics → Home → Home type). From top to bottom:
+The home screen is **card-based** by default (switch between Blank / Card Home / Load from Local / Load from URL under Settings → Basics → Home → Home type). From top to bottom:
 
-1. **Home page manager** entry: opens a standalone full-screen page that manages the news cards and custom pages (several Markdown pages can be kept).
-2. **Recently played**: worlds you played last, aggregated across instances, up to four of them. Tap one to launch it; the fifth card, **View all**, opens the **All worlds** list with search, sorting and filtering by instance / game version — see [Installing or importing worlds](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-world.md).
-3. **News feed** (labelled **Custom home feed** in Settings): news cards below the worlds section (Minecraft news / Java version updates / Modrinth / CurseForge / Minecraft community), **on by default**. The switch is under Settings → Basics, and cards can be added, removed, hidden or dragged into a new order, also from the home page manager. When offline or when a request fails it uses the local cache and never blocks the rest of the home page — see [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md).
+1. **Recently played**: worlds you played last, aggregated across instances, up to four of them. Tap one to launch it; the fifth card, **View all**, opens the **All worlds** list with search, sorting and filtering by instance / game version — see [Installing or importing worlds](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-world.md).
+2. **Instance cards**: one per installed instance; tap **Launch** to start it, and worlds / servers inside the instance can be opened directly.
+3. **News feed**: news cards at the bottom (Minecraft news / Java version updates / Modrinth / CurseForge / Minecraft community), **on by default**. The switch and card management are under Settings → Basics → Home: add, remove, hide or reorder cards. When offline or when a request fails it uses the local cache and never blocks the rest of the home page — see [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md).
+
+To use your own page: at the bottom of the same section, import a Markdown file from your device or import a home page from a link — see [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md).
 
 ## Export
 
@@ -72,8 +74,8 @@ The home screen is **card-based** by default (switch between Blank / Card Home /
 | Share a log | Crash screen top-right / Version overview → Run log |
 | Configure AI | Settings → AI settings |
 | Find a particular world | Home → "Recently played" → "View all" |
-| Manage home / custom pages | "Home page manager" at the top of the home screen |
-| Turn the home feed off | Settings → Basics |
+| Change home type / import a home page | Settings → Basics → Home |
+| Turn the home feed off / manage news cards | Settings → Basics → Home |
 
 ## Back key and ESC in game
 

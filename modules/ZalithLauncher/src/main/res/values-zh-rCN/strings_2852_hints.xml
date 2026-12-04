@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ZyNova Launcher · 28.5.2 设置项「人话说明」（简体中文）
+  ⚠️ 新 key 集中放在这个文件里，避免和别的议题同时改 res/values-zh-rCN/strings.xml 冲突。
+  每条说明都回答三件事：这是什么、改/开之后会怎样、什么时候该改。
+-->
+<resources>
+    <!-- 设置 → 控制 -->
+    <string name="hint_control_mouse_size">虚拟鼠标指针的大小，单位 Dp（默认 24）。调大更容易看清和点中，调小更少挡住游戏画面；觉得指针太小或太占地方时改。</string>
+    <string name="hint_control_gyroscope_sensitivity">陀螺仪灵敏度（百分比，默认 100%）：转动同样角度时视角转动的幅度。转了设备视角跟不上就调高；太灵敏、容易头晕就调低。需要先打开上面的「陀螺仪控制」。</string>
+    <string name="hint_control_mouse_pointer_crosshair">游戏里瞄准用的十字准星指针。点卡片可以换成自己的图片，不满意可以重置。需要 Minecraft 1.21.9 或更高版本才会自动切换指针形状。</string>
+    <string name="hint_control_mouse_pointer_resize_all">表示「可以整体缩放」的全向箭头指针。点卡片可以换成自己的图片，不满意可以重置。需要 Minecraft 1.21.9 或更高版本才会自动切换指针形状。</string>
+    <string name="hint_control_mouse_capture_sensitivity">游戏锁定鼠标、用鼠标转视角时的灵敏度（默认 100%）。要多动手才转得动视角就调高；瞄准太快、容易转过头就调低。</string>
+
+    <!-- 设置 → 手柄 -->
+    <string name="hint_gamepad_input_mode">手柄的按键和摇杆怎么交给游戏：「映射（虚拟按键）」把它们当成虚拟键盘鼠标，任何游戏都能用，还能自己改键；「SDL 直通」把手柄原样交给游戏，适合自带手柄支持的版本（Minecraft 26.3 及以后）。老版本或想自定义按键就选映射。</string>
+    <string name="hint_gamepad_deadzone">摇杆死区的大小，用百分比表示（默认 100%，可调 50%–200%）：数值越大，摇杆要推得更远才算有输入。手柄有点漂移、松手还在动就调大；觉得推杆不跟手就调小。</string>
+
+    <string name="hint_gamepad_config_delete">删除当前正在使用的手柄映射配置，删掉后无法恢复；想清空按键、重新配置时用。</string>
+    <string name="hint_gamepad_config_create">新建一套手柄映射配置，按键绑定互相独立；不同游戏或不同手柄可以各用一套。</string>
+
+    <!-- 设置 → 网络与下载 -->
+    <string name="hint_network_asset_platform_source">下载模组、整合包、材质包、光影时优先用哪个来源。「自动」在中国大陆优先镜像、其他地区优先官方，失败后再换另一个；「官方优先」「镜像优先」则固定先试那个来源。浏览或下载很慢、老是失败时手动换一个试试。</string>
+
+    <!-- 设置 → 渲染器 -->
+    <string name="hint_renderer_global_renderer">默认用哪个渲染器启动游戏。「自动」会先看设备支持什么、实例的 Minecraft 版本能用哪个渲染器，再结合以往的启动结果挑一个最合适的；手动选的渲染器会一直用，只有跑不了这个版本时才临时换。某个渲染器花屏或启动失败时来这里换。</string>
+    <string name="hint_renderer_resolution_scale">渲染分辨率的百分比（默认 100%，可调 25%–300%）。调低画面会变糊但更流畅，调高更清晰但更吃性能；手机性能一般、想提帧率就往下调。</string>
+    <string name="hint_renderer_surface">换一种方式把游戏画面画到屏幕上（独立图层 SurfaceView），默认关闭。个别设备开着更流畅，或能改善黑屏、画面闪烁、录屏异常；只有遇到这类画面问题时才需要来回切一下试试。</string>
+    <string name="hint_renderer_sustained_performance">让系统进入持续性能模式：长时间游戏时抑制发热降频，帧率更稳，但峰值性能和响应速度会略降。默认关闭；长时间游玩时手机明显发热、越玩越卡才建议打开。</string>
+    <string name="hint_renderer_vulkan_driver">使用 Vulkan 的渲染器（Ironized Zink、自动选中 Zink 时、插件渲染器）用哪个显卡驱动。默认是启动器自带的 Turnip 驱动，列表里其他项来自你安装的驱动插件；只有默认驱动花屏或进不去游戏时才需要换。</string>
+    <string name="hint_renderer_system_vulkan_driver">强制使用手机系统自带的 Vulkan 驱动，而不使用启动器内置的 Turnip 驱动（对 Adreno 显卡更有意义）。默认关闭；只有内置驱动花屏或启动失败时才打开试试，改完要重新启动游戏。</string>
+    <string name="hint_renderer_vsync_zink">垂直同步会让画面刷新跟着屏幕刷新率走，能减少画面撕裂，但可能降低帧率或增加操作延迟。默认关闭；转动视角时画面撕裂明显可以打开试试。</string>
+    <string name="hint_renderer_shader_dump">把游戏运行时转换后的着色器代码写进日志文件，只在排查画面问题时使用。默认关闭；打开后日志会明显变大，排查完记得关掉。</string>
+
+    <!-- 设置 → 高级设置 -->
+    <string name="hint_advanced_renderer_mobileglues_entry">打开 MobileGlues 的详细参数：OpenGL 版本、ANGLE 后端、扩展开关、着色器缓存大小和多绘制顺序。默认值适合大多数设备；只有画面异常或想进一步调性能时才需要进来。</string>
+    <string name="hint_advanced_renderer_gl4es_entry">打开 GL4ES 的详细参数：mipmap、错误检查、整数溢出兼容和法线归一化。默认值适合大多数老设备；只有画面异常或游戏无法启动时才需要进来。</string>
+    <string name="hint_advanced_favorites_entry">打开收藏与本地归档：可以导入、查看和删除收藏的模组、材质包、光影、存档等内容。想整理收藏或找回以前保存的资源时点这里。</string>
+
+    <!-- 设置 → 游戏 -->
+    <string name="hint_game_version_isolation">每个实例使用自己独立的存档、模组和配置文件，互不影响。默认开启；关掉后所有实例共用同一份数据，容易出现「这个实例装了模组，另一个实例也变了」。除非清楚后果，否则保持开启。</string>
+    <string name="hint_game_skip_integrity_check">启动前要不要跳过游戏文件检查。默认关闭，会检查并补回缺失或损坏的文件；打开后启动更快，但文件缺失或损坏时不会自动修复，可能直接报错。</string>
+    <string name="hint_game_java_runtime">默认给游戏用哪个 Java 环境。一般交给下面的「自动选择」就行；只有自己装了 Java，或某个版本必须用特定 Java 时才在这里手动选。</string>
+    <string name="hint_game_java_memory">给游戏用的内存大小，单位 MB。第一次使用启动器时会按手机内存自动给一个值；装很多模组或光影可以适当调大，但不要超过滑块上限，分太多反而会卡顿甚至闪退。</string>
+    <string name="hint_game_jvm_args">启动游戏时额外传给 Java 的参数，一般留空。只有整合包作者明确要求时才按原样填写；格式写错会导致游戏直接启动失败。</string>
+    <string name="hint_game_show_log_automatic">启动游戏后先显示日志窗口，等游戏真正开始渲染画面时再自动收起。默认关闭；进不去游戏、想第一时间看到报错时打开。</string>
+    <string name="hint_game_log_text_size">日志窗口里文字的大小，单位 Sp（默认 15，可调 5–20）。看着费劲就调大，想一屏多看几行就调小。</string>
+    <string name="hint_game_log_flush_interval">日志内容每隔多少毫秒写入文件一次（默认 200ms，可调 100–1000ms）。写得越勤日志越实时、但更吃性能；写得太少可能丢掉最后一段日志，游戏崩溃时建议保持默认。</string>
+
+    <!-- 实例设置（版本配置） -->
+    <string name="hint_version_config_renderer">这个实例用哪个渲染器。默认「跟随全局」使用全局设置；只有这个实例画面异常、或需要和别的实例用不同渲染器时才单独指定，指定后不影响其他实例。</string>
+    <string name="hint_version_config_vulkan_driver">这个实例用哪个 Vulkan 驱动，只对使用 Vulkan 的渲染器有效。默认「跟随全局」使用全局设置；换驱动排查画面问题时，只改这个实例、不影响其他实例。</string>
+    <string name="hint_version_config_control">这个实例用哪套屏幕按键布局。默认「跟随全局」使用全局选择；自己导入或做好的布局想只给这个实例用时，在这里单独选。</string>
+    <string name="hint_versions_config_java_runtime">这个实例用哪个 Java 环境。默认「跟随全局」使用全局设置；某个版本必须用特定 Java 版本时（例如很老的版本要 Java 8）在这里单独指定。</string>
+    <string name="hint_version_config_isolation">打开后这个实例的存档、模组和配置文件放在单独文件夹里，跟其他实例互不影响。默认「跟随全局」（全局默认开启）；只有想让这个实例和其他实例共用数据时才关掉。</string>
+</resources>

@@ -20,6 +20,7 @@ package com.movtery.zalithlauncher.ui.screens.content.settings
 
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,8 +44,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -80,8 +79,6 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.contract.MediaPickerContract
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskSystem
-import com.movtery.zalithlauncher.game.home.CustomHomePageStore
-import com.movtery.zalithlauncher.game.home.CustomHomePageType
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.enums.AppLanguage
@@ -138,6 +135,19 @@ import java.io.File
 
 private const val TAG = "LauncherSettingsScreen"
 
+/**
+ * 导入主页时允许选择的文件类型
+ *
+ * Markdown 文件在不同文件管理器里可能被识别成纯文本或二进制，这里都放行，
+ * 真正的 Markdown 内容由主页解析器处理。
+ */
+private val HomePageImportMimeTypes = arrayOf(
+    "text/*",
+    "text/markdown",
+    "text/x-markdown",
+    "application/octet-stream"
+)
+
 private sealed interface CustomColorOperation {
     data object None : CustomColorOperation
     /** 展示自定义主题颜色 Dialog */
@@ -152,11 +162,25 @@ fun LauncherSettingsScreen(
     mainScreenKey: TitledNavKey?,
     eventViewModel: EventViewModel,
     toHomePageEditor: () -> Unit,
-    /** 跳转到主页管理全屏页（28.5.1：资讯卡片 + 自定义主页管理，原来的弹窗已删除） */
+    /** 跳转到资讯卡片管理全屏页（设置 → 基础设置 → 主页里的「管理自定义主页卡片」） */
     toHomePageManage: () -> Unit,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
 ) {
     val context = LocalContext.current
+
+    //从本地导入主页：选一个 Markdown 文件，一步设好主页类型（从本地加载）与主页文件
+    val homePageViewModel = LocalHomePageViewModel.current
+    val localPagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            homePageViewModel.importLocalPage(context, uri)
+        }
+    }
+    //从链接导入主页
+    var showImportUrlDialog by remember { mutableStateOf(false) }
+    var importUrlValue by remember { mutableStateOf("") }
+    var importUrlIsError by remember { mutableStateOf(false) }
 
     BaseScreen(
         Triple(key, mainScreenKey, false),
@@ -401,16 +425,6 @@ fun LauncherSettingsScreen(
                                         RadioButton(
                                             selected = type == typeUnit.state,
                                             onClick = {
-                                                //切到「自定义主页」但还一页都没有时，自动建一个空白默认页：
-                                                //否则主页是空的、设置页里也没有可编辑 / 可切换的页面
-                                                if (type == HomePageType.Custom &&
-                                                    CustomHomePageStore.pages().isEmpty()
-                                                ) {
-                                                    CustomHomePageStore.add(
-                                                        name = "",
-                                                        type = CustomHomePageType.Local
-                                                    )
-                                                }
                                                 typeUnit.save(type)
                                                 eventViewModel.sendEvent(
                                                     EventViewModel.Event.HomePage.Reload
@@ -545,129 +559,30 @@ fun LauncherSettingsScreen(
                                 }
                             }
 
-                            //自定义主页（28.5.1，多页面）：选择当前页面 + 进入编辑 / 管理
-                            AnimatedVisibility(
-                                visible = typeUnit.state == HomePageType.Custom
+                            //导入入口：两步并一步——同时设好主页类型与内容，不用先切类型再找内容
+                            FlowRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                val pages = CustomHomePageStore.pages()
-                                val currentPage = CustomHomePageStore.currentPage()
-                                val currentPageName = if (currentPage == null) {
-                                    ""
-                                } else if (currentPage.name.isBlank()) {
-                                    stringResource(R.string.custom_home_default_page_name)
-                                } else {
-                                    currentPage.name
-                                }
-                                var switchPageMenu by remember { mutableStateOf(false) }
-
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    WarningCard(
-                                        title = stringResource(R.string.generic_tip),
-                                        icon = { innerModifier ->
-                                            Icon(
-                                                modifier = innerModifier,
-                                                painter = painterResource(R.drawable.ic_lightbulb),
-                                                contentDescription = null
-                                            )
-                                        },
-                                        text = {
-                                            Text(
-                                                text = stringResource(R.string.settings_launcher_home_page_custom_tip),
-                                                style = MaterialTheme.typography.bodySmall
-                                            )
-                                        }
-                                    )
-
-                                    if (currentPage == null) {
-                                        //还没有任何自定义主页：引导去管理页新建，不做半成品页面
-                                        Text(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            text = stringResource(R.string.settings_launcher_home_page_custom_no_pages),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    } else {
-                                        //当前页面；有多个页面时点一下可以切换
-                                        Box {
-                                            Surface(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                shape = MaterialTheme.shapes.large,
-                                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                                                onClick = { switchPageMenu = true }
-                                            ) {
-                                                Row(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    Text(
-                                                        modifier = Modifier.weight(1f),
-                                                        text = stringResource(
-                                                            R.string.home_page_manage_current_page,
-                                                            currentPageName
-                                                        ),
-                                                        style = MaterialTheme.typography.labelLarge
-                                                    )
-                                                    if (pages.size > 1) {
-                                                        Icon(
-                                                            painter = painterResource(R.drawable.ic_keyboard_arrow_down),
-                                                            contentDescription = stringResource(R.string.home_page_manage_switch_page)
-                                                        )
-                                                    }
-                                                }
-                                            }
-
-                                            DropdownMenu(
-                                                expanded = switchPageMenu,
-                                                onDismissRequest = { switchPageMenu = false }
-                                            ) {
-                                                pages.forEach { page ->
-                                                    val name = if (page.name.isBlank()) {
-                                                        stringResource(R.string.custom_home_default_page_name)
-                                                    } else {
-                                                        page.name
-                                                    }
-                                                    DropdownMenuItem(
-                                                        text = { Text(text = name) },
-                                                        onClick = {
-                                                            switchPageMenu = false
-                                                            CustomHomePageStore.setCurrent(page.id)
-                                                            eventViewModel.sendEvent(
-                                                                EventViewModel.Event.HomePage.Reload
-                                                            )
-                                                        }
-                                                    )
-                                                }
-                                            }
-                                        }
-
-                                        //CompositionLocal 只能在 @Composable 作用域读取，
-                                        //不能写进 onClick 这类普通 lambda（否则编译报错）
-                                        val localHomePageViewModel = LocalHomePageViewModel.current
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                        ) {
-                                            //本地 Markdown 页面可以直接进编辑器；网络页面改链接去管理页
-                                            if (currentPage.type != CustomHomePageType.Url) {
-                                                FilledTonalButton(
-                                                    onClick = {
-                                                        localHomePageViewModel.loadCustomEditor(currentPage.id)
-                                                        toHomePageEditor()
-                                                    }
-                                                ) {
-                                                    Text(text = stringResource(R.string.home_page_manage_edit_current))
-                                                }
-                                            }
-                                            FilledTonalButton(onClick = toHomePageManage) {
-                                                Text(text = stringResource(R.string.home_page_manage_entry_title))
-                                            }
-                                        }
+                                //从本地导入：选一个 Markdown 文件，作为「从本地加载」的主页
+                                FilledTonalButton(
+                                    onClick = {
+                                        localPagePicker.launch(HomePageImportMimeTypes)
                                     }
+                                ) {
+                                    Text(text = stringResource(R.string.settings_launcher_home_page_import_local))
+                                }
+                                //从链接导入：输入 Markdown 内容地址，作为「从网络加载」的主页
+                                FilledTonalButton(
+                                    onClick = {
+                                        importUrlValue = urlUnit.state
+                                        importUrlIsError = false
+                                        showImportUrlDialog = true
+                                    }
+                                ) {
+                                    Text(text = stringResource(R.string.settings_launcher_home_page_import_url))
                                 }
                             }
                         }
@@ -688,7 +603,7 @@ fun LauncherSettingsScreen(
                 }
             }
 
-            //主页管理入口（28.5.1）：资讯卡片 + 自定义主页（多页面）都在独立全屏页里管理
+            //自定义主页（议题 #91）：世界区下方的资讯区块开关 + 预设卡片管理
             AnimatedItem(scope) { yOffset ->
                 SettingsCardColumn(
                     modifier = Modifier
@@ -706,8 +621,8 @@ fun LauncherSettingsScreen(
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Bottom,
-                        title = stringResource(R.string.home_page_manage_entry_title),
-                        summary = stringResource(R.string.home_page_manage_entry_summary),
+                        title = stringResource(R.string.home_feed_manage_entry_title),
+                        summary = stringResource(R.string.home_feed_manage_entry_summary),
                         onClick = toHomePageManage,
                         trailingIcon = {
                             Icon(
@@ -770,6 +685,38 @@ fun LauncherSettingsScreen(
             }
 
         }
+    }
+
+    //从链接导入主页：写入地址并把主页类型切到「从网络加载」
+    if (showImportUrlDialog) {
+        SimpleEditDialog(
+            title = stringResource(R.string.settings_launcher_home_page_import_url),
+            value = importUrlValue,
+            onValueChange = {
+                importUrlValue = it
+                importUrlIsError = false
+            },
+            label = { Text(text = stringResource(R.string.settings_launcher_home_page_url)) },
+            isError = importUrlIsError,
+            supportingText = {
+                if (importUrlIsError) {
+                    Text(text = stringResource(R.string.settings_launcher_home_page_import_url_required))
+                }
+            },
+            singleLine = true,
+            onDismissRequest = { showImportUrlDialog = false },
+            onConfirm = {
+                val url = importUrlValue.trim()
+                if (url.isEmpty()) {
+                    importUrlIsError = true
+                } else {
+                    AllSettings.homePageURL.save(url)
+                    AllSettings.homePageType.save(HomePageType.FromURL)
+                    eventViewModel.sendEvent(EventViewModel.Event.HomePage.Reload)
+                    showImportUrlDialog = false
+                }
+            }
+        )
     }
 }
 

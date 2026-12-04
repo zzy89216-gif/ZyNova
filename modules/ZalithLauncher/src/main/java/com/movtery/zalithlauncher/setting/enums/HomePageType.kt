@@ -46,14 +46,5 @@ enum class HomePageType(
     /**
      * 从网络加载
      */
-    FromURL(R.string.settings_launcher_home_page_type_url),
-
-    /**
-     * 自定义主页（多页面）
-     *
-     * 页面列表由 `CustomHomePageStore` 管理，渲染时取「当前页面」，
-     * 内容形式与旧的 FromLocal / FromURL 完全一致（都是 Markdown 块）。
-     * 旧的 FromLocal / FromURL 保留，老用户升级后不需要重新配置。
-     */
-    Custom(R.string.settings_launcher_home_page_type_custom)
+    FromURL(R.string.settings_launcher_home_page_type_url)
 }

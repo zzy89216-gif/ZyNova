@@ -823,32 +823,8 @@ object AllSettings : SettingsRegistry() {
 
     /**
      * 启动器网络主页下载地址
-     *
-     * ⚠️ 这是旧版「从网络加载」单个主页的设置，28.5.1 起新的「自定义主页（多页面）」
-     * 用 [customHomePages] 单独保存；这里保留是因为老用户升级后仍要能继续用，不要删除。
      */
     val homePageURL = stringSetting("homePageURL", "")
-
-    /**
-     * 自定义主页（多页面）的页面列表（JSON 数组）
-     *
-     * 每个页面包含：id、名称、类型（本地 Markdown / 网络链接）、本地内容或链接。
-     * 由 `CustomHomePageStore` 负责序列化与迁移；空字符串表示还没有任何页面。
-     * 这里特意沿用设置体系（最终同样落在 `launcherMMKV()`）：
-     * 设置单元自带 Compose 可观察状态，管理页 / 设置页改完数据界面会自动更新。
-     */
-    val customHomePages = stringSetting("customHomePages", "")
-
-    /** 当前选中的自定义主页 id（空字符串表示还没选 / 页面已被删光） */
-    val customHomePageCurrent = stringSetting("customHomePageCurrent", "")
-
-    /**
-     * 是否已经完成「旧版单页主页 → 默认主页条目」的迁移（只迁移一次）
-     *
-     * 迁移只读取旧配置、不改写旧文件与旧设置：`home_page.md` 与 `homePageURL` 继续有效，
-     * 旧的 FromLocal / FromURL 两个选项也照常工作。
-     */
-    val customHomePagesMigrated = boolSetting("customHomePagesMigrated", false)
 
     /**
      * 卡片式主页的卡片大小（百分比）

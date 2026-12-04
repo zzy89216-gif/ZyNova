@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ZyNova Launcher · 28.5.2 设置项「人话说明」（英文 / 默认语言）
+  ⚠️ 新 key 集中放在这个文件里，避免和别的议题同时改 res/values/strings.xml 冲突。
+  每条说明都回答三件事：这是什么、改/开之后会怎样、什么时候该改。
+-->
+<resources>
+    <!-- 设置 → 控制 -->
+    <string name="hint_control_mouse_size">Size of the virtual mouse pointer, in Dp (24 by default). Bigger is easier to see and tap; smaller covers less of the game screen. Change it when the pointer feels too small or blocks your view.</string>
+    <string name="hint_control_gyroscope_sensitivity">Gyroscope sensitivity in percent (100% by default): how far the view turns for the same device rotation. Raise it if the view turns too little; lower it if it turns too much or makes you dizzy. Turn on gyroscope control first.</string>
+    <string name="hint_control_mouse_pointer_crosshair">The crosshair-shaped pointer used in game. Tap the card to use your own image, and reset it if you do not like the result. Requires Minecraft 1.21.9 or later for the pointer to switch shapes automatically.</string>
+    <string name="hint_control_mouse_pointer_resize_all">The all-directions resize pointer. Tap the card to use your own image, and reset it if needed. Requires Minecraft 1.21.9 or later for the pointer to switch shapes automatically.</string>
+    <string name="hint_control_mouse_capture_sensitivity">Mouse sensitivity while the game locks the cursor for camera control (100% by default). Raise it if turning the view takes too much hand movement; lower it if aiming feels too fast.</string>
+
+    <!-- 设置 → 手柄 -->
+    <string name="hint_gamepad_input_mode">How gamepad input reaches the game. Mapped turns buttons and sticks into virtual keyboard and mouse input, which works with any game and can be remapped; SDL Direct passes the gamepad straight to the game, for versions with built-in gamepad support (Minecraft 26.3 and later). Pick Mapped for older versions or custom bindings.</string>
+    <string name="hint_gamepad_deadzone">Stick dead zone size as a percentage (100% by default, 50% to 200%): the higher it is, the further a stick must move before it counts as input. Raise it if the stick drifts while untouched; lower it if movement feels unresponsive.</string>
+
+    <string name="hint_gamepad_config_delete">Deletes the gamepad mapping configuration currently in use; this cannot be undone. Use it when you want to clear the bindings and start over.</string>
+    <string name="hint_gamepad_config_create">Creates a new gamepad mapping configuration with its own button bindings, so different games or controllers can each keep their own setup.</string>
+
+    <!-- 设置 → 网络与下载 -->
+    <string name="hint_network_asset_platform_source">Which source to try first for mods, modpacks, resource packs and shaders. Auto prefers the mirror in mainland China and the official source elsewhere, then falls back to the other one; Official first and Mirror first always try that source first. Switch manually if browsing or downloading is slow or keeps failing.</string>
+
+    <!-- 设置 → 渲染器 -->
+    <string name="hint_renderer_global_renderer">The renderer used by default. Auto checks what the device supports and which renderer fits the Minecraft version of the instance, then picks one using earlier launch results; a renderer you pick manually is always used and only swapped when it cannot run that version. Change this if a renderer shows glitches or fails to start.</string>
+    <string name="hint_renderer_resolution_scale">Rendering resolution in percent (100% by default, 25% to 300%). Lower looks blurrier but runs faster; higher looks sharper but costs more performance. Lower it to gain frame rate on less powerful phones.</string>
+    <string name="hint_renderer_surface">Draws the game through a separate layer (SurfaceView) instead of the default path; off by default. On some devices it runs smoother or fixes black screens, flicker and broken screen recording. Try toggling it only if you hit such problems.</string>
+    <string name="hint_renderer_sustained_performance">Puts the system into sustained performance mode: for long sessions it fights heat-driven slowdowns so the frame rate stays steadier, at the cost of some peak performance and responsiveness. Off by default; turn it on when long sessions make the phone hot and choppy.</string>
+    <string name="hint_renderer_vulkan_driver">Which graphics driver the Vulkan-based renderers use (Ironized Zink, Auto when it picks Zink, and plugin renderers). The default Turnip driver ships with the launcher; other entries come from driver plugins you installed. Change it only if the default driver shows glitches or the game will not start.</string>
+    <string name="hint_renderer_system_vulkan_driver">Forces the Vulkan driver built into the phone system instead of the bundled Turnip driver (mainly useful on Adreno GPUs). Off by default; try it only when the bundled driver shows glitches or fails to start, then restart the game.</string>
+    <string name="hint_renderer_vsync_zink">Vertical sync ties the frame rate to the screen refresh rate. It reduces screen tearing but can lower frame rate or add input delay. Off by default; turn it on if you see horizontal tearing while moving the camera.</string>
+    <string name="hint_renderer_shader_dump">Writes the shader code converted during play into the log file, for diagnosing rendering problems. Off by default; the log grows noticeably while it is on, so turn it off after troubleshooting.</string>
+
+    <!-- 设置 → 高级设置 -->
+    <string name="hint_advanced_renderer_mobileglues_entry">Opens the detailed MobileGlues options: OpenGL version, ANGLE backend, extension switches, shader cache size and multidraw order. The defaults suit most devices; come in only when rendering breaks or you want to tune performance.</string>
+    <string name="hint_advanced_renderer_gl4es_entry">Opens the detailed GL4ES options: mipmaps, error checking, integer-overflow compatibility and normal normalization. The defaults suit most older devices; come in only when rendering breaks or the game will not start.</string>
+    <string name="hint_advanced_favorites_entry">Opens favorites and the local archive, where you can import, view and delete saved mods, resource packs, shaders, worlds and more. Use it to tidy up or find something you saved earlier.</string>
+
+    <!-- 设置 → 游戏 -->
+    <string name="hint_game_version_isolation">Gives every instance its own saves, mods and config files, so they do not affect each other. On by default; when off, all instances share one set of data, so mods installed in one also change the others. Keep it on unless you know the consequences.</string>
+    <string name="hint_game_skip_integrity_check">Whether to skip the game file check before launching. Off by default, so missing or damaged files are checked and repaired; turning it on starts faster, but broken files are not fixed automatically and the game may fail with an error.</string>
+    <string name="hint_game_java_runtime">Which Java runtime games use by default. Usually leave this to Auto-select below; pick one manually only if you installed Java yourself or a version needs a specific Java.</string>
+    <string name="hint_game_java_memory">How much memory the game may use, in MB. The launcher picks a value based on the device memory when it first runs; raise it for many mods or shader packs, but stay within the slider limit, since giving too much makes the phone stutter or the game crash.</string>
+    <string name="hint_game_jvm_args">Extra arguments passed to Java at launch; leave it empty normally. Fill in only the arguments a modpack author asks for, because a wrong format makes the game fail to start.</string>
+    <string name="hint_game_show_log_automatic">Shows the log window right after launching, then hides it once the game actually starts rendering. Off by default; turn it on to see errors straight away when a game refuses to start.</string>
+    <string name="hint_game_log_text_size">Text size in the log window, in Sp (15 by default, 5 to 20). Raise it if the log is hard to read; lower it to fit more lines on screen.</string>
+    <string name="hint_game_log_flush_interval">How often log lines are written to the file, in milliseconds (200 ms by default, 100 to 1000 ms). Frequent writes show logs sooner but cost performance; too long may lose the last lines, so keep the default when a game crashes.</string>
+
+    <!-- 实例设置（版本配置） -->
+    <string name="hint_version_config_renderer">Which renderer this instance uses. Follow global uses the global setting; pick a specific renderer only when this instance renders badly or needs a different renderer than the others. Other instances are not affected.</string>
+    <string name="hint_version_config_vulkan_driver">Which Vulkan driver this instance uses; only affects Vulkan-based renderers. Follow global uses the global setting; set it here to try another driver for this instance without changing the others.</string>
+    <string name="hint_version_config_control">Which on-screen control layout this instance uses. Follow global uses the global choice; pick one here when a layout you imported or edited should only be used by this instance.</string>
+    <string name="hint_versions_config_java_runtime">Which Java runtime this instance uses. Follow global uses the global setting; pick one here when a version needs a specific Java, for example Java 8 for very old versions.</string>
+    <string name="hint_version_config_isolation">When on, this instance keeps its saves, mods and configs in a separate folder that other instances cannot affect. Follow global follows the global setting (on by default); turn it off only when you want to share data with other instances.</string>
+</resources>

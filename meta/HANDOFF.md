@@ -49,7 +49,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.5.1**（`launcher_version_code=285001`，**预发行 / 测试版**，已发布；界面视觉保持 28.4.0）；
+- 当前版本 **28.5.2**（`launcher_version_code=285002`，**正式版**，待发布；界面视觉保持 28.4.0）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -60,7 +60,31 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.5.1**（`launcher_version_code=285001`，**预发行 / 测试版**，已发布）
+**当前版本：28.5.2**（`launcher_version_code=285002`，**正式版**，待发布）
+
+### 28.5.2 正式版（主页简化 + AI 设置说明 + 界面文案对齐）
+
+- **分支**：`28.5.2`（基于 `28.5.1`）。界面视觉与 28.5.1 一致；**官方要求：本版直接作为正式版发布**，
+  v28.5.1 预发行版按新规矩保留在 Releases，不删除。
+- **主页简化（维护者要求）**：删除 28.5.1 引入的「多个自定义主页」整套功能
+  （`CustomHomePageStore.kt` 已删除、`HomePageType.Custom` 已移除、相关设置项与文案已清理），
+  主页类型恢复为 空白 / 卡片主页 / 从本地加载 / 从网络加载；
+  `HomePageManageScreen` 只保留资讯卡片管理；卡片主页顶部不再有「主页管理」入口；
+  设置 → 基础设置 → 主页 最下面新增两个一步到位的入口：**从本地导入主页**（`HomePageViewModel.importLocalPage`，
+  SAF 选文件后写入 `home_page.md` 并把类型切到 FromLocal）、**从链接导入主页**（写入 `HomePageURL` 并切到 FromURL）。
+- **AI 设置说明**：新增 `setting/SettingDescriptions.kt`，覆盖 `AllSettings.units()` 全部设置项
+  （说明 / 类型 / 合法取值或范围 / 使用提示，含内存 MB、下载源与镜像、渲染器、Java/JVM、界面等）。
+  `SettingTools` 的 `list_settings` / `get_setting` 输出带说明，`set_setting` 值非法时直接列出合法值；
+  `InstanceConfigTools` 的实例字段同样带说明；`AIChatViewModel` 系统提示要求「先读说明再改，按合法值改，改完回读」。
+  **以后新增设置项必须同步补进 `SettingDescriptions`，否则 AI 会猜测。**
+- **界面人话说明**：设置类屏幕（渲染器 / 游戏 / 高级 / 网络 / 手柄 / 控制 / 实例设置等）里原先没有 summary
+  或写得太术语化的条目，补/换成 34 条「是什么 / 改了怎样 / 何时该改」的白话说明
+  （`values/strings_2852_hints.xml` + `values-zh-rCN/strings_2852_hints.xml`）。
+- **文案对齐**：资讯卡片相关入口统一改叫「资讯卡片 / 管理资讯卡片」（原「自定义主页卡片」容易误解）；
+  自动渲染器、收藏入口等与真实行为不一致的旧说明已更换。
+- **版本号** `28.5.2 / 285002`；README / i18n 介绍页按**正式版**口径更新（不带 pre），用户文档与 CHANGELOG 同步。
+
+## 历史版本
 
 ### 28.5.1 预发行版（议题 #104 / #105 / #106 修复 + 多自定义主页 + 上游同步）
 

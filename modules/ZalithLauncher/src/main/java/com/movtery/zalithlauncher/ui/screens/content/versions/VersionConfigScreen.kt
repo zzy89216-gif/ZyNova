@@ -181,7 +181,7 @@ private fun VersionConfigs(
                 }
             },
             title = stringResource(R.string.versions_config_isolation_title),
-            summary = stringResource(R.string.versions_config_isolation_summary)
+            summary = stringResource(R.string.hint_version_config_isolation)
         )
 
         StatefulDropdownMenuFollowGlobal(
@@ -195,7 +195,7 @@ private fun VersionConfigs(
                 }
             },
             title = stringResource(R.string.settings_game_skip_game_integrity_check_title),
-            summary = stringResource(R.string.settings_game_skip_game_integrity_check_summary)
+            summary = stringResource(R.string.hint_game_skip_integrity_check)
         )
 
         //按实例的渲染器设置。
@@ -225,6 +225,7 @@ private fun VersionConfigs(
             currentId = config.renderer,
             defaultId = "",
             title = stringResource(R.string.versions_config_renderer),
+            summary = stringResource(R.string.hint_version_config_renderer),
             getItemText = { it.title },
             getItemId = { it.id },
             getItemSummary = { item ->
@@ -261,6 +262,7 @@ private fun VersionConfigs(
             currentId = config.driver,
             defaultId = "",
             title = stringResource(R.string.versions_config_vulkan_driver),
+            summary = stringResource(R.string.hint_version_config_vulkan_driver),
             getItemText = { it.title },
             getItemId = { it.id },
             getItemSummary = { item ->
@@ -291,6 +293,7 @@ private fun VersionConfigs(
             currentId = config.control,
             defaultId = "",
             title = stringResource(R.string.versions_config_control),
+            summary = stringResource(R.string.hint_version_config_control),
             getItemText = { it.title },
             getItemId = { it.id },
             onValueChange = {
@@ -326,7 +329,7 @@ private fun GameConfigs(
             currentId = config.javaRuntime,
             defaultId = "",
             title = stringResource(R.string.settings_game_java_runtime_title),
-            summary = stringResource(R.string.versions_config_java_runtime_summary),
+            summary = stringResource(R.string.hint_versions_config_java_runtime),
             onValueChange = { item ->
                 if (config.javaRuntime != item.id) {
                     config.javaRuntime = item.id
@@ -346,7 +349,7 @@ private fun GameConfigs(
             valueRange = AllSettings.ramAllocation.floatRange.start..getMaxMemoryForSettings(LocalContext.current).toFloat(),
             defaultValue = AllSettings.ramAllocation.getOrMin(),
             title = stringResource(R.string.settings_game_java_memory_title),
-            summary = stringResource(R.string.settings_game_java_memory_summary),
+            summary = stringResource(R.string.hint_game_java_memory),
             suffix = "MB",
             onValueChange = {
                 config.ramAllocation = it
@@ -399,7 +402,7 @@ private fun GameConfigs(
             position = CardPosition.Middle,
             value = jvmArgs,
             title = stringResource(R.string.settings_game_jvm_args_title),
-            summary = stringResource(R.string.settings_game_jvm_args_summary),
+            summary = stringResource(R.string.hint_game_jvm_args),
             onValueChange = { value ->
                 jvmArgs = value
                 if (config.jvmArgs != value) {

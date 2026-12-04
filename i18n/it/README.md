@@ -8,12 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.1 (pre-release)** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.1%20pre-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.1)
+[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
 
 Un launcher per **Minecraft: Java Edition** su Android, mantenuto in modo indipendente dai sorgenti di ZalithLauncher2. Non è una build ufficiale.
+
+**Novità della 28.5.2**: la personalizzazione della schermata iniziale ora si riduce a due voci di importazione in "Impostazioni → Impostazioni di base → Home" (da file locale / da link); l'IA legge la descrizione e i valori consentiti di ogni impostazione prima di modificarla, e alcuni testi dell'interfaccia non coerenti con il comportamento reale sono stati corretti.
 
 ## Download
 

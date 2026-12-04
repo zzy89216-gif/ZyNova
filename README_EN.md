@@ -6,9 +6,11 @@
 # ZyNova
 
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.1%20pre-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.1)
+[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
 
-**A Minecraft: Java Edition launcher for Android built on ZalithLauncher2 (unofficial, GPL-3.0); currently 28.5.1, a pre-release / test build.**
+**A Minecraft: Java Edition launcher for Android built on ZalithLauncher2 (unofficial, GPL-3.0); currently 28.5.2, a stable release.**
+
+**What's new**: customising the home page is now two import entries under Settings → Basics → Home (import a local home page / import from a link); the AI reads each setting's description and allowed values before changing it, and some interface wording that did not match the actual behaviour has been fixed.
 
 ## Download
 

@@ -199,6 +199,7 @@ BaseScreen(
                         unit = AllSettings.gamepadInputMode,
                         items = GamepadInputMode.entries,
                         title = stringResource(R.string.settings_gamepad_input_mode_title),
+                        summary = stringResource(R.string.hint_gamepad_input_mode),
                         getItemText = { mode ->
                             stringResource(mode.titleRes)
                         },
@@ -244,7 +245,7 @@ BaseScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.gamepadDeadZoneScale,
                         title = stringResource(R.string.settings_gamepad_deadzone_title),
-                        summary = stringResource(R.string.settings_gamepad_deadzone_summary),
+                        summary = stringResource(R.string.hint_gamepad_deadzone),
                         valueRange = AllSettings.gamepadDeadZoneScale.floatRange,
                         suffix = "%",
                         enabled = remapEnabled,
@@ -333,6 +334,7 @@ BaseScreen(
                             modifier = Modifier.fillMaxWidth(),
                             position = CardPosition.Middle,
                             title = stringResource(R.string.settings_gamepad_config_delete),
+                            summary = stringResource(R.string.hint_gamepad_config_delete),
                             innerPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
                             enabled = remapEnabled,
                             onClick = {
@@ -345,6 +347,7 @@ BaseScreen(
                         modifier = Modifier.fillMaxWidth(),
                         position = if (isCreateOnly) CardPosition.Single else CardPosition.Bottom,
                         title = stringResource(R.string.settings_gamepad_config_create),
+                        summary = stringResource(R.string.hint_gamepad_config_create),
                         innerPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
                         enabled = remapEnabled,
                         onClick = {

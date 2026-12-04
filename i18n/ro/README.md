@@ -8,12 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.1 (pre-release)** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.1%20pre-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.1)
+[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
 
 Un launcher **Minecraft: Java Edition** pentru Android, întreținut independent pe baza codului ZalithLauncher2. Nu este o versiune oficială.
+
+**Noutăți în 28.5.2**: personalizarea paginii principale se reduce la două intrări de import în „Setări → Setări de bază → Pagina principală” (din fișier local / din link); AI citește descrierea și valorile permise ale fiecărei setări înainte de a o modifica, iar o parte din textele interfeței au fost corectate pentru a corespunde comportamentului real.
 
 ## Descărcare
 

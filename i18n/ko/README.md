@@ -8,12 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.1 (pre-release)** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.1%20pre-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.1)
+[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
 
 Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스에서 독립적으로 개발·배포하며 공식 빌드가 아닙니다.
+
+**28.5.2 업데이트**: 홈 화면 사용자 지정이 '설정 → 기본 설정 → 홈'의 두 가지 가져오기 항목(로컬에서 / 링크에서)으로 간소화되었습니다. AI는 설정을 변경하기 전에 각 항목의 설명과 허용 값을 먼저 확인하며, 실제 동작과 맞지 않던 일부 화면 문구도 수정했습니다.
 
 ## 다운로드
 

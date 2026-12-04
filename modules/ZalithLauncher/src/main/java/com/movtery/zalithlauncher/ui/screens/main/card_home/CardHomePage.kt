@@ -72,9 +72,6 @@ import com.movtery.zalithlauncher.ui.components.rememberHomeButtonMaterial
 import com.movtery.zalithlauncher.ui.components.reorderItem
 import com.movtery.zalithlauncher.ui.components.rememberReorderState
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
-import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPosition
-import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
-import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCardColumn
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -178,8 +175,6 @@ fun cardHomePage(
     onOpenDownload: () -> Unit = {},
     /** 点「最近游玩」区块的「更多」卡片时进入全部世界列表页 */
     onOpenWorldList: () -> Unit = {},
-    /** 点「主页管理」入口时进入主页管理全屏页（资讯卡片 + 自定义主页） */
-    onOpenHomePageManage: () -> Unit = {},
 ) {
     var instances by remember { mutableStateOf(HomeCardsCache.instances) }
     var loaded by remember { mutableStateOf(HomeCardsCache.loaded) }
@@ -326,24 +321,6 @@ fun cardHomePage(
             .padding(all = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp * cardScale)
     ) {
-        //主页管理入口（28.5.1）：资讯卡片与自定义主页（多页面）统一在独立全屏页里管理。
-        //放在最上面，进主页第一眼就能看到；样式沿用设置页的卡片体系。
-        SettingsCardColumn(modifier = Modifier.fillMaxWidth()) {
-            SettingsCard(
-                modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Single,
-                title = stringResource(R.string.home_page_manage_entry_title),
-                summary = stringResource(R.string.home_page_manage_entry_summary),
-                onClick = onOpenHomePageManage,
-                trailingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_keyboard_arrow_right),
-                        contentDescription = null
-                    )
-                }
-            )
-        }
-
         //主页顶部：最近游玩的 4 个世界 + 「更多」卡片（没有世界时整块不显示）
         if (recentWorlds.isNotEmpty()) {
             RecentWorldsSection(

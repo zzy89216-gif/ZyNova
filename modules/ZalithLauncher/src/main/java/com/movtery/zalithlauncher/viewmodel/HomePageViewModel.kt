@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.viewmodel
 
 import android.content.Context
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -30,11 +31,10 @@ import com.halilibo.richtext.commonmark.CommonmarkAstNodeParser
 import com.halilibo.richtext.markdown.node.AstNode
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.context.copyAssetFile
-import com.movtery.zalithlauncher.game.home.CustomHomePageStore
-import com.movtery.zalithlauncher.game.home.CustomHomePageType
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.enums.HomePageType
+import com.movtery.zalithlauncher.setting.launcherMMKV
 import com.movtery.zalithlauncher.ui.code_editor.EditorState
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.screens.main.custom_home.MarkdownBlock
@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.apache.commons.io.FileUtils
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 private const val TAG = "HomePageVM"
@@ -109,23 +110,6 @@ class HomePageViewModel : ViewModel() {
                 HomePageType.FromURL -> {
                     val page = reloadPageFromURL(force)
                     _pageState.update { HomePageState.None(page) }
-                }
-                HomePageType.Custom -> {
-                    //多页面自定义主页：渲染「当前页面」，形式与旧的本地 / 网络主页完全一致
-                    val page = CustomHomePageStore.currentPage()
-                    val blocks = when {
-                        page == null -> emptyList()
-                        page.type == CustomHomePageType.Url -> reloadMarkdownFromURL(page.url, force)
-                        else -> withContext(Dispatchers.IO) {
-                            runCatching {
-                                parseMarkdownBlocks(page.content, ::parseMarkdown)
-                            }.onFailure { e ->
-                                if (e is CancellationException) throw e
-                                Logger.warning(TAG, "Failed to parse the custom home page content!", e)
-                            }.getOrDefault(emptyList())
-                        }
-                    }
-                    _pageState.update { HomePageState.None(blocks) }
                 }
             }
             reloadJob = null
@@ -187,21 +171,60 @@ class HomePageViewModel : ViewModel() {
         }
     }
 
-    private var localEditorJob: Job? = null
-
+    private var importJob: Job? = null
     /**
-     * 编辑器当前编辑的目标页面 id。
+     * 从本地导入主页
      *
-     * - `null`：编辑旧版单页本地主页 `home_page.md`（FromLocal 选项继续可用）；
-     * - 非空：编辑「自定义主页（多页面）」里的这一页，保存时写回 `CustomHomePageStore`。
+     * 一步完成：读取用户选中的 Markdown 文件 → 覆盖本地主页文件 `home_page.md` →
+     * 把主页类型切到「从本地加载」→ 重新加载主页。
+     * 沿用原有的本地主页文件与加载链路，不新增数据层。
+     *
+     * @param uri 用户通过系统文件选择器选中的文件
      */
-    private var editorCustomPageId: String? = null
+    fun importLocalPage(context: Context, uri: Uri) {
+        importJob?.cancel()
+        importJob = viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                val content = context.contentResolver.openInputStream(uri)
+                    ?.bufferedReader()
+                    ?.use { it.readText() }
+                    ?: throw IOException("failed to open the selected file")
+                if (content.isBlank()) {
+                    throw IOException(context.getString(R.string.settings_launcher_home_page_import_empty))
+                }
+                localPageFile.writeText(content)
+                AllSettings.homePageType.save(HomePageType.FromLocal)
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        context,
+                        R.string.settings_launcher_home_page_import_local_done,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                reloadPage(true)
+            }.onFailure { e ->
+                if (e is CancellationException) throw e
+                Logger.warning(TAG, "Failed to import the local home page!", e)
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        context,
+                        context.getString(
+                            R.string.settings_launcher_home_page_import_failed,
+                            e.message ?: e.javaClass.simpleName
+                        ),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            importJob = null
+        }
+    }
 
+    private var localEditorJob: Job? = null
     /**
-     * 加载本地主页编辑器（旧版单页 home_page.md）
+     * 加载本地主页编辑器
      */
     fun loadLocalEditor() {
-        editorCustomPageId = null
         localEditorJob?.cancel()
         localEditorJob = viewModelScope.launch {
             _editorState.update { EditorState.Loading }
@@ -222,72 +245,9 @@ class HomePageViewModel : ViewModel() {
         }
     }
 
-    /**
-     * 加载「自定义主页（多页面）」的编辑器
-     *
-     * @param pageId 目标页面 id；不传时使用当前选中的页面
-     */
-    fun loadCustomEditor(pageId: String? = null) {
-        val page = CustomHomePageStore.page(pageId) ?: CustomHomePageStore.currentPage() ?: return
-        //网络链接类型的内容由网络提供，不在本地编辑器里改（改链接去主页管理页）
-        if (page.type == CustomHomePageType.Url) return
-
-        editorCustomPageId = page.id
-        localEditorJob?.cancel()
-        localEditorJob = viewModelScope.launch {
-            _editorState.update { EditorState.Loading }
-            _editorState.update {
-                EditorState.Success(Content(page.content))
-            }
-        }
-    }
-
     private var saveEditorJob: Job? = null
-
     /**
-     * 保存编辑器内容
-     *
-     * 按进入编辑器时的目标写回：旧版单页写到 `home_page.md`，
-     * 自定义主页写到对应的页面条目。页面在编辑期间被删除时不会凭空写回。
-     */
-    fun saveEditor(
-        context: Context
-    ) {
-        val targetPageId = editorCustomPageId
-        if (targetPageId == null) {
-            localEditorSave(context)
-            return
-        }
-
-        val state = _editorState.value
-        if (state !is EditorState.Success) return
-        val content = state.content.toString()
-        saveEditorJob?.cancel()
-        saveEditorJob = viewModelScope.launch(Dispatchers.IO) {
-            runCatching {
-                if (CustomHomePageStore.page(targetPageId) == null) {
-                    Logger.warning(TAG, "The custom home page being edited no longer exists: $targetPageId")
-                } else {
-                    CustomHomePageStore.updateContent(targetPageId, content)
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(
-                            context,
-                            R.string.generic_saved,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                    reloadPage(true)
-                }
-            }.onFailure { e ->
-                Logger.warning(TAG, "Failed to save the custom home page!", e)
-            }
-
-            saveEditorJob = null
-        }
-    }
-
-    /**
-     * 保存编辑器内主页到本地文件（旧版单页）
+     * 保存编辑器内主页到本地文件
      */
     fun localEditorSave(
         context: Context
@@ -317,26 +277,13 @@ class HomePageViewModel : ViewModel() {
     }
 
     /**
-     * 从网络地址加载旧版单页主页（[AllSettings.homePageURL]）
+     * 从网络地址加载启动器主页
      * @param force 是否强制重新缓存远端主页
      */
     private suspend fun reloadPageFromURL(
         force: Boolean = false
-    ): List<MarkdownBlock> = reloadMarkdownFromURL(AllSettings.homePageURL.getValue(), force)
-
-    /**
-     * 从指定的网络地址加载 Markdown 主页
-     *
-     * 旧版单页（FromURL）与自定义主页里的网络类型页面共用这一条链路，
-     * 缓存键仍然按「链接」生成，所以两种入口的内容互不干扰。
-     *
-     * @param url Markdown 内容地址
-     * @param force 是否强制重新缓存远端主页
-     */
-    private suspend fun reloadMarkdownFromURL(
-        url: String,
-        force: Boolean = false
     ): List<MarkdownBlock> = withContext(Dispatchers.IO) {
+        val url = AllSettings.homePageURL.getValue()
         if (url.isEmptyOrBlank()) return@withContext emptyList()
 
         val url0 = url.trim()
@@ -388,11 +335,14 @@ class HomePageViewModel : ViewModel() {
     }
 
     init {
-        //旧版单页配置迁移成「默认主页」条目（只做一次，旧文件与旧设置保持原样）
-        runCatching { CustomHomePageStore.ensureMigrated() }
-            .onFailure { e ->
-                Logger.warning(TAG, "Failed to migrate the legacy home page configuration", e)
-            }
+        //28.5.1 的「多个自定义主页」已移除：老用户存过 homePageType=Custom 的，
+        //枚举读不到会自动回退到默认值（卡片主页），这里只留一条日志，不做迁移。
+        if (launcherMMKV().decodeString("homePageType") == "Custom") {
+            Logger.warning(
+                TAG,
+                "Legacy custom home page type found, falling back to the default home page"
+            )
+        }
         reloadPage(false)
     }
 
@@ -402,6 +352,8 @@ class HomePageViewModel : ViewModel() {
         reloadJob = null
         genJob?.cancel()
         genJob = null
+        importJob?.cancel()
+        importJob = null
         localEditorJob?.cancel()
         localEditorJob = null
         saveEditorJob?.cancel()

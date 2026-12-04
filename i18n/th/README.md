@@ -8,12 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.1 (pre-release)** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.1%20pre-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.1)
+[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
 
 ตัวเปิดเกม **Minecraft: Java Edition** บน Android พัฒนาแยกจากซอร์สโค้ด ZalithLauncher2 ด้วยตนเอง ไม่ใช่บิลด์ทางการ
+
+**อัปเดต 28.5.2**: การปรับแต่งหน้าแรกเหลือสองทางเข้าสำหรับนำเข้าใน "การตั้งค่า → การตั้งค่าพื้นฐาน → หน้าแรก" (จากไฟล์ในเครื่อง / จากลิงก์); AI จะอ่านคำอธิบายและค่าที่อนุญาตของแต่ละการตั้งค่าก่อนแก้ไข และแก้ไขข้อความอินเทอร์เฟซบางส่วนที่ยังไม่ตรงกับการทำงานจริง
 
 ## ดาวน์โหลด
 

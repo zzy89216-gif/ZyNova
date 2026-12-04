@@ -39,6 +39,9 @@ import java.io.File
  *
  * 参数一律使用「人话键名」（renderer / ram_mb / isolation …），
  * 底层仍然落到启动器现有的 [VersionConfig] 与 `options.txt`。
+ *
+ * ⚠️ 输出里**每个字段都带一句说明**（合法取值 / 单位 / 什么时候该改），
+ * 因为模型看不到设置界面，光给一个字段名它只能猜。
  */
 internal fun instanceConfigTools(): List<AITool> = listOf(
     getInstanceConfigTool(),
@@ -61,8 +64,9 @@ private fun getInstanceConfigTool() = aiTool(
         完整性检查、控制布局、自定义游戏目录、自动进服地址，
         以及游戏内常用设置（options.txt 里的语言、视距、GUI 缩放、FOV、全屏等）。
 
-        回答「我这个实例是什么设置」「为什么跑成这个样」之前先调用它；
-        改设置之后也用它复查是否真的生效。
+        每个字段都会附**说明与合法取值**（渲染器标识符、内存单位 MB、图形 API 可选值、
+        隔离的 follow/on/off 等）。回答「我这个实例是什么设置」「为什么跑成这个样」之前先调用它；
+        改设置之前先看这里的取值说明，改完再调用一次复查是否真的生效。
     """.trimIndent(),
     parameters = AIToolSchema.objectSchema(
         properties = mapOf(
@@ -79,30 +83,39 @@ private fun getInstanceConfigTool() = aiTool(
         append("版本目录：").append(version.getVersionPath().absolutePath).append('\n')
         append("游戏目录：").append(gameDir.absolutePath).append('\n')
         append('\n')
-        append("【启动配置】\n")
-        append("  渲染器：").append(config.renderer.ifBlank { "（跟随全局设置）" })
-        append("    可用值：").append(rendererChoices().joinToString("、") { it.first }).append('\n')
-        append("  驱动：").append(config.driver.ifBlank { "（跟随全局设置）" }).append('\n')
-        append("  图形 API：").append(
-            config.graphicsApi?.displayName?.ifBlank { "默认（游戏设定）" } ?: "（跟随全局设置）"
-        ).append('\n')
-        append("  Java 运行时：").append(config.javaRuntime.ifBlank { "（跟随全局设置）" }).append('\n')
-        append("  JVM 参数：").append(config.jvmArgs.ifBlank { "（跟随全局设置）" }).append('\n')
-        append("  内存分配：").append(if (config.ramAllocation <= 0) "（跟随全局设置）" else "${config.ramAllocation} MB")
-            .append('\n')
-        append("  版本隔离：").append(settingStateText(config.isolationType)).append('\n')
-        append("  跳过完整性检查：").append(settingStateText(config.skipGameIntegrityCheck)).append('\n')
-        append("  控制布局：").append(config.control.ifBlank { "（跟随全局设置）" }).append('\n')
-        append("  自定义游戏目录：").append(config.customPath.ifBlank { "（未设置）" }).append('\n')
-        append("  自动进服地址：").append(config.serverIp.ifBlank { "（未设置）" }).append('\n')
+        append("【启动配置】（每项都只影响当前实例；标「跟随全局」的表示该字段为空，用启动器全局设置）\n")
+        appendConfigLine("渲染器", config.renderer.ifBlank { "（跟随全局设置）" },
+            "渲染器标识符；空 = 跟随全局。可选值见下面一行")
+        append("      可选：").append(rendererChoices().joinToString("、") { "${it.second}（${it.first}）" }).append('\n')
+        appendConfigLine("驱动", config.driver.ifBlank { "（跟随全局设置）" },
+            "Vulkan 驱动；只对 Ironized Zink / 走 Vulkan 的渲染器插件有意义，空 = 跟随全局；值必须是已安装驱动插件的 id，不确定不要动")
+        appendConfigLine("图形 API", graphicsApiText(config),
+            "旧的手动图形 API 选项，可选 default / opengl / vulkan；空 = 跟随全局。启动流程已自动处理图形 API，一般不用改")
+        appendConfigLine("Java 运行时", config.javaRuntime.ifBlank { "（跟随全局设置）" },
+            "Java 运行时目录名（如 jre8 / jre17）；空 = 跟随全局；不确定时交给全局的自动选择，不要手填")
+        appendConfigLine("JVM 参数", config.jvmArgs.ifBlank { "（跟随全局设置）" },
+            "空格分隔的 JVM 参数（支持引号），如 -XX:+UseSerialGC；空 = 跟随全局；格式错会导致游戏起不来")
+        appendConfigLine("内存分配", if (config.ramAllocation <= 0) "（跟随全局设置）" else "${config.ramAllocation} MB",
+            "单位 MB（256 ~ 65536）；-1 = 跟随全局。改之前先看设备总内存，太大反而卡")
+        appendConfigLine("版本隔离", settingStateText(config.isolationType),
+            "follow = 跟随全局 versionIsolation；on = 强制隔离；off = 强制共用 game 目录")
+        appendConfigLine("跳过完整性检查", settingStateText(config.skipGameIntegrityCheck),
+            "follow = 跟随全局；on = 跳过检查；off = 检查")
+        appendConfigLine("控制布局", config.control.ifBlank { "（跟随全局设置）" },
+            "布局文件名（含 .json）；空 = 跟随全局 controlLayout")
+        appendConfigLine("自定义游戏目录", config.customPath.ifBlank { "（未设置）" },
+            "绝对路径；空 = 未设置（用全局游戏目录）")
+        appendConfigLine("自动进服地址", config.serverIp.ifBlank { "（未设置）" },
+            "服务器地址 host:port；空 = 不自动进服")
         if (config.versionSummary.isNotBlank()) {
-            append("  备注：").append(config.versionSummary).append('\n')
+            appendConfigLine("备注", config.versionSummary, "实例备注，自由文本")
         }
         append('\n')
         append("【游戏设置 options.txt】\n")
         append(describeOptionsFile(File(gameDir, "options.txt")))
         append('\n')
-        append("要改这些值，用 set_instance_config（启动配置）或 set_game_option（游戏设置）。")
+        append("要改这些值，用 set_instance_config（启动配置）或 set_game_option（游戏设置）；")
+        append("取值都以上面的说明为准，不要猜。")
     }
 }
 
@@ -111,21 +124,26 @@ private fun setInstanceConfigTool() = aiTool(
     description = """
         修改某个实例的**启动配置**（人话键名，只改你指定的那一项，其它项原样保留）。
 
-        可用键：
-        - renderer：渲染器标识符（"auto" = 自动；其它值见 get_instance_config 输出）
-        - driver：GPU 驱动（具体渲染器支持的驱动名；不确定就别乱填）
-        - graphics_api：图形 API，"default" / "opengl" / "vulkan"
-        - java_runtime：Java 运行时名称（空字符串 = 跟随全局）
-        - jvm_args：JVM 参数，例如 "-XX:+UseSerialGC"
-        - ram_mb：给这个实例分配的内存（正整数 MB）
-        - isolation：版本隔离，"follow" / "on" / "off"
-        - skip_integrity_check：跳过完整性检查，"follow" / "on" / "off"
-        - control_layout：控制布局文件名（空字符串 = 跟随全局）
-        - custom_game_path：自定义游戏目录绝对路径（空字符串 = 取消）
-        - server_ip：启动后自动进入的服务器地址（空字符串 = 取消）
-        - summary：实例备注
+        ⚠️ 动手前先 `get_instance_config` 看这个实例的当前值和字段说明（合法取值 / 单位），
+        不要凭印象填值；改完它会自动回读校验。
 
-        改完会自动保存并回读校验。不确定当前值就先 get_instance_config。
+        可用键与合法取值：
+        - renderer：渲染器标识符。auto = 自动；其它值必须用 get_instance_config 里列出的标识符，不要编造
+        - driver：Vulkan 驱动 id（只对 Ironized Zink / 走 Vulkan 的渲染器插件有意义；空字符串 = 跟随全局；
+          不确定就不要改，填错可能导致 Zink 跑不起来）
+        - graphics_api：图形 API，default（跟随游戏设定）/ opengl（强制 OpenGL）/ vulkan（强制 Vulkan）；
+          这是旧的手动选项，启动流程已自动处理图形 API，一般不用改
+        - java_runtime：Java 运行时目录名（如 jre8 / jre17）；空字符串 = 跟随全局
+        - jvm_args：JVM 参数，空格分隔并支持引号，例如 -XX:+UseSerialGC；空字符串 = 跟随全局
+        - ram_mb：给这个实例分配的内存，正整数（单位 MB，256 ~ 65536）；-1 = 跟随全局
+        - isolation：版本隔离，follow / on / off（也接受 跟随 / 开 / 关）
+        - skip_integrity_check：跳过完整性检查，follow / on / off
+        - control_layout：控制布局文件名（含 .json）；空字符串 = 跟随全局
+        - custom_game_path：自定义游戏目录的绝对路径；空字符串 = 取消
+        - server_ip：启动后自动进入的服务器地址 host:port；空字符串 = 取消
+        - summary：实例备注，任意文本（空字符串 = 清空）
+
+        改完会自动保存并回读校验；回读和修改前一样时会提示可能没生效。
     """.trimIndent(),
     parameters = AIToolSchema.objectSchema(
         properties = mapOf(
@@ -166,7 +184,7 @@ private fun setInstanceConfigTool() = aiTool(
                 "opengl", "gl" -> GraphicsApi.OPENGL
                 "default_opengl" -> GraphicsApi.DEFAULT_OPENGL
                 "vulkan", "vk" -> GraphicsApi.VULKAN
-                else -> throw IllegalArgumentException("图形 API 只能是 default / opengl / vulkan")
+                else -> throw IllegalArgumentException("图形 API 只能是 default / opengl / vulkan（旧手动选项，一般不用改）")
             }
         }
 
@@ -212,15 +230,15 @@ private fun setGameOptionTool() = aiTool(
     description = """
         修改某个实例的**游戏内设置**（就是 options.txt 里的那些键），只动你指定的那一行。
 
-        常见键名（区分大小写）：
+        常见键名（区分大小写，值按游戏真实格式写；不确定就先 get_instance_config 看当前值）：
         - 语言 lang（例如 "zh_cn" / "en_us"）
         - 视距 renderDistance（2 ~ 32 个区块）
         - GUI 缩放 guiScale（0 = 自动，1 ~ 4）
-        - 视角 fov（30 ~ 110；0 表示默认）
+        - 视角 fov（归一化值；1.0 = 默认 70°，范围约 0.5 ~ 2.0）
         - 帧率上限 maxFps（例如 60、120、260）
         - 全屏 fullscreen（true / false）
-        - 分辨率 overrideWidth / overrideHeight
-        - 按键冲突自动解决 autoJump（true / false）
+        - 分辨率 overrideWidth / overrideHeight（像素）
+        - 自动跳跃 autoJump（true / false）
         - 粒子效果 particles（"all" / "decreased" / "minimal"）
         - 图形模式 graphics（"fancy" / "fast" / "fabulous"）
           —— 内部会写成游戏真实键 `graphicsMode`（fancy=0 / fast=1 / fabulous=2）
@@ -279,6 +297,25 @@ private fun setGameOptionTool() = aiTool(
 
 // ─────────────────────────────────────────────────────────────
 
+/** 往「启动配置」里追加一行：`  标签：值  —— 说明` */
+private fun StringBuilder.appendConfigLine(label: String, value: String, note: String) {
+    append("  ").append(label).append("：").append(value)
+    if (note.isNotBlank()) append("  —— ").append(note)
+    append('\n')
+}
+
+/** 图形 API 的人话值：既显示当前值也带上取值说明用的机器名 */
+private fun graphicsApiText(config: VersionConfig): String {
+    val api = config.graphicsApi ?: return "（跟随全局设置）"
+    return when (api) {
+        GraphicsApi.DEFAULT -> "default（跟随游戏设定）"
+        GraphicsApi.OPENGL -> "opengl（强制 OpenGL）"
+        GraphicsApi.VULKAN -> "vulkan（强制 Vulkan）"
+        //DEFAULT_OPENGL 与 OPENGL 共用 displayName，但存储名不同，分开写清楚
+        GraphicsApi.DEFAULT_OPENGL -> "default_opengl（默认 OpenGL，游戏设过就不覆盖）"
+    }
+}
+
 private fun rendererChoices(): List<Pair<String, String>> {
     runCatching { Renderers.init() }
     val real = runCatching {
@@ -288,9 +325,9 @@ private fun rendererChoices(): List<Pair<String, String>> {
 }
 
 private fun settingStateText(state: SettingState?): String = when (state) {
-    SettingState.ENABLE -> "开启"
-    SettingState.DISABLE -> "关闭"
-    else -> "跟随全局设置"
+    SettingState.ENABLE -> "开启（on）"
+    SettingState.DISABLE -> "关闭（off）"
+    else -> "跟随全局（follow）"
 }
 
 private fun parseSettingState(value: String): SettingState = when (value.trim().lowercase()) {
@@ -334,6 +371,21 @@ private fun describeOptionsFile(file: File): String {
         if (idx <= 0) null else line.substring(0, idx) to line.substring(idx + 1)
     }.toMap()
 
+    //每个键一句说明：改之前知道单位与合法值，别照抄人话（例如 graphics 不是真实键）
+    val notes = mapOf(
+        "lang" to "语言代码",
+        "renderDistance" to "视距，2~32 区块",
+        "guiScale" to "GUI 缩放，0=自动，1~4",
+        "fov" to "视角，归一化，1.0=默认 70°",
+        "maxFps" to "帧率上限",
+        "fullscreen" to "全屏 true/false",
+        "graphicsMode" to "图形模式 0=fancy / 1=fast / 2=fabulous",
+        "particles" to "粒子 0=all / 1=decreased / 2=minimal",
+        "overrideWidth" to "渲染宽度（像素）",
+        "overrideHeight" to "渲染高度（像素）",
+        "autoJump" to "自动跳跃 true/false",
+    )
+
     return buildString {
         for (key in want) {
             val raw = map[key]
@@ -354,7 +406,9 @@ private fun describeOptionsFile(file: File): String {
                 key == "fov" -> raw + "（归一化，1.0 = 默认 70°）"
                 else -> raw
             }
-            append("  ").append(key).append(" = ").append(pretty).append('\n')
+            append("  ").append(key).append(" = ").append(pretty)
+            notes[key]?.let { append("  —— ").append(it) }
+            append('\n')
         }
         append("  （共 ").append(lines.size).append(" 行，文件：").append(file.absolutePath).append("）")
     }

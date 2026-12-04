@@ -113,3 +113,10 @@ These are not plain strings in `options.txt`; the tools map them for you:
 | Music | `music_status` `music_control` |
 | Favorites | `list_favorites` `remove_favorite` |
 | Settings | `list_settings` `get_setting` `set_setting` `update_ai_setting` |
+
+## Settings come with descriptions
+
+`list_settings` / `get_setting` include the description, type and allowed values of every setting (memory in MB,
+download source / mirror, the renderers you can choose, and so on), and `set_setting` lists the allowed values when
+a value is invalid. Instance configuration fields work the same way. The AI therefore reads the description before
+changing anything instead of guessing keys or value ranges.

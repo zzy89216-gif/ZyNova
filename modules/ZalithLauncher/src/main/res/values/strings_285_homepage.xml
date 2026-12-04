@@ -1,59 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 28.5.1 主页：多个自定义主页、主页管理全屏页、卡片主页入口 -->
+<!-- 28.5.2 主页：设置 → 基础设置 → 主页 底部的两个导入入口 -->
 <resources>
-    <!-- 主页管理页（独立全屏页面） -->
-    <string name="page_title_home_page_manage">Home page manager</string>
-    <string name="home_page_manage_entry_title">Home page manager</string>
-    <string name="home_page_manage_entry_summary">Manage news cards and custom home pages</string>
-    <string name="home_page_manage_section_feed">News cards</string>
-    <string name="home_page_manage_section_custom">Custom home pages</string>
-    <string name="home_page_manage_section_custom_summary">Custom pages use Markdown. You can keep several pages and choose which one the launcher shows.</string>
-    <string name="home_page_manage_current_badge">Current</string>
-    <string name="home_page_manage_type_local">Markdown page</string>
-    <string name="home_page_manage_type_url">Web link</string>
-    <string name="home_page_manage_content_chars">%1$d characters</string>
-    <string name="home_page_manage_set_current">Set as current</string>
-    <string name="home_page_manage_edit_content">Edit content</string>
-    <string name="home_page_manage_edit_url">Change link</string>
-    <string name="home_page_manage_import_file">Import Markdown file</string>
-    <string name="home_page_manage_copy_doc">Copy sample document</string>
-    <string name="home_page_manage_rename">Rename</string>
-    <string name="home_page_manage_delete">Delete</string>
-    <string name="home_page_manage_use_as_home">Use custom pages as the launcher home page</string>
-    <string name="home_page_manage_use_as_home_hint">The launcher currently shows another home page type. Switch to custom pages to see the selected page on the home screen.</string>
-    <string name="home_page_manage_add">Add custom home page</string>
-    <string name="home_page_manage_add_summary">Import from a file, import from a link, or start blank</string>
-    <string name="home_page_manage_choose_source">How do you want to create this page?</string>
-    <string name="home_page_manage_source_file">Import from file</string>
-    <string name="home_page_manage_source_file_desc">Pick a Markdown file from your device and use its content.</string>
-    <string name="home_page_manage_source_url">Import from link</string>
-    <string name="home_page_manage_source_url_desc">Download Markdown content from a web link.</string>
-    <string name="home_page_manage_source_blank">Start blank</string>
-    <string name="home_page_manage_source_blank_desc">Create an empty page and write it yourself, or copy the sample document later.</string>
-    <string name="home_page_manage_source_blank_sample">Fill the new page with the sample document</string>
-    <string name="home_page_manage_name_label">Page name</string>
-    <string name="home_page_manage_url_label">Markdown link</string>
-    <string name="home_page_manage_rename_title">Rename page</string>
-    <string name="home_page_manage_edit_url_title">Change link</string>
-    <string name="home_page_manage_create_blank_title">New custom home page</string>
-    <string name="home_page_manage_create_url_title">New page from link</string>
-    <string name="home_page_manage_import_failed">Could not import the file: %1$s</string>
-    <string name="home_page_manage_import_empty">The selected file is empty.</string>
-    <string name="home_page_manage_import_success">Imported \"%1$s\"</string>
-    <string name="home_page_manage_copy_doc_confirm">Replace the content of this page with the sample document?</string>
-    <string name="home_page_manage_copy_doc_done">Sample document copied.</string>
-    <string name="home_page_manage_delete_confirm">Delete \"%1$s\"? Its content will be removed.</string>
-    <string name="home_page_manage_url_required">Please enter a link.</string>
-    <string name="home_page_manage_no_pages">No custom home page yet. Create one below.</string>
-    <string name="home_page_manage_current_page">Current page: %1$s</string>
-    <string name="home_page_manage_switch_page">Switch page</string>
-    <string name="home_page_manage_edit_current">Edit current page</string>
-
-    <!-- 主页类型：自定义主页（多页面） -->
-    <string name="settings_launcher_home_page_type_custom">Custom pages</string>
-    <string name="settings_launcher_home_page_custom_tip">Custom home pages are Markdown pages. Add pages in the home page manager, then choose which one to show here.</string>
-    <string name="settings_launcher_home_page_custom_no_pages">No custom page yet. Open the home page manager to create one.</string>
-
-    <!-- 迁移生成的默认页面名 -->
-    <string name="custom_home_default_page_name">Default home page</string>
+    <!-- 导入入口：从本地文件 / 从链接（一步设好主页类型与内容） -->
+    <string name="settings_launcher_home_page_import_local">Import page from device</string>
+    <string name="settings_launcher_home_page_import_url">Import page from link</string>
+    <string name="settings_launcher_home_page_import_local_done">Local home page imported.</string>
+    <string name="settings_launcher_home_page_import_failed">Import failed: %1$s</string>
+    <string name="settings_launcher_home_page_import_empty">The selected file is empty.</string>
+    <string name="settings_launcher_home_page_import_url_required">Please enter a link.</string>
 </resources>

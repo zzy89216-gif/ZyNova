@@ -101,3 +101,9 @@
 | 音乐 | `music_status` `music_control` |
 | 收藏 | `list_favorites` `remove_favorite` |
 | 设置 | `list_settings` `get_setting` `set_setting` `update_ai_setting` |
+
+## 改设置会先读说明
+
+`list_settings` / `get_setting` 会带上每个设置项的说明、类型与合法取值（比如内存分配按 MB、下载源 / 镜像、
+渲染器有哪些可选值），`set_setting` 遇到非法值会直接列出可用取值；实例配置字段也一样。
+所以 AI 会先查说明再改，不再猜键名和取值范围。

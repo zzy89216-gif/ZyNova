@@ -145,7 +145,7 @@ fun RendererSettingsScreen(
                         //「自动」在最前，其余内置渲染器依次在后（见 Renderers.getRenderersForSelection）
                         items = Renderers.getRenderersForSelection(),
                         title = stringResource(R.string.settings_renderer_global_renderer_title),
-                        summary = stringResource(R.string.settings_renderer_global_renderer_summary),
+                        summary = stringResource(R.string.hint_renderer_global_renderer),
                         getItemText = { it.getRendererName() },
                         getItemId = { it.getUniqueIdentifier() },
                         getItemSummary = {
@@ -258,7 +258,7 @@ fun RendererSettingsScreen(
                         position = CardPosition.Top,
                         unit = AllSettings.resolutionRatio,
                         title = stringResource(R.string.settings_renderer_resolution_scale_title),
-                        summary = stringResource(R.string.settings_renderer_resolution_scale_summary),
+                        summary = stringResource(R.string.hint_renderer_resolution_scale),
                         valueRange = AllSettings.resolutionRatio.floatRange,
                         suffix = "%",
                         fineTuningControl = true
@@ -277,7 +277,7 @@ fun RendererSettingsScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.useSurfaceView,
                         title = stringResource(R.string.settings_renderer_surface_title),
-                        summary = stringResource(R.string.settings_renderer_surface_summary)
+                        summary = stringResource(R.string.hint_renderer_surface)
                     )
 
                     SwitchSettingsCard(
@@ -285,7 +285,7 @@ fun RendererSettingsScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.sustainedPerformance,
                         title = stringResource(R.string.settings_renderer_sustained_performance_title),
-                        summary = stringResource(R.string.settings_renderer_sustained_performance_summary)
+                        summary = stringResource(R.string.hint_renderer_sustained_performance)
                     )
 
                     //驱动只对走 Vulkan 的渲染器有意义：GL4ES / MobileGlues 下不显示，避免给出无效选项
@@ -296,6 +296,7 @@ fun RendererSettingsScreen(
                             unit = AllSettings.vulkanDriver,
                             items = DriverPluginManager.getDriverList(),
                             title = stringResource(R.string.settings_renderer_global_vulkan_driver_title),
+                            summary = stringResource(R.string.hint_renderer_vulkan_driver),
                             getItemText = { it.name },
                             getItemId = { it.id },
                             getItemSummary = {
@@ -332,7 +333,7 @@ fun RendererSettingsScreen(
                             position = CardPosition.Middle,
                             unit = AllSettings.zinkPreferSystemDriver,
                             title = stringResource(R.string.settings_renderer_vulkan_driver_system_title),
-                            summary = stringResource(R.string.settings_renderer_vulkan_driver_system_summary),
+                            summary = stringResource(R.string.hint_renderer_system_vulkan_driver),
                             onCheckedChange = { checked ->
                                 if (checked && isAdrenoGPU()) adrenoGPUAlert = true
                             }
@@ -358,7 +359,7 @@ fun RendererSettingsScreen(
                             position = CardPosition.Middle,
                             unit = AllSettings.vsyncInZink,
                             title = stringResource(R.string.settings_renderer_vsync_in_zink_title),
-                            summary = stringResource(R.string.settings_renderer_vsync_in_zink_summary)
+                            summary = stringResource(R.string.hint_renderer_vsync_zink)
                         )
                     }
 
@@ -368,7 +369,7 @@ fun RendererSettingsScreen(
                         position = CardPosition.Bottom,
                         unit = AllSettings.dumpShaders,
                         title = stringResource(R.string.settings_renderer_shader_dump_title),
-                        summary = stringResource(R.string.settings_renderer_shader_dump_summary)
+                        summary = stringResource(R.string.hint_renderer_shader_dump)
                     )
                 }
             }

@@ -9,12 +9,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.1 (pre-release)** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.1%20pre-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.1)
+[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
 
 لانچر **Minecraft: Java Edition** برای اندروید که مستقل از کد ZalithLauncher2 نگهداری و منتشر می‌شود. نسخهٔ رسمی نیست.
+
+**به‌روزرسانی 28.5.2**: سفارشی‌سازی صفحه اصلی به دو ورودی در «تنظیمات ← تنظیمات پایه ← صفحه اصلی» کاهش یافت (از فایل محلی / از پیوند)؛ هوش مصنوعی پیش از تغییر هر تنظیم، توضیح و مقادیر مجاز آن را می‌خواند و برخی متن‌های رابط که با رفتار واقعی نمی‌خواند نیز اصلاح شد.
 
 ## دانلود
 

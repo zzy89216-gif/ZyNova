@@ -9,12 +9,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.1 (pre-release)** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.1%20pre-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.1)
+[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
 
 مشغّل **Minecraft: Java Edition** لأندرويد، يُطوَّر ويُنشر باستقلال انطلاقًا من شيفرة ZalithLauncher2. ليس إصدارًا رسميًا.
+
+**تحديث 28.5.2**: تم تبسيط تخصيص الصفحة الرئيسية إلى مدخلي استيراد في «الإعدادات ← الإعدادات الأساسية ← الصفحة الرئيسية» (من ملف محلي / من رابط)؛ ويقرأ الذكاء الاصطناعي وصف كل إعداد وقيمه المسموح بها قبل تغييره، كما صُححت بعض نصوص الواجهة التي لا تطابق السلوك الفعلي.
 
 ## التحميل
 

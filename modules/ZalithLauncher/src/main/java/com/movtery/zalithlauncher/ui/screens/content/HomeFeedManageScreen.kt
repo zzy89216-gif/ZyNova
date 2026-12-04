@@ -55,15 +55,14 @@ import com.movtery.zalithlauncher.ui.screens.main.home_feed.HomeFeedStore
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 
 /**
- * 「资讯卡片」管理区块（卡片式主页 → 主页管理全屏页里的第一块）
+ * 「资讯卡片」管理区块（设置 → 基础设置 → 主页 → 主页管理全屏页里的内容）
  *
  * 支持：
  * - **拖动排序**：长按左侧手柄上下拖，顺序持久化到 `homeFeedCardOrder`；
  * - **隐藏 / 显示**：开关只影响这一张卡片，之后还能再打开（`homeFeedHiddenCards`）；
  * - **删除 / 添加**：删除只是从主页移除，可以在下方「可添加的卡片」里加回来。
  *
- * 28.5.1 起从设置页的弹窗搬到独立的「主页管理」全屏页面：
- * 这里只负责区块内容本身，不再自带 Dialog 外壳 / 固定高度 / 内部滚动，
+ * 这里只负责区块内容本身，不自带 Dialog 外壳 / 固定高度 / 内部滚动，
  * 由 [HomePageManageScreen] 统一排版与滚动。
  */
 @Composable

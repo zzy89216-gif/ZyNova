@@ -98,7 +98,7 @@ fun AdvancedSettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Top,
                         title = stringResource(R.string.settings_advanced_renderer_mg),
-                        summary = stringResource(R.string.settings_renderer_advanced_summary),
+                        summary = stringResource(R.string.hint_advanced_renderer_mobileglues_entry),
                         onClick = { toSettingsScreen(NormalNavKey.Settings.RendererAdvancedMobileGlues) }
                     )
                     SettingsCard(
@@ -119,7 +119,7 @@ fun AdvancedSettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Bottom,
                         title = stringResource(R.string.settings_advanced_renderer_gl4es),
-                        summary = stringResource(R.string.settings_renderer_advanced_summary),
+                        summary = stringResource(R.string.hint_advanced_renderer_gl4es_entry),
                         onClick = { toSettingsScreen(NormalNavKey.Settings.RendererAdvancedGl4es) }
                     )
                 }
@@ -168,7 +168,7 @@ fun AdvancedSettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Bottom,
                         title = stringResource(R.string.favorites_title),
-                        summary = stringResource(R.string.favorites_import),
+                        summary = stringResource(R.string.hint_advanced_favorites_entry),
                         onClick = toFavorites
                     )
                 }
