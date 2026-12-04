@@ -76,7 +76,7 @@ class LaunchArgs(
         argsList.addAll(NativePluginManager.getJVMEnv())
 
         // 只有主类确实由命名模块加载时才补 --add-exports，见 [getMainClassExportsArgs]
-        argsList.addAll(getMainClassExportsArgs(minecraftJvmArgs))
+        argsList.addAll(getMainClassExportsArgs(minecraftJvmArgs.toList()))
 
         argsList.add(gameManifest.mainClass)
         argsList.addAll(getMinecraftClientArgs())

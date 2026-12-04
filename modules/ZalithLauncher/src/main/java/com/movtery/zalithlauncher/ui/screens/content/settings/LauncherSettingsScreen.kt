@@ -645,6 +645,9 @@ fun LauncherSettingsScreen(
                                             }
                                         }
 
+                                        //CompositionLocal 只能在 @Composable 作用域读取，
+                                        //不能写进 onClick 这类普通 lambda（否则编译报错）
+                                        val localHomePageViewModel = LocalHomePageViewModel.current
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -653,7 +656,7 @@ fun LauncherSettingsScreen(
                                             if (currentPage.type != CustomHomePageType.Url) {
                                                 FilledTonalButton(
                                                     onClick = {
-                                                        LocalHomePageViewModel.current.loadCustomEditor(currentPage.id)
+                                                        localHomePageViewModel.loadCustomEditor(currentPage.id)
                                                         toHomePageEditor()
                                                     }
                                                 ) {
