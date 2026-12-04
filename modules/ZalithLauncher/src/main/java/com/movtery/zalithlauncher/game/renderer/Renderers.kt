@@ -82,8 +82,8 @@ object Renderers {
      *
      * 存在两层理由：
      *
-     * 1. **用户显式选择了「自动」**（[AutoRenderer.IDENTIFIER]）：按
-     *    [AutoRenderer] 的偏好顺序挑第一个支持该版本的渲染器；
+     * 1. **用户显式选择了「自动」**（[AutoRenderer.IDENTIFIER]）：交给 [AutoRenderer]
+     *    （内部是 `RendererSelector` 的能力评分 + 启动结果学习）挑一个；
      * 2. **用户选了某个具体渲染器，但它跑不了这个版本**：回退到列表里第一个支持该版本的，
      *    免得每次启动都弹一次「渲染器可能不兼容」的警告 —— 用户什么都没做错，
      *    却要为默认值的选择买单。
@@ -113,9 +113,13 @@ object Renderers {
     /**
      * 判断某个渲染器是否支持指定的 Minecraft 版本
      *
-     * 与启动路径（`LauncherElements` 的 `isRendererUnsupported`）使用**同一套判据**，
-     * 避免出现「这里认为支持、启动时又弹不支持」的不一致。
-     * 没有声明 min / max 的渲染器视为不限制版本。
+     * 判据有两层：
+     * 1. 渲染器自己声明的 `minMCVer / maxMCVer`（例如 GL4ES 只到 1.21.4）；
+     * 2. [RendererCompatibility] 里记录的「已知启动即崩」的上游缺陷组合
+     *    （例如 MobileGlues × MC 26.3 初始化除零）。
+     *
+     * 第 2 层必须算进兼容性：否则自动模式会把必崩的渲染器选出来（议题 #106 第 3 条），
+     * 用户手动选了它也不会触发回退。没有声明 min / max 的渲染器视为不限制版本。
      */
     fun isCompatible(renderer: RendererInterface, mcVersion: String?): Boolean {
         if (mcVersion.isNullOrBlank()) return true
@@ -123,7 +127,7 @@ object Renderers {
         if (min != null && mcVersion.isLowerVer(min)) return false
         val max = renderer.getMaxMCVersion()
         if (max != null && mcVersion.isBiggerVer(max)) return false
-        return true
+        return !RendererCompatibility.isKnownToCrash(renderer.getUniqueIdentifier(), mcVersion)
     }
 
     /**
@@ -140,7 +144,7 @@ object Renderers {
             ?: return preferredIdentifier
         if (isCompatible(preferred, mcVersion)) return preferredIdentifier
 
-        //回退也走「自动」的同一套逻辑（设备能力 + 偏好顺序），而不是简单拿列表首个：
+        //回退也走「自动」的同一套逻辑（能力评分 + 历史结果），而不是简单拿列表首个：
         //列表首个是 MobileGlues，在 GLES 3.2 以下的设备上选它等于必黑屏。
         val fallback = AutoRenderer.pick(mcVersion)
             ?: renderers.firstOrNull { isCompatible(it, mcVersion) }

@@ -46,6 +46,7 @@ import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.toLocal
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ResponseException
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import java.net.ConnectException
 import java.net.UnknownHostException
@@ -283,6 +284,10 @@ suspend fun <T> ViewModel.runWithState(
             updateState(AddonState.None)
         }
     }.onFailure { e ->
+        //协程取消不是错误：用户退出页面 / 切换版本时任务被取消，这里必须原样抛出去，
+        //否则会以「An unknown exception was caught!」+ ERROR 级别记一条
+        //`Job was cancelled`（用户日志里出现过，看起来像启动器真崩了）。
+        if (e is CancellationException) throw e
         val state = when (e) {
             is ResponseTooShortException -> {
                 //忽略，判定为不可用

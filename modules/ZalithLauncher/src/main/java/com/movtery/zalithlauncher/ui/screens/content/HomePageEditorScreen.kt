@@ -75,7 +75,8 @@ fun HomePageEditorScreen(
                 language = language,
                 scheme = scheme ?: fallbackScheme,
                 onSaveClick = {
-                    homePageViewModel.localEditorSave(context)
+                    //按进入编辑器时的目标写回：旧版单页 → home_page.md；自定义主页 → 当前页面
+                    homePageViewModel.saveEditor(context)
                 }
             )
         }

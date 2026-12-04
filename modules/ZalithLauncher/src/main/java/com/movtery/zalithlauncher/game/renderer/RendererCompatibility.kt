@@ -1,0 +1,103 @@
+/*
+ * ZyNova Launcher
+ * Copyright (C) 2026 zzy89216-gif and contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
+ */
+
+package com.movtery.zalithlauncher.game.renderer
+
+import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.game.renderer.ironizedzink.IRONIZED_ZINK_UNIQUE_IDENTIFIER
+import com.movtery.zalithlauncher.game.renderer.mobileglues.MOBILE_GLUES_UNIQUE_IDENTIFIER
+import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
+
+/**
+ * 「已知必崩」的渲染器 × Minecraft 版本组合。
+ *
+ * 与渲染器声明支持的 `minMCVer / maxMCVer` **不是一回事**：
+ * 声明区间表示「这个渲染器不打算支持该版本」（例如 GL4ES 只到 1.21.4），
+ * 本表记录的是「宣传上支持、但在这台机器的这个版本上一启动就崩」的上游缺陷。
+ * 这类问题启动器侧修不了，只能避开，并明确告诉用户原因。
+ *
+ * 使用方：
+ * - [Renderers.isCompatible]：兼容性判定把它算进去，自动模式与「手动选了跑不了的渲染器」
+ *   的回退都会自动绕开；
+ * - `LauncherElements` 的启动前检查：兜底再拦一次（例如所有候选都不兼容、或插件注入了渲染器），
+ *   弹窗说明原因，用户可以明确选择「仍然启动」；
+ * - 实例设置页的渲染器列表：给不兼容的选项直接标出来。
+ *
+ * ⚠️ 新增条目时请同时写清**证据**（用户 crash 报告 / 上游 issue），
+ * 不要凭「性能不好」这类主观判断往这里加，否则用户会莫名其妙被换渲染器。
+ */
+object RendererCompatibility {
+    /**
+     * 一条已知问题：某个渲染器在 [minBrokenMCVersion] **及之后**的 Minecraft 版本上启动即崩溃。
+     *
+     * @param minBrokenMCVersion 从此版本开始必崩（含该版本）
+     * @param reasonRes 给用户看的完整原因与建议（该语言的字符串资源）
+     */
+    data class KnownCrash(
+        val rendererIdentifier: String,
+        val minBrokenMCVersion: String,
+        val reasonRes: Int,
+    )
+
+    private val KNOWN_CRASHES = listOf(
+        //议题 #106 第 3、4 条：MC 26.3 起 renderpearl 的 DynamicGpuDataStorageMapped
+        //会按驱动上报的缓冲对齐值算尺寸；MobileGlues 对这类查询返回 0，
+        //于是 Mth.positiveCeilDiv → Math.floorDiv 除零，连主菜单都进不去。
+        //用户连续 3 次启动全部复现（crash 报告 18.47.23 / 19.04.01 / 19.07.20 内容一致），
+        //同一实例换 Ironized Zink 可正常进游戏 → 可以排除模组因素。
+        KnownCrash(
+            rendererIdentifier = MOBILE_GLUES_UNIQUE_IDENTIFIER,
+            minBrokenMCVersion = "26.3",
+            reasonRes = R.string.renderer_known_crash_mobileglues_263,
+        ),
+    )
+
+    /**
+     * 查出该渲染器在指定 Minecraft 版本上是否有已知的「启动即崩溃」问题。
+     *
+     * @param rendererIdentifier 渲染器唯一标识符
+     * @param mcVersion 实例的 Minecraft 版本；为空（版本信息缺失）时一律返回 `null`，
+     *                  不做任何猜测——缺少版本号不代表这个组合有问题
+     */
+    fun findKnownCrash(rendererIdentifier: String, mcVersion: String?): KnownCrash? {
+        if (mcVersion.isNullOrBlank()) return null
+        return KNOWN_CRASHES.firstOrNull { rule ->
+            rule.rendererIdentifier == rendererIdentifier &&
+                    !mcVersion.isLowerVer(rule.minBrokenMCVersion)
+        }
+    }
+
+    /**
+     * 某个渲染器在该版本上「是否已知会崩」的简写，供渲染器列表展示用。
+     */
+    fun isKnownToCrash(rendererIdentifier: String, mcVersion: String?): Boolean =
+        findKnownCrash(rendererIdentifier, mcVersion) != null
+
+    /**
+     * 已知会崩时推荐的替代渲染器；没有推荐时返回 `null`（交给「自动」挑）。
+     *
+     * 目前 MC 26.3 上唯一可用的是 Ironized Zink：GL4ES 声明只支持到 1.21.4，
+     * 而 Ironized Zink 不限制版本、只要设备有 Vulkan。
+     */
+    fun recommendInstead(rendererIdentifier: String, mcVersion: String?): String? {
+        val crash = findKnownCrash(rendererIdentifier, mcVersion) ?: return null
+        return if (crash.rendererIdentifier == MOBILE_GLUES_UNIQUE_IDENTIFIER) {
+            IRONIZED_ZINK_UNIQUE_IDENTIFIER
+        } else null
+    }
+}

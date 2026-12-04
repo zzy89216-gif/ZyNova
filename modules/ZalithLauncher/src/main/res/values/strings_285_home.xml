@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 28.5.1 主页资讯：加载失败（且没有缓存）时的卡片空态（修 #106 第 6 条：Minecraft 社区活动解析失败且无提示） -->
+<resources>
+    <string name="home_feed_load_failed">Couldn\'t load updates. Check your network connection and try again later.</string>
+</resources>

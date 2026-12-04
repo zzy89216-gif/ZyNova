@@ -21,6 +21,7 @@ package com.movtery.zalithlauncher.ui.screens.content.versions
 import android.os.Build
 import android.os.Vibrator
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -44,6 +45,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.control.ControlManager
 import com.movtery.zalithlauncher.game.multirt.RuntimesManager
 import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
+import com.movtery.zalithlauncher.game.renderer.RendererCompatibility
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.support.touch_controller.VibrationHandler
 import com.movtery.zalithlauncher.game.version.installed.Version
@@ -118,6 +120,8 @@ fun VersionConfigScreen(
                         .fillMaxWidth()
                         .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
                     config = config,
+                    //渲染器列表要按实例的 Minecraft 版本标出「已知必崩」的选项
+                    mcVersion = version.getVersionInfo()?.minecraftVersion,
                     submitError = submitError
                 )
             }
@@ -152,6 +156,7 @@ fun VersionConfigScreen(
 @Composable
 private fun VersionConfigs(
     config: VersionConfig,
+    mcVersion: String?,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -224,7 +229,19 @@ private fun VersionConfigs(
             getItemId = { it.id },
             getItemSummary = { item ->
                 renderers.find { it.getUniqueIdentifier() == item.id }?.let { renderer ->
-                    RendererSummaryLayout(renderer)
+                    Column {
+                        RendererSummaryLayout(renderer)
+                        //这个组合一启动就崩（上游渲染器缺陷），必须在选择列表里就标出来，
+                        //不能让用户选完再去游戏里撞一次（议题 #106 第 3、4 条）
+                        if (RendererCompatibility.isKnownToCrash(item.id, mcVersion)) {
+                            Text(
+                                modifier = Modifier.padding(top = 2.dp),
+                                text = stringResource(R.string.renderer_known_crash_hint_short),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
                 }
             },
             onValueChange = { item ->

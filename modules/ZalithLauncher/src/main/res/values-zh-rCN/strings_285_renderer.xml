@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 28.5.1 渲染器兼容性：已知「启动即崩」的组合必须在选择前就标出来 -->
+<resources>
+    <string name="renderer_known_crash_hint_short">该渲染器与本游戏版本已知不兼容，启动会崩溃</string>
+    <string name="renderer_known_crash_launch_anyway">仍然启动</string>
+    <string name="renderer_known_crash_mobileglues_263">MobileGlues 在 Minecraft 26.3 及之后版本上已知会崩溃：游戏在初始化渲染器时（DynamicGpuDataStorageMapped 除零）就直接退出，主菜单都进不去。请改用 Ironized Zink 或「自动」；可以在实例设置的渲染器选项里切换。</string>
+</resources>

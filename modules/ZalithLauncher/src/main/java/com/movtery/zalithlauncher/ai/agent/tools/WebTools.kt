@@ -56,18 +56,20 @@ import java.util.concurrent.TimeUnit
  */
 private const val TAG = "AIToolWeb"
 private const val MAX_BODY_CHARS = 8_000
-private const val USER_AGENT =
+
+/** 网页抓取 / 搜索请求共用的移动端 UA；[webSearchFallback] 里的多引擎兜底链也复用它 */
+internal const val USER_AGENT =
     "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36"
 
 /**
- * 网页抓取 / DuckDuckGo / MC 百科用的客户端。
+ * 网页抓取 / 网页搜索 / MC 百科用的客户端。
  *
  * 同样复用项目带 ResilientDns 的构建器：系统 DNS 被污染或解析失败时自动走 DoH，
  * 否则这些抓取在部分网络上会直接 UnknownHost、白白失败。
  * 只读网页不像 AI 对话要秒级响应，连接 12 秒、读取 25 秒足够；
  * DeepSeek 搜索另用 [deepSeekHttpClient]（更长，因为服务端要检索网页）。
  */
-private val httpClient: OkHttpClient by lazy {
+internal val httpClient: OkHttpClient by lazy {
     createOkHttpClientBuilder { builder ->
         builder.connectTimeout(12, TimeUnit.SECONDS)
         builder.readTimeout(25, TimeUnit.SECONDS)
@@ -118,12 +120,14 @@ internal fun webTools(): List<AITool> = listOf(
     aiTool(
         name = "web_search",
         description = """
-            联网搜索（引擎由 AI 设置决定：DeepSeek 官方搜索 / DuckDuckGo 网页版）。
+            联网搜索（引擎由 AI 设置决定：DeepSeek 官方搜索 / 多引擎网页搜索）。
             用于查模组报错、崩溃信息、版本兼容性等本机资料里没有的内容。
+            多引擎网页搜索会依次尝试 DuckDuckGo HTML、DuckDuckGo Lite、Bing、Mojeek，
+            中文关键词还会额外尝试百度；某一级被拦截、无结果或解析失败时会自动换下一级。
             返回前若干条结果的标题 + 链接 + 摘要（DeepSeek 引擎给的是长摘要，不含网页正文；
             要读正文请再调用 fetch_webpage）。
-            如果结果开头带「⚠️」并说明已退回 DuckDuckGo（英文界面下是 fell back to DuckDuckGo），
-            说明 DeepSeek 引擎这次没成功，请把原因如实告诉用户，不要当成 DeepSeek 的结果。
+            结果开头会写明哪个引擎命中、依次试过哪些引擎以及各自的失败原因。
+            如果结果开头带「⚠️」，说明这次搜索降级或失败了，请把原因如实告诉用户，不要假装搜索成功。
         """.trimIndent(),
         parameters = AIToolSchema.objectSchema(
             properties = mapOf(
@@ -241,11 +245,13 @@ internal fun webTools(): List<AITool> = listOf(
  * 用户完全看不到 DeepSeek 为什么没用上，表现就成了「DeepSeek 的搜索不能用、搜不到就退回」。
  *
  * 现在：兜底仍然保留（联网查询不该让整轮对话失败），但**降级必须可见** ——
- * 结果开头会写明 DeepSeek 为什么没成功，模型也会照实告诉用户。
+ * 结果开头会写明 DeepSeek 为什么没成功，以及网页搜索这条兜底链试过哪些引擎、各自卡在哪。
+ *
+ * 网页搜索本身也不是单点：具体多引擎链见 [webSearchFallback]。
  */
 private fun searchWeb(query: String, limit: Int): String {
     if (AISettings.searchEngine.state != AISearchEngine.DEEPSEEK) {
-        return duckDuckGoSearch(query, limit)
+        return webSearchFallback(query, limit)
     }
 
     //搜索 Key 优先用单独配置的；留空则复用主模型 Key（设置页文案就是这么写的）
@@ -253,7 +259,7 @@ private fun searchWeb(query: String, limit: Int): String {
         .ifEmpty { AISettings.apiKey.state.trim() }
     if (key.isEmpty()) {
         Logger.warning(TAG, "DeepSeek search skipped: no search key configured")
-        return withDuckDuckGoFallback(aiString(R.string.ai_search_ds_no_key), query, limit)
+        return withWebSearchFallback(aiString(R.string.ai_search_ds_no_key), query, limit)
     }
 
     val reason = try {
@@ -274,24 +280,25 @@ private fun searchWeb(query: String, limit: Int): String {
         Logger.warning(TAG, "DeepSeek search unexpected error", e)
         aiString(R.string.ai_search_ds_error_network, e.message ?: (e::class.simpleName ?: "?"))
     }
-    return withDuckDuckGoFallback(reason, query, limit)
+    return withWebSearchFallback(reason, query, limit)
 }
 
 /**
- * DeepSeek 没拿到可用结果：先写清楚原因，再附上 DuckDuckGo 兜底结果。
+ * DeepSeek 没拿到可用结果：先写清楚原因，再附上多引擎网页搜索的兜底结果。
  *
  * 这样用户 / 模型既能拿到结果，也能知道「这次不是 DeepSeek 搜的、为什么」。
+ * 兜底链自身的逐级失败原因由 [webSearchFallback] 写在结果里，这里不再重复拼接。
  */
-private fun withDuckDuckGoFallback(reason: String, query: String, limit: Int): String {
+private fun withWebSearchFallback(reason: String, query: String, limit: Int): String {
     val fallback = try {
-        duckDuckGoSearch(query, limit)
+        webSearchFallback(query, limit)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Logger.warning(TAG, "DuckDuckGo fallback failed", e)
-        aiString(R.string.ai_search_ddg_failed, e.message ?: (e::class.simpleName ?: "?"))
+        Logger.warning(TAG, "multi-engine web search fallback failed", e)
+        aiString(R.string.ai_web_search_fallback_failed, e.message ?: (e::class.simpleName ?: "?"))
     }
-    return aiString(R.string.ai_search_fallback_notice, reason) + "\n" + fallback
+    return aiString(R.string.ai_search_fallback_notice_multi, reason) + "\n" + fallback
 }
 
 /** DeepSeek Search 的可读失败原因（message 已本地化，直接给模型 / 用户看） */
@@ -404,62 +411,11 @@ private fun deepSeekHttpError(code: Int, body: String): String {
 }
 
 /**
- * 搜索：DuckDuckGo（不需要任何 Key）。
+ * 解析 DDG 的 `//duckduckgo.com/l/?uddg=<urlencoded>` 或普通链接。
  *
- * 28.0.6 之前的实现只认 `<a class="result__a" href="...">` 这种精确结构，
- * DDG 页面结构一变就整体失效（真机实测：永远返回「没有搜到结果」）。
- * 现在改成分层解析：
- * 1. 先找带 `result__a` / `result-link` 的链接；
- * 2. 找不到就直接扫所有 `uddg=` 重定向链接（DDG 的结果链接本质都是这个）；
- * 3. 再不行扫普通外链。
- * 任何一层命中就返回，避免「页面明明有结果却说没有」。
+ * 供 [webSearchFallback] 的 DuckDuckGo 解析复用；DDG 的结果链接真实形态基本都是 uddg 跳转。
  */
-private fun duckDuckGoSearch(query: String, limit: Int): String {
-    val url = "https://html.duckduckgo.com/html/?q=" + java.net.URLEncoder.encode(query, "UTF-8")
-    val html = get(url)
-
-    if (html.contains("anomaly", true) || html.contains("captcha", true)) {
-        return "搜索被 DuckDuckGo 拦截（人机校验）。可以改用 fetch_webpage 直接抓结果页。"
-    }
-
-    val items = linkedSetOf<Pair<String, String>>()
-
-    //① 结构化结果
-    Regex("""<a[^>]+class="[^"]*result__a[^"]*"[^>]*href="([^"]+)"[^>]*>(.*?)</a>""",
-        setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
-        .findAll(html).forEach { m ->
-            decodeDdg(m.groupValues[1])?.let { link -> items += cleanText(m.groupValues[2]) to link }
-        }
-
-    //② 所有 uddg 重定向（DDG 结果链接的真实形态）
-    if (items.size < limit) {
-        Regex("""href="([^"]*uddg=[^"]+)"""", RegexOption.IGNORE_CASE).findAll(html).forEach { from ->
-            decodeDdg(from.groupValues[1])?.let { link ->
-                if (items.none { it.second == link }) items += link to link
-            }
-        }
-    }
-
-    //③ 兜底：普通外链
-    if (items.size < limit) {
-        Regex("""href="(https?://(?!duckduckgo\.com)[^"]+)"""", RegexOption.IGNORE_CASE).findAll(html).forEach { from ->
-            val link = from.groupValues[1]
-            if (items.none { it.second == link }) items += link to link
-        }
-    }
-
-    val picked = items.filter { it.first.isNotBlank() }.take(limit)
-    if (picked.isEmpty()) {
-        return "没有解析到结果（页面结构可能又变了）。可以改用 fetch_webpage 直接抓：$url"
-    }
-    return buildString {
-        append("搜索（DuckDuckGo）：").append(query).append('\n')
-        picked.forEach { (title, link) -> append("- ").append(title).append('\n').append("  ").append(link).append('\n') }
-    }
-}
-
-/** 解析 DDG 的 `//duckduckgo.com/l/?uddg=<urlencoded>` 或普通链接 */
-private fun decodeDdg(href: String): String? {
+internal fun decodeDdg(href: String): String? {
     val raw = href.replace("&amp;", "&")
     val uddg = Regex("""uddg=([^&]+)""").find(raw)?.groupValues?.get(1)
     val decoded = runCatching { java.net.URLDecoder.decode(uddg ?: raw, "UTF-8") }.getOrNull() ?: return null
@@ -506,9 +462,9 @@ private fun htmlToText(html: String): String {
     return s
 }
 
-private fun cleanText(html: String): String = unescapeEntities(html.replace(Regex("(?s)<[^>]+>"), " ")).trim()
+internal fun cleanText(html: String): String = unescapeEntities(html.replace(Regex("(?s)<[^>]+>"), " ")).trim()
 
-private fun unescapeEntities(s: String): String = s
+internal fun unescapeEntities(s: String): String = s
     .replace("&nbsp;", " ")
     .replace("&amp;", "&")
     .replace("&lt;", "<")

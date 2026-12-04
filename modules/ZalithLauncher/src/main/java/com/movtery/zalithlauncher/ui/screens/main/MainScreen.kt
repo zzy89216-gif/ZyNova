@@ -117,6 +117,7 @@ import com.movtery.zalithlauncher.ui.screens.content.FileSelectorScreen
 import com.movtery.zalithlauncher.ui.screens.content.FavoritesScreen
 import com.movtery.zalithlauncher.ui.screens.content.FrpScreen
 import com.movtery.zalithlauncher.ui.screens.content.HomePageEditorScreen
+import com.movtery.zalithlauncher.ui.screens.content.HomePageManageScreen
 import com.movtery.zalithlauncher.ui.screens.content.LauncherScreen
 import com.movtery.zalithlauncher.ui.screens.content.LicenseScreen
 import com.movtery.zalithlauncher.ui.screens.content.LogViewScreen
@@ -834,6 +835,12 @@ private fun NavigationUI(
                 }
                 entry<NormalNavKey.HomePageEditor> {
                     HomePageEditorScreen(
+                        backStackViewModel = screenBackStackModel,
+                    )
+                }
+                entry<NormalNavKey.HomePageManage> {
+                    //主页管理（28.5.1）：资讯卡片 + 自定义主页的独立全屏页面
+                    HomePageManageScreen(
                         backStackViewModel = screenBackStackModel,
                     )
                 }

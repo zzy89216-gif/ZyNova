@@ -113,6 +113,10 @@ fun SettingsScreen(
                 toHomePageEditor = {
                     backStackViewModel.mainScreen.navigateTo(NormalNavKey.HomePageEditor)
                 },
+                //28.5.1：主页管理改为独立全屏页（原设置页弹窗已删除）
+                toHomePageManage = {
+                    backStackViewModel.mainScreen.navigateTo(NormalNavKey.HomePageManage)
+                },
                 toFavorites = {
                     backStackViewModel.mainScreen.navigateTo(NormalNavKey.Favorites)
                 },
@@ -210,6 +214,7 @@ private fun NavigationUI(
     onCurrentKeyChange: (TitledNavKey?) -> Unit,
     openLicenseScreen: (raw: Int) -> Unit,
     toHomePageEditor: () -> Unit,
+    toHomePageManage: () -> Unit,
     toFavorites: () -> Unit,
     eventViewModel: EventViewModel,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
@@ -264,6 +269,7 @@ private fun NavigationUI(
                         mainScreenKey = mainScreenKey,
                         eventViewModel = eventViewModel,
                         toHomePageEditor = toHomePageEditor,
+                        toHomePageManage = toHomePageManage,
                         submitError = submitError,
                     )
                 }

@@ -68,7 +68,8 @@ private const val ITEMS_PER_CARD = 3
  *
  * 设计要求（议题 #91）：
  * - **不阻塞主页**：区块自己异步加载，网络慢/断网时只显示占位，实例卡片照常可用；
- * - **静默降级**：请求失败用磁盘缓存（[HomeFeedRepository]），没有缓存就显示一行空态文案；
+ * - **降级可见**：请求失败用磁盘缓存（[HomeFeedRepository]），没有缓存时显示明确的
+ *   加载失败文案，不再和「暂时没有内容」共用一句话（议题 #106 第 6 条）；
  * - **不频繁刷新**：仓库层有 30 分钟缓存有效期，同一次启动内内存缓存兜底。
  */
 @Composable
@@ -89,7 +90,7 @@ fun HomeFeedSection(
     if (!enabled || sources.isEmpty()) return
 
     //null = 还在加载；有值（可能为空列表）= 已经有结果
-    var feeds by remember { mutableStateOf<Map<String, List<HomeFeedItem>?>>(emptyMap()) }
+    var feeds by remember { mutableStateOf<Map<String, HomeFeedLoadResult?>>(emptyMap()) }
 
     LaunchedEffect(sources) {
         feeds = sources.associate { it.id to null }
@@ -110,7 +111,7 @@ fun HomeFeedSection(
         sources.forEach { source ->
             HomeFeedSourceCard(
                 source = source,
-                items = feeds[source.id],
+                result = feeds[source.id],
                 scale = scale,
                 onItemClick = { item ->
                     if (item.url.isNotBlank()) {
@@ -133,11 +134,11 @@ fun HomeFeedSection(
 private fun HomeFeedSourceCard(
     source: HomeFeedSource,
     /** null = 加载中 */
-    items: List<HomeFeedItem>?,
+    result: HomeFeedLoadResult?,
     scale: Float,
     onItemClick: (HomeFeedItem) -> Unit,
 ) {
-    val visibleItems = items?.take(ITEMS_PER_CARD).orEmpty()
+    val visibleItems = result?.items?.take(ITEMS_PER_CARD).orEmpty()
 
     Column(
         modifier = Modifier
@@ -184,7 +185,7 @@ private fun HomeFeedSourceCard(
         }
 
         when {
-            items == null -> {
+            result == null -> {
                 //加载中：只占一条细进度条的位置，不闪烁、不阻塞其它内容
                 Text(
                     text = stringResource(R.string.generic_loading),
@@ -193,8 +194,12 @@ private fun HomeFeedSourceCard(
                 )
             }
             visibleItems.isEmpty() -> {
+                //失败（且没有缓存）与「确实没有内容」分开提示，避免用户以为真的没资讯
                 Text(
-                    text = stringResource(R.string.home_feed_empty),
+                    text = stringResource(
+                        if (result.failed) R.string.home_feed_load_failed
+                        else R.string.home_feed_empty
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

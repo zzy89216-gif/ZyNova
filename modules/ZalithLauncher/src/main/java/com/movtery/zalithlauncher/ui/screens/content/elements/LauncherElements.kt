@@ -75,6 +75,7 @@ import com.movtery.zalithlauncher.game.account.microsoftLogin
 import com.movtery.zalithlauncher.game.plugin.ApkPlugin
 import com.movtery.zalithlauncher.game.plugin.natives.NativePluginManager
 import com.movtery.zalithlauncher.game.plugin.renderer.RendererPluginManager
+import com.movtery.zalithlauncher.game.renderer.RendererCompatibility
 import com.movtery.zalithlauncher.game.renderer.RendererInterface
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.version.installed.Version
@@ -98,6 +99,7 @@ import com.movtery.zalithlauncher.utils.checkStoragePermissions
 import com.movtery.zalithlauncher.utils.file.InvalidFilenameException
 import com.movtery.zalithlauncher.utils.file.checkFilenameValidity
 import com.movtery.zalithlauncher.utils.hasStoragePermission
+import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.viewmodel.BackgroundViewModel
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
@@ -144,6 +146,14 @@ sealed interface LaunchGameOperation {
         val renderer: RendererInterface,
         val version: Version,
         val quickPlay: QuickPlay?
+    ): LaunchGameOperation
+
+    /** 当前渲染器与选中版本是**已知的启动即崩溃**组合（例如 MobileGlues × MC 26.3） */
+    data class KnownCrashRenderer(
+        val renderer: RendererInterface,
+        val version: Version,
+        val quickPlay: QuickPlay?,
+        val crash: RendererCompatibility.KnownCrash
     ): LaunchGameOperation
 
     /** 当前已加载的插件不支持选中的版本 */
@@ -263,6 +273,31 @@ fun LaunchGameOperation(
                 }
             )
         }
+        is LaunchGameOperation.KnownCrashRenderer -> {
+            val version = operation.version
+            val quickPlay = operation.quickPlay
+            val renderer = operation.renderer
+            SimpleAlertDialog(
+                title = stringResource(R.string.generic_warning),
+                text = stringResource(operation.crash.reasonRes),
+                confirmText = stringResource(R.string.renderer_known_crash_launch_anyway),
+                onConfirm = {
+                    //用户明确要求仍然启动：保留用户的选择，不再拦第二次
+                    launchGameViewModel.updateOperation(LaunchGameOperation.RealLaunch(version, quickPlay))
+                },
+                onDismiss = {
+                    launchGameViewModel.updateOperation(LaunchGameOperation.None)
+                }
+            )
+            //记一条日志，方便用户贴日志时定位「为什么弹了拦截」
+            LaunchedEffect(renderer.getUniqueIdentifier(), operation.crash) {
+                Logger.warning(
+                    "LauncherElements",
+                    "Blocked launch: ${renderer.getRendererName()} is known to crash on MC " +
+                            version.getVersionInfo()?.minecraftVersion
+                )
+            }
+        }
         is LaunchGameOperation.UnsupportedPlugins -> {
             val plugins = operation.plugins
             val version = operation.version
@@ -300,10 +335,24 @@ fun LaunchGameOperation(
                     return@LaunchedEffect
                 }
 
+                //实例配置可能在设置页刚保存过，而这里拿到的 version 是缓存 / 导航传参的副本；
+                //先重读磁盘再解析渲染器，避免「改了渲染器但这次仍用旧的」（议题 #104）
+                version.reloadVersionConfig()
+
                 Renderers.setCurrentRenderer(version.getRenderer())
                 val currentRenderer = Renderers.getCurrentRenderer()
 
                 val mcVer = version.getVersionInfo()!!.minecraftVersion
+
+                //已知「选它启动必崩」的组合：resolveIdentifier 一般已经把自动 / 手动不兼容的
+                //选择换掉了，这里兜底拦一次（例如所有候选都不兼容、或插件注入的渲染器），
+                //并明确告诉用户原因与建议（议题 #106 第 3、4 条）
+                RendererCompatibility.findKnownCrash(currentRenderer.getUniqueIdentifier(), mcVer)?.let { crash ->
+                    launchGameViewModel.updateOperation(
+                        LaunchGameOperation.KnownCrashRenderer(currentRenderer, version, quickPlay, crash)
+                    )
+                    return@LaunchedEffect
+                }
 
                 // 设备完全支持 Vulkan 时跳过渲染器的版本支持检查
                 if (!version.hasVulkanBackend() || !ensureVulkanSupported(version)) {

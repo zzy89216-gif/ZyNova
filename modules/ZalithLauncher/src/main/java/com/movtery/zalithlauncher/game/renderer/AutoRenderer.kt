@@ -20,9 +20,6 @@ package com.movtery.zalithlauncher.game.renderer
 
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.context.GlobalContext
-import com.movtery.zalithlauncher.game.renderer.ironizedzink.IRONIZED_ZINK_UNIQUE_IDENTIFIER
-import com.movtery.zalithlauncher.game.renderer.mobileglues.MOBILE_GLUES_UNIQUE_IDENTIFIER
-import com.movtery.zalithlauncher.game.renderer.renderers.GL4ESRenderer
 import com.movtery.zalithlauncher.utils.logging.Logger
 
 private const val TAG = "AutoRenderer"
@@ -31,8 +28,8 @@ private const val TAG = "AutoRenderer"
  * 「自动」渲染器选项。
  *
  * 它**不是**一个真正的渲染器 —— 不会创建 GL 上下文，也不会被 `setCurrentRenderer()` 采用。
- * 它只是渲染器列表里的一个**选择**：选了它就表示「每次启动自己挑一个合适的」。
- * 真正做事的是 [Renderers.resolveIdentifier]，本对象只负责在设置界面里显示。
+ * 它只是渲染器列表里的一个**选择**：选了它就表示「每次启动自己挑一个最合适的」。
+ * 真正做事的是 [Renderers.resolveIdentifier]，本对象只负责在设置界面里显示与转交选择。
  *
  * 为什么需要它：内置渲染器的**版本覆盖范围**和**设备要求**都不同
  * （MobileGlues 要求 GLES 3.2+ 且只支持 1.17+；GL4ES 只到 1.21.4；
@@ -40,84 +37,52 @@ private const val TAG = "AutoRenderer"
  * 「默认值」必然对一部分设备 / 版本是错的 —— 用户什么都没做错，
  * 却要每次启动先吃一次「渲染器可能不兼容」的警告，或者直接黑屏。
  * 自动模式把这个选择交给启动器。
+ *
+ * ## 选择方式（取代旧的固定偏好列表穷举）
+ *
+ * 实际打分在 [RendererSelector] 里：对 [Renderers.getRenderers] 的每个版本兼容候选
+ * 算一个可解释的分数（渲染器定位 + 设备能力 + 真实启动历史），取最高分；
+ * 打分常量与阈值写在 [RendererSelector] 文件顶部的常量表里。
+ *
+ * 真实启动结果（正常退出 / 崩溃）由 `GameLauncher` 的退出回调记进
+ * [RendererLaunchHistory]，下一次自动选择时作为加减分参考 —— 屡次失败的组合会被
+ * 自动避开，**但不会写回用户的渲染器设置**，也不会因为单次崩溃就永久拉黑。
  */
 object AutoRenderer : RendererInterface {
     /** 存进用户配置的标识符。改动会让老用户的选择失效，**不要改** */
     const val IDENTIFIER = "auto"
 
     /**
-     * 自动模式的一个候选：标识符 + 「这台设备跑不跑得动」的判断。
+     * 按「版本兼容 → 设备能力评分 → 启动历史」挑一个渲染器。
      *
-     * `deviceSupports` 只回答兼容性问题，**不判断性能**；
-     * 真正的排序由列表顺序决定。
-     */
-    private data class AutoChoice(
-        val identifier: String,
-        val deviceSupports: () -> Boolean,
-    )
-
-    /**
-     * 自动模式的偏好顺序：**从上到下，第一个「设备跑得动 + 版本也兼容」的会被采用**。
+     * 语义与旧实现保持一致：返回 `null` 表示渲染器列表为空、或没有任何渲染器在
+     * 版本上兼容（真正兜底由 [Renderers.resolveIdentifier] 负责，它会退回列表首个真实渲染器）。
      *
-     * 顺序理由：
-     * 1. MobileGlues —— 直接跑在设备自身的 OpenGL ES 上，不需要 Vulkan，开箱可用性最好；
-     *    但它要求 GLES 3.2+，低端设备选了也起不来，所以加设备能力门槛；
-     * 2. GL4ES —— 老版本（≤ 1.21.4）的稳定兜底，GLES 2.0 设备就能跑；
-     * 3. Ironized Zink —— 需要 Vulkan，且比前两个重；放在 GL4ES 之后，
-     *    只在 GL4ES 覆盖不到的版本（1.21.5+）或前面都跑不动时才轮到它。
-     *
-     * ⚠️ 这个顺序会实际影响游戏表现，调整前请想清楚；
-     * 以后新增内置渲染器时，也要考虑是否加进这里并补上设备门槛。
-     */
-    private val AUTO_PREFERENCE = listOf(
-        AutoChoice(MOBILE_GLUES_UNIQUE_IDENTIFIER) {
-            RendererDeviceProfile.isGlEsAtLeast(3, 2)
-        },
-        AutoChoice(GL4ESRenderer.getUniqueIdentifier()) { true },
-        AutoChoice(IRONIZED_ZINK_UNIQUE_IDENTIFIER) {
-            RendererDeviceProfile.supportsVulkan
-        },
-    )
-
-    /**
-     * 按「设备能力 → 偏好顺序 → 版本兼容」挑一个渲染器。
-     *
-     * 1. 先按 [AUTO_PREFERENCE] 顺序找第一个**设备跑得动且声明支持 [mcVersion]** 的；
-     * 2. 一个都没有时，退回「版本兼容的第一个内置渲染器」，并记一条警告 ——
-     *    设备能力探测可能不准（读不到 GLES 版本、系统 feature 缺失），
-     *    不能因为一次探测失败就让玩家没有渲染器可选。
-     *
-     * @return `null` 表示渲染器列表为空，或没有任何一个在版本上兼容。
+     * 为什么这里还要有一层兜底：评分过程依赖设备探测（GLES / Vulkan / 内存），
+     * 虽然 [RendererDeviceProfile] 里每个探测都套了 runCatching，但不能假设它永远不抛；
+     * 一旦打分链路整体失败，至少要退回「版本兼容的第一个」，
+     * **不能因为一次探测失败就让玩家没有渲染器可用**。
      */
     fun pick(mcVersion: String?): RendererInterface? {
+        val selection = runCatching { RendererSelector.select(mcVersion) }
+            .onFailure {
+                Logger.warning(TAG, "Auto selection failed unexpectedly, falling back to a version-compatible renderer", it)
+            }
+            .getOrNull()
+
+        //选择器成功跑完：结果（包括「没有版本兼容的渲染器」= null）就是最终答案
+        if (selection != null) return selection.renderer
+
+        //评分链路本身抛异常：退回「版本兼容的第一个」，并记录警告
         val available = Renderers.getRenderers()
-
-        AUTO_PREFERENCE.forEach { choice ->
-            val renderer = available.find { it.getUniqueIdentifier() == choice.identifier } ?: return@forEach
-
-            if (!choice.deviceSupports()) {
-                Logger.info(TAG, "Auto: skip ${renderer.getRendererName()} (device cannot run it), MC=$mcVersion")
-                return@forEach
-            }
-            if (!Renderers.isCompatible(renderer, mcVersion)) {
-                Logger.info(TAG, "Auto: skip ${renderer.getRendererName()} (MC $mcVersion not supported)")
-                return@forEach
-            }
-
-            Logger.info(
-                TAG,
-                "Auto renderer picked ${renderer.getRendererName()} for MC $mcVersion (${RendererDeviceProfile.describe()})"
-            )
-            return renderer
+        val fallback = available.firstOrNull { renderer ->
+            runCatching { Renderers.isCompatible(renderer, mcVersion) }.getOrDefault(false)
         }
-
-        //兜底：设备能力探测失败 / 渲染器列表被插件改过时，至少保证「版本兼容」这一条
-        val fallback = available.firstOrNull { Renderers.isCompatible(it, mcVersion) }
         if (fallback != null) {
             Logger.warning(
                 TAG,
-                "Auto: no device-capable renderer for MC $mcVersion, " +
-                        "falling back to ${fallback.getRendererName()} (${RendererDeviceProfile.describe()})"
+                "Auto: falling back to ${fallback.getRendererName()} for MC $mcVersion " +
+                        "(${RendererDeviceProfile.describe()})"
             )
         } else {
             Logger.warning(

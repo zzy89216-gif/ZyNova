@@ -20,6 +20,8 @@ package com.movtery.zalithlauncher.game.download.game
 
 import android.content.Context
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.game.download.InstallHistoryKind
+import com.movtery.zalithlauncher.game.download.InstallHistoryResult
 import com.movtery.zalithlauncher.game.download.InstallJournal
 import com.movtery.zalithlauncher.game.download.InstallTargetRegistry
 import com.movtery.zalithlauncher.game.download.engine.PathWriteLock
@@ -101,6 +103,14 @@ class GameInstaller(
 
     /** 是否已占用目标版本名（议题 #78：跨入口同名安装互斥，所有收尾路径都要释放） */
     private val targetReserved = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * 本次安装开始时间（议题 #106 第 8 条）
+     *
+     * 只用于安装结束时写一条持久化的「最近一次安装记录」，与中断续传的
+     * [InstallJournal] journal 无关：那套记录失败时要回滚清理，历史记录只增不清。
+     */
+    private val installStartedAt: Long = System.currentTimeMillis()
 
     /**
      * 占用目标版本名。
@@ -214,6 +224,13 @@ class GameInstaller(
                     clearBackupFiles()
                 }
                 InstallJournal.clearGameInstall(info.customVersionName)
+                //安装结束（成功）时写一条持久化历史：重启后仍能回答「最近一次装的是什么、结果如何」
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = info.customVersionName,
+                    kind = InstallHistoryKind.GAME,
+                    result = InstallHistoryResult.SUCCESS,
+                    startedAt = installStartedAt
+                )
                 onInstalled(info.customVersionName)
             },
             onError = {
@@ -221,12 +238,25 @@ class GameInstaller(
                 //安装失败也要把半成品收拾掉：新装删掉半成品版本目录，
                 //覆盖/更新则尽量把旧 json/jar 放回去（议题 #73）
                 finishInterruptedInstall(clearTarget = true)
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = info.customVersionName,
+                    kind = InstallHistoryKind.GAME,
+                    result = InstallHistoryResult.FAILED,
+                    startedAt = installStartedAt,
+                    reason = it.message ?: it::class.simpleName
+                )
                 onError(it)
             },
             onCancel = {
                 releaseTarget()
                 //「取消全部任务」这类整体取消不会经过 cancelInstall()：这里也要做同样的清理
                 finishInterruptedInstall(clearTarget = true)
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = info.customVersionName,
+                    kind = InstallHistoryKind.GAME,
+                    result = InstallHistoryResult.CANCELLED,
+                    startedAt = installStartedAt
+                )
                 onCancelled()
             }
         )
@@ -265,17 +295,36 @@ class GameInstaller(
                     clearBackupFiles()
                 }
                 InstallJournal.clearGameInstall(info.customVersionName)
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = info.customVersionName,
+                    kind = InstallHistoryKind.LOADER_UPDATE,
+                    result = InstallHistoryResult.SUCCESS,
+                    startedAt = installStartedAt
+                )
                 onInstalled()
             },
             onError = {
                 releaseTarget()
                 //更新加载器失败：把旧 json/jar 恢复回去，避免出现读不出来的版本
                 finishInterruptedInstall(clearTarget = false)
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = info.customVersionName,
+                    kind = InstallHistoryKind.LOADER_UPDATE,
+                    result = InstallHistoryResult.FAILED,
+                    startedAt = installStartedAt,
+                    reason = it.message ?: it::class.simpleName
+                )
                 onError(it)
             },
             onCancel = {
                 releaseTarget()
                 finishInterruptedInstall(clearTarget = false)
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = info.customVersionName,
+                    kind = InstallHistoryKind.LOADER_UPDATE,
+                    result = InstallHistoryResult.CANCELLED,
+                    startedAt = installStartedAt
+                )
             }
         )
     }

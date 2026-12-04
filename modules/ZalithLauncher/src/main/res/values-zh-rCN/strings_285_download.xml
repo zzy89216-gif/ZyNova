@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 28.5.1 下载/安装：同一版本重复点击不再按错误处理，入口按钮在任务进行中直接禁用 -->
+<resources>
+    <string name="download_install_in_progress">该版本正在下载或安装中：%1$s。进度可在顶部任务栏查看，也可以在那里取消。</string>
+    <string name="download_install_duplicate_hint">该版本正在下载或安装中：%1$s。这次没有重复开始下载。进度可在顶部任务栏查看，取消也在那里。</string>
+    <string name="download_modpack_duplicate_hint">该整合包版本正在下载或安装中：%1$s。这次没有重复开始下载。进度可在顶部任务栏查看，取消也在那里。</string>
+</resources>

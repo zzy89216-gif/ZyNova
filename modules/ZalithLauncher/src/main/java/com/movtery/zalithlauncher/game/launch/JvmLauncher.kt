@@ -110,7 +110,8 @@ open class JvmLauncher(
         }
 
         val argList: MutableList<String> = ArrayList(
-            getCacioJavaArgs(screenSize, runtime.javaVersion == 8)
+            //按具体 JDK 版本裁剪 cacio 参数（25+ 上 cacio 无法初始化，见 [getCacioJavaArgs]）
+            getCacioJavaArgs(screenSize, runtime.javaVersion)
         ).apply {
             addAll(args)
         }

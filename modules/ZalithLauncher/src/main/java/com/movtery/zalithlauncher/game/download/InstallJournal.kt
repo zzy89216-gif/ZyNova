@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.game.download
 
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.movtery.zalithlauncher.game.download.resources.ResourceDownloadManager
 import com.movtery.zalithlauncher.game.path.getVersionsHome
 import com.movtery.zalithlauncher.path.PathManager
@@ -26,7 +27,10 @@ import com.movtery.zalithlauncher.utils.logging.Logger
 import com.tencent.mmkv.MMKV
 import org.apache.commons.io.FileUtils
 import java.io.File
+import java.text.SimpleDateFormat
 import java.util.Collections
+import java.util.Date
+import java.util.Locale
 
 private const val TAG = "InstallJournal"
 
@@ -88,6 +92,43 @@ enum class InstallRecoveryResult {
     /** 整合包没装完，半成品已清理，需要重新安装 */
     MODPACK_CLEANED
 }
+
+/** 安装类型（只用于「最近一次安装记录」） */
+enum class InstallHistoryKind {
+    /** 游戏本体安装 */
+    GAME,
+    /** 整合包安装（含其嵌套的游戏本体安装，单独一条） */
+    MODPACK,
+    /** 已安装版本的加载器更新 */
+    LOADER_UPDATE
+}
+
+/** 安装结果（只用于「最近一次安装记录」） */
+enum class InstallHistoryResult {
+    SUCCESS,
+    FAILED,
+    CANCELLED
+}
+
+/**
+ * 一条**已结束**安装的历史记录（议题 #106 第 8 条）
+ *
+ * 与 [GameInstallJournal] / [ModpackInstallJournal] 故意分开存：
+ * 那两个是「这次没装完」的续传 / 回滚依据，成功、失败、取消后都会被清掉，
+ * 且启动时会被 [InstallJournal.recoverOncePerProcess] 当成未完成任务处理；
+ * 本记录只在安装**结束之后**追加，只用于回答「最近一次安装是什么、结果如何、花了多久」，
+ * 进程重启后仍能读到，绝不参与任何恢复 / 回滚。
+ */
+data class InstallHistoryRecord(
+    val targetVersionName: String,
+    val kind: InstallHistoryKind,
+    val result: InstallHistoryResult,
+    val startedAt: Long,
+    val finishedAt: Long,
+    val durationMs: Long,
+    /** 失败原因（只存一行摘要，成功 / 取消时为空） */
+    val reason: String? = null
+)
 
 /**
  * 下载/安装链路的「落盘状态 + 启动恢复」
@@ -623,5 +664,118 @@ object InstallJournal {
 
     private fun clearChildren(folder: File) {
         folder.listFiles()?.forEach { FileUtils.deleteQuietly(it) }
+    }
+
+    // ------------------------------------------------------------ 最近安装记录（持久化）
+
+    /**
+     * 历史记录单独一个 key，**刻意不**使用 `game_install_journal@` / `modpack_install_journal@` 前缀：
+     * [recoverOncePerProcess] 只按这两个前缀找「上次没装完」的记录，
+     * 历史记录一旦混进去，重启后就会被当成未完成任务去回滚。所以这里必须保持独立。
+     */
+    private const val KEY_HISTORY = "install_history_records"
+
+    /** 只保留最近若干条，避免 MMKV 里的 JSON 字符串无限变长 */
+    private const val HISTORY_LIMIT = 20
+
+    /** 多个安装可能同时结束，历史是「读-改-写」，必须串行 */
+    private val historyLock = Any()
+
+    /** SimpleDateFormat 不是线程安全的，只在 [historyLock] 内使用 */
+    private val historyTimeFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+
+    private val historyListType = object : TypeToken<List<InstallHistoryRecord>>() {}.type
+
+    /**
+     * 安装结束时追加一条历史记录（成功 / 失败 / 取消都要写），并落盘到 MMKV。
+     *
+     * 只做记录，任何异常都只记日志，绝不影响安装本身。
+     */
+    fun recordInstallFinished(
+        targetVersionName: String,
+        kind: InstallHistoryKind,
+        result: InstallHistoryResult,
+        startedAt: Long,
+        finishedAt: Long = System.currentTimeMillis(),
+        reason: String? = null
+    ) {
+        runCatching {
+            val record = InstallHistoryRecord(
+                targetVersionName = targetVersionName,
+                kind = kind,
+                result = result,
+                startedAt = startedAt,
+                finishedAt = finishedAt,
+                durationMs = (finishedAt - startedAt).coerceAtLeast(0L),
+                //异常信息可能是多行堆栈文案，这里只留第一行，避免把历史记录撑爆
+                reason = reason?.lineSequence()?.firstOrNull()?.trim()?.take(300)?.takeIf { it.isNotBlank() }
+            )
+            synchronized(historyLock) {
+                val updated = (listOf(record) + readHistory()).take(HISTORY_LIMIT)
+                mmkv().putString(KEY_HISTORY, gson.toJson(updated))
+            }
+            Logger.info(TAG, "Install history recorded: $targetVersionName, kind=$kind, result=$result")
+        }.onFailure {
+            Logger.warning(TAG, "Failed to record the install history", it)
+        }
+    }
+
+    /** 最近一次安装记录；从未安装过时返回 null（重启后依然可读） */
+    fun readLatestInstallRecord(): InstallHistoryRecord? = readHistory().firstOrNull()
+
+    /** 读取最近若干条安装记录（新 → 旧） */
+    fun readRecentInstallRecords(limit: Int = 5): List<InstallHistoryRecord> =
+        readHistory().take(limit.coerceAtLeast(0))
+
+    private fun readHistory(): List<InstallHistoryRecord> = runCatching {
+        mmkv().getString(KEY_HISTORY, null)
+            ?.let { text -> gson.fromJson<List<InstallHistoryRecord>>(text, historyListType) }
+            ?: emptyList()
+    }.onFailure {
+        Logger.warning(TAG, "Failed to read the install history", it)
+    }.getOrDefault(emptyList())
+
+    /**
+     * 给 AI 工具 / 界面直接回显的一句话历史摘要；没有记录时返回 null。
+     *
+     * 注意：这句话是给模型转述用的，用户可以要求「上次装的那个装好了没」时直接引用。
+     */
+    fun describeLatestInstallRecord(): String? {
+        val record = readLatestInstallRecord() ?: return null
+        //Gson 读到未知的枚举名时会给出 null：这里用 else 兜底，宁可显示笼统说法也不要抛异常
+        val kindText = when (record.kind) {
+            InstallHistoryKind.GAME -> "游戏本体安装"
+            InstallHistoryKind.MODPACK -> "整合包安装"
+            InstallHistoryKind.LOADER_UPDATE -> "加载器更新"
+            else -> "安装"
+        }
+        val resultText = when (record.result) {
+            InstallHistoryResult.SUCCESS -> "成功"
+            InstallHistoryResult.FAILED -> "失败"
+            InstallHistoryResult.CANCELLED -> "已取消"
+            else -> "结果未知"
+        }
+        val finishedText = synchronized(historyLock) {
+            historyTimeFormat.format(Date(record.finishedAt))
+        }
+        return buildString {
+            append("最近一次安装记录（已持久化，重启后仍可查）：")
+            append(finishedText).append("，").append(kindText)
+            append("「").append(record.targetVersionName).append("」").append(resultText)
+            append("，耗时 ").append(formatHistoryDuration(record.durationMs))
+            record.reason?.takeIf { it.isNotBlank() }?.let { append("，原因：").append(it) }
+        }
+    }
+
+    private fun formatHistoryDuration(durationMs: Long): String {
+        val totalSeconds = (durationMs / 1000).coerceAtLeast(0L)
+        val hours = totalSeconds / 3600
+        val minutes = (totalSeconds % 3600) / 60
+        val seconds = totalSeconds % 60
+        return when {
+            hours > 0 -> "${hours} 小时 ${minutes} 分"
+            minutes > 0 -> "${minutes} 分 ${seconds} 秒"
+            else -> "${seconds} 秒"
+        }
     }
 }

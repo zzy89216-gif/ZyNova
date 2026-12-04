@@ -48,8 +48,9 @@ import com.movtery.zalithlauncher.utils.string.isBiggerOrEqualTo
 import com.movtery.zalithlauncher.utils.string.isEmptyOrBlank
 import com.movtery.zalithlauncher.utils.string.isLowerTo
 import com.movtery.zalithlauncher.utils.string.isNotEmptyOrBlank
-import com.movtery.zalithlauncher.utils.string.toUnicodeEscaped
 import java.io.File
+import java.nio.ByteBuffer
+import java.util.jar.JarFile
 
 private const val TAG = "LaunchArgs"
 
@@ -63,20 +64,19 @@ class LaunchArgs(
     private val gameManifest: GameManifest,
     private val runtime: Runtime,
     private val readAssetsFile: (path: String) -> String,
-    private val getCacioJavaArgs: (isJava8: Boolean) -> List<String>
+    /** 按运行时 JDK 主版本（[Runtime.javaVersion]）生成 caciocavallo 参数 */
+    private val getCacioJavaArgs: (javaVersion: Int) -> List<String>
 ) {
     fun getAllArgs(): List<String> {
         val argsList: MutableList<String> = ArrayList()
 
         argsList.addAll(getJavaArgs())
-        argsList.addAll(getMinecraftJVMArgs())
+        val minecraftJvmArgs = getMinecraftJVMArgs()
+        argsList.addAll(minecraftJvmArgs)
         argsList.addAll(NativePluginManager.getJVMEnv())
 
-        if (runtime.javaVersion > 8) {
-            argsList.add("--add-exports")
-            val pkg: String = gameManifest.mainClass.substring(0, gameManifest.mainClass.lastIndexOf("."))
-            argsList.add("$pkg/$pkg=ALL-UNNAMED")
-        }
+        // 只有主类确实由命名模块加载时才补 --add-exports，见 [getMainClassExportsArgs]
+        argsList.addAll(getMainClassExportsArgs(minecraftJvmArgs))
 
         argsList.add(gameManifest.mainClass)
         argsList.addAll(getMinecraftClientArgs())
@@ -89,11 +89,17 @@ class LaunchArgs(
                         if (quickPlay.saveName.isEmptyOrBlank()) return@let
 
                         if (info.quickPlay.isQuickPlaySingleplayer) {
-                            //将不受支持的字符转换为Unicode
-                            val saveName = quickPlay.saveName.toUnicodeEscaped()
+                            //⚠️ 必须原样传存档文件夹名，不要做任何转义：
+                            //Minecraft 把 --quickPlaySingleplayer 的值直接当作 saves/ 下的**文件夹名**拼路径，
+                            //没有反解 \uXXXX 的步骤；参数也是经 JNI 传给 JVM 的 argv（不经过 shell）。
+                            //以前这里的 toUnicodeEscaped 会把「新的世界」变成字面量
+                            //"\u65b0\u7684\u4e16\u754c"，MC 按这个字面量找不到存档文件夹，
+                            //quick play 失败，表现就是没能快捷进入对应存档。
+                            //中文等 BMP 字符经 JNI 的 modified UTF-8 与标准 UTF-8 编码一致，
+                            //而实例目录 / 离线用户名等中文参数本来就是这样原样传的，可以直接使用。
                             argsList.apply {
                                 add("--quickPlaySingleplayer")
-                                add(saveName)
+                                add(quickPlay.saveName)
                             }
                         } else {
                             val msg = "Quick Play for singleplayer is not supported and has been skipped."
@@ -209,7 +215,7 @@ class LaunchArgs(
             }
         }
 
-        argsList.addAll(getCacioJavaArgs(runtime.javaVersion == 8))
+        argsList.addAll(getCacioJavaArgs(runtime.javaVersion))
 
         val configFilePath = version.getVersionPath().child("log4j2.xml")
         if (!configFilePath.exists()) {
@@ -402,6 +408,164 @@ class LaunchArgs(
             if (it.isNotEmpty()) list.add(it)
         }
         return list.toTypedArray()
+    }
+
+    /**
+     * 组装主类的 `--add-exports` 参数，只在主类确实由命名模块加载时才添加。
+     *
+     * Forge / NeoForge 1.17+ 的主类 `cpw.mods.bootstraplauncher.BootstrapLauncher` 由 module path 加载，
+     * 其 jar 的 module-info.class 里模块名与主类包名一致，这时补 `--add-exports 包/包=ALL-UNNAMED`
+     * 是有效参数；而 Fabric / Quilt / 原版的主类在 classpath 上，不存在同名模块，
+     * 硬加只会让 JVM 打印
+     * `WARNING: Unknown module: net.fabricmc.loader.impl.launch.knot specified to --add-exports`。
+     *
+     * @param jvmArgs 已替换过占位符的 JVM 参数，用其中的 module path 校验模块是否存在
+     */
+    private fun getMainClassExportsArgs(jvmArgs: List<String>): List<String> {
+        // JDK 8 及以下没有模块系统，保持原有行为（不加）
+        if (runtime.javaVersion <= 8) return emptyList()
+
+        val packageName = gameManifest.mainClass.substringBeforeLast('.', "")
+        if (packageName.isEmpty()) return emptyList()
+
+        val modulePath = findModulePath(jvmArgs)
+        if (modulePath.none { readModuleName(it) == packageName }) {
+            Logger.debug(TAG, "主类包 $packageName 不是模块路径上的命名模块，跳过 --add-exports")
+            return emptyList()
+        }
+        return listOf("--add-exports", "$packageName/$packageName=ALL-UNNAMED")
+    }
+
+    /**
+     * 从 JVM 参数中取出 module path 条目。
+     * 兼容 `-p <path>` / `--module-path <path>` / `--module-path=<path>` 三种写法，
+     * 条目之间按当前平台的 path 分隔符拆分（游戏运行在 Android 上，即 `:`）。
+     */
+    private fun findModulePath(jvmArgs: List<String>): List<File> {
+        val values = mutableListOf<String>()
+        var index = 0
+        while (index < jvmArgs.size) {
+            val arg = jvmArgs[index]
+            when {
+                arg == "-p" || arg == "--module-path" -> {
+                    jvmArgs.getOrNull(index + 1)?.let { values += it }
+                    index += 2
+                    continue
+                }
+                arg.startsWith("--module-path=") -> values += arg.substringAfter('=')
+            }
+            index++
+        }
+        return values.flatMap { value -> value.split(File.pathSeparatorChar) }
+            .filter { it.isNotEmpty() }
+            .map(::File)
+    }
+
+    /**
+     * 读取 module path 条目的模块名，无法判定时返回 null。
+     * 支持 jar（module-info.class，退而读 MANIFEST 的 Automatic-Module-Name）与解包形式的模块目录。
+     */
+    private fun readModuleName(entry: File): String? {
+        if (entry.isDirectory) {
+            // 解包形式：目录本身或其一级子目录下直接放 module-info.class
+            return listOf(entry).plus(entry.listFiles()?.toList().orEmpty())
+                .firstNotNullOfOrNull { dir ->
+                    File(dir, "module-info.class").takeIf { it.isFile }?.let { info ->
+                        runCatching { readModuleName(info.readBytes()) }.getOrNull()
+                    }
+                }
+        }
+        if (!entry.isFile) return null
+        return runCatching {
+            JarFile(entry).use { jar ->
+                val moduleInfo = jar.getJarEntry("module-info.class")
+                if (moduleInfo != null) {
+                    jar.getInputStream(moduleInfo).use { stream -> readModuleName(stream.readBytes()) }
+                } else {
+                    // 没有 module-info 的 jar 在 module path 上是自动模块，模块名写在 MANIFEST 里
+                    jar.manifest?.mainAttributes?.getValue("Automatic-Module-Name")
+                }
+            }
+        }.getOrNull()
+    }
+
+    /**
+     * 解析 module-info.class 的模块名。
+     * 只读类文件的常量池与顶层 Module 属性，不依赖 java.lang.module（Android 运行时没有该模块 API）。
+     */
+    private fun readModuleName(bytes: ByteArray): String? = runCatching {
+        val buffer = ByteBuffer.wrap(bytes)
+        // 类文件头：magic、minor_version、major_version
+        if (buffer.int != 0xCAFEBABE.toInt()) return@runCatching null
+        buffer.short
+        buffer.short
+
+        val constantPoolCount = buffer.short.toInt() and 0xFFFF
+        val utf8Pool = HashMap<Int, String>()
+        val modulePool = HashMap<Int, Int>()
+        var index = 1
+        while (index < constantPoolCount) {
+            when (buffer.get().toInt() and 0xFF) {
+                1 -> { // CONSTANT_Utf8
+                    val length = buffer.short.toInt() and 0xFFFF
+                    val data = ByteArray(length)
+                    buffer.get(data)
+                    utf8Pool[index] = String(data, Charsets.UTF_8)
+                }
+                19 -> modulePool[index] = buffer.short.toInt() and 0xFFFF // CONSTANT_Module
+                7, 8, 16, 20 -> buffer.short
+                15 -> { // CONSTANT_MethodHandle
+                    buffer.get()
+                    buffer.short
+                }
+                9, 10, 11, 12, 17, 18 -> {
+                    buffer.short
+                    buffer.short
+                }
+                3, 4 -> buffer.int
+                5, 6 -> { // Long / Double 各占两个常量池槽位
+                    buffer.long
+                    index++
+                }
+                else -> return@runCatching null
+            }
+            index++
+        }
+
+        // 跳过类文件头的 access_flags、this_class、super_class 与 interfaces 表
+        buffer.short
+        buffer.short
+        buffer.short
+        repeat(buffer.short.toInt() and 0xFFFF) { buffer.short }
+        // 跳过字段表与方法表
+        repeat(buffer.short.toInt() and 0xFFFF) { skipMember(buffer) }
+        repeat(buffer.short.toInt() and 0xFFFF) { skipMember(buffer) }
+
+        // 在类级属性里找 Module 属性：module_name_index 紧跟 attribute_length
+        repeat(buffer.short.toInt() and 0xFFFF) {
+            val nameIndex = buffer.short.toInt() and 0xFFFF
+            val length = buffer.int
+            if (utf8Pool[nameIndex] == "Module" && length >= 6) {
+                val moduleNameIndex = buffer.short.toInt() and 0xFFFF
+                return@runCatching modulePool[moduleNameIndex]?.let(utf8Pool::get)
+            }
+            buffer.position(buffer.position() + length)
+        }
+        null
+    }.getOrNull()
+
+    /**
+     * 跳过字段或方法结构：access_flags、name_index、descriptor_index 与属性表
+     */
+    private fun skipMember(buffer: ByteBuffer) {
+        buffer.short
+        buffer.short
+        buffer.short
+        repeat(buffer.short.toInt() and 0xFFFF) {
+            buffer.short
+            val attributeLength = buffer.int
+            buffer.position(buffer.position() + attributeLength)
+        }
     }
 }
 

@@ -305,6 +305,8 @@ fun Throwable.isReloginRequired(): Boolean {
 }
 
 fun accountErrorText(th: Throwable): AndroidStringText = when (th) {
+    //协程取消（用户退出 / 切换页面）不是登录错误，别按 ERROR 打堆栈
+    is CancellationException -> androidText(R.string.generic_cancel)
     is NotPurchasedMinecraftException -> toLocal()
     is MinecraftProfileException -> th.toLocal()
     is XboxLoginException -> th.toLocal()

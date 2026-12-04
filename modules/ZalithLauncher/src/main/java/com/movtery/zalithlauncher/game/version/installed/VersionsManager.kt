@@ -23,6 +23,7 @@ import com.movtery.zalithlauncher.game.launch.LogName
 import com.movtery.zalithlauncher.game.path.getGameHome
 import com.movtery.zalithlauncher.game.path.getVersionsHome
 import com.movtery.zalithlauncher.game.version.installed.utils.parseJsonToVersionInfo
+import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.utils.logging.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -202,6 +203,10 @@ object VersionsManager {
 
                 _versions.update { newVersions.sortedWith(VersionComparator) }
 
+                //版本列表变化后顺手清理「主页按实例隐藏」里已经不存在 / 被改名的版本名；
+                //否则这些无效项会随着装删实例不断累积（议题 #106 第 10 条）
+                pruneHiddenHomeInstances()
+
                 gameInfo = refreshCurrentInfo()
                 Logger.debug(TAG, "Version list refreshed, refreshing the current version now.")
                 refreshCurrentVersion()
@@ -213,6 +218,24 @@ object VersionsManager {
 
             //刷新结束后顺手处理「上次删除被取消 / 进程被杀」留下的临时目录（删除进行中时不动它）
             tryCleanupDeleteTrash()
+        }
+    }
+
+    /**
+     * 清理主页「按实例隐藏」设置里已经不存在的版本名。
+     *
+     * 设置里存的是版本名，实例被删除 / 改名 / 迁移后这些名字不会自动消失，
+     * 会被 AI 设置工具读到一串无效项。版本列表为空（扫描失败或确实没有实例）时
+     * **直接跳过**：一次读取失败不能把用户的设置清空。
+     */
+    private fun pruneHiddenHomeInstances() {
+        val names = _versions.value.map { it.getVersionName() }.toSet()
+        if (names.isEmpty()) return
+        val hidden = AllSettings.hiddenHomeInstances.state
+        val pruned = hidden.filter { it in names }
+        if (pruned.size != hidden.size) {
+            Logger.info(TAG, "Pruned ${hidden.size - pruned.size} stale hidden home instance(s)")
+            AllSettings.hiddenHomeInstances.save(pruned)
         }
     }
 

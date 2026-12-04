@@ -95,7 +95,9 @@ fun DownloadGameScreen(
                         downloadScreenKey = downloadScreenKey,
                         downloadGameScreenKey = downloadGameScreenKey,
                         key = key,
-                        refreshErrorCheck = viewModel.versionNameErrorCheck
+                        refreshErrorCheck = viewModel.versionNameErrorCheck,
+                        //议题 #106 第 7 条：同版本已在安装时禁用安装按钮，不再让第二次点击真的去起下载
+                        isInstallBusy = { versionName -> viewModel.isInstalling(versionName) }
                     ) { info ->
                         //议题 #78：这里不再用「有未处理的操作就拒绝」当并发门闩。
                         //不同游戏版本可以同时下载/安装，通知权限/移动网络的提醒由 ViewModel 排队；

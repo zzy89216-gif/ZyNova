@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 28.5.1 渲染器兼容性：已知「启动即崩」的组合必须在选择前就标出来 -->
+<resources>
+    <string name="renderer_known_crash_hint_short">Known to crash on this game version</string>
+    <string name="renderer_known_crash_launch_anyway">Launch anyway</string>
+    <string name="renderer_known_crash_mobileglues_263">MobileGlues is known to crash on Minecraft 26.3 and later: the game aborts while initializing the renderer (division by zero in DynamicGpuDataStorageMapped) before the main menu appears. Use Ironized Zink or Auto instead. You can change the renderer in the instance settings.</string>
+</resources>

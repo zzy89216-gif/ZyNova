@@ -667,6 +667,10 @@
     <string name="cape_name_zombie_horse">僵尸马披风</string>
     <string name="cape_name_builder">建造者披风</string>
     <string name="cape_name_crafter">工匠披风</string>
+    <string name="cape_name_twisted">扭曲披风</string>
+    <string name="cape_name_hero">英雄披风</string>
+    <string name="cape_name_aurora">极光披风</string>
+    <string name="cape_name_snow_golem">雪傀儡披风</string>
     <!--  文件管理  -->
     <string name="files_back_to_parent">返回上一级</string>
     <string name="files_create_dir">创建目录</string>
@@ -1598,7 +1602,7 @@
     <string name="settings_renderer_ironized_gl_version_independent">当前预设 %1$s · OpenGL %2$s。预设只改其它开关，这里的 OpenGL 版本不会被预设改写。</string>
     <string name="settings_renderer_ironized_unsafe_combo">保存的参数组合仍是「手穿过 GUI 界面」画面错乱的已知成因 —— 请在上方重新选择任意预设（或关掉两个开关中的一个）以恢复受支持的配置。</string>
     <string name="settings_renderer_auto_title">自动</string>
-    <string name="settings_renderer_auto_summary">按实例自动挑选合适的渲染器，不需要自己选。</string>
+    <string name="settings_renderer_auto_summary">根据设备能力与历史启动结果，按实例自动挑选合适的渲染器，不需要自己选。</string>
     <string name="settings_renderer_mobileglues_summary">把桌面 OpenGL 转译到设备的 OpenGL ES 3.x</string>
     <string name="settings_renderer_mobileglues_gl_version_title">OpenGL 版本</string>
     <string name="settings_renderer_mobileglues_gl_version_summary">MobileGlues 向游戏上报的 OpenGL 版本，默认 4.0（与上游插件一致）。模组或光影包要求更高的 OpenGL 时调高；如果驱动跑不动这个版本、出现画面异常或进不去游戏，就调低。</string>
@@ -2012,7 +2016,7 @@
     <string name="ai_public_access_grant">去授权</string>
     <string name="imported_to_private">已导入到 App 私有目录：%1$s</string>
     <string name="import_failed">导入失败：%1$s</string>
-    <string name="ai_web_ddg_note">固定使用 DuckDuckGo（不需要填写任何 Key）；抓取失败时 AI 会自动改用 fetch_webpage 读结果页。</string>
+    <string name="ai_web_ddg_note">优先 DuckDuckGo，失败时自动依次尝试 DuckDuckGo Lite / Bing / 百度（含中文关键词时）/ Mojeek，并逐级说明失败原因。</string>
     <string name="onboarding_minor_blocked">暂时不能启动游戏：%1$s</string>
     <string name="onboarding_accept_all">我已阅读并同意以上全部内容</string>
     <string name="onboarding_age_title">请选择你的年龄段</string>
@@ -2047,7 +2051,7 @@
     <string name="multiplayer_mode_terracotta_title">陶瓦联机</string>
     <string name="multiplayer_mode_terracotta_summary">双方都装本启动器，进同一个房间即可，不用开端口。</string>
     <string name="multiplayer_mode_current">当前方式</string>
-    <string name="ai_search_engine_duckduckgo">DuckDuckGo（免 Key）</string>
+    <string name="ai_search_engine_duckduckgo">多引擎网页搜索（免 Key）</string>
     <string name="ai_search_engine_deepseek">DeepSeek 官方搜索</string>
     <string name="ai_search_engine_title">搜索引擎</string>
     <string name="ai_search_engine_deepseek_price">按成功请求计费（约 $0.75 / 1000 次）；失败与空结果不计费。</string>
@@ -2077,14 +2081,14 @@
     <string name="home_feed_manage_add">添加</string>
     <string name="home_feed_manage_available">可添加的卡片</string>
     <string name="home_feed_manage_drag_hint">拖动排序</string>
-    <string name="home_feed_manage_entry_summary">添加、删除、隐藏或拖动排序预设卡片。</string>
-    <string name="home_feed_manage_entry_title">管理自定义主页卡片</string>
+    <string name="home_feed_manage_entry_summary">在同一个页面里管理资讯卡片（添加 / 删除 / 隐藏 / 排序）与自定义主页（新建 / 从文件导入 / 从链接导入 / 切换当前主页）。</string>
+    <string name="home_feed_manage_entry_title">主页管理</string>
     <string name="home_feed_manage_hint">长按左侧手柄拖动排序。开关是隐藏（之后还能再打开）；删除后可在下方「可添加的卡片」里加回来。</string>
     <string name="home_feed_manage_none_added">还没有添加任何卡片。</string>
     <string name="home_feed_manage_remove">删除</string>
     <string name="home_feed_manage_reset">恢复默认</string>
     <string name="home_feed_manage_title">自定义主页卡片</string>
-    <string name="home_feed_settings_summary">在世界区下方展示新闻与社区动态。网络失败时静默使用缓存，不会阻塞主页其它功能。</string>
+    <string name="home_feed_settings_summary">在世界区下方展示新闻与社区动态。网络失败时回退到缓存，没有缓存会显示可读的失败提示，不会阻塞主页其它功能。</string>
     <string name="home_feed_settings_title">自定义主页资讯</string>
     <string name="home_feed_source_curseforge">CurseForge 资讯</string>
     <string name="home_feed_source_java_updates">Java 版本更新</string>

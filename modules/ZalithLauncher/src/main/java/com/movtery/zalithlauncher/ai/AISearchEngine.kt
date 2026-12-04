@@ -9,7 +9,9 @@ import com.movtery.zalithlauncher.R
 /**
  * 联网搜索的引擎。
  *
- * - [DUCKDUCKGO]：抓网页版结果，免 Key，默认；
+ * - [DUCKDUCKGO]：抓公开网页结果，免 Key，默认；
+ *   实现是**多引擎兜底链**（DuckDuckGo HTML → DuckDuckGo Lite → Bing → 百度（中文关键词）
+ *   → Mojeek，见 `agent/tools/WebSearchFallback.kt`），单点被风控拦截不再等于整个搜索不可用；
  * - [DEEPSEEK]：调用 DeepSeek 官方 Search API（`POST <Base URL>/tools/search`，
  *   官方默认 `https://api.deepseek.com/v1/tools/search`），
  *   结果带长摘要 summary，中文语境更准；按成功请求计费。

@@ -26,6 +26,8 @@ import com.movtery.zalithlauncher.coroutine.TaskFlowExecutor
 import com.movtery.zalithlauncher.coroutine.TitledTask
 import com.movtery.zalithlauncher.coroutine.addTask
 import com.movtery.zalithlauncher.coroutine.buildPhase
+import com.movtery.zalithlauncher.game.download.InstallHistoryKind
+import com.movtery.zalithlauncher.game.download.InstallHistoryResult
 import com.movtery.zalithlauncher.game.download.InstallJournal
 import com.movtery.zalithlauncher.game.download.InstallTargetRegistry
 import com.movtery.zalithlauncher.game.download.modpack.platform.ALL_PACK_PARSER
@@ -87,6 +89,20 @@ class ModpackImporter(
     private val targetReserved = java.util.concurrent.atomic.AtomicBoolean(false)
     private var reservedTargetName: String? = null
 
+    /**
+     * 本次导入开始时间（议题 #106 第 8 条）
+     * 只用于结束时写持久化的「最近一次安装记录」，不参与中断续传 / 回滚。
+     */
+    private val importStartedAt: Long = System.currentTimeMillis()
+
+    /**
+     * 历史记录里用的版本名：优先用已占用的目标版本名；
+     * 失败可能发生在解析完成之前（[modpack] 还是 lateinit），此时兜底用文件 Uri。
+     */
+    private fun historyTargetName(): String =
+        reservedTargetName
+            ?: if (::modpack.isInitialized) modpack.getFinalClientName() else uri.toString()
+
     private fun releaseTarget() {
         if (targetReserved.compareAndSet(true, false)) {
             reservedTargetName?.let { InstallTargetRegistry.release(it) }
@@ -121,6 +137,13 @@ class ModpackImporter(
                 //导入成功：只清本次导入的落盘记录（嵌套的游戏安装记录由嵌套安装器自己清）
                 //⚠️ 不能 clearGameInstall() 清全部：会把并行安装的其它游戏记录一起清掉
                 InstallJournal.clearModpackInstall(tempModPackRoot.absolutePath)
+                //导入结束（成功）时写一条持久化历史：重启后仍能回答「最近一次装的是什么、结果如何」
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = historyTargetName(),
+                    kind = InstallHistoryKind.MODPACK,
+                    result = InstallHistoryResult.SUCCESS,
+                    startedAt = importStartedAt
+                )
                 onFinished(modpack.getFinalClientName())
             },
             onError = { e ->
@@ -128,15 +151,34 @@ class ModpackImporter(
                 //议题 #73：整合包导入失败/取消时干净回滚，避免留下半成品实例
                 InstallJournal.rollbackInterruptedModpackInstall(tempModPackRoot.absolutePath)
                 if (e is UsingMobileDataException) {
-                    //用户不希望使用移动网络
+                    //用户不希望使用移动网络：算取消，不算导入失败
+                    InstallJournal.recordInstallFinished(
+                        targetVersionName = historyTargetName(),
+                        kind = InstallHistoryKind.MODPACK,
+                        result = InstallHistoryResult.CANCELLED,
+                        startedAt = importStartedAt
+                    )
                     onCancelled()
                     return@executePhasesAsync
                 }
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = historyTargetName(),
+                    kind = InstallHistoryKind.MODPACK,
+                    result = InstallHistoryResult.FAILED,
+                    startedAt = importStartedAt,
+                    reason = e.message ?: e::class.simpleName
+                )
                 onError(e)
             },
             onCancel = {
                 releaseTarget()
                 InstallJournal.rollbackInterruptedModpackInstall(tempModPackRoot.absolutePath)
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = historyTargetName(),
+                    kind = InstallHistoryKind.MODPACK,
+                    result = InstallHistoryResult.CANCELLED,
+                    startedAt = importStartedAt
+                )
                 onCancelled()
             }
         )

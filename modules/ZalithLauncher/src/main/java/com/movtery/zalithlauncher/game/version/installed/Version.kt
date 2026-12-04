@@ -29,6 +29,7 @@ import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.game.path.getGameHome
 import com.movtery.zalithlauncher.game.path.getVersionsHome
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager.getZalithVersionPath
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.support.touch_controller.VibrationHandler
 import com.movtery.zalithlauncher.path.PathManager
@@ -62,7 +63,8 @@ private const val TAG = "Version"
 @Parcelize
 class Version(
     private val versionName: String,
-    private val versionConfig: VersionConfig,
+    //⚠️ 必须是 var：[reloadVersionConfig] 会用磁盘上的最新配置替换掉这份缓存快照
+    private var versionConfig: VersionConfig,
     private val versionInfo: VersionInfo?,
     private val isValid: Boolean,
     val versionType: VersionType,
@@ -119,6 +121,26 @@ class Version(
      * @return 获取版本隔离配置
      */
     fun getVersionConfig() = versionConfig
+
+    /**
+     * 从磁盘重新读取 `version.config`，覆盖内存里的这份缓存快照。
+     *
+     * 为什么需要：设置界面（`VersionConfigScreen`）拿到的 [Version] 可能是
+     * 导航传参 / 版本列表缓存里的**副本**，用户保存渲染器、驱动、Java 运行时等设置后，
+     * 磁盘上的 `version.config` 已是最新，但缓存里这份还是旧值；同一次进程生命周期内
+     * 直接启动游戏就会拿旧值拼环境变量（议题 #104：改渲染器后必须重启启动器才生效）。
+     * 因此在启动前重读一次，让「刚保存的设置」立即生效。
+     *
+     * 配置文件不存在时**保持内存值不变**：[VersionConfig.parseConfig] 在文件缺失时会
+     * 新建一份并落盘，若这里不判空，一次误调用就会把用户已有配置覆盖成默认值。
+     */
+    fun reloadVersionConfig() {
+        val configFile = File(getZalithVersionPath(getVersionPath()), "version.config")
+        if (!configFile.isFile) return
+        versionConfig = VersionConfig.parseConfig(getVersionPath())
+        //置顶状态同样来自配置文件，一起刷新，避免主页卡片状态和磁盘不一致
+        pinnedState = versionConfig.pinned
+    }
 
     /**
      * @return 获取版本信息

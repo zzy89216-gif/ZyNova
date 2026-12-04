@@ -72,6 +72,18 @@ sealed interface NormalNavKey : TitledNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.page_title_home_page_editor)
     }
     /**
+     * 主页管理屏幕（28.5.1）
+     *
+     * 原来的「管理主页卡片」是一个弹窗，现在改成独立全屏页面，包含两块：
+     * - 资讯卡片管理（拖动排序 / 隐藏 / 删除 / 加回）；
+     * - 自定义主页列表（新增 / 重命名 / 删除 / 设为当前 / 编辑内容 / 导入文件 / 改链接）。
+     *
+     * 入口有两个：设置 → 基础设置 → 主页，以及卡片式主页顶部的入口卡片。
+     */
+    @Serializable data object HomePageManage : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.page_title_home_page_manage)
+    }
+    /**
      * 全部世界列表屏幕（议题 #91）
      *
      * 从卡片式主页「最近游玩的 4 个世界」区块的第 5 张「更多」卡片进入，

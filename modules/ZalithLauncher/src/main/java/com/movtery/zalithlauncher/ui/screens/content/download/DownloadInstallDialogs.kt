@@ -181,6 +181,19 @@ fun GameDownloadInstallDialogs(
                 }
             )
         }
+        is GameInstallOperation.AlreadyRunning -> {
+            //议题 #106 第 7 条：重复点击是业务状态，不是错误。
+            //这里**不**打 Logger.error、不打印堆栈，只给一句可读提示。
+            SimpleAlertDialog(
+                title = stringResource(R.string.generic_tip),
+                text = stringResource(
+                    R.string.download_install_duplicate_hint,
+                    operation.targetVersionName
+                )
+            ) {
+                viewModel.dismissOperation(operation)
+            }
+        }
         is GameInstallOperation.Success -> {
             SimpleAlertDialog(
                 title = stringResource(R.string.download_install_success_title),
@@ -337,6 +350,18 @@ private fun ModPackInstallOperation(
                     }
                 }
             )
+        }
+        is ModPackInstallOperation.AlreadyRunning -> {
+            //同游戏本体：业务状态走可读提示，不走 ERROR 日志/堆栈
+            SimpleAlertDialog(
+                title = stringResource(R.string.generic_tip),
+                text = stringResource(
+                    R.string.download_modpack_duplicate_hint,
+                    operation.targetVersionName
+                )
+            ) {
+                dismissOperation(operation)
+            }
         }
         is ModPackInstallOperation.Success -> {
             SimpleAlertDialog(

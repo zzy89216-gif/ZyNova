@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 28.5.1 AI 联网搜索：多引擎兜底链的引擎名与失败原因分类文案（英文本） -->
+<resources>
+    <string name="ai_web_search_engine_ddg_html">DuckDuckGo HTML</string>
+    <string name="ai_web_search_engine_ddg_lite">DuckDuckGo Lite</string>
+    <string name="ai_web_search_engine_bing">Bing</string>
+    <string name="ai_web_search_engine_mojeek">Mojeek</string>
+    <string name="ai_web_search_engine_baidu">Baidu</string>
+
+    <string name="ai_web_search_fail_network">network error</string>
+    <string name="ai_web_search_fail_blocked">blocked by anti-bot check</string>
+    <string name="ai_web_search_fail_no_result">no results</string>
+    <string name="ai_web_search_fail_parse">page returned but results could not be parsed</string>
+    <string name="ai_web_search_fail_skipped">skipped because the overall time budget ran out</string>
+    <string name="ai_web_search_detail_timeout">request timed out</string>
+
+    <string name="ai_web_search_attempt_ok">%1$s succeeded</string>
+    <string name="ai_web_search_attempt_failed">%1$s: %2$s</string>
+    <string name="ai_web_search_attempt_line">- %1$s: %2$s</string>
+    <string name="ai_web_search_attempt_detail">" (%1$s)"</string>
+    <string name="ai_web_search_attempt_separator">"; "</string>
+
+    <string name="ai_web_search_header_simple">Search (%1$s): %2$s</string>
+    <string name="ai_web_search_header_ok">Search (%1$s returned results; tried in order: %2$s): %3$s</string>
+    <string name="ai_web_search_all_failed">⚠️ Web search failed: none of the %1$d engines returned results (query: %2$s)</string>
+    <string name="ai_web_search_all_failed_hint">You can call fetch_webpage on a result page such as %1$s, retry later, or switch the search engine to DeepSeek in AI settings.</string>
+    <string name="ai_web_search_fallback_failed">Multi-engine web search failed with an error: %1$s</string>
+    <string name="ai_search_fallback_notice_multi">⚠️ DeepSeek Search did not succeed; switched to the multi-engine web search. Reason: %1$s</string>
+</resources>

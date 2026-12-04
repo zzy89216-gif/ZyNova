@@ -42,6 +42,7 @@ import com.movtery.zalithlauncher.game.path.GamePathManager
 import com.movtery.zalithlauncher.game.plugin.Plugin
 import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
 import com.movtery.zalithlauncher.game.plugin.renderer.RendererPluginManager
+import com.movtery.zalithlauncher.game.renderer.RendererLaunchHistory
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.renderer.renderers.GL4ESRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.IronizedZinkRenderer
@@ -82,7 +83,16 @@ class GameLauncher(
     config: LaunchConfig,
     onExit: (code: Int, isSignal: Boolean) -> Unit,
     openPath: (folder: File) -> Unit
-) : Launcher(onExit, openPath) {
+) : Launcher(
+    //退出回调里补一条「本次渲染器启动结果」的记录，供「自动渲染器」下次选渲染器时参考。
+    //放在包一层而不是改 Launcher：JVM 退出时 native 会调用 onExit(exitCode, isSignal)，
+    //这里拿到的是真实退出结果；记录失败也绝不能影响游戏退出流程（见 recordLaunchResult）。
+    onExit = { code, isSignal ->
+        recordLaunchResult(config, code, isSignal)
+        onExit(code, isSignal)
+    },
+    openPath = openPath
+) {
     private lateinit var gameManifest: GameManifest
     private var jnaDir: File? = null
     private val offlineServer = OfflineYggdrasilServer(0)
@@ -102,9 +112,14 @@ class GameLauncher(
     }
 
     override suspend fun launch(screenSize: IntSize): Int {
-        if (!Renderers.isCurrentRendererValid()) {
-            Renderers.setCurrentRenderer(version.getRenderer())
-        }
+        //⚠️ 启动前必须先从磁盘重读实例配置：
+        //用户可能刚在设置页改过渲染器 / 驱动 / Java 运行时，而这里拿到的 [Version]
+        //是版本列表缓存（或导航传参）里的快照，保存后不会自动同步（议题 #104）。
+        version.reloadVersionConfig()
+
+        //重读后无条件重新解析一次渲染器：上面那份快照可能已经把旧渲染器设进了
+        //[Renderers]，只判断 `isCurrentRendererValid()` 会直接沿用旧值。
+        Renderers.setCurrentRenderer(version.getRenderer())
 
         val manifest = GSON.fromJson(File(version.getVersionPath(), "${version.getVersionName()}.json").readText(), GameManifest::class.java)
         val clientJar = manifest.inheritsFrom?.let { inheritsFrom ->
@@ -358,6 +373,34 @@ class GameLauncher(
                 Logger.warning(TAG, "Failed to create the configuration directory")
             }
         }
+    }
+}
+
+/**
+ * 记录一次游戏启动结果，供「自动渲染器」下次选择时参考（见 [RendererLaunchHistory]）。
+ *
+ * 采集方式：`Launcher.onExit(code, isSignal)` 由 native 退出钩子
+ * （`ZLNativeInvoker.jvmExit`）调用，`code == 0 && !isSignal` 才算正常退出（成功），
+ * 其余情况（崩溃 / 非零退出码 / 信号终止）记为失败。
+ *
+ * 三条硬约束：
+ * - **只记录，不写用户设置**：用户手动选的渲染器永远优先，历史只影响「自动」；
+ * - **失败不弹窗、不打断退出流程**：整个过程没有任何 UI，异常只写日志；
+ * - 用的是 `Renderers` 当前实际渲染器（[launch] 里已 `setCurrentRenderer`）；
+ *   若当前没有有效渲染器（例如还没走到真正的启动）则跳过，
+ *   避免把上一次 / 另一个渲染器的结果记到别人头上。
+ */
+private fun recordLaunchResult(config: LaunchConfig, exitCode: Int, isSignal: Boolean) {
+    runCatching {
+        if (!Renderers.isCurrentRendererValid()) return
+        val renderer = Renderers.getCurrentRenderer()
+        RendererLaunchHistory.record(
+            rendererIdentifier = renderer.getUniqueIdentifier(),
+            mcVersion = config.version.getVersionInfo()?.minecraftVersion,
+            success = exitCode == 0 && !isSignal,
+        )
+    }.onFailure {
+        Logger.warning(TAG, "Failed to record the renderer launch result", it)
     }
 }
 

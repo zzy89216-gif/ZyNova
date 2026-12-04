@@ -37,6 +37,7 @@ import com.movtery.zalithlauncher.game.addons.modloader.forgelike.forge.ForgeVer
 import com.movtery.zalithlauncher.game.addons.modloader.forgelike.neoforge.NeoForgeVersions
 import com.movtery.zalithlauncher.game.addons.modloader.optifine.OptiFineVersion
 import com.movtery.zalithlauncher.game.addons.modloader.optifine.OptiFineVersions
+import com.movtery.zalithlauncher.game.download.InstallJournal
 import com.movtery.zalithlauncher.game.download.game.GameDownloadInfo
 import com.movtery.zalithlauncher.game.download.game.GameInstaller
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
@@ -581,7 +582,13 @@ internal object GameInstallRunner {
         //按开始时间排序：先发起的排在前面，模型转述时顺序稳定
         val running = actives.values.sortedBy { it.startedAt }
         if (running.isEmpty()) {
-            append(lastReport ?: "当前没有进行中的安装任务，也没有最近一次安装的记录。")
+            //lastReport 只在内存里，重启后就没有了：兜底改读 InstallJournal 落盘的
+            //「最近一次安装记录」（议题 #106 第 8 条），这样重启后再问上次的结果也能答上来
+            append(
+                lastReport
+                    ?: InstallJournal.describeLatestInstallRecord()
+                    ?: "当前没有进行中的安装任务，也没有最近一次安装的记录。"
+            )
             when (lastSuccess) {
                 true -> append("\n（这次安装是成功的）")
                 false -> append("\n（这次安装没有成功）")

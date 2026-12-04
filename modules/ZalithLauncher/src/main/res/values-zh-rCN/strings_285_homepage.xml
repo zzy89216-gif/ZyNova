@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 28.5.1 主页：多个自定义主页、主页管理全屏页、卡片主页入口 -->
+<resources>
+    <!-- 主页管理页（独立全屏页面） -->
+    <string name="page_title_home_page_manage">主页管理</string>
+    <string name="home_page_manage_entry_title">主页管理</string>
+    <string name="home_page_manage_entry_summary">管理资讯卡片与自定义主页</string>
+    <string name="home_page_manage_section_feed">资讯卡片</string>
+    <string name="home_page_manage_section_custom">自定义主页</string>
+    <string name="home_page_manage_section_custom_summary">自定义主页使用 Markdown 编写。可以保留多个页面，并选择启动器展示哪一个。</string>
+    <string name="home_page_manage_current_badge">当前</string>
+    <string name="home_page_manage_type_local">Markdown 页面</string>
+    <string name="home_page_manage_type_url">网络链接</string>
+    <string name="home_page_manage_content_chars">%1$d 个字符</string>
+    <string name="home_page_manage_set_current">设为当前</string>
+    <string name="home_page_manage_edit_content">编辑内容</string>
+    <string name="home_page_manage_edit_url">修改链接</string>
+    <string name="home_page_manage_import_file">导入 Markdown 文件</string>
+    <string name="home_page_manage_copy_doc">复制示例文档</string>
+    <string name="home_page_manage_rename">重命名</string>
+    <string name="home_page_manage_delete">删除</string>
+    <string name="home_page_manage_use_as_home">把自定义主页设为启动器主页</string>
+    <string name="home_page_manage_use_as_home_hint">启动器当前展示的不是自定义主页。切换后才能在主界面看到选中的页面。</string>
+    <string name="home_page_manage_add">新建自定义主页</string>
+    <string name="home_page_manage_add_summary">从文件导入、从链接导入，或从空白新建</string>
+    <string name="home_page_manage_choose_source">选择新建方式</string>
+    <string name="home_page_manage_source_file">从文件导入</string>
+    <string name="home_page_manage_source_file_desc">从手机中选择一个 Markdown 文件，使用其内容。</string>
+    <string name="home_page_manage_source_url">从链接导入</string>
+    <string name="home_page_manage_source_url_desc">从网络链接下载 Markdown 内容。</string>
+    <string name="home_page_manage_source_blank">空白新建</string>
+    <string name="home_page_manage_source_blank_desc">新建一个空页面自己编写，之后也可以复制示例文档。</string>
+    <string name="home_page_manage_source_blank_sample">用示例文档填充新页面</string>
+    <string name="home_page_manage_name_label">主页名称</string>
+    <string name="home_page_manage_url_label">Markdown 内容地址</string>
+    <string name="home_page_manage_rename_title">重命名主页</string>
+    <string name="home_page_manage_edit_url_title">修改链接</string>
+    <string name="home_page_manage_create_blank_title">新建自定义主页</string>
+    <string name="home_page_manage_create_url_title">从链接新建主页</string>
+    <string name="home_page_manage_import_failed">文件导入失败：%1$s</string>
+    <string name="home_page_manage_import_empty">所选文件是空的。</string>
+    <string name="home_page_manage_import_success">已导入「%1$s」</string>
+    <string name="home_page_manage_copy_doc_confirm">要用示例文档替换当前内容吗？</string>
+    <string name="home_page_manage_copy_doc_done">已复制示例文档。</string>
+    <string name="home_page_manage_delete_confirm">删除「%1$s」？该主页的内容会被移除。</string>
+    <string name="home_page_manage_url_required">请输入链接。</string>
+    <string name="home_page_manage_no_pages">还没有自定义主页，在下方新建一个。</string>
+    <string name="home_page_manage_current_page">当前页面：%1$s</string>
+    <string name="home_page_manage_switch_page">切换页面</string>
+    <string name="home_page_manage_edit_current">编辑当前主页</string>
+
+    <!-- 主页类型：自定义主页（多页面） -->
+    <string name="settings_launcher_home_page_type_custom">自定义主页</string>
+    <string name="settings_launcher_home_page_custom_tip">自定义主页使用 Markdown 编写。先在主页管理里添加页面，再在这里选择启动器展示哪一个。</string>
+    <string name="settings_launcher_home_page_custom_no_pages">还没有自定义主页，请到主页管理里新建。</string>
+
+    <!-- 迁移生成的默认页面名 -->
+    <string name="custom_home_default_page_name">默认主页</string>
+</resources>

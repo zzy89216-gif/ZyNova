@@ -101,6 +101,7 @@ import com.movtery.zalithlauncher.utils.string.isEmptyOrBlank
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ResponseException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.net.ConnectException
@@ -160,6 +161,8 @@ private class VersionsViewModel: ViewModel() {
                 val allVersions = MinecraftVersions.allVersions.value
                 VersionState.None(allVersions.filterVersions(versionFilter))
             }.getOrElse { e ->
+                //离开页面 / 切换筛选导致的协程取消，安静退出即可（不是拉取失败）
+                if (e is CancellationException) throw e
                 Logger.warning(TAG, "Failed to get version manifest!", e)
                 val message: AndroidStringText = when(e) {
                     is HttpRequestTimeoutException -> androidText(R.string.error_timeout)

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 28.5.1 AI 联网搜索：多引擎兜底链的引擎名与失败原因分类文案（中文） -->
+<resources>
+    <string name="ai_web_search_engine_ddg_html">DuckDuckGo HTML 版</string>
+    <string name="ai_web_search_engine_ddg_lite">DuckDuckGo Lite 版</string>
+    <string name="ai_web_search_engine_bing">Bing</string>
+    <string name="ai_web_search_engine_mojeek">Mojeek</string>
+    <string name="ai_web_search_engine_baidu">百度</string>
+
+    <string name="ai_web_search_fail_network">网络异常</string>
+    <string name="ai_web_search_fail_blocked">被风控拦截（人机校验）</string>
+    <string name="ai_web_search_fail_no_result">无结果</string>
+    <string name="ai_web_search_fail_parse">页面已返回但没解析出结果（结构可能变了）</string>
+    <string name="ai_web_search_fail_skipped">总时长预算用尽，已跳过</string>
+    <string name="ai_web_search_detail_timeout">请求超时</string>
+
+    <string name="ai_web_search_attempt_ok">%1$s 成功</string>
+    <string name="ai_web_search_attempt_failed">%1$s：%2$s</string>
+    <string name="ai_web_search_attempt_line">- %1$s：%2$s</string>
+    <string name="ai_web_search_attempt_detail">（%1$s）</string>
+    <string name="ai_web_search_attempt_separator">；</string>
+
+    <string name="ai_web_search_header_simple">搜索（%1$s）：%2$s</string>
+    <string name="ai_web_search_header_ok">搜索（%1$s 命中；依次尝试：%2$s）：%3$s</string>
+    <string name="ai_web_search_all_failed">⚠️ 联网搜索失败：%1$d 个引擎都没有拿到结果（关键词：%2$s）</string>
+    <string name="ai_web_search_all_failed_hint">可以改用 fetch_webpage 抓取结果页（例如 %1$s），或稍后重试；在 AI 设置里把搜索引擎切换成 DeepSeek 也是一条备用路径。</string>
+    <string name="ai_web_search_fallback_failed">多引擎网页搜索出错：%1$s</string>
+    <string name="ai_search_fallback_notice_multi">⚠️ DeepSeek 搜索没有成功，已改用多引擎网页搜索。原因：%1$s</string>
+</resources>

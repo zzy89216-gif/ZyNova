@@ -72,11 +72,36 @@ import com.movtery.zalithlauncher.ui.components.rememberHomeButtonMaterial
 import com.movtery.zalithlauncher.ui.components.reorderItem
 import com.movtery.zalithlauncher.ui.components.rememberReorderState
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
+import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPosition
+import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
+import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCardColumn
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
+import com.movtery.zalithlauncher.utils.logging.Logger
+
+private const val TAG = "CardHomePage"
 
 /** 主页顶部「最近游玩的 4 个世界」数量 */
 private const val RECENT_WORLDS_LIMIT = 4
+
+/**
+ * 主页数据的**跨页面内存缓存**。
+ *
+ * 从其它页面（设置、实例列表、下载页…）回到主页时，`cardHomePage` 的 composition
+ * 会被重建，`remember` 里的数据全部丢失；以前重建后立刻回到「整页 Loading」再刷新，
+ * 用户看到的就是**每次回主界面都闪一下空白**。
+ * 这里把上一次加载好的内容留在内存里：重建后先直接渲染旧内容，再在 IO 线程静默刷新，
+ * 只有真正第一次进入（或上次加载失败）时才显示整页 Loading。
+ *
+ * 只存不可变列表 / 布尔值，主线程读、IO 协程写，不需要加锁。
+ * 数据量很小（最多 4 个实例模块 + 4 个世界），不会占用可观内存。
+ */
+private object HomeCardsCache {
+    var instances: List<HomeInstance> = emptyList()
+    var recentWorlds: List<HomeWorld> = emptyList()
+    var loaded: Boolean = false
+    var loadFailed: Boolean = false
+}
 
 /**
  * 跨实例聚合「最近游玩」的超时（毫秒）
@@ -153,12 +178,14 @@ fun cardHomePage(
     onOpenDownload: () -> Unit = {},
     /** 点「最近游玩」区块的「更多」卡片时进入全部世界列表页 */
     onOpenWorldList: () -> Unit = {},
+    /** 点「主页管理」入口时进入主页管理全屏页（资讯卡片 + 自定义主页） */
+    onOpenHomePageManage: () -> Unit = {},
 ) {
-    var instances by remember { mutableStateOf<List<HomeInstance>>(emptyList()) }
-    var loaded by remember { mutableStateOf(false) }
+    var instances by remember { mutableStateOf(HomeCardsCache.instances) }
+    var loaded by remember { mutableStateOf(HomeCardsCache.loaded) }
 
     //最近游玩的 4 个世界（跨实例聚合，按最后游玩时间倒序）
-    var recentWorlds by remember { mutableStateOf<List<HomeWorld>>(emptyList()) }
+    var recentWorlds by remember { mutableStateOf(HomeCardsCache.recentWorlds) }
 
     //创建世界 / 添加服务器后需要重新读取该实例的世界与服务器列表
     var reloadToken by remember { mutableStateOf(0) }
@@ -174,7 +201,7 @@ fun cardHomePage(
     //servers.dat、存档列表），以前直接在**主线程**跑；慢的时候界面一直停在 Loading，
     //读失败还会卡死在 Loading（loaded 永远 false）。现在：
     //1) 放到 IO 线程；2) 失败也要把 loaded 置 true 并给出重试按钮。
-    var loadFailed by remember { mutableStateOf(false) }
+    var loadFailed by remember { mutableStateOf(HomeCardsCache.loadFailed) }
 
     //从后台回来 / 装完新实例回到主界面时自动刷新一次
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -187,9 +214,12 @@ fun cardHomePage(
     }
 
     LaunchedEffect(reloadToken) {
-        loaded = false
+        //⚠️ 这里**不再**把 loaded 置回 false：
+        //从后台 / 其它页面回来时保留已加载的内容做「占位」，后台静默刷新即可，
+        //否则每次回主界面都会先闪一屏 Loading（用户反馈）。
+        //只有确实还没有任何数据（首次进入 / 上次加载失败）时才继续显示 Loading。
         loadFailed = false
-        instances = runCatching<List<HomeInstance>> {
+        val refreshed = runCatching<List<HomeInstance>> {
             //按用户上次拖动后的顺序恢复；没有记录过就保持默认顺序
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         HomeLayoutStore.sort(
@@ -212,9 +242,19 @@ fun cardHomePage(
             )
         }
             }
-        }.getOrElse {
-            loadFailed = true
-            emptyList()
+        }
+
+        refreshed.onSuccess { list ->
+            instances = list
+            HomeCardsCache.instances = list
+        }.onFailure { e ->
+            //有旧数据就继续用旧数据，不把页面清空、不打断用户；
+            //一次刷新失败不代表内容失效，下次回前台会自动再试一次。
+            if (instances.isEmpty()) {
+                loadFailed = true
+            } else {
+                Logger.warning(TAG, "Failed to refresh the card home page, keeping the cached content", e)
+            }
         }
 
         //「最近游玩的 4 个世界」：按最后游玩时间跨**全部实例**聚合，取前 4 个。
@@ -239,6 +279,9 @@ fun cardHomePage(
             .take(RECENT_WORLDS_LIMIT)
 
         loaded = true
+        HomeCardsCache.recentWorlds = recentWorlds
+        HomeCardsCache.loaded = true
+        HomeCardsCache.loadFailed = loadFailed
     }
 
     //版本卡片之间的拖动排序
@@ -283,6 +326,24 @@ fun cardHomePage(
             .padding(all = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp * cardScale)
     ) {
+        //主页管理入口（28.5.1）：资讯卡片与自定义主页（多页面）统一在独立全屏页里管理。
+        //放在最上面，进主页第一眼就能看到；样式沿用设置页的卡片体系。
+        SettingsCardColumn(modifier = Modifier.fillMaxWidth()) {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Single,
+                title = stringResource(R.string.home_page_manage_entry_title),
+                summary = stringResource(R.string.home_page_manage_entry_summary),
+                onClick = onOpenHomePageManage,
+                trailingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_keyboard_arrow_right),
+                        contentDescription = null
+                    )
+                }
+            )
+        }
+
         //主页顶部：最近游玩的 4 个世界 + 「更多」卡片（没有世界时整块不显示）
         if (recentWorlds.isNotEmpty()) {
             RecentWorldsSection(

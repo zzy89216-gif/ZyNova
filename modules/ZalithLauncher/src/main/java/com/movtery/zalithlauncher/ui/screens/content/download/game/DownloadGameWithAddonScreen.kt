@@ -239,6 +239,8 @@ fun DownloadGameWithAddonScreen(
     downloadGameScreenKey: TitledNavKey?,
     key: NormalNavKey.DownloadGame.Addons,
     refreshErrorCheck: Any? = null,
+    /** 目标版本名是否已有安装会话在跑（议题 #106 第 7 条：按钮要据此禁用） */
+    isInstallBusy: (String) -> Boolean = { false },
     onInstall: (GameDownloadInfo) -> Unit = {}
 ) {
     val loaderSupports = rememberLoaderVerSupports(key.gameVersion)
@@ -307,6 +309,7 @@ fun DownloadGameWithAddonScreen(
                 refreshErrorCheck = refreshErrorCheck,
                 installBlockedReason = fabricAPIBlockedMessage,
                 installLoadingMessage = fabricAPILoadingMessage,
+                installBusy = isInstallBusy,
                 onInstall = { customVersionName ->
                     onInstall(
                         GameDownloadInfo(
@@ -592,6 +595,8 @@ private fun ScreenHeader(
     refreshErrorCheck: Any? = null,
     installBlockedReason: String? = null,
     installLoadingMessage: String? = null,
+    /** 目标版本名是否已有安装会话在跑（议题 #106 第 7 条） */
+    installBusy: (String) -> Boolean = { false },
     onInstall: (String) -> Unit = {}
 ) {
     Column(modifier = modifier) {
@@ -631,7 +636,12 @@ private fun ScreenHeader(
             val isError = remember(nameValue, refreshErrorCheck, installBlockedReason) {
                 nameValue.isEmpty() || filenameInvalidMessage != null || installBlockedReason != null
             }
-            val installEnabled = !isError && installLoadingMessage == null
+            //议题 #106 第 7 条：同一版本已有安装会话时禁用按钮，避免第二次点击再起一次下载。
+            //这里读的是 ViewModel 里可靠的会话表（SnapshotStateMap），不依赖瞬时 loading 标志，
+            //所以会话结束（成功/失败/取消）后按钮会自动恢复可用，不会永久卡死。
+            val isTargetInstalling = installBusy(nameValue)
+            val installBusyMessage = stringResource(R.string.download_install_in_progress, nameValue)
+            val installEnabled = !isError && installLoadingMessage == null && !isTargetInstalling
 
             Spacer(modifier = Modifier.width(12.dp))
 
@@ -664,9 +674,10 @@ private fun ScreenHeader(
                     }
                 )
 
-                if (isError || isVersionOverwrite || installLoadingMessage != null) {
+                if (isError || isVersionOverwrite || installLoadingMessage != null || isTargetInstalling) {
                     val message = when {
                         installBlockedReason != null -> installBlockedReason
+                        isTargetInstalling -> installBusyMessage
                         installLoadingMessage != null -> installLoadingMessage
                         isError -> filenameInvalidMessage ?: emptyError
                         else -> overwriteMessage
@@ -742,6 +753,7 @@ private fun ScreenHeader(
             }
 
             IconButton(
+                enabled = installEnabled,
                 onClick = {
                     if (installEnabled) {
                         onInstall(nameValue)

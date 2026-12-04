@@ -25,6 +25,8 @@ import com.movtery.zalithlauncher.coroutine.TaskFlowExecutor
 import com.movtery.zalithlauncher.coroutine.TitledTask
 import com.movtery.zalithlauncher.coroutine.addTask
 import com.movtery.zalithlauncher.coroutine.buildPhase
+import com.movtery.zalithlauncher.game.download.InstallHistoryKind
+import com.movtery.zalithlauncher.game.download.InstallHistoryResult
 import com.movtery.zalithlauncher.game.download.InstallJournal
 import com.movtery.zalithlauncher.game.download.InstallTargetRegistry
 import com.movtery.zalithlauncher.game.download.engine.PathWriteLock
@@ -102,6 +104,26 @@ class ModPackInstaller(
     /** 已占用的目标版本名（议题 #78：UI 游戏安装 / AI / 整合包 / 本地导入 跨入口互斥） */
     private val targetReserved = java.util.concurrent.atomic.AtomicBoolean(false)
 
+    /**
+     * 本次安装开始时间（议题 #106 第 8 条）
+     * 只用于安装结束时写持久化的「最近一次安装记录」，不参与中断续传 / 回滚。
+     */
+    private val installStartedAt: Long = System.currentTimeMillis()
+
+    /**
+     * 历史记录里用的版本名。
+     * [targetVersionName] 是 lateinit：整合包解析失败 / 还没问到名字就失败时读它会抛，
+     * 这里兜底用平台版本显示名，保证失败也能记下「装的是哪个整合包」。
+     */
+    private fun historyTargetName(): String =
+        if (::targetVersionName.isInitialized) {
+            targetVersionName
+        } else {
+            //平台文件可能还没初始化（例如拿不到下载链接就失败），此时显示名会抛：
+            //兜底用平台 id，至少能记下「装的是哪个整合包版本」
+            runCatching { version.platformDisplayName() }.getOrDefault(version.platformId())
+        }
+
     private fun releaseTarget() {
         if (targetReserved.compareAndSet(true, false)) {
             InstallTargetRegistry.release(targetVersionName)
@@ -139,6 +161,13 @@ class ModPackInstaller(
                 //⚠️ 不能 clearGameInstall() 清全部：并行安装时会把别人正在进行的游戏安装记录一起清掉。
                 //嵌套的游戏安装成功时已经清掉了自己那条记录。
                 InstallJournal.clearModpackInstall(tempModPackRoot.absolutePath)
+                //安装结束（成功）时写一条持久化历史：重启后仍能回答「最近一次装的是什么、结果如何」
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = historyTargetName(),
+                    kind = InstallHistoryKind.MODPACK,
+                    result = InstallHistoryResult.SUCCESS,
+                    startedAt = installStartedAt
+                )
                 onInstalled(targetVersionName)
             },
             onError = { e ->
@@ -147,16 +176,35 @@ class ModPackInstaller(
                 //也避免半成品目录挡住下一次同名词安装
                 InstallJournal.rollbackInterruptedModpackInstall(tempModPackRoot.absolutePath)
                 if (e is UsingMobileDataException) {
-                    //用户不希望使用移动网络
+                    //用户不希望使用移动网络：算取消，不算安装失败
+                    InstallJournal.recordInstallFinished(
+                        targetVersionName = historyTargetName(),
+                        kind = InstallHistoryKind.MODPACK,
+                        result = InstallHistoryResult.CANCELLED,
+                        startedAt = installStartedAt
+                    )
                     onCancelled()
                     return@executePhasesAsync
                 }
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = historyTargetName(),
+                    kind = InstallHistoryKind.MODPACK,
+                    result = InstallHistoryResult.FAILED,
+                    startedAt = installStartedAt,
+                    reason = e.message ?: e::class.simpleName
+                )
                 onError(e)
             },
             onCancel = {
                 releaseTarget()
                 //任务被取消时以前什么都不回调，界面会永远停在「安装中」（议题 #72/#73）
                 InstallJournal.rollbackInterruptedModpackInstall(tempModPackRoot.absolutePath)
+                InstallJournal.recordInstallFinished(
+                    targetVersionName = historyTargetName(),
+                    kind = InstallHistoryKind.MODPACK,
+                    result = InstallHistoryResult.CANCELLED,
+                    startedAt = installStartedAt
+                )
                 onCancelled()
             }
         )

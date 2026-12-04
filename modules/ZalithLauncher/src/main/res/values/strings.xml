@@ -667,6 +667,10 @@
     <string name="cape_name_zombie_horse">Zombie Horse</string>
     <string name="cape_name_builder">Builder</string>
     <string name="cape_name_crafter">Crafter</string>
+    <string name="cape_name_twisted">Twisted</string>
+    <string name="cape_name_hero">Hero</string>
+    <string name="cape_name_aurora">Aurora</string>
+    <string name="cape_name_snow_golem">Snow Golem</string>
     <!-- File Management -->
     <string name="files_back_to_parent">Back</string>
     <string name="files_create_dir">Create Folder</string>
@@ -1627,7 +1631,7 @@
     <string name="settings_renderer_ironized_gl_version_independent">Preset %1$s · OpenGL %2$s. Presets only change the other switches — this OpenGL version stays as you set it.</string>
     <string name="settings_renderer_ironized_unsafe_combo">The saved parameters still use a combination that is the confirmed cause of the "hand renders through GUI" glitch. Pick any preset above (or turn off one of the two switches) to restore a supported configuration.</string>
     <string name="settings_renderer_auto_title">Auto</string>
-    <string name="settings_renderer_auto_summary">Pick the best renderer for each instance automatically — no need to choose one yourself.</string>
+    <string name="settings_renderer_auto_summary">Pick a renderer for each instance from device capabilities and previous launch results — no need to choose one yourself.</string>
     <string name="settings_renderer_mobileglues_summary">Translates desktop OpenGL onto the device\'s OpenGL ES 3.x</string>
     <string name="settings_renderer_mobileglues_gl_version_title">OpenGL version</string>
     <string name="settings_renderer_mobileglues_gl_version_summary">The OpenGL version MobileGlues reports to the game — 4.0 by default, same as the upstream plugin. Raise it if a mod or shader pack requires a newer OpenGL; lower it if your driver cannot handle the higher level and the picture breaks or the game refuses to start.</string>
@@ -2041,7 +2045,7 @@
     <string name="ai_public_access_grant">Grant</string>
     <string name="imported_to_private">Imported into the app directory: %1$s</string>
     <string name="import_failed">Import failed: %1$s</string>
-    <string name="ai_web_ddg_note">Uses DuckDuckGo only (no API key needed); if parsing fails the AI falls back to fetch_webpage.</string>
+    <string name="ai_web_ddg_note">Tries DuckDuckGo first, then automatically falls back to DuckDuckGo Lite / Bing / Baidu (CJK queries only) / Mojeek; each failure is reported with its reason.</string>
     <string name="onboarding_minor_blocked">Cannot launch the game right now: %1$s</string>
     <string name="onboarding_accept_all">I have read and agree to all of the above</string>
     <string name="onboarding_age_title">Select your age group</string>
@@ -2076,7 +2080,7 @@
     <string name="multiplayer_mode_terracotta_title">Terracotta</string>
     <string name="multiplayer_mode_terracotta_summary">Both players install this launcher and join the same room; no port forwarding.</string>
     <string name="multiplayer_mode_current">Current</string>
-    <string name="ai_search_engine_duckduckgo">DuckDuckGo (no key)</string>
+    <string name="ai_search_engine_duckduckgo">Multi-engine web search (no key)</string>
     <string name="ai_search_engine_deepseek">DeepSeek Search (official)</string>
     <string name="ai_search_engine_title">Search engine</string>
     <string name="ai_search_engine_deepseek_price">Billed per successful request (~$0.75 / 1000). Failed or empty searches are free.</string>
@@ -2106,14 +2110,14 @@
     <string name="home_feed_manage_add">Add</string>
     <string name="home_feed_manage_available">Available cards</string>
     <string name="home_feed_manage_drag_hint">Drag to reorder</string>
-    <string name="home_feed_manage_entry_summary">Add, remove, hide or reorder the preset cards.</string>
-    <string name="home_feed_manage_entry_title">Manage custom home cards</string>
+    <string name="home_feed_manage_entry_summary">Manage news cards (add, remove, hide, reorder) and custom home pages (create, import a file or a link, switch the current one) on one page.</string>
+    <string name="home_feed_manage_entry_title">Home page management</string>
     <string name="home_feed_manage_hint">Long-press the handle on the left to drag a card. The switch hides a card (you can show it again); removing sends it back to "Available cards".</string>
     <string name="home_feed_manage_none_added">No cards added yet.</string>
     <string name="home_feed_manage_remove">Remove</string>
     <string name="home_feed_manage_reset">Reset to default</string>
     <string name="home_feed_manage_title">Custom home cards</string>
-    <string name="home_feed_settings_summary">Show news and community updates below your worlds. Failed requests fall back to cached content silently and never block the rest of the home page.</string>
+    <string name="home_feed_settings_summary">Show news and community updates below your worlds. Failed requests fall back to cached content; with no cache a readable error state is shown. It never blocks the rest of the home page.</string>
     <string name="home_feed_settings_title">Custom home feed</string>
     <string name="home_feed_source_curseforge">CurseForge picks</string>
     <string name="home_feed_source_java_updates">Java version updates</string>

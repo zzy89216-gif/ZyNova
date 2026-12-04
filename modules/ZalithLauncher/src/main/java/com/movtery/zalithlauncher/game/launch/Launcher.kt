@@ -490,10 +490,54 @@ abstract class Launcher(
     }
 }
 
+/** caciocavallo AWT 后端还能正常初始化的最高 JDK 主版本 */
+private const val CACIOCAVALLO_MAX_JAVA_VERSION = 24
+
+/** `java.base/sun.security.action` 包存在的最高 JDK 主版本 */
+private const val SUN_SECURITY_ACTION_MAX_JAVA_VERSION = 23
+
+/**
+ * 判断对应 JDK 主版本是否还能使用 caciocavallo AWT 后端。
+ *
+ * cacio 的 `CTCGraphicsEnvironment` 构造函数会 `new CTCSurfaceManagerFactory()`，
+ * 而 `CTCSurfaceManagerFactory` 直接继承 java.desktop 的内部类 `sun.java2d.SurfaceManagerFactory`；
+ * cacio-agent 的 premain 也会反射给该类的静态实例赋值。
+ * 这个类从 JDK 25 起被移除（OpenJDK JDK-8355611，JDK 24 及更早版本仍然保留），
+ * 所以 25+ 上 cacio 既装不上 AWT 后端，agent 也只会每次启动打印
+ * `ClassNotFoundException: sun/java2d/SurfaceManagerFactory` 堆栈。
+ * 因此 25+ 整段 cacio 参数都不再拼装；Java 8 / 17 / 21 等老版本行为保持不变。
+ *
+ * @return true 表示可以加载；javaVersion <= 0（release 文件缺失、版本未知）按旧行为处理
+ */
+private fun isCaciocavalloSupported(javaVersion: Int): Boolean =
+    javaVersion <= 0 || javaVersion <= CACIOCAVALLO_MAX_JAVA_VERSION
+
+/**
+ * 兼容旧调用点（只拿得到「是否 Java 8」）：非 8 按 Java 17 处理，行为与改造前一致。
+ * 需要按具体 Java 版本裁剪参数的调用点，请使用 [getCacioJavaArgs] 的 javaVersion 重载。
+ */
 fun getCacioJavaArgs(
     screenSize: IntSize,
     isJava8: Boolean
+): List<String> = getCacioJavaArgs(screenSize, if (isJava8) 8 else 17)
+
+/**
+ * 按运行时 JDK 主版本生成 caciocavallo 相关参数。
+ * @param javaVersion 运行时 JDK 主版本，见 [Runtime.javaVersion]
+ */
+fun getCacioJavaArgs(
+    screenSize: IntSize,
+    javaVersion: Int
 ): List<String> {
+    if (!isCaciocavalloSupported(javaVersion)) {
+        Logger.debug(
+            TAG,
+            "已按 JDK 版本跳过 caciocavallo：当前 JDK $javaVersion，JDK 25 起 java.desktop 不再提供 sun.java2d.SurfaceManagerFactory"
+        )
+        return emptyList()
+    }
+
+    val isJava8 = javaVersion == 8
     val argsList: MutableList<String> = ArrayList()
 
     // Caciocavallo config AWT-enabled version
@@ -519,7 +563,13 @@ fun getCacioJavaArgs(
         argsList.add("--add-exports=java.desktop/sun.awt.event=ALL-UNNAMED")
         argsList.add("--add-exports=java.desktop/sun.awt.datatransfer=ALL-UNNAMED")
         argsList.add("--add-exports=java.desktop/sun.font=ALL-UNNAMED")
-        argsList.add("--add-exports=java.base/sun.security.action=ALL-UNNAMED")
+        // JDK 24 起 java.base 已移除 sun.security.action，再保留这条只会打印
+        // "WARNING: package sun.security.action not in java.base"
+        if (javaVersion <= SUN_SECURITY_ACTION_MAX_JAVA_VERSION) {
+            argsList.add("--add-exports=java.base/sun.security.action=ALL-UNNAMED")
+        } else {
+            Logger.debug(TAG, "JDK $javaVersion 的 java.base 已无 sun.security.action，跳过对应 --add-exports")
+        }
         argsList.add("--add-opens=java.base/java.util=ALL-UNNAMED")
         argsList.add("--add-opens=java.desktop/java.awt=ALL-UNNAMED")
         argsList.add("--add-opens=java.desktop/sun.font=ALL-UNNAMED")

@@ -30,6 +30,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskStage
 import com.movtery.zalithlauncher.coroutine.TaskSystem
+import com.movtery.zalithlauncher.game.download.InstallTargetRegistry
 import com.movtery.zalithlauncher.game.download.assets.platform.Platform
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformVersion
 import com.movtery.zalithlauncher.game.download.assets.platform.getVersions
@@ -82,6 +83,14 @@ sealed interface GameInstallOperation {
     data class WarningForMobileData(val info: GameDownloadInfo) : GameInstallOperation
     /** 游戏安装出现异常 */
     data class Error(val th: Throwable) : GameInstallOperation
+    /**
+     * 重复安装请求：同一个目标版本已经在下载/安装中（议题 #106 第 7 条）
+     *
+     * ⚠️ 这是**业务状态**，不是异常：以前把它包装成 [Error] 里的 IllegalStateException，
+     * 结果被全局弹窗按 ERROR 级别连堆栈一起打进日志（用户看到的「混淆堆栈」）。
+     * 现在单独一种操作，用 info 日志 + 可读提示处理，不弹错误框、不打堆栈。
+     */
+    data class AlreadyRunning(val targetVersionName: String) : GameInstallOperation
     /** 游戏已成功安装 */
     data object Success : GameInstallOperation
 }
@@ -97,6 +106,8 @@ sealed interface ModPackInstallOperation {
     data class WarningForNotification(val version: PlatformVersion, val iconUrl: String?) : ModPackInstallOperation
     /** 整合包安装出现异常 */
     data class Error(val th: Throwable) : ModPackInstallOperation
+    /** 重复安装请求：同一个整合包版本已经在下载/安装中（业务状态，不是错误，见 [GameInstallOperation.AlreadyRunning]） */
+    data class AlreadyRunning(val targetVersionName: String) : ModPackInstallOperation
     /** 整合包已成功安装 */
     data object Success : ModPackInstallOperation
 }
@@ -197,16 +208,12 @@ class GameDownloadViewModel : ViewModel() {
         onStop: () -> Unit = {}
     ) {
         if (isBusy(info.customVersionName)) {
-            operations.add(
-                GameInstallOperation.Error(
-                    IllegalStateException(
-                        context.getString(
-                            R.string.download_install_duplicate_game,
-                            info.customVersionName
-                        )
-                    )
-                )
+            //重复点击 / 目标已在安装：只记 info（无堆栈），交给界面给可读提示
+            Logger.info(
+                "InstallGame",
+                "Skip the duplicate install request: ${info.customVersionName} is already being installed"
             )
+            operations.add(GameInstallOperation.AlreadyRunning(info.customVersionName))
             return
         }
         when {
@@ -229,13 +236,12 @@ class GameDownloadViewModel : ViewModel() {
     ) {
         val key = info.customVersionName
         if (sessions.containsKey(key)) {
-            operations.add(
-                GameInstallOperation.Error(
-                    IllegalStateException(
-                        context.getString(R.string.download_install_duplicate_game, key)
-                    )
-                )
+            //并发兜底（例如确认警告弹窗期间又点了一次）：仍是业务状态，不按错误处理
+            Logger.info(
+                "InstallGame",
+                "Skip the duplicate start request: $key is already being installed"
             )
+            operations.add(GameInstallOperation.AlreadyRunning(key))
             return
         }
 
@@ -379,10 +385,23 @@ class GameDownloadViewModel : ViewModel() {
     }
 
     /**
+     * 目标版本是否已有安装会话在跑（议题 #106 第 7 条）
+     *
+     * 界面用它禁用安装按钮：sessions 是可靠的「真的在下载/安装」状态（SnapshotStateMap，
+     * 会话结束会自动触发重组），不要用瞬时 loading 标志，否则界面一卡就可能把按钮永久锁死。
+     * 跨入口（AI / 本地导入）占的名字不进这里：那是别的入口的任务，
+     * 再点一次会由 [isBusy] 给出可读提示，不会真的重复下载。
+     */
+    fun isInstalling(targetVersionName: String): Boolean = sessions.containsKey(targetVersionName)
+
+    /**
      * @return 同一目标版本是否已有安装在进行，或正在排队等用户确认警告
      */
     private fun isBusy(key: String): Boolean {
         if (sessions.containsKey(key)) return true
+        //跨入口同名安装（AI / 整合包嵌套 / 本地导入）也会占住目标版本名；
+        //这里提前认出来，给出可读提示，而不是让流程走到安装器里再按 ERROR 打堆栈。
+        if (InstallTargetRegistry.isReserved(key)) return true
         return operations.any { operation ->
             when (operation) {
                 is GameInstallOperation.WarningForNotification -> operation.info.customVersionName == key
@@ -562,16 +581,11 @@ class ModPackViewModel : ViewModel() {
         iconUrl: String?
     ) {
         if (isBusy(version.platformId())) {
-            operations.add(
-                ModPackInstallOperation.Error(
-                    IllegalStateException(
-                        context.getString(
-                            R.string.download_install_duplicate_modpack,
-                            version.platformDisplayName()
-                        )
-                    )
-                )
+            Logger.info(
+                "InstallModpack",
+                "Skip the duplicate modpack install request: ${version.platformId()} is already being installed"
             )
+            operations.add(ModPackInstallOperation.AlreadyRunning(version.platformDisplayName()))
             return
         }
         operations.add(
@@ -602,16 +616,11 @@ class ModPackViewModel : ViewModel() {
     ) {
         val key = version.platformId()
         if (sessions.containsKey(key)) {
-            operations.add(
-                ModPackInstallOperation.Error(
-                    IllegalStateException(
-                        context.getString(
-                            R.string.download_install_duplicate_modpack,
-                            version.platformDisplayName()
-                        )
-                    )
-                )
+            Logger.info(
+                "InstallModpack",
+                "Skip the duplicate modpack start request: $key is already being installed"
             )
+            operations.add(ModPackInstallOperation.AlreadyRunning(version.platformDisplayName()))
             return
         }
 

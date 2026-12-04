@@ -23,17 +23,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,61 +45,37 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.ui.components.ReorderState
 import com.movtery.zalithlauncher.ui.components.reorderItem
 import com.movtery.zalithlauncher.ui.components.rememberReorderState
 import com.movtery.zalithlauncher.ui.screens.main.home_feed.HomeFeedSource
 import com.movtery.zalithlauncher.ui.screens.main.home_feed.HomeFeedStore
-import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 
 /**
- * 「自定义主页」卡片管理弹窗（设置 → 基础设置 → 主页）
+ * 「资讯卡片」管理区块（卡片式主页 → 主页管理全屏页里的第一块）
  *
  * 支持：
  * - **拖动排序**：长按左侧手柄上下拖，顺序持久化到 `homeFeedCardOrder`；
  * - **隐藏 / 显示**：开关只影响这一张卡片，之后还能再打开（`homeFeedHiddenCards`）；
  * - **删除 / 添加**：删除只是从主页移除，可以在下方「可添加的卡片」里加回来。
  *
- * 之所以做成弹窗而不是独立页面：入口就在设置页里，管理完要立刻回到设置继续调，
- * 弹窗比多一层页面返回更少步骤（Context First. Less Steps.）。
+ * 28.5.1 起从设置页的弹窗搬到独立的「主页管理」全屏页面：
+ * 这里只负责区块内容本身，不再自带 Dialog 外壳 / 固定高度 / 内部滚动，
+ * 由 [HomePageManageScreen] 统一排版与滚动。
  */
 @Composable
-fun HomeFeedManageDialog(
-    visible: Boolean,
-    onDismissRequest: () -> Unit,
-) {
-    if (!visible) return
-
-    Dialog(
-        onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.94f)
-                .fillMaxHeight(0.82f),
-            shape = MaterialTheme.shapes.extraLarge,
-            color = cardColor()
-        ) {
-            HomeFeedManageContent(onDismissRequest = onDismissRequest)
-        }
-    }
-}
-
-@Composable
-private fun HomeFeedManageContent(
-    onDismissRequest: () -> Unit,
+internal fun HomeFeedManageContent(
+    modifier: Modifier = Modifier,
 ) {
     //本地状态：拖动过程中只改这里，拖动结束才落盘（避免每帧写存储）
     var added by remember { mutableStateOf(HomeFeedStore.orderedSources()) }
     var hidden by remember { mutableStateOf(AllSettings.homeFeedHiddenCards.state.toSet()) }
     var removed by remember { mutableStateOf(HomeFeedStore.removedSources()) }
 
-    //打开时按当前配置同步一次（弹窗可能被反复打开）
+    //重新进入页面时按当前配置同步一次
     LaunchedEffect(Unit) {
         added = HomeFeedStore.orderedSources()
         hidden = AllSettings.homeFeedHiddenCards.state.toSet()
@@ -130,31 +101,7 @@ private fun HomeFeedManageContent(
         }
     )
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    ) {
-        //标题栏
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                modifier = Modifier.weight(1f),
-                text = stringResource(R.string.home_feed_manage_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = onCardColor()
-            )
-            IconButton(onClick = onDismissRequest) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_close),
-                    contentDescription = stringResource(R.string.generic_close)
-                )
-            }
-        }
+    Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.home_feed_manage_hint),
             style = MaterialTheme.typography.bodySmall,
@@ -163,8 +110,7 @@ private fun HomeFeedManageContent(
 
         Column(
             modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .fillMaxWidth()
                 .padding(top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -211,12 +157,11 @@ private fun HomeFeedManageContent(
             }
         }
 
-        //底部操作
+        //底部操作：只保留「恢复默认」，不再需要弹窗的「完成」按钮
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             TextButton(
@@ -228,9 +173,6 @@ private fun HomeFeedManageContent(
                 Text(text = stringResource(R.string.home_feed_manage_reset))
             }
             Spacer(modifier = Modifier.weight(1f))
-            FilledTonalButton(onClick = onDismissRequest) {
-                Text(text = stringResource(R.string.generic_done))
-            }
         }
     }
 }
@@ -240,7 +182,7 @@ private fun HomeFeedManageContent(
 private fun ManagedCardRow(
     source: HomeFeedSource,
     hidden: Boolean,
-    reorderState: com.movtery.zalithlauncher.ui.components.ReorderState,
+    reorderState: ReorderState,
     onHiddenChange: (Boolean) -> Unit,
     onRemove: () -> Unit,
 ) {

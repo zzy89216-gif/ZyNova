@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 28.5.1 下载/安装：同一版本重复点击不再按错误处理，入口按钮在任务进行中直接禁用 -->
+<resources>
+    <string name="download_install_in_progress">This version is already being downloaded or installed: %1$s. Progress is shown in the top task bar; you can cancel it there.</string>
+    <string name="download_install_duplicate_hint">This version is already being downloaded or installed: %1$s. Nothing new was started this time. Progress is shown in the top task bar, where you can also cancel it.</string>
+    <string name="download_modpack_duplicate_hint">This modpack version is already being downloaded or installed: %1$s. Nothing new was started this time. Progress is shown in the top task bar, where you can also cancel it.</string>
+</resources>
