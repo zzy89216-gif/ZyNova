@@ -3,7 +3,9 @@
 1. Download → Game.
 2. Choose the Minecraft version.
 3. Choose a loader: Vanilla / Fabric / Quilt / Forge / NeoForge.
-4. Tap install and watch the thin top progress bar; tap it for the task panel.
+4. Tap install and watch the thin top progress bar; tap it for the task panel. The install button is disabled
+   while that task runs and re-enables afterwards; tapping the same version again only shows a readable notice,
+   it never starts a duplicate.
 
 With "Mod API lock" on (default), Fabric automatically includes the matching Fabric API. Do not install a second copy.
 

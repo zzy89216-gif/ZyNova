@@ -49,14 +49,70 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.5.0**（`launcher_version_code=285000`，**正式版**，已发布；界面视觉保持 28.4.0）；
+- 当前版本 **28.5.1**（`launcher_version_code=285001`，**预发行 / 测试版**，已发布；界面视觉保持 28.4.0）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
 
 ## 二、当前版本与进度
 
-**当前版本：28.5.0**（`launcher_version_code=285000`，**正式版**，已发布）
+**当前版本：28.5.1**（`launcher_version_code=285001`，**预发行 / 测试版**，已发布）
+
+### 28.5.1 预发行版（议题 #104 / #105 / #106 修复 + 多自定义主页 + 上游同步）
+
+- **分支**：`28.5.1`（基于 `28.5.0`）。本版为**预发行 / 测试版**（Release 勾选 pre-release），
+  界面视觉与 28.5.0 一致，不含动态玻璃 / 真折射 / 磁吸 / 动效体系。
+- **议题 #104（渲染器设置不生效）**：`Version.reloadVersionConfig()` 在启动前从磁盘重读
+  `version.config`（文件不存在时不动内存值，避免把用户配置覆盖成默认值）；
+  `GameLauncher.launch()` 重读后**无条件**重新解析渲染器（只判断 `isCurrentRendererValid()` 会沿用旧值）；
+  启动前检查（`LauncherElements`）同样先重读再解析。渲染器 / 驱动 / Java 运行时改完立即生效。
+- **议题 #105 / #106（渲染器兼容）**：新增 `game/renderer/RendererCompatibility.kt` 记录
+  「已知启动即崩」的组合（当前只有 MobileGlues × MC ≥ 26.3：`DynamicGpuDataStorageMapped` 除零，
+  用户 3/3 复现、换 Zink 可进游戏），并入 `Renderers.isCompatible`：自动模式跳过、手动选中按原逻辑回退、
+  实例设置的渲染器列表直接标注。`LauncherElements` 再加一道启动前拦截与可读弹窗（可「仍然启动」）。
+- **自动渲染器重写**：不再按固定偏好列表穷举。改为对每个候选做**能力评分**
+  （GLES 版本 / Vulkan 硬件与 API level / 低内存设备 / 渲染器自身定位 / 版本兼容），
+  并用**真实启动结果历史**（MMKV 持久化，键 = 设备 + Minecraft 版本 + 渲染器）加减分：
+  有成功记录加分、只有失败记录扣分且旧失败随时间衰减，下次自动选择会避开屡次失败的组合。
+  决策过程按「候选 → 分数 → 选中原因」写日志；不写回用户设置；探测失败时仍兜底选出渲染器。
+- **AI 联网搜索**：新增 `ai/agent/tools/WebSearchFallback.kt`，按
+  DuckDuckGo HTML → DuckDuckGo Lite → Bing → 百度（含中文关键词时）→ Mojeek 依次兜底，
+  每级独立超时，失败分类（网络 / 被拦截 / 无结果 / 解析失败）并逐级记录原因；
+  全部失败时把原因写给用户。`WebTools.kt` 的单点实现删除，`AIChatViewModel` 提示同步；
+  设置页文案改为「多引擎网页搜索」。
+- **首页事件卡片（#106 第 6 条）**：根因是官方 RSS 返回**无 BOM 的 UTF-16LE**（`charset=utf-16`），
+  旧代码按 UTF-8 解码成乱码才解析失败。`HomeFeedRepository` 改为 BOM → Content-Type charset →
+  NUL 分布猜 UTF-16 LE/BE → UTF-8，并按 XML / JSON / HTML 多格式容错解析；失败日志升为 WARNING
+  （带状态码 / Content-Type / 截断正文，连续失败只记一次），卡片失败态可见；顺带修正 RSS 日期 `Z` 时区。
+- **下载与安装（#106 第 7、8 条）**：`InstallJournal` 新增持久化安装历史（同 MMKV ID、独立 key
+  `install_history_records`，Gson，≤20 条，前缀避开 `*_install_journal@` 以免被续传逻辑误认），
+  游戏安装 / 加载器更新 / 整合包安装与导入的成功、失败、取消都会写一条；
+  AI 的安装状态查询重启后能回答「最近一次安装记录」。重复请求改为 `AlreadyRunning` 业务态
+  （`Logger.info`、可读弹窗），游戏安装按钮按会话禁用。
+- **JDK 与启动参数（#106 第 9 条）**：`Launcher.kt` 按运行时 Java 版本裁剪参数——cacio 相关
+  （awt 属性 / `-javaagent` / `-Xbootclasspath/a` / 导出）只在 JDK ≤ 24 拼装（`sun.java2d.SurfaceManagerFactory`
+  在 JDK 25 已移除）；`--add-exports=java.base/sun.security.action` 只在 JDK ≤ 23；
+  主类的 `--add-exports` 改为先确认 module path 上存在同名模块。Fabric / Quilt / 原版不再收到无效模块名。
+  `LaunchArgs` 的 `getCacioJavaArgs` 改为接收 `javaVersion: Int`，`JvmLauncher`（运行 jar / 安装器）同步。
+- **快捷进入存档**：`LaunchArgs` 不再对存档名做 `toUnicodeEscaped()`。参数是经 JNI 的 argv
+  （不经过 shell，也没有 `\uXXXX` 反解），MC 把 `--quickPlaySingleplayer` 的值当 `saves/` 下的文件夹名，
+  转义后找不到中文存档（如「新的世界」）。改为原样传文件夹名；不支持 quick play 的老版本仍走原兜底。
+- **协程取消不再当错误**：`DownloadGameModLoaderLists.runWithState`、`SelectGameVersionScreen.refresh`、
+  `AccountUtils.accountErrorText` 等处，`CancellationException` 不再打 ERROR + 堆栈
+  （日志里那条 `An unknown exception was caught! Job was cancelled`）。方向对齐上游 `8e56de3a`，
+  未做上游那样 39 文件的全量排查。
+- **主页**：新增 `game/home/CustomHomePageStore.kt`（MMKV + Gson 存多个自定义主页：id / 名称 / 类型 /
+  本地内容 / URL，另有当前选中 id；首次读取时把旧的 `home_page.md` / `homePageURL` 迁移成「默认主页」）；
+  `HomePageType` 新增 `Custom`；新增全屏 `HomePageManageScreen`（资讯卡片管理 + 自定义主页管理，
+  支持新增 / 重命名 / 删除 / 设为当前 / 从文件导入 / 从链接导入 / 编辑内容 / 生成示例）；
+  卡片主页新增「主页管理」入口；`HomeCardsCache` 做跨页面内存缓存，回主界面先渲染旧内容再后台刷新，
+  修「每次回主界面闪一下」；`VersionsManager` 刷新时清理失效的 `hiddenHomeInstances`。
+- **上游同步（低风险项）**：对话框高度超屏（`892987fb`）、内置版本列表补 26.4 系列（`314c2a24`）、
+  披风翻译（`3ba63170`）、`egl_bridge.c` 的 `"0"` 误判（`31145c17` 的 C 部分）。
+  **未同步**：上游 39 文件的协程取消大扫（只按需补了主要路径）、Java 环境回落（`8e46711c`，另排期）、
+  版本级「使用系统 Vulkan 驱动」整套（三块需成套）、GLFW Functions 重构（native 已分叉）、依赖大版本升级。
+- **版本号 `28.5.1 / 285001`**；预发行 Release 必须勾选 **pre-release**（维护者指定），
+  APK 重新构建；已发布 tag 不改写；README / i18n 介绍页同步并精简，用户文档成对更新。
 
 ### 28.5.0 正式版（26.4 崩溃修复 + 模组 API 锁开关 + 上游同步 + 键位兼容）
 

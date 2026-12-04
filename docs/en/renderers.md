@@ -10,6 +10,10 @@
 | GL4ES | Compatibility fallback | Old versions / devices where MobileGlues fails |
 | LTW (experimental) | **Not recommended** | Risk-tolerant users who want a classic-version compatibility layer |
 
+> **MobileGlues is known to crash on startup on Minecraft 26.3 and later** (an upstream renderer defect):
+> Auto avoids it, a manual choice is blocked with an explanation, and these versions should use Ironized
+> Zink or Auto.
+>
 > Ironized Zink is a built-in renderer (Mesa Zink + Kopper over Vulkan); no renderer plugin is needed.
 > Its Mesa/Kopper binaries and GPL-3.0 license are bundled with the APK.
 

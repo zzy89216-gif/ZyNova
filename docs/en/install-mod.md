@@ -3,6 +3,8 @@
 1. Download → Mods, pick a platform and game version.
 2. Search, open the project and install it to an instance.
 3. Dependencies are resolved automatically; check the task panel if a dependency is missing.
+4. Tapping the same resource again never starts a duplicate; a notice says it is already downloading / installing.
+   Progress and cancel live in the top task bar.
 
 You can also drop `.jar` files into the instance `mods/` folder, but the launcher cannot verify dependencies that way.
 

@@ -10,6 +10,9 @@
 6. Every row in the version list also has an install button (same as the mod pages): one tap installs that version;
    reminders about mobile data or notification permission still appear once, then the install starts.
 
+Tapping the same modpack version again never starts a duplicate; a notice says it is already downloading /
+installing, and progress plus cancel live in the top task bar.
+
 Modpacks are not regular resources; do not use the resource install path.
 
 ## Importing a local modpack

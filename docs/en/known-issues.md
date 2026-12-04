@@ -1,5 +1,11 @@
 # Known issues and limits
 
+- **MobileGlues crashes on startup on Minecraft 26.3 and later**: this is an upstream renderer defect (a
+  division by zero while initialising the renderer). The launcher blocks the launch and explains why, and
+  Auto avoids the combination; use Ironized Zink or Auto instead.
+- The install button on resource download rows is not disabled per session yet: tapping it again gives a
+  readable notice, never starts a duplicate and is no longer reported as an error; trust the top task bar
+  for progress.
 - Ironized Zink needs a working Vulkan driver; if it fails, lower its OpenGL version or use MobileGlues / GL4ES.
 - LTW is arm64-only and experimental.
 - Background blur still costs something on very low-end devices (capped at 24dp, 12dp on <=4-core devices).

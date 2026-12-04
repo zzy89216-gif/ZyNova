@@ -26,6 +26,12 @@ cancel at any time; cancelling restores the version when possible and tells you 
 **Does the AI delete things?** In full-control mode it can execute writes; use confirm mode if unsure.
 **Logs private?** They may contain IDs and paths; review before sharing.
 
+**What happens if I tap download twice?** Nothing starts twice and it is no longer reported as an error. The game
+install button is disabled while its task runs; resource download rows are not disabled per session yet, but a
+second tap still only shows a readable notice. Every finished install leaves one history record (kind, start / end
+time, duration, success / failed / cancelled), up to 20 records, and the AI can still answer "what was the last
+install" after a launcher restart.
+
 **How do I report a problem?** Open a GitHub issue with the matching template; if you are unsure, pick
 "Other / Unsure", or ask on Discord first.
 

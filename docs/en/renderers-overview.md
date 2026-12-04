@@ -8,10 +8,14 @@
 | GL4ES | fallback | Older versions (1.16 and older) / unusual devices |
 | LTW | experimental | arm64 only, if you accept the risk |
 
-- **"Auto" is not a real renderer**: it first checks what the device can run (GLES version / Vulkan), then takes
-  the first version-compatible one in the order **MobileGlues → GL4ES → Ironized Zink**. It only checks
-  "can it run" — no benchmarks.
+- **"Auto" is not a real renderer**: it first drops candidates the device cannot run, that do not support the
+  version, or that are known to crash; then it scores the rest by device capabilities, what each renderer is for,
+  and previous launch results, and takes the highest score. Combinations that keep crashing get penalised and are
+  avoided on the next launch. No benchmarks, no scoring runs.
 - Switch under **Settings → Renderer**. After selecting a concrete renderer, **tap its status card** to open
   that renderer's detailed settings page.
+- **MobileGlues is not usable on Minecraft 26.3 and later** (it crashes on startup; an upstream renderer
+  defect). Auto avoids it, a manual choice is blocked with an explanation, so use Ironized Zink or Auto
+  on those versions.
 - Do not stack multiple renderer plugins.
 - Ironized Zink is built in — no renderer plugin needed; its OpenGL version and presets are independent (see `renderers.md`).

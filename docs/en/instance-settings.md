@@ -10,4 +10,5 @@ Instance page → Version settings:
 - Custom game directory (defaults to the public `/ZyNova/.Minecraft`; you can point it at another
   folder, for example `/storage/emulated/0/Minecraft`)
 
-Changes apply on the next launch; no need to recreate the instance.
+Renderer, driver and Java runtime changes take effect **immediately**: the next launch uses the new settings,
+with no launcher restart and no need to recreate the instance.

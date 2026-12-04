@@ -10,6 +10,9 @@
 | GL4ES | 兼容兜底 | 老版本 / MobileGlues 跑不起来的设备 |
 | LTW（实验性） | **不推荐** | 愿意承担崩溃风险、想试经典版本兼容层 |
 
+> **MobileGlues 在 Minecraft 26.3 及之后版本上已知启动即崩**（上游渲染器缺陷）：自动模式会避开，
+> 手动选择时启动器会拦截并说明原因，这些版本请用 Ironized Zink 或「自动」。
+>
 > Ironized Zink 是内置渲染器（Mesa Zink + Kopper，经 Vulkan 转译），不需要安装渲染器插件。
 > 它自带 Mesa/Kopper 二进制与 GPL-3.0 许可，随安装包分发。
 

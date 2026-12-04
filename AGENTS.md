@@ -27,11 +27,11 @@
 
 | 项 | 值 |
 |---|---|
-| 版本名 | 当前 `28.5.0`（**正式版**，已发布到 Releases；界面视觉与 28.4.0 一致，**不含**动态玻璃 / 真折射 / 磁吸 / 动效体系；APK 内 `versionName` 为纯数字 `28.5.0`） |
-| versionCode | `285000` |
+| 版本名 | 当前 `28.5.1`（**预发行 / 测试版**，Release 勾选 pre-release；界面视觉与 28.4.0–28.5.0 一致，**不含**动态玻璃 / 真折射 / 磁吸 / 动效体系；APK 内 `versionName` 为纯数字 `28.5.1`） |
+| versionCode | `285001` |
 | 版本号唯一来源 | `modules/ZalithLauncher/gradle.properties` 的 `launcher_version_name` / `launcher_version_code` |
-| Release | `v28.5.0`（最新，正式版）+ `v28.4.0` / `v28.3.0` / `v28.2.1` / `v28.2.0` / `v28.1.0`（正式，保留） |
-| 分支 | `main` 是稳定线；**每次改动先开分支**（如 `28.3.2`），构建与验证彻底没问题后再合并回 `main` |
+| Release | `v28.5.1`（最新，**预发行 / 测试版**）+ `v28.5.0` / `v28.4.0` / `v28.3.0` / `v28.2.1` / `v28.2.0` / `v28.1.0`（正式，保留） |
+| 分支 | `main` 是稳定线；**每次改动先开分支**（当前发版分支 `28.5.1`），构建与验证彻底没问题后再合并回 `main` |
 | 发布资产 | `ZyNova-<版本>.apk`（唯一通用版）+ `mapping.universal.zip`（arm64 版已取消） |
 | 用户文档 | `docs/zh` 与 `docs/en` **各 78 篇**，文件名一一对应 |
 | 下一轮待办 | 统一在 GitHub Issue 里跟踪（原先仓库根的清单文档已删除，不再维护第二份） |
@@ -65,7 +65,7 @@
 
 ### AI 能力（53 个工具）
 完整清单见 [`docs/zh/ai-tools.md`](docs/zh/ai-tools.md)。分类：安装与启动、资源与整合包、实例、文件、公有存储、
-文档生成（手写 OOXML，不引 POI）、日志与崩溃、联网（DuckDuckGo / DeepSeek 官方搜索，DeepSeek 失败会在结果里写明原因并兜底）、
+文档生成（手写 OOXML，不引 POI）、日志与崩溃、联网（多引擎网页搜索：DuckDuckGo HTML → DDG Lite → Bing → 百度（中文）→ Mojeek，逐级写明失败原因；或 DeepSeek 官方搜索）、
 联机（陶瓦 + 樱花 frp）、收藏、设置、音乐（控制内置播放器 / 查看播放状态）。
 已移除：崩溃自动修复（`CrashGuard` / `AIPendingPrompt`）。
 
@@ -76,11 +76,16 @@
   私有目录只在迁移时作为来源被读取；
   老用户升级**强制迁移**（`GameDirMigration`，全屏进度、可续传、搬完要点「下一步」；失败也留在公共目录重试）
 - **内置渲染器**：自动 / MobileGlues / **Ironized Zink**（Mesa Zink + Kopper，随包 16MB AAR）/
-  GL4ES / LTW（实验性，仅 arm64，自动模式不选）。「自动」按**设备能力**（MobileGlues 需 GLES 3.2+、
-  Ironized Zink 需 Vulkan）+ 版本兼容 + 偏好顺序（MobileGlues → GL4ES → Ironized Zink）挑选，
-  实现在 `game/renderer/AutoRenderer.kt` 与 `RendererDeviceProfile.kt`；
+  GL4ES / LTW（实验性，仅 arm64，自动模式不选）。「自动」不是固定顺序穷举：按**能力评分 + 真实启动结果历史**
+  挑分最高的（设备 GLES / Vulkan 能力、渲染器定位、版本兼容，加上以往成功 / 失败记录；失败记录会随时间衰减），
+  实现见 `game/renderer/AutoRenderer.kt`、`RendererSelector.kt`、`RendererLaunchHistory.kt` 与 `RendererDeviceProfile.kt`；
+  「已知启动即崩」的组合集中在 `RendererCompatibility.kt`（例如 MobileGlues × MC ≥ 26.3），并入 `Renderers.isCompatible`。
   手动选择不兼容时回退也走同一套逻辑。**不要再按 27.9.0 的旧决定把 Zink 移除**（维护者已要求恢复）。
-- 默认主页 = **Cards**（主页卡片），数据 IO 线程加载 + 回前台刷新
+- 默认主页 = **Cards**（主页卡片），数据 IO 线程加载 + 回前台刷新；主页数据有跨页面内存缓存（`HomeCardsCache`），
+  回主界面先渲染旧内容再后台刷新，**不要**改回「每次重建就整页 Loading」
+- **自定义主页可以有多个**：`game/home/CustomHomePageStore.kt`（MMKV + Gson）；主页类型含 `Custom`，
+  入口与「资讯卡片管理」合并进全屏 `HomePageManageScreen`（原管理弹窗已改为独立页面）；
+  支持从文件 / 链接导入与示例新建，旧 `home_page.md` / `homePageURL` 会自动迁移为「默认主页」
 - `options.txt` 用真实键：`graphicsMode`(0/1/2)、`particles`(0/1/2)、`fov`(归一化)
 - 返回导航递归下探最深层（修「下载页点返回直接回主界面」）
 
