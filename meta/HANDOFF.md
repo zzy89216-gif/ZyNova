@@ -56,7 +56,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.5.2**（`launcher_version_code=285002`，**正式版**，待发布；界面视觉保持 28.4.0）；
+- 当前版本 **28.5.2**（`launcher_version_code=285002`，**正式版**，已发布；界面视觉保持 28.4.0）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -67,7 +67,7 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.5.2**（`launcher_version_code=285002`，**正式版**，待发布）
+**当前版本：28.5.2**（`launcher_version_code=285002`，**正式版**，已发布）
 
 ### 28.5.2 正式版（主页简化 + AI 设置说明 + 界面文案对齐）
 
