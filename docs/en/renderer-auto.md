@@ -13,4 +13,4 @@
 - If the current renderer still matches a "known to crash" rule, a dialog explains why and offers
   **Launch anyway** so the user can decide explicitly.
 - LTW is experimental and excluded from auto selection.
-- To see what the last launch used, check the description under "Auto" in Settings → Renderer, or look for `Auto renderer picked ...` in the log.
+- To see what the last launch used, search the launcher log for `Auto renderer picked ...` (see [Viewing and uploading logs](logs-upload.md) for the log viewer).

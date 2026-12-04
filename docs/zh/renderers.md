@@ -4,7 +4,7 @@
 
 | 渲染器 | 状态 | 适合 |
 |---|---|---|
-| 自动 | 默认 | 不想选；按设备能力 + 版本在 MobileGlues → GL4ES → Ironized Zink 之间挑 |
+| 自动 | 默认 | 不想选；按设备能力、渲染器定位与历史启动结果打分挑一个，连续崩溃的组合会被避开 |
 | MobileGlues | 推荐 | 大多数设备；直接把桌面 GL 翻译到宿主 GLES |
 | Ironized Zink | 可选 | 想要桌面级 OpenGL 4.x / 光影，且设备 Vulkan 驱动可用 |
 | GL4ES | 兼容兜底 | 老版本 / MobileGlues 跑不起来的设备 |

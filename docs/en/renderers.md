@@ -4,7 +4,7 @@
 
 | Renderer | Status | Best for |
 |---|---|---|
-| Auto | Default | Users who do not want to choose; picks by device capability + version: MobileGlues → GL4ES → Ironized Zink |
+| Auto | Default | Users who do not want to choose; scores candidates by device capability, renderer role and previous launch results, and avoids combinations that keep crashing |
 | MobileGlues | Recommended | Most devices; translates desktop GL to host GLES |
 | Ironized Zink | Optional | Desktop-level OpenGL 4.x / shaders on devices with a working Vulkan driver |
 | GL4ES | Compatibility fallback | Old versions / devices where MobileGlues fails |
