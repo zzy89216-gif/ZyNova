@@ -790,7 +790,7 @@ class MainActivity : BaseAppCompatActivity() {
                     }
                 }
                 //刷新主页
-                "refresh_page" -> homePageViewModel.reloadPage(true)
+                "refresh_page" -> homePageViewModel.reloadPage()
                 //分享游戏日志
                 "share_game_log" -> {
                     VersionsManager.currentVersion.value?.let { version ->
