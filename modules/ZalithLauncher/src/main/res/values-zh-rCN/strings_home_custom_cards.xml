@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 卡片主页：资讯区里「从本地导入 / 链接导入」的自定义卡片 -->
+<resources>
+    <!-- 管理资讯卡片页顶部的两个导入入口 -->
+    <string name="home_custom_card_import_local_title">从本地导入</string>
+    <string name="home_custom_card_import_local_summary">选一个 Markdown 文件，生成一张卡片，排在资讯卡片最上方。</string>
+    <string name="home_custom_card_import_url_title">链接导入</string>
+    <string name="home_custom_card_import_url_summary">填一个主页内容链接，生成一张卡片，排在资讯卡片最上方。</string>
+    <string name="home_custom_card_import_url_label">链接</string>
+    <string name="home_custom_card_import_hint">导入的卡片会显示在卡片主页资讯区最上方，可以拖动排序、隐藏或删除；「恢复默认」只重置内置资讯卡片，不会删掉导入的卡片。</string>
+
+    <!-- 导入结果提示 -->
+    <string name="home_custom_card_import_local_done">已从本地文件导入卡片。</string>
+    <string name="home_custom_card_import_url_done">已从链接导入卡片。</string>
+    <string name="home_custom_card_import_failed">导入失败：%1$s</string>
+    <string name="home_custom_card_import_empty">所选文件是空的。</string>
+    <string name="home_custom_card_import_url_required">请输入链接。</string>
+    <string name="home_custom_card_import_url_invalid">链接格式不正确，需要以 http:// 或 https:// 开头。</string>
+    <string name="home_custom_card_import_fetch_failed">无法读取该链接的内容：%1$s</string>
+
+    <!-- 卡片自身 -->
+    <string name="home_custom_card_untitled">自定义卡片</string>
+    <string name="home_custom_card_empty">这张卡片暂时没有内容。</string>
+    <string name="home_custom_card_legacy_local_title">本地主页</string>
+</resources>

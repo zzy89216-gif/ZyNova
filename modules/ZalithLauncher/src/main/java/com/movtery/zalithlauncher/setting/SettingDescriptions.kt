@@ -676,15 +676,14 @@ object SettingDescriptions {
             summary = "资讯卡片是否已被手动配置过",
             hint = "内部标记；改它会影响预设卡片的去留逻辑，AI 不要改",
         ),
+        "homeCustomCards" to SettingDescription(
+            summary = "用户导入的自定义资讯卡片（JSON 数组）",
+            hint = "由「设置 → 基础设置 → 主页 → 管理资讯卡片」里的从本地导入 / 链接导入写入；手改会破坏卡片数据，AI 不要改",
+        ),
         "homePageType" to SettingDescription(
             summary = "启动器主页类型",
-            hint = "Cards = 卡片主页（默认）；Blank = 空白；FromLocal = 用 home_page.md 本地主页；FromURL = 用 homePageURL 网络主页",
+            hint = "Cards = 卡片主页（默认）；Blank = 空白",
             legal = enumNames<HomePageType>(),
-        ),
-        "homePageURL" to SettingDescription(
-            summary = "网络主页的 Markdown 地址",
-            hint = "只在 homePageType = FromURL 时生效；留空 = 用默认主页",
-            legal = "http(s) 网址；空字符串 = 不设置",
         ),
         "homeCardSize" to SettingDescription(
             summary = "卡片式主页的卡片大小（百分比）",

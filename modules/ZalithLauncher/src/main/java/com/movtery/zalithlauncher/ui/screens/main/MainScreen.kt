@@ -116,7 +116,6 @@ import com.movtery.zalithlauncher.ui.screens.content.DownloadScreen
 import com.movtery.zalithlauncher.ui.screens.content.FileSelectorScreen
 import com.movtery.zalithlauncher.ui.screens.content.FavoritesScreen
 import com.movtery.zalithlauncher.ui.screens.content.FrpScreen
-import com.movtery.zalithlauncher.ui.screens.content.HomePageEditorScreen
 import com.movtery.zalithlauncher.ui.screens.content.HomePageManageScreen
 import com.movtery.zalithlauncher.ui.screens.content.LauncherScreen
 import com.movtery.zalithlauncher.ui.screens.content.LicenseScreen
@@ -830,11 +829,6 @@ private fun NavigationUI(
                 }
                 entry<NormalNavKey.Music> {
                     MusicScreen(
-                        backStackViewModel = screenBackStackModel,
-                    )
-                }
-                entry<NormalNavKey.HomePageEditor> {
-                    HomePageEditorScreen(
                         backStackViewModel = screenBackStackModel,
                     )
                 }

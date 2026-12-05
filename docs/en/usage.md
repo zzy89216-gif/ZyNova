@@ -42,13 +42,12 @@
 
 ## Home
 
-The home screen is **card-based** by default (switch between Blank / Card Home / Load from Local / Load from URL under Settings → Basics → Home → Home type). From top to bottom:
+The home screen is **card-based** by default (switch between Blank / Card Home under Settings → Basics → Home). From top to bottom:
 
 1. **Recently played**: worlds you played last, aggregated across instances, up to four of them. Tap one to launch it; the fifth card, **View all**, opens the **All worlds** list with search, sorting and filtering by instance / game version — see [Installing or importing worlds](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-world.md).
-2. **Instance cards**: one per installed instance; tap **Launch** to start it, and worlds / servers inside the instance can be opened directly.
-3. **News feed**: news cards at the bottom (Minecraft news / Java version updates / Modrinth / CurseForge / Minecraft community), **on by default**. The switch and card management are under Settings → Basics → Home: add, remove, hide or reorder cards. When offline or when a request fails it uses the local cache and never blocks the rest of the home page — see [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md).
+2. **News section**: below the recent worlds, your imported custom cards come first, then the built-in news cards (Minecraft news / Java version updates / Modrinth / CurseForge / Minecraft community), **on by default**. The switch and card management are under Settings → Basics → Home: add, remove, hide or reorder cards. When offline or when a request fails it uses the local cache and never blocks the rest of the home page — see [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md).
 
-To use your own page: at the bottom of the same section, import a Markdown file from your device or import a home page from a link — see [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md).
+To add your own content: Settings → Basics → Home → Manage news cards, then use **Import from device** or **Import from link** to create a card. New cards always sit on top of the news section — see [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md).
 
 ## Export
 
@@ -74,7 +73,7 @@ To use your own page: at the bottom of the same section, import a Markdown file 
 | Share a log | Crash screen top-right / Version overview → Run log |
 | Configure AI | Settings → AI settings |
 | Find a particular world | Home → "Recently played" → "View all" |
-| Change home type / import a home page | Settings → Basics → Home |
+| Change home type / import cards | Settings → Basics → Home |
 | Turn the home feed off / manage news cards | Settings → Basics → Home |
 
 ## Back key and ESC in game

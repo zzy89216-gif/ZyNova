@@ -52,6 +52,8 @@ import coil3.compose.AsyncImage
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
+import com.movtery.zalithlauncher.ui.screens.main.custom_home.MarkdownBlock
+import com.movtery.zalithlauncher.ui.screens.main.custom_home.MarkdownBlocksColumn
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import kotlinx.coroutines.async
@@ -62,44 +64,60 @@ import kotlinx.coroutines.coroutineScope
 private const val ITEMS_PER_CARD = 3
 
 /**
+ * 一屏资讯内容的加载结果
+ *
+ * 预置卡片是「资讯条目列表」，自定义卡片是「Markdown 区块」，
+ * 两者加载方式不同，但渲染前都需要一个「加载中 / 已完成」的区分。
+ */
+private sealed interface HomeFeedContent {
+    data class Preset(val result: HomeFeedLoadResult) : HomeFeedContent
+    data class Custom(val blocks: List<MarkdownBlock>, val failed: Boolean) : HomeFeedContent
+}
+
+/**
  * 主页「自定义主页」资讯区块
  *
- * 位置：主页世界区（实例卡片区）下方；开关与管理入口在「设置 → 基础设置 → 主页」。
+ * 位置：主页世界区（最近游玩的 4 个世界）下方；开关与管理入口在「设置 → 基础设置 → 主页」。
  *
  * 设计要求（议题 #91）：
- * - **不阻塞主页**：区块自己异步加载，网络慢/断网时只显示占位，实例卡片照常可用；
+ * - **不阻塞主页**：区块自己异步加载，网络慢/断网时只显示占位，世界卡片照常可用；
  * - **降级可见**：请求失败用磁盘缓存（[HomeFeedRepository]），没有缓存时显示明确的
  *   加载失败文案，不再和「暂时没有内容」共用一句话（议题 #106 第 6 条）；
  * - **不频繁刷新**：仓库层有 30 分钟缓存有效期，同一次启动内内存缓存兜底。
+ *
+ * 用户导入的自定义卡片（[CustomHomeCard]）与预置资讯卡片混在一起，顺序由 [HomeFeedStore] 统一维护。
  */
 @Composable
 fun HomeFeedSection(
     modifier: Modifier = Modifier,
     /** 卡片大小比例（与卡片式主页的「卡片大小」设置共用，1f = 100%） */
     scale: Float = 1f,
+    /** 自定义 Markdown 卡片里的按钮事件，接回主页原有的事件处理 */
+    onHomePageEvent: (MarkdownBlock.Button.Event) -> Unit = {},
 ) {
-    //读这些设置项，保证在设置里改了开关 / 顺序 / 隐藏 / 恢复默认后主页立刻反映
+    //读这些设置项，保证在设置里改了开关 / 顺序 / 隐藏 / 导入 / 恢复默认后主页立刻反映
     val enabled = AllSettings.homeFeedEnabled.state
     val cardOrder = AllSettings.homeFeedCardOrder.state
     val hiddenCards = AllSettings.homeFeedHiddenCards.state
     val cardsInitialized = AllSettings.homeFeedCardsInitialized.state
-    val sources = remember(enabled, cardOrder, hiddenCards, cardsInitialized) {
-        HomeFeedStore.visibleSources()
+    val customCards = AllSettings.homeCustomCards.state
+    val entries = remember(enabled, cardOrder, hiddenCards, cardsInitialized, customCards) {
+        HomeFeedStore.visibleEntries()
     }
 
-    if (!enabled || sources.isEmpty()) return
+    if (!enabled || entries.isEmpty()) return
 
     //null = 还在加载；有值（可能为空列表）= 已经有结果
-    var feeds by remember { mutableStateOf<Map<String, HomeFeedLoadResult?>>(emptyMap()) }
+    var contents by remember { mutableStateOf<Map<String, HomeFeedContent?>>(emptyMap()) }
 
-    LaunchedEffect(sources) {
-        feeds = sources.associate { it.id to null }
+    LaunchedEffect(entries) {
+        contents = entries.associate { it.id to null }
         val loaded = coroutineScope {
-            sources.map { source ->
-                async { source.id to HomeFeedRepository.load(source) }
+            entries.map { entry ->
+                async { entry.id to loadContent(entry) }
             }.awaitAll()
         }
-        feeds = loaded.toMap()
+        contents = loaded.toMap()
     }
 
     val uriHandler = LocalUriHandler.current
@@ -108,18 +126,125 @@ fun HomeFeedSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp * scale)
     ) {
-        sources.forEach { source ->
-            HomeFeedSourceCard(
-                source = source,
-                result = feeds[source.id],
-                scale = scale,
-                onItemClick = { item ->
-                    if (item.url.isNotBlank()) {
-                        //打开失败（没有浏览器 / 链接非法）不能崩溃，主页继续可用
-                        runCatching { uriHandler.openUri(item.url) }
-                    }
+        entries.forEach { entry ->
+            when (entry) {
+                is HomeFeedEntry.Preset -> {
+                    val result = (contents[entry.id] as? HomeFeedContent.Preset)?.result
+                    HomeFeedSourceCard(
+                        source = entry.source,
+                        result = result,
+                        scale = scale,
+                        onItemClick = { item ->
+                            if (item.url.isNotBlank()) {
+                                //打开失败（没有浏览器 / 链接非法）不能崩溃，主页继续可用
+                                runCatching { uriHandler.openUri(item.url) }
+                            }
+                        }
+                    )
                 }
+                is HomeFeedEntry.Custom -> {
+                    CustomHomeCardView(
+                        card = entry.card,
+                        content = contents[entry.id] as? HomeFeedContent.Custom,
+                        scale = scale,
+                        onEvent = onHomePageEvent
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** 加载一个条目的内容：预置走资讯仓库，自定义走卡片内容仓库 */
+private suspend fun loadContent(entry: HomeFeedEntry): HomeFeedContent = when (entry) {
+    is HomeFeedEntry.Preset -> HomeFeedContent.Preset(HomeFeedRepository.load(entry.source))
+    is HomeFeedEntry.Custom -> {
+        CustomHomeCardRepository.load(entry.card).fold(
+            onSuccess = { blocks -> HomeFeedContent.Custom(blocks, failed = false) },
+            onFailure = { HomeFeedContent.Custom(emptyList(), failed = true) }
+        )
+    }
+}
+
+/**
+ * 用户导入的自定义卡片
+ *
+ * 内容是一份 Markdown 文档，用与自定义主页相同的解析 / 渲染链路
+ * （[MarkdownBlocksColumn]），卡片 / 图片 / 按钮都支持；外壳沿用资讯卡片的单层背景 + 玻璃层，
+ * 不和其它卡片割裂。
+ */
+@Composable
+private fun CustomHomeCardView(
+    card: CustomHomeCard,
+    /** null = 加载中 */
+    content: HomeFeedContent.Custom?,
+    scale: Float,
+    onEvent: (MarkdownBlock.Button.Event) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(cardColor())
+            //动态玻璃与首页其它卡片走同一层，避免观感割裂
+            .backgroundGlass(AllSettings.backgroundBlur.state, cardColor())
+            .padding(
+                horizontal = (14 * scale).dp,
+                vertical = (12 * scale).dp
+            ),
+        verticalArrangement = Arrangement.spacedBy(10.dp * scale)
+    ) {
+        //标题行：卡片名（本地文件的名字 / 链接的域名）
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp * scale)
+        ) {
+            Icon(
+                modifier = Modifier.size((16 * scale).dp),
+                painter = painterResource(
+                    if (card.type == CustomHomeCardType.Url) R.drawable.ic_link
+                    else R.drawable.ic_import_contacts_outlined
+                ),
+                contentDescription = null,
+                tint = onCardColor()
             )
+            Text(
+                modifier = Modifier.weight(1f),
+                text = card.title.ifBlank { stringResource(R.string.home_custom_card_untitled) },
+                style = MaterialTheme.typography.titleSmall,
+                color = onCardColor(),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        when {
+            content == null -> {
+                Text(
+                    text = stringResource(R.string.generic_loading),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            content.blocks.isEmpty() -> {
+                //失败（且没有缓存）与「确实没有内容」分开提示，避免用户以为卡片坏了
+                Text(
+                    text = stringResource(
+                        if (content.failed) R.string.home_feed_load_failed
+                        else R.string.home_custom_card_empty
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            else -> {
+                MarkdownBlocksColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    blocks = content.blocks,
+                    onEvent = onEvent
+                )
+            }
         }
     }
 }

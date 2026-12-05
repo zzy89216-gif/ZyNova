@@ -18,7 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,10 +41,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,16 +54,34 @@ import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.components.ReorderState
+import com.movtery.zalithlauncher.ui.components.SimpleEditDialog
 import com.movtery.zalithlauncher.ui.components.reorderItem
 import com.movtery.zalithlauncher.ui.components.rememberReorderState
-import com.movtery.zalithlauncher.ui.screens.main.home_feed.HomeFeedSource
+import com.movtery.zalithlauncher.ui.screens.main.home_feed.CustomHomeCardStore
+import com.movtery.zalithlauncher.ui.screens.main.home_feed.CustomHomeCardType
+import com.movtery.zalithlauncher.ui.screens.main.home_feed.HomeFeedEntry
 import com.movtery.zalithlauncher.ui.screens.main.home_feed.HomeFeedStore
 import com.movtery.zalithlauncher.ui.theme.onCardColor
+import kotlinx.coroutines.launch
+
+/**
+ * 导入卡片时允许选择的文件类型
+ *
+ * Markdown 文件在不同文件管理器里可能被识别成纯文本或二进制，这里都放行，
+ * 真正的 Markdown 内容由主页解析器处理。
+ */
+private val HomeFeedImportMimeTypes = arrayOf(
+    "text/*",
+    "text/markdown",
+    "text/x-markdown",
+    "application/octet-stream"
+)
 
 /**
  * 「资讯卡片」管理区块（设置 → 基础设置 → 主页 → 主页管理全屏页里的内容）
  *
  * 支持：
+ * - **导入**：从本地文件 / 链接导入一份 Markdown 内容，生成一张自定义卡片并排到最上方；
  * - **拖动排序**：长按左侧手柄上下拖，顺序持久化到 `homeFeedCardOrder`；
  * - **隐藏 / 显示**：开关只影响这一张卡片，之后还能再打开（`homeFeedHiddenCards`）；
  * - **删除 / 添加**：删除只是从主页移除，可以在下方「可添加的卡片」里加回来。
@@ -69,22 +93,64 @@ import com.movtery.zalithlauncher.ui.theme.onCardColor
 internal fun HomeFeedManageContent(
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
     //本地状态：拖动过程中只改这里，拖动结束才落盘（避免每帧写存储）
-    var added by remember { mutableStateOf(HomeFeedStore.orderedSources()) }
+    var added by remember { mutableStateOf(HomeFeedStore.orderedEntries()) }
     var hidden by remember { mutableStateOf(AllSettings.homeFeedHiddenCards.state.toSet()) }
-    var removed by remember { mutableStateOf(HomeFeedStore.removedSources()) }
+    var removed by remember { mutableStateOf(HomeFeedStore.removedEntries()) }
+
+    //导入进行中：避免重复点按 / 重复弹文件选择
+    var importing by remember { mutableStateOf(false) }
+
+    //从链接导入
+    var showImportUrlDialog by remember { mutableStateOf(false) }
+    var importUrlValue by remember { mutableStateOf("") }
+    var importUrlIsError by remember { mutableStateOf(false) }
+
+    fun refreshLocalState() {
+        added = HomeFeedStore.orderedEntries()
+        hidden = AllSettings.homeFeedHiddenCards.state.toSet()
+        removed = HomeFeedStore.removedEntries()
+    }
+
+    fun showImportResult(result: Result<Unit>, successRes: Int) {
+        result.fold(
+            onSuccess = {
+                refreshLocalState()
+                Toast.makeText(context, successRes, Toast.LENGTH_SHORT).show()
+            },
+            onFailure = { e ->
+                Toast.makeText(
+                    context,
+                    context.getString(
+                        R.string.home_custom_card_import_failed,
+                        e.message ?: e.javaClass.simpleName
+                    ),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        )
+    }
+
+    //从本地导入：选一个 Markdown 文件 → 生成一张卡片并置顶
+    val localCardPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            importing = true
+            scope.launch {
+                val result = CustomHomeCardStore.importLocal(context, uri)
+                importing = false
+                showImportResult(result, R.string.home_custom_card_import_local_done)
+            }
+        }
+    }
 
     //重新进入页面时按当前配置同步一次
     LaunchedEffect(Unit) {
-        added = HomeFeedStore.orderedSources()
-        hidden = AllSettings.homeFeedHiddenCards.state.toSet()
-        removed = HomeFeedStore.removedSources()
-    }
-
-    fun refreshLocalState() {
-        added = HomeFeedStore.orderedSources()
-        hidden = AllSettings.homeFeedHiddenCards.state.toSet()
-        removed = HomeFeedStore.removedSources()
+        refreshLocalState()
     }
 
     val reorderState = rememberReorderState(
@@ -107,23 +173,57 @@ internal fun HomeFeedManageContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
+        //导入入口：从本地文件 / 从链接（导入成功后新卡片固定排在最上方）
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            added.forEach { source ->
+            ImportEntryRow(
+                iconRes = R.drawable.ic_import_contacts_outlined,
+                title = stringResource(R.string.home_custom_card_import_local_title),
+                summary = stringResource(R.string.home_custom_card_import_local_summary),
+                enabled = !importing,
+                onClick = {
+                    localCardPicker.launch(HomeFeedImportMimeTypes)
+                }
+            )
+            ImportEntryRow(
+                iconRes = R.drawable.ic_link,
+                title = stringResource(R.string.home_custom_card_import_url_title),
+                summary = stringResource(R.string.home_custom_card_import_url_summary),
+                enabled = !importing,
+                onClick = {
+                    importUrlValue = ""
+                    importUrlIsError = false
+                    showImportUrlDialog = true
+                }
+            )
+            Text(
+                text = stringResource(R.string.home_custom_card_import_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            added.forEach { entry ->
                 ManagedCardRow(
-                    source = source,
-                    hidden = source.id in hidden,
+                    entry = entry,
+                    hidden = entry.id in hidden,
                     reorderState = reorderState,
                     onHiddenChange = { isHidden ->
-                        HomeFeedStore.setHidden(source, isHidden)
+                        HomeFeedStore.setHidden(entry.id, isHidden)
                         hidden = AllSettings.homeFeedHiddenCards.state.toSet()
                     },
                     onRemove = {
-                        HomeFeedStore.removeSource(source)
+                        HomeFeedStore.removeEntry(entry)
                         refreshLocalState()
                     }
                 )
@@ -144,11 +244,11 @@ internal fun HomeFeedManageContent(
                     style = MaterialTheme.typography.labelLarge,
                     color = onCardColor()
                 )
-                removed.forEach { source ->
+                removed.forEach { entry ->
                     RemovedCardRow(
-                        source = source,
+                        entry = entry,
                         onAdd = {
-                            HomeFeedStore.addSource(source)
+                            HomeFeedStore.addEntry(entry)
                             refreshLocalState()
                         }
                     )
@@ -174,12 +274,100 @@ internal fun HomeFeedManageContent(
             Spacer(modifier = Modifier.weight(1f))
         }
     }
+
+    //从链接导入：先真的把内容拉一次，拉不到就不生成卡片
+    if (showImportUrlDialog) {
+        SimpleEditDialog(
+            title = stringResource(R.string.home_custom_card_import_url_title),
+            value = importUrlValue,
+            onValueChange = {
+                importUrlValue = it
+                importUrlIsError = false
+            },
+            label = { Text(text = stringResource(R.string.home_custom_card_import_url_label)) },
+            isError = importUrlIsError,
+            supportingText = {
+                if (importUrlIsError) {
+                    Text(text = stringResource(R.string.home_custom_card_import_url_required))
+                }
+            },
+            singleLine = true,
+            onDismissRequest = { showImportUrlDialog = false },
+            onConfirm = {
+                val url = importUrlValue.trim()
+                if (url.isEmpty()) {
+                    importUrlIsError = true
+                } else {
+                    showImportUrlDialog = false
+                    importing = true
+                    scope.launch {
+                        val result = CustomHomeCardStore.importUrl(context, url)
+                        importing = false
+                        showImportResult(result, R.string.home_custom_card_import_url_done)
+                    }
+                }
+            }
+        )
+    }
+}
+
+/** 导入入口行：图标 + 标题 + 说明 + 箭头，点整行触发导入 */
+@Composable
+private fun ImportEntryRow(
+    iconRes: Int,
+    title: String,
+    summary: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            modifier = Modifier.size(24.dp),
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = onCardColor(),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Icon(
+            modifier = Modifier.size(20.dp),
+            painter = painterResource(R.drawable.ic_keyboard_arrow_right),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 /** 已添加的卡片：拖动排序 + 隐藏开关 + 删除 */
 @Composable
 private fun ManagedCardRow(
-    source: HomeFeedSource,
+    entry: HomeFeedEntry,
     hidden: Boolean,
     reorderState: ReorderState,
     onHiddenChange: (Boolean) -> Unit,
@@ -190,7 +378,7 @@ private fun ManagedCardRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .reorderItem(key = source.id, state = reorderState)
+            .reorderItem(key = entry.id, state = reorderState)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -202,11 +390,19 @@ private fun ManagedCardRow(
             contentDescription = stringResource(R.string.home_feed_manage_drag_hint),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Icon(
+            modifier = Modifier
+                .padding(start = 4.dp)
+                .size(18.dp),
+            painter = painterResource(entry.iconRes()),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Text(
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 4.dp),
-            text = stringResource(source.titleRes),
+            text = entry.title(),
             style = MaterialTheme.typography.labelLarge,
             color = onCardColor(),
             maxLines = 1,
@@ -238,7 +434,7 @@ private fun ManagedCardRow(
 /** 已删除的卡片：一键加回主页 */
 @Composable
 private fun RemovedCardRow(
-    source: HomeFeedSource,
+    entry: HomeFeedEntry,
     onAdd: () -> Unit,
 ) {
     Row(
@@ -251,7 +447,7 @@ private fun RemovedCardRow(
     ) {
         Text(
             modifier = Modifier.weight(1f),
-            text = stringResource(source.titleRes),
+            text = entry.title(),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -264,5 +460,23 @@ private fun RemovedCardRow(
                 tint = MaterialTheme.colorScheme.primary
             )
         }
+    }
+}
+
+/** 卡片标题：预置卡片用本地化名称，导入卡片用文件名 / 域名 */
+@Composable
+private fun HomeFeedEntry.title(): String = when (this) {
+    is HomeFeedEntry.Preset -> stringResource(source.titleRes)
+    is HomeFeedEntry.Custom -> card.title.ifBlank {
+        stringResource(R.string.home_custom_card_untitled)
+    }
+}
+
+/** 卡片图标：预置资讯 / 本地导入 / 链接导入 */
+private fun HomeFeedEntry.iconRes(): Int = when (this) {
+    is HomeFeedEntry.Preset -> R.drawable.ic_article_outlined
+    is HomeFeedEntry.Custom -> when (card.type) {
+        CustomHomeCardType.Local -> R.drawable.ic_import_contacts_outlined
+        CustomHomeCardType.Url -> R.drawable.ic_link
     }
 }

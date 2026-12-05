@@ -62,7 +62,6 @@
     <string name="page_title_version_manage">管理版本</string>
     <string name="page_title_account_list">账号列表</string>
     <string name="page_title_select_files">选择路径</string>
-    <string name="page_title_home_page_editor">主页编辑器</string>
     <!--  文件  -->
     <string name="files_browse_folder">浏览目录</string>
     <string name="files_importing">导入文件中</string>
@@ -1203,14 +1202,6 @@
     <string name="home_quick_add_server_failed">添加服务器失败：%1$s</string>
     <string name="home_quick_processing">处理中…</string>
     <string name="home_card_empty">暂无内容</string>
-    <string name="settings_launcher_home_page_type_local">从本地加载</string>
-    <string name="settings_launcher_home_page_type_url">从网络加载</string>
-    <string name="settings_launcher_home_page_type_local_tip">编辑启动器本地的主页文件，启动器使用经过扩展的 Markdown 语法描述主页，编辑完成后，点击刷新重载主页</string>
-    <string name="settings_launcher_home_page_type_local_gen_doc">生成官方主页文档</string>
-    <string name="settings_launcher_home_page_type_local_gen_doc_exists">当前已存在主页文件，你确定要将已有的主页覆盖掉，并重新生成官方文档主页吗？</string>
-    <string name="settings_launcher_home_page_type_url_tip">从指定的链接获取启动器主页文件并缓存，定时刷新重载主页</string>
-    <string name="settings_launcher_home_page_type_warning">自定义主页属于第三方内容，启动器不对其内容做任何担保，请谨慎接收陌生的主页！</string>
-    <string name="settings_launcher_home_page_url">主页下载链接：</string>
     <string name="settings_launcher_home_page_loading">加载主页中</string>
     <!--  控制  -->
     <string name="control_keyboard_bind_title">绑定按键</string>
@@ -2081,7 +2072,7 @@
     <string name="home_feed_manage_add">添加</string>
     <string name="home_feed_manage_available">可添加的卡片</string>
     <string name="home_feed_manage_drag_hint">拖动排序</string>
-    <string name="home_feed_manage_entry_summary">打开后可以添加、删除、隐藏或拖动排序卡片主页上的资讯卡片。</string>
+    <string name="home_feed_manage_entry_summary">打开后可以导入自己的卡片，也可以添加、删除、隐藏或拖动排序卡片主页上的资讯卡片。</string>
     <string name="home_feed_manage_entry_title">管理资讯卡片</string>
     <string name="home_feed_manage_hint">长按左侧手柄拖动排序。开关是隐藏（之后还能再打开）；删除后可在下方「可添加的卡片」里加回来。</string>
     <string name="home_feed_manage_none_added">还没有添加任何卡片。</string>

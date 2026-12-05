@@ -798,7 +798,17 @@ object AllSettings : SettingsRegistry() {
     val homeFeedEnabled = boolSetting("homeFeedEnabled", true)
 
     /**
-     * 已添加到「自定义主页」的卡片顺序（存 [com.movtery.zalithlauncher.ui.screens.main.home_feed.HomeFeedSource.id]）
+     * 用户导入的自定义资讯卡片（JSON 数组）
+     *
+     * 每张卡片 = 一份 Markdown 内容（本地文件导入）或一个内容链接（链接导入），
+     * 与预置资讯卡片一起排在资讯区，导入的卡片固定置顶。
+     * 结构化数据见 `ui/screens/main/home_feed/CustomHomeCardStore.kt`；
+     * 这里只把它当一个可观察的字符串设置项存，读写走 Compose 状态。
+     */
+    val homeCustomCards = stringSetting("homeCustomCards", "")
+
+    /**
+     * 已添加到「自定义主页」的卡片顺序（存卡片 id：预置来源 id 或自定义卡片 id）
      *
      * 空列表 = 全部预设卡片按默认顺序展示（老用户升级后不用做任何事）；
      * 拖动排序 / 添加 / 删除都会更新这个列表。
@@ -820,11 +830,6 @@ object AllSettings : SettingsRegistry() {
 
 
     val homePageType = enumSetting("homePageType", HomePageType.Cards)
-
-    /**
-     * 启动器网络主页下载地址
-     */
-    val homePageURL = stringSetting("homePageURL", "")
 
     /**
      * 卡片式主页的卡片大小（百分比）

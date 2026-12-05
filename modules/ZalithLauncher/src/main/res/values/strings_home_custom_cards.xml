@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 卡片主页：资讯区里「从本地导入 / 链接导入」的自定义卡片 -->
+<resources>
+    <!-- 管理资讯卡片页顶部的两个导入入口 -->
+    <string name="home_custom_card_import_local_title">Import from device</string>
+    <string name="home_custom_card_import_local_summary">Pick a Markdown file and turn it into a card pinned to the top of the news cards.</string>
+    <string name="home_custom_card_import_url_title">Import from link</string>
+    <string name="home_custom_card_import_url_summary">Paste a home page link and turn its content into a card pinned to the top of the news cards.</string>
+    <string name="home_custom_card_import_url_label">Link</string>
+    <string name="home_custom_card_import_hint">Imported cards appear at the top of the news cards on the card home. You can drag, hide or remove them; \"Reset to default\" only resets the built-in news cards.</string>
+
+    <!-- 导入结果提示 -->
+    <string name="home_custom_card_import_local_done">Card imported from the local file.</string>
+    <string name="home_custom_card_import_url_done">Card imported from the link.</string>
+    <string name="home_custom_card_import_failed">Import failed: %1$s</string>
+    <string name="home_custom_card_import_empty">The selected file is empty.</string>
+    <string name="home_custom_card_import_url_required">Please enter a link.</string>
+    <string name="home_custom_card_import_url_invalid">Invalid link. It must start with http:// or https://.</string>
+    <string name="home_custom_card_import_fetch_failed">Unable to read the link content: %1$s</string>
+
+    <!-- 卡片自身 -->
+    <string name="home_custom_card_untitled">Custom card</string>
+    <string name="home_custom_card_empty">This card has no content right now.</string>
+    <string name="home_custom_card_legacy_local_title">Local home page</string>
+</resources>

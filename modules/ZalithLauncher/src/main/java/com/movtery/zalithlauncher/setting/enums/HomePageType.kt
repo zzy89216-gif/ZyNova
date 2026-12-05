@@ -34,17 +34,11 @@ enum class HomePageType(
     Blank(R.string.settings_launcher_home_page_type_blank),
 
     /**
-     * 卡片式主页：自动展示最近使用的版本、本地世界与已保存的服务器
+     * 卡片式主页：最近游玩的 4 个世界 + 用户导入的自定义卡片与资讯卡片
+     *
+     * 用户自己的 Markdown 主页不再是一个独立的「主页类型」：
+     * 它由「设置 → 基础设置 → 主页 → 管理资讯卡片」导入成卡片，排在资讯区最上方，
+     * see `ui/screens/main/home_feed/CustomHomeCardStore.kt`。
      */
-    Cards(R.string.settings_launcher_home_page_type_cards),
-
-    /**
-     * 从本地加载
-     */
-    FromLocal(R.string.settings_launcher_home_page_type_local),
-
-    /**
-     * 从网络加载
-     */
-    FromURL(R.string.settings_launcher_home_page_type_url)
+    Cards(R.string.settings_launcher_home_page_type_cards)
 }

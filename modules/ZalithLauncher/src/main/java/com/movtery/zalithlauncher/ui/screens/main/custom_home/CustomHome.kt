@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -42,22 +40,25 @@ import com.movtery.zalithlauncher.ui.components.defaultRichTextStyle
 import com.movtery.zalithlauncher.ui.theme.itemColor
 import kotlin.random.Random
 
-fun LazyListScope.customHomePage(
+/**
+ * 把一组 Markdown 区块渲染成一个普通的 Column
+ *
+ * 与自定义主页（整页 LazyColumn）共用同一套区块渲染：
+ * 资讯区里的自定义卡片不是懒加载列表，直接放在卡片内部即可。
+ */
+@Composable
+fun MarkdownBlocksColumn(
     blocks: List<MarkdownBlock>,
-    richTextStyle: RichTextStyle,
-    onEvent: (MarkdownBlock.Button.Event) -> Unit = {}
+    modifier: Modifier = Modifier,
+    richTextStyle: RichTextStyle = defaultRichTextStyle(),
+    onEvent: (MarkdownBlock.Button.Event) -> Unit = {},
 ) {
-    itemsIndexed(
-        items = blocks,
-        key = { index, it -> "${it.stableKey}_$index" },
-        contentType = { _, it -> it::class }
-    ) { _, block ->
-        BlockItem(
-            block = block,
-            richTextStyle = richTextStyle,
-            onEvent = onEvent
-        )
-    }
+    MarkdownInnerRenderer(
+        blocks = blocks,
+        modifier = modifier,
+        richTextStyle = richTextStyle,
+        onEvent = onEvent
+    )
 }
 
 @Composable

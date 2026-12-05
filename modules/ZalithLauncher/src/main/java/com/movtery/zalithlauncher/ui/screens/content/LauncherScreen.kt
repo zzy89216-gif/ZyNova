@@ -77,7 +77,6 @@ import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.ScalingActionButton
-import com.movtery.zalithlauncher.ui.components.defaultRichTextStyle
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.content.elements.AccountAvatar
@@ -85,7 +84,6 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoL
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.screens.main.custom_home.MarkdownBlock
 import com.movtery.zalithlauncher.ui.screens.main.card_home.cardHomePage
-import com.movtery.zalithlauncher.ui.screens.main.custom_home.customHomePage
 import com.movtery.zalithlauncher.utils.animation.swapAnimateDpAsState
 import com.movtery.zalithlauncher.viewmodel.HomePageState
 import com.movtery.zalithlauncher.viewmodel.LocalHomePageViewModel
@@ -257,7 +255,6 @@ private fun ContentMenu(
 
     val homePageViewModel = LocalHomePageViewModel.current
     val pageState by homePageViewModel.pageState.collectAsStateWithLifecycle()
-    val richTextStyle = defaultRichTextStyle()
 
     LazyColumn(
         modifier = modifier
@@ -319,13 +316,6 @@ private fun ContentMenu(
                     }
                 }
             }
-            is HomePageState.None -> {
-                customHomePage(
-                    blocks = state.page,
-                    richTextStyle = richTextStyle,
-                    onEvent = onHomePageEvent
-                )
-            }
             is HomePageState.Cards -> {
                 item(key = "homepage_cards") {
                     cardHomePage(
@@ -335,7 +325,9 @@ private fun ContentMenu(
                         onJoinServer = onJoinServer,
                         //空状态里的「下载一个实例」：直接进下载 → 游戏本体
                         onOpenDownload = onOpenDownload,
-                        onOpenWorldList = onOpenWorldList
+                        onOpenWorldList = onOpenWorldList,
+                        //导入的自定义卡片里的按钮事件接回主页原有处理
+                        onHomePageEvent = onHomePageEvent
                     )
                 }
             }

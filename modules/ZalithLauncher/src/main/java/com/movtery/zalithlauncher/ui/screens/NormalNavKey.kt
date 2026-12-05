@@ -67,10 +67,6 @@ sealed interface NormalNavKey : TitledNavKey {
     ) : NormalNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.page_title_account_list)
     }
-    /** 自定义主页编辑器屏幕 */
-    @Serializable data object HomePageEditor : NormalNavKey {
-        @Contextual override val title: AndroidStringText = androidText(R.string.page_title_home_page_editor)
-    }
     /**
      * 主页管理屏幕
      *

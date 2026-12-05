@@ -115,9 +115,7 @@ class EventViewModel : ViewModel() {
         sealed interface HomePage: Event {
             /** 重载启动器主页 */
             data object Reload: HomePage
-            /** 生成文档主页 */
-            data object GenDocPage: HomePage
-            /** 主页触发的事件 */
+            /** 主页触发的事件（导入的自定义卡片里的按钮等） */
             data class Event(val event: MarkdownBlock.Button.Event): HomePage
         }
         /** 设备 Vulkan 检查 */

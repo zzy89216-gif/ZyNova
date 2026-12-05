@@ -70,6 +70,20 @@
 
 **当前版本：28.5.2**（`launcher_version_code=285002`，**正式版**，已发布）
 
+### 未发版：卡片主页「导入卡片」（维护者 2026-12 要求）
+
+- **主页类型只剩 空白 / 卡片主页**：删除 从本地加载 / 从网络加载、`HomePageEditorScreen`、
+  本地主页文件编辑 / 生成官方文档 / 主页操作弹窗，`HomePageViewModel` 只剩两种状态的加载；
+  `homePageURL` 设置项移除（旧值仍留在 MMKV，只用于迁移读取）。
+- **导入入口搬到管理页**：设置 → 基础设置 → 主页 →「管理资讯卡片」顶部新增「从本地导入 / 链接导入」，
+  导入成功生成一张卡片并置顶。数据在 `AllSettings.homeCustomCards`（JSON），读写见
+  `ui/screens/main/home_feed/CustomHomeCardStore.kt`；链接卡片的内容拉取 / 30 分钟缓存见 `CustomHomeCardRepository.kt`。
+- **资讯条目统一**：`HomeFeedStore` 从「预置来源枚举」扩展成 `HomeFeedEntry`（`Preset` + `Custom`），
+  排序 / 隐藏 / 删除 / 加回 / 恢复默认都按 id 统一处理；「恢复默认」只重置预置卡片，不删导入卡片。
+- **老用户迁移**：升级时 `CustomHomeCardStore.migrateLegacyHomePage()` 把旧 `home_page.md` / `homePageURL`
+  内容转成一张导入卡片并打开资讯区开关，内容不丢、主页不会变空白。
+- 同步：文案（中英）、`docs/zh` + `docs/en` 的 custom-home 与 usage、AGENTS、CHANGELOG。
+
 ### 28.5.2 正式版（主页简化 + AI 设置说明 + 界面文案对齐）
 
 - **分支**：`28.5.2`（基于 `28.5.1`）。界面视觉与 28.5.1 一致；**官方要求：本版直接作为正式版发布**，

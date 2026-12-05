@@ -108,7 +108,6 @@ import com.movtery.zalithlauncher.utils.string.getMessageOrToString
 import com.movtery.zalithlauncher.viewmodel.BackgroundViewModel
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
-import com.movtery.zalithlauncher.viewmodel.HomePageOperation
 import com.movtery.zalithlauncher.viewmodel.HomePageViewModel
 import com.movtery.zalithlauncher.viewmodel.LaunchGameViewModel
 import com.movtery.zalithlauncher.viewmodel.LauncherUpgradeOperation
@@ -325,17 +324,7 @@ class MainActivity : BaseAppCompatActivity() {
                         }
                     }
                     is EventViewModel.Event.HomePage.Reload -> {
-                        homePageViewModel.reloadPage(true)
-                    }
-                    is EventViewModel.Event.HomePage.GenDocPage -> {
-                        if (homePageViewModel.isLocalExists()) {
-                            //如果本地主页文件已存在，则警告用户是否进行覆盖
-                            homePageViewModel.updateOperation(
-                                HomePageOperation.WarningOverwrite
-                            )
-                        } else {
-                            homePageViewModel.genDocPage(this@MainActivity)
-                        }
+                        homePageViewModel.reloadPage()
                     }
                     is EventViewModel.Event.HomePage.Event -> {
                         val event0 = event.event
@@ -591,18 +580,6 @@ class MainActivity : BaseAppCompatActivity() {
                 ModPackDownloadInstallDialogs(
                     viewModel = modPackViewModel,
                     eventViewModel = eventViewModel
-                )
-
-                //启动器主页操作流程
-                val homePageOp by homePageViewModel.pageOp.collectAsStateWithLifecycle()
-                HomePageOperation(
-                    operation = homePageOp,
-                    onChange = {
-                        homePageViewModel.updateOperation(it)
-                    },
-                    onGenDocPage = {
-                        homePageViewModel.genDocPage(this@MainActivity)
-                    }
                 )
 
                 //游戏日志分享菜单

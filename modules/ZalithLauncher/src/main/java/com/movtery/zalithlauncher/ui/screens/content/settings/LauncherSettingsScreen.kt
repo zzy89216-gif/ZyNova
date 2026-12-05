@@ -19,8 +19,6 @@
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
 import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -94,12 +92,10 @@ import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedColumn
 import com.movtery.zalithlauncher.ui.components.IconTextButton
 import com.movtery.zalithlauncher.ui.components.MarqueeText
-import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
 import com.movtery.zalithlauncher.ui.components.RadioCard
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.SimpleEditDialog
 import com.movtery.zalithlauncher.ui.components.TitleAndSummary
-import com.movtery.zalithlauncher.ui.components.WarningCard
 import com.movtery.zalithlauncher.ui.components.fadeEdge
 import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
 import com.movtery.zalithlauncher.ui.components.toColorOrNull
@@ -129,24 +125,10 @@ import com.movtery.zalithlauncher.viewmodel.BackgroundViewModel
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.LocalBackgroundViewModel
-import com.movtery.zalithlauncher.viewmodel.LocalHomePageViewModel
 import kotlinx.coroutines.Dispatchers
 import java.io.File
 
 private const val TAG = "LauncherSettingsScreen"
-
-/**
- * 导入主页时允许选择的文件类型
- *
- * Markdown 文件在不同文件管理器里可能被识别成纯文本或二进制，这里都放行，
- * 真正的 Markdown 内容由主页解析器处理。
- */
-private val HomePageImportMimeTypes = arrayOf(
-    "text/*",
-    "text/markdown",
-    "text/x-markdown",
-    "application/octet-stream"
-)
 
 private sealed interface CustomColorOperation {
     data object None : CustomColorOperation
@@ -161,27 +143,10 @@ fun LauncherSettingsScreen(
     settingsScreenKey: TitledNavKey?,
     mainScreenKey: TitledNavKey?,
     eventViewModel: EventViewModel,
-    toHomePageEditor: () -> Unit,
-    /** 跳转到资讯卡片管理全屏页（设置 → 基础设置 → 主页里的「管理自定义主页卡片」） */
+    /** 跳转到资讯卡片管理全屏页（设置 → 基础设置 → 主页里的「管理资讯卡片」） */
     toHomePageManage: () -> Unit,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
 ) {
-    val context = LocalContext.current
-
-    //从本地导入主页：选一个 Markdown 文件，一步设好主页类型（从本地加载）与主页文件
-    val homePageViewModel = LocalHomePageViewModel.current
-    val localPagePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
-            homePageViewModel.importLocalPage(context, uri)
-        }
-    }
-    //从链接导入主页
-    var showImportUrlDialog by remember { mutableStateOf(false) }
-    var importUrlValue by remember { mutableStateOf("") }
-    var importUrlIsError by remember { mutableStateOf(false) }
-
     BaseScreen(
         Triple(key, mainScreenKey, false),
         Triple(NormalNavKey.Settings.Launcher, settingsScreenKey, false)
@@ -396,7 +361,6 @@ fun LauncherSettingsScreen(
                         .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
                 ) {
                     val typeUnit = AllSettings.homePageType
-                    val urlUnit = AllSettings.homePageURL
 
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -411,12 +375,12 @@ fun LauncherSettingsScreen(
                                 text = stringResource(R.string.settings_launcher_home_page_title),
                                 style = MaterialTheme.typography.titleSmall
                             )
-                            //类型选择
+                            //类型选择：空白 / 卡片主页
                             FlowRow(
                                 modifier = Modifier
                                     .padding(top = 4.dp)
                                     .fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.spacedBy(28.dp)
                             ) {
                                 HomePageType.entries.forEach { type ->
                                     Row(
@@ -438,153 +402,6 @@ fun LauncherSettingsScreen(
                                     }
                                 }
                             }
-                            //从本地加载
-                            AnimatedVisibility(
-                                visible = typeUnit.state == HomePageType.FromLocal
-                            ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    WarningCard(
-                                        title = stringResource(R.string.generic_tip),
-                                        icon = { innerModifier ->
-                                            Icon(
-                                                modifier = innerModifier,
-                                                painter = painterResource(R.drawable.ic_lightbulb),
-                                                contentDescription = null
-                                            )
-                                        },
-                                        text = {
-                                            Text(
-                                                text = stringResource(R.string.settings_launcher_home_page_type_local_tip),
-                                                style = MaterialTheme.typography.bodySmall
-                                            )
-                                            Text(
-                                                text = stringResource(R.string.settings_launcher_home_page_type_warning),
-                                                style = MaterialTheme.typography.bodySmall
-                                            )
-                                        }
-                                    )
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                    ) {
-                                        FilledTonalButton(
-                                            onClick = {
-                                                eventViewModel.sendEvent(
-                                                    EventViewModel.Event.HomePage.Reload
-                                                )
-                                            }
-                                        ) {
-                                            Text(text = stringResource(R.string.generic_refresh))
-                                        }
-                                        //生成官方主页文档
-                                        FilledTonalButton(
-                                            onClick = {
-                                                eventViewModel.sendEvent(
-                                                    EventViewModel.Event.HomePage.GenDocPage
-                                                )
-                                            }
-                                        ) {
-                                            Text(text = stringResource(R.string.settings_launcher_home_page_type_local_gen_doc))
-                                        }
-                                        val viewModel = LocalHomePageViewModel.current
-                                        //编辑主页文件
-                                        FilledTonalButton(
-                                            onClick = {
-                                                viewModel.loadLocalEditor()
-                                                toHomePageEditor()
-                                            }
-                                        ) {
-                                            Text(text = stringResource(R.string.generic_edit))
-                                        }
-                                    }
-                                }
-                            }
-
-                            //从网络加载
-                            AnimatedVisibility(
-                                visible = typeUnit.state == HomePageType.FromURL
-                            ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    WarningCard(
-                                        title = stringResource(R.string.generic_tip),
-                                        icon = { innerModifier ->
-                                            Icon(
-                                                modifier = innerModifier,
-                                                painter = painterResource(R.drawable.ic_lightbulb),
-                                                contentDescription = null
-                                            )
-                                        },
-                                        text = {
-                                            Text(
-                                                text = stringResource(R.string.settings_launcher_home_page_type_url_tip),
-                                                style = MaterialTheme.typography.bodySmall
-                                            )
-                                            Text(
-                                                text = stringResource(R.string.settings_launcher_home_page_type_warning),
-                                                style = MaterialTheme.typography.bodySmall
-                                            )
-                                        }
-                                    )
-                                    //主页下载链接
-                                    OwnOutlinedTextField(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        value = urlUnit.state,
-                                        onValueChange = { urlUnit.save(it) },
-                                        singleLine = true,
-                                        label = {
-                                            Text(text = stringResource(R.string.settings_launcher_home_page_url))
-                                        },
-                                        trailingIcon = {
-                                            IconButton(
-                                                onClick = {
-                                                    eventViewModel.sendEvent(
-                                                        EventViewModel.Event.HomePage.Reload
-                                                    )
-                                                }
-                                            ) {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.ic_refresh),
-                                                    contentDescription = stringResource(R.string.generic_refresh)
-                                                )
-                                            }
-                                        },
-                                        shape = MaterialTheme.shapes.large
-                                    )
-                                }
-                            }
-
-                            //导入入口：两步并一步——同时设好主页类型与内容，不用先切类型再找内容
-                            FlowRow(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                //从本地导入：选一个 Markdown 文件，作为「从本地加载」的主页
-                                FilledTonalButton(
-                                    onClick = {
-                                        localPagePicker.launch(HomePageImportMimeTypes)
-                                    }
-                                ) {
-                                    Text(text = stringResource(R.string.settings_launcher_home_page_import_local))
-                                }
-                                //从链接导入：输入 Markdown 内容地址，作为「从网络加载」的主页
-                                FilledTonalButton(
-                                    onClick = {
-                                        importUrlValue = urlUnit.state
-                                        importUrlIsError = false
-                                        showImportUrlDialog = true
-                                    }
-                                ) {
-                                    Text(text = stringResource(R.string.settings_launcher_home_page_import_url))
-                                }
-                            }
                         }
 
                         //卡片式主页专属：卡片大小
@@ -603,34 +420,37 @@ fun LauncherSettingsScreen(
                 }
             }
 
-            //自定义主页（议题 #91）：世界区下方的资讯区块开关 + 预设卡片管理
+            //自定义主页（议题 #91）：世界区下方的资讯区块开关 + 卡片管理
+            //只在「卡片主页」下才有意义：选空白时主页什么都不显示，这两个入口也跟着隐藏
             AnimatedItem(scope) { yOffset ->
-                SettingsCardColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
-                ) {
-                    SwitchSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Top,
-                        unit = AllSettings.homeFeedEnabled,
-                        title = stringResource(R.string.home_feed_settings_title),
-                        summary = stringResource(R.string.home_feed_settings_summary)
-                    )
+                AnimatedVisibility(visible = AllSettings.homePageType.state == HomePageType.Cards) {
+                    SettingsCardColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
+                    ) {
+                        SwitchSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Top,
+                            unit = AllSettings.homeFeedEnabled,
+                            title = stringResource(R.string.home_feed_settings_title),
+                            summary = stringResource(R.string.home_feed_settings_summary)
+                        )
 
-                    SettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Bottom,
-                        title = stringResource(R.string.home_feed_manage_entry_title),
-                        summary = stringResource(R.string.home_feed_manage_entry_summary),
-                        onClick = toHomePageManage,
-                        trailingIcon = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_keyboard_arrow_right),
-                                contentDescription = null
-                            )
-                        }
-                    )
+                        SettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Bottom,
+                            title = stringResource(R.string.home_feed_manage_entry_title),
+                            summary = stringResource(R.string.home_feed_manage_entry_summary),
+                            onClick = toHomePageManage,
+                            trailingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_keyboard_arrow_right),
+                                    contentDescription = null
+                                )
+                            }
+                        )
+                    }
                 }
             }
 
@@ -687,37 +507,6 @@ fun LauncherSettingsScreen(
         }
     }
 
-    //从链接导入主页：写入地址并把主页类型切到「从网络加载」
-    if (showImportUrlDialog) {
-        SimpleEditDialog(
-            title = stringResource(R.string.settings_launcher_home_page_import_url),
-            value = importUrlValue,
-            onValueChange = {
-                importUrlValue = it
-                importUrlIsError = false
-            },
-            label = { Text(text = stringResource(R.string.settings_launcher_home_page_url)) },
-            isError = importUrlIsError,
-            supportingText = {
-                if (importUrlIsError) {
-                    Text(text = stringResource(R.string.settings_launcher_home_page_import_url_required))
-                }
-            },
-            singleLine = true,
-            onDismissRequest = { showImportUrlDialog = false },
-            onConfirm = {
-                val url = importUrlValue.trim()
-                if (url.isEmpty()) {
-                    importUrlIsError = true
-                } else {
-                    AllSettings.homePageURL.save(url)
-                    AllSettings.homePageType.save(HomePageType.FromURL)
-                    eventViewModel.sendEvent(EventViewModel.Event.HomePage.Reload)
-                    showImportUrlDialog = false
-                }
-            }
-        )
-    }
 }
 
 @Composable

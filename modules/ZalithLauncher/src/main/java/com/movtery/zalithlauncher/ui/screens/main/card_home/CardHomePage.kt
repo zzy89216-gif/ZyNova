@@ -66,6 +66,7 @@ import com.movtery.zalithlauncher.setting.enums.HomeButtonMaterial
 import com.movtery.zalithlauncher.ui.components.HomeMaterialButton
 import com.movtery.zalithlauncher.ui.components.HomeMaterialChip
 import com.movtery.zalithlauncher.ui.screens.main.home_feed.HomeFeedSection
+import com.movtery.zalithlauncher.ui.screens.main.custom_home.MarkdownBlock
 import com.movtery.zalithlauncher.ui.components.homeButtonTextStyle
 import com.movtery.zalithlauncher.ui.components.ReorderState
 import com.movtery.zalithlauncher.ui.components.rememberHomeButtonMaterial
@@ -175,6 +176,8 @@ fun cardHomePage(
     onOpenDownload: () -> Unit = {},
     /** 点「最近游玩」区块的「更多」卡片时进入全部世界列表页 */
     onOpenWorldList: () -> Unit = {},
+    /** 导入的自定义卡片里的按钮事件，接回主页原有的事件处理 */
+    onHomePageEvent: (MarkdownBlock.Button.Event) -> Unit = {},
 ) {
     var instances by remember { mutableStateOf(HomeCardsCache.instances) }
     var loaded by remember { mutableStateOf(HomeCardsCache.loaded) }
@@ -359,8 +362,11 @@ fun cardHomePage(
         //（议题 #100）旧的「按实例分组的世界卡片」已删除：世界统一走顶部「最近游玩 + 查看全部」，
         //主页只保留最近世界与自定义资讯；空状态按「真实是否装过实例」判断（不再受「在主页隐藏」影响）。
 
-        //世界区下方：自定义主页资讯区块（默认开启，设置里可关 / 管理预设卡片）
-        HomeFeedSection(scale = cardScale)
+        //世界区下方：自定义主页资讯区块（默认开启，设置里可关 / 管理预设卡片与导入卡片）
+        HomeFeedSection(
+            scale = cardScale,
+            onHomePageEvent = onHomePageEvent
+        )
     }
 }
 
