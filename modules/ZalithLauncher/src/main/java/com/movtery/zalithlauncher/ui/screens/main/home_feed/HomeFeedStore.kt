@@ -72,7 +72,8 @@ object HomeFeedStore {
         val customById = customCards.associateBy { it.id }
 
         val initialized = AllSettings.homeFeedCardsInitialized.state
-        val order = if (initialized) AllSettings.homeFeedCardOrder.state else emptyList()
+        //顺序列表始终生效：这样「恢复默认」保留导入卡片的当前顺序，不会退回按创建时间排
+        val order = AllSettings.homeFeedCardOrder.state
 
         val result = mutableListOf<HomeFeedEntry>()
         order.forEach { id ->
