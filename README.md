@@ -8,11 +8,11 @@
 # ZyNova
 
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
+[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
 
-**基于 ZalithLauncher2 的 Minecraft: Java Edition Android 启动器（非官方，GPL-3.0）；当前为 28.5.2 正式版。**
+**基于 ZalithLauncher2 的 Minecraft: Java Edition Android 启动器（非官方，GPL-3.0）；当前为 28.5.3 正式版。**
 
-**本版更新**：主页自定义简化为「设置 → 基础设置 → 主页」里的两个导入入口（从本地导入主页 / 从链接导入主页）；AI 改设置前会先读每项说明与合法取值，部分界面文案也已按实际行为修正。
+**本版更新**：主页导入改为「导入卡片」——在 设置 → 基础设置 → 主页 → 管理资讯卡片 里从本地文件或链接导入，新卡片固定排在资讯区最上方；主页类型只剩 空白 / 卡片主页，老用户的本地 / 网络主页内容会自动迁移成一张导入卡片。
 
 ## 下载
 

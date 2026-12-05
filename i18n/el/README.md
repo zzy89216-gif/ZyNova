@@ -8,14 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
+[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
 
 Ένας launcher για **Minecraft: Java Edition** σε Android, που συντηρείται ανεξάρτητα με βάση τον κώδικα του ZalithLauncher2. Δεν είναι επίσημη έκδοση.
 
-**Ενημέρωση 28.5.2**: η προσαρμογή της αρχικής σελίδας περιορίζεται σε δύο επιλογές εισαγωγής στις «Ρυθμίσεις → Βασικές ρυθμίσεις → Αρχική σελίδα» (από τοπικό αρχείο / από σύνδεσμο)· η τεχνητή νοημοσύνη διαβάζει την περιγραφή και τις επιτρεπτές τιμές κάθε ρύθμισης πριν την αλλάξει, ενώ διορθώθηκαν και ορισμένα κείμενα διεπαφής που δεν ταίριαζαν με την πραγματική συμπεριφορά.
+**Ενημέρωση 28.5.3**: η εισαγωγή αρχικής σελίδας έγινε εισαγωγή καρτών: από «Ρυθμίσεις → Βασικές ρυθμίσεις → Αρχική σελίδα → Διαχείριση καρτών ειδήσεων» εισάγετε τοπικό αρχείο ή σύνδεσμο και η νέα κάρτα καρφιτσώνεται στην κορυφή της ενότητας ειδήσεων. Οι τύποι αρχικής σελίδας είναι πλέον μόνο «Κενή / Αρχική με κάρτες» και το παλιό τοπικό / διαδικτυακό περιεχόμενο μεταφέρεται αυτόματα σε μία εισαγόμενη κάρτα.
 
 ## Λήψη
 

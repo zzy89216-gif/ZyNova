@@ -8,14 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
+[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
 
 Peluncur **Minecraft: Java Edition** untuk Android, dikelola sendiri dari kode ZalithLauncher2. Bukan build resmi.
 
-**Pembaruan 28.5.2**: penyesuaian halaman utama kini berupa dua entri impor di "Pengaturan → Pengaturan dasar → Halaman utama" (dari file lokal / dari tautan); AI membaca deskripsi dan nilai yang diizinkan dari setiap pengaturan sebelum mengubahnya, dan beberapa teks antarmuka yang tidak sesuai dengan perilaku sebenarnya juga diperbaiki.
+**Pembaruan 28.5.3**: impor halaman utama kini menjadi impor kartu: di "Pengaturan → Pengaturan dasar → Halaman utama → Kelola kartu berita" impor file lokal atau tautan, dan kartu baru dipasang di paling atas bagian berita. Jenis halaman utama kini hanya "Kosong / Halaman kartu", dan konten halaman utama lokal / web yang lama otomatis dipindahkan menjadi satu kartu impor.
 
 ## Unduhan
 

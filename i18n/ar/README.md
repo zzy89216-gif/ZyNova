@@ -9,14 +9,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
+[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
 
 مشغّل **Minecraft: Java Edition** لأندرويد، يُطوَّر ويُنشر باستقلال انطلاقًا من شيفرة ZalithLauncher2. ليس إصدارًا رسميًا.
 
-**تحديث 28.5.2**: تم تبسيط تخصيص الصفحة الرئيسية إلى مدخلي استيراد في «الإعدادات ← الإعدادات الأساسية ← الصفحة الرئيسية» (من ملف محلي / من رابط)؛ ويقرأ الذكاء الاصطناعي وصف كل إعداد وقيمه المسموح بها قبل تغييره، كما صُححت بعض نصوص الواجهة التي لا تطابق السلوك الفعلي.
+**تحديث 28.5.3**: أصبح استيراد الصفحة الرئيسية استيراد بطاقات: من «الإعدادات ← الإعدادات الأساسية ← الصفحة الرئيسية ← إدارة بطاقات الأخبار» يمكنك استيراد ملف محلي أو رابط، وتُثبَّت البطاقة الجديدة في أعلى قسم الأخبار. لم يبق من أنواع الصفحة الرئيسية سوى «فارغة / صفحة البطاقات»، ويُنقل محتوى الصفحة الرئيسية المحلي / الشبكي القديم تلقائيًا إلى بطاقة مستوردة واحدة.
 
 ## التحميل
 

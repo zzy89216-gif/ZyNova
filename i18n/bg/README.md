@@ -8,14 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
+[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
 
 Лаунчер за **Minecraft: Java Edition** на Android, поддържан независимо на базата на кода на ZalithLauncher2. Не е официална сборка.
 
-**Актуализация 28.5.2**: персонализирането на началния екран вече е само два входа за импорт в „Настройки → Основни настройки → Начален екран“ (от файл / от връзка); ИИ прочита описанието и допустимите стойности на всяка настройка, преди да я промени, а част от текстовете в интерфейса бяха коригирани според реалното поведение.
+**Актуализация 28.5.3**: импортът на началния екран вече е импорт на карти: от „Настройки → Основни настройки → Начален екран → Управление на информационните карти“ импортирайте локален файл или връзка, а новата карта се поставя най-горе в секцията с новини. Остават само два вида начален екран: „Празен / Начален екран с карти“; старото локално / мрежово съдържание се прехвърля автоматично в една импортирана карта.
 
 ## Изтегляне
 

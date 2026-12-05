@@ -8,14 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
+[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
 
 Android ke liye **Minecraft: Java Edition** launcher. ZalithLauncher2 ke code se mustaqil tor par banaya aur release kiya jata hai; ye official build nahi hai.
 
-**28.5.2 update**: home page ki tashkeel ko "Settings → Basic settings → Home" mein do import entries (local file se / link se) tak sada kar diya gaya hai; AI kisi setting ko badalne se pehle uski tafseel aur jaiz values parh leta hai, aur kuch UI text bhi asal behaviour ke mutabiq durust kiye gaye.
+**28.5.3 update**: home page import ab "card import" ban gaya hai: "Settings → Basic settings → Home → News cards manage" mein local file ya link se import karein, naya card news section ke sab se oopar fix ho jata hai. Home type ab sirf "Blank / Card home" do hain, aur purana local / web home content khud-ba-khud ek imported card mein migrate ho jata hai.
 
 ## Download
 

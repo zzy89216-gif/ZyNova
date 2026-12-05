@@ -8,11 +8,11 @@
 # ZyNova
 
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
+[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
 
-**A Minecraft: Java Edition launcher for Android built on ZalithLauncher2 (unofficial, GPL-3.0); currently 28.5.2, a stable release.**
+**A Minecraft: Java Edition launcher for Android built on ZalithLauncher2 (unofficial, GPL-3.0); currently 28.5.3, a stable release.**
 
-**What's new**: customising the home page is now two import entries under Settings → Basics → Home (import a local home page / import from a link); the AI reads each setting's description and allowed values before changing it, and some interface wording that did not match the actual behaviour has been fixed.
+**What's new**: importing a home page is now importing a card — under Settings → Basics → Home → Manage news cards you can import a local Markdown file or a link, and the new card is pinned to the top of the news section. The home type now only has Blank / Card Home; existing local or web home page content is migrated into an imported card automatically.
 
 ## Download
 

@@ -8,14 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
+[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
 
 Un launcher per **Minecraft: Java Edition** su Android, mantenuto in modo indipendente dai sorgenti di ZalithLauncher2. Non è una build ufficiale.
 
-**Novità della 28.5.2**: la personalizzazione della schermata iniziale ora si riduce a due voci di importazione in "Impostazioni → Impostazioni di base → Home" (da file locale / da link); l'IA legge la descrizione e i valori consentiti di ogni impostazione prima di modificarla, e alcuni testi dell'interfaccia non coerenti con il comportamento reale sono stati corretti.
+**Novità della 28.5.3**: l'importazione della schermata iniziale diventa importazione di schede: in "Impostazioni → Impostazioni di base → Home → Gestisci schede notizie" importa un file locale o un link; la nuova scheda viene fissata in cima alla sezione notizie. I tipi di home restano solo "Vuota / Home a schede", e il vecchio contenuto locale / web viene migrato automaticamente in una scheda importata.
 
 ## Download
 

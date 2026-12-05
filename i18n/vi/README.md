@@ -8,14 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2)
+[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
 
 Trình khởi chạy **Minecraft: Java Edition** trên Android, phát triển độc lập từ mã nguồn ZalithLauncher2. Đây không phải bản dựng chính thức.
 
-**Cập nhật 28.5.2**: tùy chỉnh trang chủ được rút gọn thành hai mục nhập trong "Cài đặt → Cài đặt cơ bản → Trang chủ" (từ tệp cục bộ / từ liên kết); AI đọc mô tả và giá trị hợp lệ của từng cài đặt trước khi thay đổi, đồng thời sửa một số câu chữ giao diện chưa đúng hành vi.
+**Cập nhật 28.5.3**: nhập trang chủ giờ là nhập thẻ: trong "Cài đặt → Cài đặt cơ bản → Trang chủ → Quản lý thẻ tin tức" hãy nhập tệp cục bộ hoặc liên kết, thẻ mới được ghim ở trên cùng phần tin tức. Loại trang chủ chỉ còn "Trống / Trang chủ dạng thẻ", và nội dung trang chủ cục bộ / web cũ được tự động chuyển thành một thẻ đã nhập.
 
 ## Tải về
 
