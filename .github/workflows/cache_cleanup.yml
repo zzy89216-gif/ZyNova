@@ -1,0 +1,68 @@
+name: Cache Cleanup
+
+# 维护者 2026-12 要求：定期清理两天前的 Actions 编译缓存（Gradle / 依赖缓存），
+# 避免仓库缓存越堆越多、命中旧缓存导致构建异常。
+# 只删 Actions cache，不碰 Release 资产、不删 workflow run / artifact。
+on:
+  schedule:
+    # 每天 UTC 19:30（北京时间 03:30）跑一次
+    - cron: "30 19 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "清理多少天前的缓存（默认 2）"
+        required: false
+        default: "2"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: cache-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete caches older than N days
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          DAYS: ${{ github.event.inputs.days || '2' }}
+        run: |
+          set -euo pipefail
+          DAYS="${DAYS:-2}"
+          echo "Repository: $REPO"
+          echo "Deleting Actions caches older than $DAYS day(s)"
+
+          cutoff=$(date -u -d "$DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)
+          echo "cutoff=$cutoff"
+
+          # gh cache list 最多分页 100 条一页；这里取 1000 条足够覆盖近期缓存
+          ids=$(gh cache list --repo "$REPO" --limit 1000 \
+                  --json id,createdAt \
+                  --jq ".[] | select(.createdAt < \"$cutoff\") | .id")
+
+          if [ -z "$ids" ]; then
+            echo "No caches older than $DAYS day(s); nothing to do."
+            echo "### Cache Cleanup" >> "$GITHUB_STEP_SUMMARY"
+            echo "No caches older than $DAYS day(s)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          count=0
+          for id in $ids; do
+            echo "Deleting cache id=$id"
+            gh cache delete "$id" --repo "$REPO" || echo "WARN: failed to delete cache $id"
+            count=$((count + 1))
+          done
+
+          echo "Deleted $count cache(s)."
+          {
+            echo "### Cache Cleanup"
+            echo ""
+            echo "- cutoff: \`$cutoff\` ($DAYS days)"
+            echo "- deleted: **$count** cache(s)"
+          } >> "$GITHUB_STEP_SUMMARY"

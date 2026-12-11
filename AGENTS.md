@@ -245,7 +245,8 @@ PY
   `docs_check.yml`（文档检查：中英成对 / 索引 / 坏链 / 用户文档无版本号 / i18n 同步）、
   `code_check.yml`（编译 + 单测，不打 APK，改代码几分钟出结果）、
   `commit_check.yml`（提交审议：密钥 / 超大文件 / 提交信息 / 作者）、
-  `build_apk.yml`（main 或手动触发时打 APK）、`release_ci.yml` + `build.yml`（发布时打 Release 资产）。
+  `build_apk.yml`（main 或手动触发时打 APK）、`release_ci.yml` + `build.yml`（发布时打 Release 资产）、
+  `cache_cleanup.yml`（每天清理 2 天前的 Actions 编译缓存，手动触发可改天数）。
   这几个工作流**不要删**、不要合并成一个大工作流；脚本在 `.github/scripts/`，本地也能直接跑。
 - 维护者要「正常维护、正常修 Bug、正常发版」，**不要**在标题、版本名、文档里加「LTS / 长期支持」这类标签。
 - **所有文档一律严肃写实**（`README.md` / `README_EN.md` / `i18n` 各语言介绍页 / `docs/` / `meta/CHANGELOG.md` / `meta/HANDOFF.md` / `meta/THIRD_PARTY_NOTICES.md` / GitHub Release 说明）：不玩梗、不用颜文字 / 亚文化用语 / 段子；只写事实，不写预期；不能写不存在的功能，也不能把没修的写成修好了。
