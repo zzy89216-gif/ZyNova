@@ -16,6 +16,7 @@
   that renderer's detailed settings page.
 - **MobileGlues is not usable on Minecraft 26.3 and later** (it crashes on startup; an upstream renderer
   defect). Auto avoids it, a manual choice is blocked with an explanation, so use Ironized Zink or Auto
+  instead. Upstream MG 2.0.1.1 still does not fix it.
   on those versions.
 - Do not stack multiple renderer plugins.
 - Ironized Zink is built in — no renderer plugin needed; its OpenGL version and presets are independent (see `renderers.md`).

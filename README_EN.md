@@ -23,7 +23,7 @@
 - **AI agent**: DeepSeek by default, 53 tools — install games / modpacks / mods, change settings, read logs, launch, control music
 - **One-tap install**: resources and modpacks install in one step, with required dependencies resolved and downloaded automatically
 - **Renderers**: Auto / MobileGlues / Ironized Zink / GL4ES / LTW (experimental, arm64 only)
-- **Content and multiplayer**: favourites with local archive, music player, recent worlds and custom cards; Terracotta / Sakura multiplayer
+- **Content and multiplayer**: favourites with local archive, music player, recent worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental)
 - **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors are used on demand and fall back to the official source
 
 ## Verify the APK

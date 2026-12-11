@@ -22,6 +22,19 @@ Public storage is the plain `/storage/emulated/0/ZyNova/` folder you can open di
   launcher blocks on the startup page.
 - Uninstalling does **not** delete game data under `/ZyNova`; accounts, settings and runtimes are removed.
 
+## Multiplayer networking
+
+Multiplayer modes contact third-party services, and only when that mode is used:
+
+| Feature | Contacts | Notes |
+|---|---|---|
+| Terracotta | `terracotta.glavo.site` node list + public EasyTier nodes | Room data is exchanged only between the devices in the room |
+| PCL multiplayer | `uptime.easytier.cn` public node list + public EasyTier nodes | Interops with PCL-CE / Scaffolding rooms |
+| Hongshi multiplayer | `hongshi.site` node list and relay | The host registers its local Minecraft port with the relay; the public address is shared with guests |
+| SakuraFrp | the SakuraFrp frp service | Uses your own SakuraFrp account and access key |
+
+While playing, your IP / virtual network address is visible to players in the same room; do not share room codes on untrusted networks.
+
 ## Log upload
 
 - Nothing is uploaded to a public log platform unless you tap "Share link" yourself;

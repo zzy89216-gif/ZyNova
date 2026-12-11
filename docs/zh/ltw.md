@@ -6,4 +6,4 @@
 - **参数不在渲染器列表页展开**：选中 LTW 后，点渲染器卡片进入「LTW 详细设置」独立页面调，
   列表页只保留状态与跳转，避免同一堆开关铺两遍。
 - 参数页只暴露 native 真正读取的环境变量。
-- 出问题先换回 MobileGlues / GL4ES。
+- 出问题先换回 Ironized Zink（Minecraft 26.3+）或 MobileGlues / GL4ES（更早版本）。

@@ -8,8 +8,9 @@
 - The log shows every candidate's score and the reason it was picked (`Auto candidate ...` / `Auto renderer picked ...`).
 - If nothing matches (e.g. a version outside every candidate's range), it falls back to the first version-compatible renderer and logs a warning instead of failing the launch.
 - **Combinations known to crash are avoided**: for example MobileGlues crashes on startup on Minecraft 26.3
-  and later (an upstream renderer defect), so Auto never picks it, and a manual choice falls back to a
-  usable renderer by the same logic. The renderer list in instance settings marks it as incompatible.
+  and later (an upstream renderer defect; MG 2.0.1.1 still does not fix it), so Auto never picks it, and a
+  manual choice falls back to a usable renderer by the same logic. The renderer list in instance settings
+  marks it as incompatible.
 - If the current renderer still matches a "known to crash" rule, a dialog explains why and offers
   **Launch anyway** so the user can decide explicitly.
 - LTW is experimental and excluded from auto selection.

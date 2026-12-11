@@ -22,12 +22,13 @@ inside the game**; pick the Terracotta section there; closing it or pressing Bac
 
 1. Enter a **singleplayer world**, press `Esc`, choose "Open to LAN", note the port (25565 by default,
    write it down if you change it), then click "Start LAN world". **Skip this and hosting stays stuck on scanning**;
-2. Tap the floating menu ball in game, then **Menu**, then **Multiplayer menu**, then **I want to host**
-   (that entry only exists while "Enable multiplayer" is on);
+2. Tap the floating menu ball in game, then **Menu**, then **Multiplayer** to open the in-game multiplayer page;
+   switch to the **Terracotta** tab at the bottom, then tap **I want to host**
+   (the page asks you to enable multiplayer and read the notice first if you have not);
 3. Status goes: scanning LAN world, then starting room, then room started;
 4. On success you get an invite code `U/XXXX-XXXX-XXXX-XXXX`, **already copied to the clipboard**;
    if not, tap "Copy invite code";
-5. Send it to your friend and have them pick "I want to join" in the multiplayer menu.
+5. Send it to your friend and have them pick "I want to join" in the Terracotta section of the same page.
 
 > Do not leave the world while playing: leaving it closes the room. To close it on purpose press "Exit";
 > the invite code dies with the room.
@@ -35,13 +36,13 @@ inside the game**; pick the Terracotta section there; closing it or pressing Bac
 ## Guest
 
 1. Launch the game and stay on the main menu; no world needed;
-2. Menu ball, then **Menu**, then **Multiplayer menu**, then **I want to join**;
+2. Menu ball, then **Menu**, then **Multiplayer**, then the **Terracotta** tab at the bottom, then **I want to join**;
 3. Paste the invite code and confirm: spaces, dashes and the `U/` prefix are cleaned up, and the field tells
    you which protocol the code belongs to (Terracotta / PCL CE / Scaffolding);
 4. Wait for "joining room"; a success estimate based on both networks is shown and is **only a hint**;
 5. Only "joined room" means success. Then go back to the game main menu, open **Multiplayer**, refresh and
    double-click the **Terracotta lobby** entry;
-6. If the list stays empty, use **Copy alternate address** in the multiplayer menu and paste it into
+6. If the list stays empty, use **Copy alternate address** on the Multiplayer page and paste it into
    Multiplayer, then **Direct Connection**.
 
 **Game version, loader and mods must match the host**, otherwise you connect but cannot enter the world.
@@ -65,8 +66,23 @@ normalised code. "Invalid invite code" means the characters themselves are not v
 | Connects then drops / laggy | Both sides on a normal home network, no double VPN; the host should not pause the game |
 | Want your own nodes | Multiplayer page, **Custom EasyTier server nodes** (empty uses the default) |
 
-Logs: **View log** in the multiplayer menu; to report a problem, use **Share multiplayer core log** on the
-Multiplayer page (it contains network addresses).
+Logs: **View log** in the Terracotta section of the Multiplayer page; to report a problem, use
+**Share multiplayer core log** on the launcher Multiplayer page (it contains network addresses).
+
+## Other multiplayer modes (experimental)
+
+The Multiplayer page also has two more modes in its bottom switcher:
+
+- **PCL multiplayer**: shares the Terracotta EasyTier + Scaffolding core and accepts PCL-CE 3.0 Scaffolding
+  room codes `U/XXXX-XXXX-XXXX-XXXX`. The flow matches Terracotta: switch to **PCL** on the same page and
+  follow the host or guest prompts; hosting still requires opening the world to LAN first.
+- **Hongshi multiplayer**: a Hongshi public relay tunnel. The host picks a node, enters the local Minecraft LAN
+  port (25565 by default) and creates the tunnel, then sends `<node>:<port>` to guests; guests paste that
+  address into **Multiplayer → Direct Connection** in the game.
+
+Both modes are **experimental**: the protocol is aligned with public implementations, but cross-client
+interoperability has not been verified on two real devices. Please report failures with logs. The third-party
+service and protocol may change at any time.
 
 ## Interoperability
 

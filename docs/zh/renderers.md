@@ -12,6 +12,7 @@
 
 > **MobileGlues 在 Minecraft 26.3 及之后版本上已知启动即崩**（上游渲染器缺陷）：自动模式会避开，
 > 手动选择时启动器会拦截并说明原因，这些版本请用 Ironized Zink 或「自动」。
+> 上游 MobileGlues 2.0.1.1 仍未修复，升级 MG 不能解决。
 >
 > Ironized Zink 是内置渲染器（Mesa Zink + Kopper，经 Vulkan 转译），不需要安装渲染器插件。
 > 它自带 Mesa/Kopper 二进制与 GPL-3.0 许可，随安装包分发。
@@ -20,10 +21,10 @@
 
 1. 先保持「自动」。
 2. 进游戏黑屏 / 花屏 / 闪退：
-   - 换 MobileGlues；
-   - 仍不行换 GL4ES；
+   - Minecraft 26.3 及之后：改用 Ironized Zink（MobileGlues 在该版本上必崩）；
+   - 26.3 之前：先换 MobileGlues，仍不行再换 GL4ES；
    - 老版本（1.16 及以前）优先 GL4ES；想要桌面级 OpenGL 4.x / 光影、且设备 Vulkan 可用时选 Ironized Zink。
-3. 用光影 / 大型模组：优先 MobileGlues，必要时调低 OpenGL 版本。
+3. 用光影 / 大型模组：26.3 之前优先 MobileGlues，26.3 及之后用 Ironized Zink；必要时调低 OpenGL 版本。
 4. 不要同时装多个渲染器插件；列表里选中哪个就用哪个。
 
 ## MobileGlues

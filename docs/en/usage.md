@@ -73,6 +73,7 @@ To add your own content: Settings → Basics → Home → Manage news cards, the
 | See why it crashed | Crash screen → "Crash analysis — what to do" |
 | Share a log | Crash screen top-right / Version overview → Run log |
 | Configure AI | Settings → AI settings |
+| Play with friends | **Multiplayer** in the top bar / in-game menu → **Multiplayer** (Terracotta / PCL / Hongshi / SakuraFrp) |
 | Find a particular world | Home → "Recently played" → "View all" |
 | Change home type / import cards | Settings → Basics → Home |
 | Turn the home feed off / manage news cards | Settings → Basics → Home |

@@ -7,4 +7,4 @@
   card to open the dedicated "LTW advanced settings" page. The list page keeps only status and the jump,
   so the same switches are not laid out twice.
 - The page only exposes environment variables the native side actually reads.
-- If it breaks, switch back to MobileGlues / GL4ES first.
+- If it breaks, switch back to Ironized Zink (Minecraft 26.3+) or MobileGlues / GL4ES (older versions) first.

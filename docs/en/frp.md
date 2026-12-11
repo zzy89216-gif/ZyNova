@@ -1,14 +1,16 @@
 # SakuraFrp (playing over the internet)
 
-ZyNova offers two ways to play with friends. Pick one — they do not interfere with each other:
+ZyNova offers several ways to play with friends (Terracotta, PCL, Hongshi, SakuraFrp). Pick one — they do not interfere with each other:
 
 | Option | How it works | Requirements | Best for |
 |---|---|---|---|
 | [Terracotta](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/terracotta.md) | P2P mesh (EasyTier); both sides join the same virtual LAN | Both players use ZyNova | Friends, no port forwarding |
+| PCL multiplayer (experimental) | Shares the Terracotta EasyTier + Scaffolding core; accepts PCL-CE / Scaffolding room codes | Both players use ZyNova | Interop with PCL-CE 3.0 users |
+| Hongshi multiplayer (experimental) | Hongshi public relay tunnel: the host creates a tunnel, guests connect to the address | The host can open a local port | Quick sessions without Terracotta |
 | SakuraFrp | Maps a local port to a public node (frp) | A SakuraFrp account + access key | The other side uses a PC client, or you don't want Terracotta |
 
 Entry: **Multiplayer** in the top bar, then pick **SakuraFrp** in the floating switcher at the bottom of the
-screen. Both multiplayer modes live on one page, so there is no page jump; the last choice is remembered.
+screen. All multiplayer modes live on one page, so there is no page jump; the last choice is remembered.
 You can also open it from inside the game: launcher menu → **Multiplayer** — a **full-screen multiplayer page opens
 inside the game**; closing it or pressing Back returns to the game in one step, and **the game keeps running**.
 

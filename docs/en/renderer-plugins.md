@@ -45,7 +45,7 @@ Only plugins that declare themselves configurable get one; without it the launch
   overwrite each other's environment variables.
 - Plugin updates take effect immediately — the launcher does not cache versions or enforce a minimum version.
   Whether a renderer actually works is only proven by launching a game.
-- If the game shows a black screen or crashes, switch back to "Auto" or the built-in MobileGlues first, then
+- If the game shows a black screen or crashes, switch back to "Auto" or a built-in renderer first (on Minecraft 26.3+ use Ironized Zink, not MobileGlues), then
   judge whether the plugin is at fault.
 - To lower the OpenGL version on an old device, use Ironized Zink's own "OpenGL version / presets"; the
   launcher does not override them.

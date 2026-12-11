@@ -12,7 +12,7 @@
 
 > **MobileGlues is known to crash on startup on Minecraft 26.3 and later** (an upstream renderer defect):
 > Auto avoids it, a manual choice is blocked with an explanation, and these versions should use Ironized
-> Zink or Auto.
+> Zink or Auto. Upstream MobileGlues 2.0.1.1 still does not fix it, so upgrading MG does not help.
 >
 > Ironized Zink is a built-in renderer (Mesa Zink + Kopper over Vulkan); no renderer plugin is needed.
 > Its Mesa/Kopper binaries and GPL-3.0 license are bundled with the APK.
@@ -21,10 +21,10 @@
 
 1. Keep "Auto" first.
 2. Black screen / artifacts / crash after entering the game:
-   - switch to MobileGlues;
-   - still failing: switch to GL4ES;
+   - Minecraft 26.3 and later: switch to Ironized Zink (MobileGlues always crashes there);
+   - before 26.3: switch to MobileGlues first, then GL4ES if it still fails;
    - old versions (1.16 and earlier): prefer GL4ES; pick Ironized Zink when you want desktop OpenGL 4.x / shaders and the device has a working Vulkan driver.
-3. Shaders / large modpacks: prefer MobileGlues and lower the OpenGL version if needed.
+3. Shaders / large modpacks: prefer MobileGlues before 26.3 and Ironized Zink on 26.3+; lower the OpenGL version if needed.
 4. Do not install several renderer plugins at once; whichever is selected in the list is used.
 
 ## MobileGlues

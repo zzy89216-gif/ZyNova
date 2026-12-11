@@ -1,13 +1,17 @@
 # Known issues and limits
 
 - **MobileGlues crashes on startup on Minecraft 26.3 and later**: this is an upstream renderer defect (a
-  division by zero while initialising the renderer). The launcher blocks the launch and explains why, and
-  Auto avoids the combination; use Ironized Zink or Auto instead.
+  division by zero while initialising the renderer). Upstream MobileGlues 2.0.1.1 still does not fix it
+  (the relevant upstream issue is still open), so upgrading MG will not help. The launcher blocks the launch
+  and explains why, and Auto avoids the combination; use Ironized Zink or Auto instead.
 - The install button on resource download rows is not disabled per session yet: tapping it again gives a
   readable notice, never starts a duplicate and is no longer reported as an error; trust the top task bar
   for progress.
 - Ironized Zink needs a working Vulkan driver; if it fails, lower its OpenGL version or use MobileGlues / GL4ES.
 - LTW is arm64-only and experimental.
+- **PCL multiplayer / Hongshi multiplayer are experimental**: the protocol and UI are in place, but
+  cross-client interoperability has not been verified on two real devices. Hongshi depends on the third-party
+  `hongshi.site` relay, whose service and protocol may change at any time; please report failures with logs.
 - Background blur still costs something on very low-end devices (capped at 24dp, 12dp on <=4-core devices).
 - Export supports Modrinth only.
 - Uninstalling clears private app storage (runtimes, favourites archive, accounts, settings); game data under
