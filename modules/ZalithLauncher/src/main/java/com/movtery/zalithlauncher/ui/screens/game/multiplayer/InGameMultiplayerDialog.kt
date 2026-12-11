@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -103,14 +104,14 @@ fun InGameMultiplayerDialog(
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    InGameMultiplayerHeader(onClose = onDismiss)
-
+                    //维护者要求：删掉顶部「多人联机」大标题，把空间全部让给内容。
+                    //关闭按钮悬浮在右上角，不占布局高度。
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
                             //底部给悬浮切换菜单留出高度，别让最后一排内容被盖住
-                            .padding(bottom = 64.dp)
+                            .padding(bottom = 76.dp)
                     ) {
                         when (mode) {
                             MultiplayerMode.TERRACOTTA -> TerracottaInGameContent(
@@ -132,6 +133,21 @@ fun InGameMultiplayerDialog(
                     }
                 }
 
+                //右上角悬浮关闭按钮（替代原来的顶部标题行）
+                IconButton(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 8.dp, end = 8.dp)
+                        .size(44.dp),
+                    onClick = onDismiss
+                ) {
+                    Icon(
+                        modifier = Modifier.size(26.dp),
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = stringResource(R.string.generic_close)
+                    )
+                }
+
                 //屏幕中下方的悬浮切换菜单（与启动器联机页同一组件，两处交互保持一致）
                 MultiplayerModeSwitcher(
                     modifier = Modifier
@@ -144,31 +160,6 @@ fun InGameMultiplayerDialog(
                     }
                 )
             }
-        }
-    }
-}
-
-/**
- * 页面顶栏：标题 + 关闭按钮（与游戏内音乐页顶栏样式一致）。
- */
-@Composable
-private fun InGameMultiplayerHeader(onClose: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            modifier = Modifier.weight(1f),
-            text = stringResource(R.string.game_menu_option_multiplayer),
-            style = MaterialTheme.typography.titleLarge
-        )
-        IconButton(onClick = onClose) {
-            Icon(
-                painter = painterResource(R.drawable.ic_close),
-                contentDescription = stringResource(R.string.generic_close)
-            )
         }
     }
 }
@@ -214,20 +205,17 @@ private fun TerracottaInGameContent(
         return
     }
 
+    //维护者要求：联机页 UI 放大，不再限制 70% 宽度 / 弹窗高度上限，整页铺开
     Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
-        //与之前游戏内联机弹窗相同的尺寸策略：占屏宽 70%，高度不超过通用弹窗上限
         TerracottaMenuSection(
             viewModel = viewModel,
             onClose = onClose,
             onShowToast = onShowToast,
-            modifier = Modifier
-                .fillMaxWidth(0.7f)
-                .heightIn(max = rememberDialogMaxHeight())
-                .fillMaxHeight()
-                .padding(all = 6.dp)
+            modifier = Modifier.fillMaxSize()
         )
     }
 }

@@ -122,9 +122,9 @@ private fun MultiplayerModeOption(
         }
     ) {
         Text(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp),
             text = text,
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.titleSmall
         )
     }
 }

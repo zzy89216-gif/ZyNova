@@ -51,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -126,15 +127,11 @@ fun LauncherTopBar(
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center
             ) {
-                // ── 左侧：返回 + 标题 +「返回游戏」 ─────────────────────────
-                // 旧版「返回游戏」是主界面底部一块深色悬浮胶囊（盖在内容上）；
-                // 现在改成顶栏标题旁的一个玻璃小胶囊，和顶栏其他入口同一套材质，不再挡内容。
+                // ── 左侧：返回 + 标题 ───────────────────────────────────────
                 Row(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
-                        //出现「返回游戏」时把左侧区域略微放宽（标题 140dp + 胶囊约 100dp），
-                        //没有游戏在跑时保持原来的 180dp 上限，不影响其它页面的顶栏
-                        .widthIn(max = if (inLauncherScreen && gameRunning) 280.dp else 180.dp),
+                        .widthIn(max = 180.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (!inLauncherScreen) {
@@ -150,12 +147,7 @@ fun LauncherTopBar(
                         }
                     }
 
-                    //标题：出现「返回游戏」时把可用宽度让出来一些，避免和正中胶囊打架
-                    Box(
-                        modifier = Modifier.widthIn(
-                            max = if (inLauncherScreen && gameRunning) 140.dp else 180.dp
-                        )
-                    ) {
+                    Box(modifier = Modifier.widthIn(max = 180.dp)) {
                         val parentRes = mainScreenKey?.title
                         val childRes = (mainScreenKey as? BackStackNavKey<*>)?.currentKey?.title
 
@@ -194,13 +186,21 @@ fun LauncherTopBar(
                         }
                     }
 
-                    ReturnToGameChip(
-                        visible = inLauncherScreen && gameRunning,
-                        onClick = onReturnToGame
-                    )
                 }
 
-                // ── 正中：玻璃胶囊 ─────────────────────────────────────────
+                // ── 正中：「返回游戏」 + 玻璃胶囊 ───────────────────────────
+                //维护者要求：入口放在「主界面」旁边（不是标题旁），并且任何页面都显示。
+                Row(
+                    modifier = Modifier.align(Alignment.Center),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                ReturnToGameChip(
+                    visible = gameRunning,
+                    compact = LocalConfiguration.current.screenWidthDp < 720,
+                    onClick = onReturnToGame
+                )
+
                 Row(
                     modifier = Modifier
                         .codexGlass(shape = RoundedCornerShape(26.dp))
@@ -271,6 +271,7 @@ fun LauncherTopBar(
                         }
                     }
                 }
+                }
             }
 
             //议题 #81：顶栏下方一条「正在播放」（歌名 + 播放/暂停 + 切歌）。
@@ -329,24 +330,27 @@ private fun CapsuleItem(
 }
 
 /**
- * 顶栏标题旁的「返回游戏」入口。
+ * 顶栏「主界面」入口旁的「返回游戏」。
  *
  * 游戏（`:game` 进程）只是退到了后台，并没有退出：点一下直接把它拉回前台
  * （`REORDER_TO_FRONT`），不会重新启动、不会丢进度。
  *
- * 与旧版底部悬浮胶囊的区别：这里只占顶栏 36dp 高度、玻璃材质，随顶栏一起布局，
- * 不盖住主界面内容；样式与居中胶囊里的入口保持一致（图标 + 文字，主题色高亮）。
+ * 维护者要求（28.5.5）：放在「主界面」胶囊旁边，而不是启动器名字旁边；并且
+ * **任何页面都显示**（下载、设置、音乐等页面同样可以一键回游戏）。
+ * 窄屏（< 720dp）只显示图标，避免和中间胶囊挤在一起。
  *
  * 点击行为由调用方负责：点的时候当场校验会话，失效就收起入口并 Toast 提示，
  * 绝不拉起没有启动参数的 `VMActivity` 空壳（以前点「返回游戏」闪退就是这么来的）。
  *
- * @param visible 只在「主界面 + 游戏会话仍存活」时显示
+ * @param visible 游戏会话仍存活时显示
+ * @param compact 窄屏模式：只显示手柄图标
  */
 @Composable
 private fun ReturnToGameChip(
     visible: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     AnimatedVisibility(
         visible = visible,
@@ -356,26 +360,27 @@ private fun ReturnToGameChip(
     ) {
         Row(
             modifier = Modifier
-                .padding(start = 10.dp)
                 .codexGlass(shape = RoundedCornerShape(18.dp))
-                .height(36.dp)
+                .height(40.dp)
                 .clickable(onClick = onClick)
-                .padding(horizontal = 10.dp),
+                .padding(horizontal = if (compact) 10.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(18.dp),
                 painter = painterResource(R.drawable.ic_sports_esports_filled),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.main_return_to_game),
                 tint = MaterialTheme.colorScheme.primary
             )
-            Text(
-                text = stringResource(R.string.main_return_to_game),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1
-            )
+            if (!compact) {
+                Text(
+                    text = stringResource(R.string.main_return_to_game),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1
+                )
+            }
         }
     }
 }

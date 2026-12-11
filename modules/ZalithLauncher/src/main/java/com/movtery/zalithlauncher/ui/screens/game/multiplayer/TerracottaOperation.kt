@@ -37,6 +37,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.terracotta.Terracotta
 import com.movtery.zalithlauncher.terracotta.TerracottaVPNService
 import com.movtery.zalithlauncher.terracotta.fetchNodes
+import com.movtery.zalithlauncher.terracotta.TerracottaState
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -120,11 +121,21 @@ fun TerracottaMenuSection(
         viewModel.openMenu()
     }
 
-    //页面关掉时复位「菜单已打开」标记；核心、VPN、房间状态都还在 :game 进程里继续跑
+    //页面关掉时复位「菜单已打开」标记；核心、VPN、房间状态都还在 :game 进程里继续跑。
+    //但「扫描中 / 连接中」这类过渡状态要收回等待菜单：否则关页面再进来只会看到「退出」，
+    //用户以为联机页坏了（截图反馈就是这个）。
     DisposableEffect(Unit) {
         onDispose {
             if (viewModel.operation is TerracottaOperation.ShowMenu) {
                 viewModel.operation = TerracottaOperation.None
+            }
+            val state = viewModel.dialogState
+            if (state is TerracottaState.HostScanning ||
+                state is TerracottaState.HostStarting ||
+                state is TerracottaState.GuestConnecting ||
+                state is TerracottaState.GuestStarting
+            ) {
+                Terracotta.setWaiting(true)
             }
         }
     }

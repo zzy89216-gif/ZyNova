@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.terracotta.Terracotta
+import com.movtery.zalithlauncher.terracotta.TerracottaState
 import com.movtery.zalithlauncher.terracotta.fetchPclNodes
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
@@ -125,11 +126,20 @@ fun PclLinkSection(
         viewModel.openMenu()
     }
 
-    //页面关掉时复位「菜单已打开」标记；核心、VPN、房间状态都还在 :game 进程里继续跑
+    //页面关掉时复位「菜单已打开」标记；核心、VPN、房间状态都还在 :game 进程里继续跑。
+    //「扫描中 / 连接中」这类过渡状态要收回等待菜单，避免下次打开只看到「退出」。
     DisposableEffect(Unit) {
         onDispose {
             if (viewModel.operation is TerracottaOperation.ShowMenu) {
                 viewModel.operation = TerracottaOperation.None
+            }
+            val state = viewModel.dialogState
+            if (state is TerracottaState.HostScanning ||
+                state is TerracottaState.HostStarting ||
+                state is TerracottaState.GuestConnecting ||
+                state is TerracottaState.GuestStarting
+            ) {
+                Terracotta.setWaiting(true)
             }
         }
     }
@@ -142,17 +152,16 @@ fun PclLinkSection(
     //支持任何房间，实时展示所有玩家配置
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
 
+    //维护者要求：联机页 UI 放大，不再限制 70% 宽度 / 弹窗高度上限，整页铺开
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(0.7f)
-                .heightIn(max = rememberDialogMaxHeight())
-                .fillMaxHeight()
-                .padding(all = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .fillMaxSize()
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             //PCL-CE / Scaffolding 协议说明
             Text(
@@ -160,7 +169,7 @@ fun PclLinkSection(
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp),
                 text = stringResource(R.string.pcl_link_intro),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 

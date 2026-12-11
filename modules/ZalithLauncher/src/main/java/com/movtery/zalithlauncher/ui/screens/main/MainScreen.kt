@@ -231,9 +231,9 @@ fun MainScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    LaunchedEffect(inLauncherScreen) {
-        //只在主界面轮询，其它页面根本不显示这个入口
-        if (!inLauncherScreen) return@LaunchedEffect
+    //维护者要求（28.5.5）：「返回游戏」在任何页面都显示，所以轮询也要在所有页面跑，
+    //否则在设置 / 下载页时游戏退出，入口会一直挂着直到回到主界面。
+    LaunchedEffect(Unit) {
         while (true) {
             gameRunning = isGameProcessAlive(context)
             delay(2000)

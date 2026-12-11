@@ -56,7 +56,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.5.4**（`launcher_version_code=285004`，**预发行 / 测试版**，已发布；界面视觉保持 28.5.3）；
+- 当前版本 **28.5.5**（`launcher_version_code=285005`，**预发行 / 测试版**，已发布；界面视觉保持 28.5.4）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -68,7 +68,23 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.5.4**（`launcher_version_code=285004`，**预发行 / 测试版**，已发布）
+**当前版本：28.5.5**（`launcher_version_code=285005`，**预发行 / 测试版**，已发布）
+
+### 28.5.5 预发行版（联机页 UI 修复 + 返回游戏入口调整）
+
+- **版本**：`28.5.5 / 285005`，基于 `28.5.4` 的 `main`，按维护者要求发预发行版。
+- **游戏内联机页 UI**：删除 `InGameMultiplayerDialog` 顶部「多人联机」标题行（关闭按钮改为右上角悬浮、不占高度）；
+  `TerracottaInGameContent` / `PclLinkSection` 取消 70% 宽度与 `rememberDialogMaxHeight()` 高度上限，改为整页铺开；
+  `MultiplayerMenuSurface` 标题改 `headlineSmall`、角色卡片标题 `titleLarge` / 描述 `bodyMedium`、图标 28dp；
+  底部 `MultiplayerModeSwitcher` 文案改 `titleSmall`、点击区加大。**不要再把联机页缩回 70% 宽 / 限制高度。**
+- **残留状态修复**：`TerracottaMenuSection` / `PclLinkSection` 在 `onDispose` 时，如果内核还停在
+  `HostScanning / HostStarting / GuestConnecting / GuestStarting`，调用 `Terracotta.setWaiting(true)` 收回等待菜单；
+  `HostOK / GuestOK`（已进房间）不重置，避免误关房间。**这是「再打开联机页只看到退出」的根因。**
+- **返回游戏入口**：`LauncherTopBar` 里的 `ReturnToGameChip` 从标题旁移到顶栏「主界面」胶囊左侧，
+  `visible = gameRunning`（任何页面都显示），`compact` 在 <720dp 时只显示图标；`MainScreen` 的会话轮询改为全页面 2s 轮询。
+- 日志确认：PCL 节点列表请求 `uptime.easytier.cn` 在维护者网络下出现 SSLHandshakeException（connection closed），
+  已走内置公共节点 fallback；不影响本版 UI 修复，后续可换节点源/加重试。
+- 已知未修：Ironized Zink 在 MC 26.3 的 glGetError mismatch / 全屏切换报错（上游问题，见 known-issues）。
 
 ### 28.5.4 预发行版（#107 启动崩溃修复 + 启动/返回与联机体验 + 上游同步）
 
