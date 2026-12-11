@@ -280,7 +280,7 @@ PY
   （`terracotta/PclNodeList.kt` + `PclLinkSection`，内核支持 PCL2CE / Scaffolding 房间码）；红石是纯 Kotlin 的
   Hongshi relay 隧道（`game/link/hongshi/`，实验性）。两者都**没有经过双端真机互通验证**，
   文档、Release 说明和 UI 文案都不要写成「已验证可用」；协议/服务变更时先看
-  `research/pcl-link.md` / `research/hongshi.md`（仓库外）再改。
+  `meta/research/pcl-link.md` / `meta/research/hongshi.md` 再改。
 
 ## 八、给你的建议顺序
 

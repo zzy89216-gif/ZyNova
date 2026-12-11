@@ -25,6 +25,7 @@
 | [`HANDOFF.md`](HANDOFF.md) | 架构与历史：模块说明、每个版本做了什么 |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | 第三方开源声明（另有 APK 内副本，两处必须同步） |
 | [`REPO_MAP.md`](REPO_MAP.md) | 本文件：仓库结构与放置约定 |
+| [`research/`](research/) | 维护用研究记录：上游同步清单、依赖审计、PCL-CE / 红石联机协议评估 |
 
 ## 源码模块 `modules/`（Gradle 子项目）
 
