@@ -2153,4 +2153,9 @@
     <string name="hs_guest_address_placeholder">cd.hongshi.site:34575</string>
     <string name="hs_invalid_address">请输入 host:port 形式的有效地址</string>
     <string name="hs_guest_join_hint">在 Minecraft 里打开「多人游戏 → 直接连接」，粘贴地址加入。</string>
+    <string name="piracy_message">检测到你下载的盗版 ZyNova Launcher。将自动为你结束掉所有有关于 ZyNova Launcher 的进程。</string>
+    <string name="piracy_countdown">%d 秒后退出</string>
+    <string name="piracy_exit_now">立即退出</string>
+    <string name="piracy_self_exit_hint">你也可以自行退出。</string>
+    <string name="piracy_github">前往官方 GitHub：</string>
 </resources>

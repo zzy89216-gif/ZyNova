@@ -8,9 +8,9 @@
 # ZyNova
 
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.7-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.7)
+[![Release](https://img.shields.io/badge/Release-28.5.8-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.8)
 
-**基于 ZalithLauncher2 的 Minecraft: Java Edition Android 启动器（非官方，GPL-3.0）；当前为 28.5.7 预发行版。**
+**基于 ZalithLauncher2 的 Minecraft: Java Edition Android 启动器（非官方，GPL-3.0）；当前为 28.5.8 预发行版。**
 
 **本版更新**：修复 Android 8–10 打开启动器即崩溃；游戏在后台时点「启动游戏」直接回到原游戏（顶栏标题旁新增「返回游戏」）；游戏内「多人联机」改为游戏内全屏页，关闭或按返回一步回游戏；设置侧边栏新增「按键布局」独立入口；关于页移除吉祥物。另同步一批上游修复：下载超时、离线账号换肤 UUID、Java 运行时回退、渲染器库名与 EGL 常量等。联机页 UI 放大并修复「再打开只看到退出」的状态残留；「返回游戏」移到顶栏「主界面」旁且所有页面可见；联机页底部新增 **PCL 联机** 与 **红石联机**（实验性）。
 

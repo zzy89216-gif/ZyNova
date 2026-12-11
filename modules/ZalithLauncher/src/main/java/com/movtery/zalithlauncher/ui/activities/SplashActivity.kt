@@ -43,6 +43,7 @@ import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.base.BaseAppCompatActivity
 import com.movtery.zalithlauncher.ui.screens.splash.SplashScreen
 import com.movtery.zalithlauncher.ui.theme.ZalithLauncherTheme
+import com.movtery.zalithlauncher.utils.security.IntegrityHooks
 import com.movtery.zalithlauncher.ui.theme.backgroundColor
 import com.movtery.zalithlauncher.ui.theme.onBackgroundColor
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -50,6 +51,7 @@ import com.movtery.zalithlauncher.viewmodel.SplashBackStackViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -76,6 +78,20 @@ class SplashActivity : BaseAppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        //启动完整性检查：本地签名是主判据；GitHub 指纹异步核对（失败不阻塞离线启动）。
+        if (!IntegrityHooks.sanity(this)) {
+            finish()
+            return
+        }
+        lifecycleScope.launch(Dispatchers.IO) {
+            if (IntegrityHooks.sanityWithRemote(this@SplashActivity) == false) {
+                withContext(Dispatchers.Main) {
+                    IntegrityHooks.report(this@SplashActivity)
+                    finish()
+                }
+            }
+        }
 
         initUnpackItems()
         checkAllTask()

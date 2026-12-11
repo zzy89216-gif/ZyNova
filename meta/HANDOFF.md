@@ -56,7 +56,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.5.7**（`launcher_version_code=285007`，**预发行 / 测试版**，已发布；界面视觉保持 28.5.6）；
+- 当前版本 **28.5.8**（`launcher_version_code=285008`，**预发行 / 测试版**，已发布；界面视觉保持 28.5.7）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -68,7 +68,20 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.5.7**（`launcher_version_code=285007`，**预发行 / 测试版**，已发布）
+**当前版本：28.5.8**（`launcher_version_code=285008`，**预发行 / 测试版**，已发布）
+
+### 28.5.8 预发行版（启动签名校验 / 防盗版拦截页）
+
+- **签名校验**：新增 `utils/security/IntegrityHooks.kt`：
+  - 本地：`PackageManager` 取 `apkContentsSigners` 的 X.509 DER，SHA-256 与内置官方指纹比对；
+  - 远程：`meta/official-signature.json`（GitHub raw）再核对，4s 超时，失败回退本地判据；
+  - 指纹拆成三段、每段不同异或偏移编码；远程 URL 异或编码；避免明文 grep。
+- **分散调用点**：`SplashActivity`（同步 + 远程异步）、`MainActivity`、`VMActivity`（游戏进程）、
+  `ZLApplication`（Logger 初始化后）、`AIChatViewModel.init`（AI 路径）。
+- **失败页**：`PiracyWarningActivity` 全屏红、顶部品牌、中间说明、20 秒倒计时、立即退出、官方 GitHub 链接；
+  禁用返回键；倒计时结束 stop GameService + killBackgroundProcesses + finishAffinity + killProcess。
+- **远程文件**：`meta/official-signature.json` 内含当前签名证书 SHA-256；换签名密钥时**必须同步**（但签名密钥不要换）。
+- 版本 `28.5.8 / 285008`。
 
 ### 28.5.7 预发行版（红石端口修正 / 联机页字号 / 教程版式）
 

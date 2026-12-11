@@ -21,6 +21,7 @@ package com.movtery.zalithlauncher.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.movtery.zalithlauncher.context.GlobalContext
+import com.movtery.zalithlauncher.utils.security.IntegrityHooks
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ai.AISettings
 import com.movtery.zalithlauncher.ai.agent.AIAgent
@@ -111,6 +112,8 @@ class AIChatViewModel @Inject constructor() : ViewModel() {
     private var runGeneration = 0
 
     init {
+        //完整性校验的一个分散调用点（AI 对话初始化时顺带核对）
+        IntegrityHooks.sanity(GlobalContext)
         // 打开最近一次对话；如果没有就新建一个。
         // 读文件放到 IO 上，别在 ViewModel 构造时卡主线程。
         viewModelScope.launch(Dispatchers.IO) {

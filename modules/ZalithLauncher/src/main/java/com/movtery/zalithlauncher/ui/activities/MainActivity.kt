@@ -102,6 +102,7 @@ import com.movtery.zalithlauncher.utils.file.shareFile
 import com.movtery.zalithlauncher.utils.isChinese
 import com.movtery.zalithlauncher.context.copyLocalFile
 import com.movtery.zalithlauncher.utils.logging.Logger
+import com.movtery.zalithlauncher.utils.security.IntegrityHooks
 import com.movtery.zalithlauncher.utils.network.openLink
 import com.movtery.zalithlauncher.utils.network.openLinkInternal
 import com.movtery.zalithlauncher.utils.string.getMessageOrToString
@@ -236,6 +237,8 @@ class MainActivity : BaseAppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        //每次进入主界面再核一次签名（分散校验点）
+        if (!IntegrityHooks.sanity(this)) return
         //⚠️ 必须在这里才第一次求值存储状态：super.onCreate() 之后 base context 才挂上，
         //放到字段初始化里会在 Android 8–10 上构造期空指针（议题 #107）。
         storageGrantedState.value = com.movtery.zalithlauncher.utils.isStorageReady(this)

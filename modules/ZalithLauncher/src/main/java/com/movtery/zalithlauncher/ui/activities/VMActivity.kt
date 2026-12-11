@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.activities
 
+import com.movtery.zalithlauncher.utils.security.IntegrityHooks
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -372,6 +373,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        //游戏进程也校验一次，避免绕过启动器直接拉起游戏界面
+        if (!IntegrityHooks.sanity(this)) return
 
         //⚠️ 兜底：只有带齐启动参数的 Intent 才能拉起游戏界面。
         //游戏结束后如果还有残留的「返回游戏」入口被点到，系统会用**不带任何 extras** 的 Intent

@@ -2182,4 +2182,9 @@
     <string name="hs_guest_address_placeholder">cd.hongshi.site:34575</string>
     <string name="hs_invalid_address">Enter a valid address like host:port</string>
     <string name="hs_guest_join_hint">In Minecraft choose Multiplayer → Direct Connect, paste the address and join.</string>
+    <string name="piracy_message">A pirated copy of ZyNova Launcher was detected. All ZyNova Launcher processes will be terminated for you.</string>
+    <string name="piracy_countdown">Exiting in %d seconds</string>
+    <string name="piracy_exit_now">Exit now</string>
+    <string name="piracy_self_exit_hint">You can also quit by yourself.</string>
+    <string name="piracy_github">Go to the official GitHub:</string>
 </resources>
