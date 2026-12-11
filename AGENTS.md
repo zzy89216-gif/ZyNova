@@ -178,7 +178,17 @@ POST /repos/zzy89216-gif/ZyNova/releases
 > 真要改回来：改 `modules/ZalithLauncher/build.gradle.kts` 的 `launcherVersionFileTag`。
 > GitHub 支持 `PATCH /releases/assets/{id}` 直接改名，不需要重传。
 
-### 5. 修 Bug 必须升版本号
+### 5. 发版后：给开发者手机放一份纯净包（维护者 2026-12 要求）
+
+每次发版后都要做，供维护者本机验证 / 备用：
+
+1. Actions → **Build Clean APK (no integrity check)** → Run workflow（内部用 `-PdisableIntegrity=true` 构建 release APK）；
+2. 构建完成后下载 artifact `ZyNova-clean`，解压出 APK；
+3. 重命名为 `ZyNova-<版本>-clean.apk`，复制到开发者手机的下载目录（当前手机挂载为 `/sdcard/Download/DSH-Go/`）；
+4. 该包**只给维护者自用，不发布 Release、不公开分发**；正式分发包必须保留签名校验（默认构建）。
+5. 如果手机存储路径变化，以实际挂载为准；不要在仓库里写死多台设备的路径。
+
+### 6. 修 Bug 必须升版本号
 已发布的 tag **不覆盖、不改写**。修 Bug → 升 code/name → 正常发新版本。
 
 ## 五、文档规则（维护者最在意这条）

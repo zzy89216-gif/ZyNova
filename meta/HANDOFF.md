@@ -82,6 +82,9 @@
   禁用返回键；倒计时结束 stop GameService + killBackgroundProcesses + finishAffinity + killProcess。
 - **远程文件**：`meta/official-signature.json` 内含当前签名证书 SHA-256；换签名密钥时**必须同步**（但签名密钥不要换）。
 - 版本 `28.5.8 / 285008`。
+- **发版收尾（维护者 2026-12 要求）**：每次更新后触发 `Build Clean APK (no integrity check)`（`-PdisableIntegrity=true`），
+  下载 artifact 后把 `ZyNova-<版本>-clean.apk` 复制到开发者手机下载目录（当前为 `/sdcard/Download/DSH-Go/`），
+  仅供维护者自用，不发布 Release、不公开分发；正式包必须保留签名校验。
 
 ### 28.5.7 预发行版（红石端口修正 / 联机页字号 / 教程版式）
 
