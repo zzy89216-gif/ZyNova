@@ -56,6 +56,7 @@ import com.movtery.zalithlauncher.ui.screens.content.FrpContent
 import com.movtery.zalithlauncher.ui.screens.content.MultiplayerMode
 import com.movtery.zalithlauncher.ui.screens.content.MultiplayerModeSwitcher
 import com.movtery.zalithlauncher.ui.screens.content.multiplayer.HongshiLinkSection
+import com.movtery.zalithlauncher.ui.screens.content.multiplayer.LinkGuideCard
 import com.movtery.zalithlauncher.ui.screens.content.multiplayer.PclLinkSection
 import com.movtery.zalithlauncher.ui.screens.content.TerracottaEnableCard
 import com.movtery.zalithlauncher.ui.theme.cardColor
@@ -205,17 +206,28 @@ private fun TerracottaInGameContent(
         return
     }
 
-    //维护者要求：联机页 UI 放大，不再限制 70% 宽度 / 弹窗高度上限，整页铺开
-    Box(
+    //维护者要求：联机页 UI 放大，不再限制 70% 宽度 / 弹窗高度上限，整页铺开；
+    //并且和 PCL / 红石一样带「使用步骤」教程。
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        LinkGuideCard(
+            steps = listOf(
+                R.string.tg_guide_step_1,
+                R.string.tg_guide_step_2,
+                R.string.tg_guide_step_3
+            )
+        )
         TerracottaMenuSection(
             viewModel = viewModel,
             onClose = onClose,
             onShowToast = onShowToast,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
         )
     }
 }

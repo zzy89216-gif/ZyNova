@@ -19,6 +19,8 @@
 package com.movtery.zalithlauncher.ui.screens.content.multiplayer
 
 import android.widget.Toast
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -163,17 +165,19 @@ fun PclLinkSection(
                 .padding(horizontal = 12.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            //PCL-CE / Scaffolding 协议说明
-            Text(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
-                text = stringResource(R.string.pcl_link_intro),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            LinkGuideCard(
+                steps = listOf(
+                    R.string.pcl_guide_step_1,
+                    R.string.pcl_guide_step_2,
+                    R.string.pcl_guide_step_3,
+                    R.string.pcl_guide_step_4,
+                    R.string.pcl_guide_step_5
+                )
             )
 
             MultiplayerMenuSurface(
+                title = stringResource(R.string.multiplayer_mode_pcl_title),
+                hint = stringResource(R.string.pcl_link_intro),
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
@@ -253,10 +257,26 @@ fun PclLinkSection(
 fun PclLinkInfo(
     modifier: Modifier = Modifier
 ) {
-    Box(modifier = modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Text(
             text = stringResource(R.string.pcl_link_launcher_hint),
             style = MaterialTheme.typography.bodyMedium
+        )
+        LinkGuideCard(
+            steps = listOf(
+                R.string.pcl_guide_step_1,
+                R.string.pcl_guide_step_2,
+                R.string.pcl_guide_step_3,
+                R.string.pcl_guide_step_4,
+                R.string.pcl_guide_step_5
+            ),
+            initiallyExpanded = true
         )
     }
 }

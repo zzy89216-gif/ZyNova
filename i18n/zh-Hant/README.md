@@ -8,14 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.5** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.6** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.5-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.5)
+[![Release](https://img.shields.io/badge/Release-28.5.6-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.6)
 
 Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原始碼獨立開發與發佈，不是官方版本。
 
-**28.5.5 更新**：首頁匯入改為「匯入卡片」：在「設定 → 基礎設定 → 首頁 → 管理資訊卡片」裡從本機檔案或連結匯入，產生的卡片固定排在資訊區最上方；首頁類型只剩「空白 / 卡片首頁」，舊有本機 / 網路首頁內容會自動轉成一張匯入卡片。
+**28.5.6 更新**：首頁匯入改為「匯入卡片」：在「設定 → 基礎設定 → 首頁 → 管理資訊卡片」裡從本機檔案或連結匯入，產生的卡片固定排在資訊區最上方；首頁類型只剩「空白 / 卡片首頁」，舊有本機 / 網路首頁內容會自動轉成一張匯入卡片。
 
 ## 下載
 

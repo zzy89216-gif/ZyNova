@@ -124,8 +124,16 @@ object HongshiTunnelManager {
         sessionJob = scope.launch {
             var control: Socket? = null
             try {
+                //代理/VPN 常把域名解析成 198.18.x.x fake-IP，裸 TCP 会被 reset；
+                //先用 HongshiDns 拿真实 IP，失败时给出可操作的提示，而不是只显示 Connection reset。
+                val realIp = HongshiDns.resolveRealIp(node.address)
+                if (realIp == null && HongshiDns.isFakeIp(node.address)) {
+                    throw IOException(
+                        "当前网络把 ${node.address} 解析到 198.18.x.x（代理/VPN 的 fake-IP），红石联机需要直连网络；请关闭代理或 VPN 后重试"
+                    )
+                }
                 val socket = HongshiProtocol.openSocket(
-                    node.address,
+                    realIp ?: node.address,
                     HongshiProtocol.CONTROL_PORT,
                     CONNECT_TIMEOUT_MS
                 )

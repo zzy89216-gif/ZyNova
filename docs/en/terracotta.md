@@ -82,7 +82,8 @@ The Multiplayer page also has two more modes in its bottom switcher:
 
 Both modes are **experimental**: the protocol is aligned with public implementations, but cross-client
 interoperability has not been verified on two real devices. Please report failures with logs. The third-party
-service and protocol may change at any time.
+service and protocol may change at any time. Hongshi needs a direct network: if the node domain resolves to
+`198.18.x.x` (proxy / VPN fake-IP), the tunnel fails; turn off the proxy/VPN or switch networks.
 
 ## Interoperability
 

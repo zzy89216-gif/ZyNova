@@ -56,7 +56,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.5.5**（`launcher_version_code=285005`，**预发行 / 测试版**，已发布；界面视觉保持 28.5.4）；
+- 当前版本 **28.5.6**（`launcher_version_code=285006`，**预发行 / 测试版**，已发布；界面视觉保持 28.5.5）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -68,7 +68,20 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.5.5**（`launcher_version_code=285005`，**预发行 / 测试版**，已发布）
+**当前版本：28.5.6**（`launcher_version_code=285006`，**预发行 / 测试版**，已发布）
+
+### 28.5.6 预发行版（红石错误诊断 / 菜单区分 / 教程引导）
+
+- **红石 fake-IP 诊断**：新增 `HongshiDns`（UDP 查询 223.5.5.5 / 119.29.29.29）绕过代理/VPN 的 198.18.x.x fake-IP；
+  `HongshiNodes.probe` 与 `HongshiTunnel.startHost` 使用真实 IP；检测到 fake-IP 时页面显示 `hs_proxy_hint`，
+  隧道错误提示也改为可操作文案（关闭代理/VPN 或换网络）。
+- **菜单区分**：`MultiplayerMenuSurface` 增加 `title` / `hint` 参数；陶瓦传「陶瓦联机」，PCL 传「PCL 联机」+ Scaffolding 说明，
+  不再共用「联机菜单」标题。
+- **教程卡**：新增 `content/multiplayer/LinkGuideCard.kt`；PCL 区块（游戏内 + 启动器说明页）、红石区块、游戏内陶瓦区块
+  都加了可折叠「使用步骤」；字符串键 `pcl_guide_step_*` / `hs_guide_step_*` / `tg_guide_step_*` / `link_guide_title` / `hs_proxy_hint`。
+- 维护者反馈：截图里「陶瓦打开是 PCL」的根因是两者 UI 完全一样 + 旧 UI 尺寸问题；本版同时把标题/说明区分开。
+- 日志确认：`cd.hongshi.site` 被解析到 198.18.3.202（fake-IP），裸 TCP 9768 被 reset；这是代理环境导致，已在 UI 明示。
+- 版本 `28.5.6 / 285006`。
 
 ### 28.5.5 预发行版（联机页 UI 修复 + 返回游戏入口调整）
 

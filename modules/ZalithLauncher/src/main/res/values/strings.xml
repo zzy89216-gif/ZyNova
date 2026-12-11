@@ -2127,9 +2127,30 @@
     <string name="multiplayer_mode_pcl_title">PCL multiplayer</string>
     <string name="multiplayer_mode_hongshi_title">Hongshi multiplayer</string>
     <string name="pcl_link_launcher_hint">PCL-CE multiplayer runs inside the game: open the in-game menu → Multiplayer → PCL, then create or enter a room code.</string>
+    <string name="link_guide_title">How to use</string>
+    <string name="pcl_guide_step_1">Host: open a singleplayer world → Esc → "Open to LAN" → start the LAN world.</string>
+    <string name="pcl_guide_step_2">In-game menu → Multiplayer → PCL → "I want to host" to create a room code U/XXXX-XXXX-XXXX-XXXX.</string>
+    <string name="pcl_guide_step_3">Send the code to a friend; they pick PCL → "I want to join" on the same page and paste it.</string>
+    <string name="pcl_guide_step_4">After joining, refresh the in-game Multiplayer list; the detected code type is shown as Terracotta / PCL CE / Scaffolding.</string>
+    <string name="pcl_guide_step_5">Both sides need matching game version, loader and mods; PCL multiplayer is experimental and needs two-device verification.</string>
+    <string name="hs_guide_step_1">Host: open a singleplayer world → Esc → "Open to LAN" and note the port (25565 by default).</string>
+    <string name="hs_guide_step_2">Open Multiplayer → Hongshi, pick a node, enter the local port and tap "Create tunnel".</string>
+    <string name="hs_guide_step_3">When it succeeds, copy the `&lt;node&gt;:&lt;port&gt;` address and send it to a friend.</string>
+    <string name="hs_guide_step_4">Guests do not need ZyNova: enter that address under Multiplayer → Direct Connection in the game.</string>
+    <string name="hs_guide_step_5">Keep the game running while hosting; stopping the tunnel invalidates the address. Hongshi multiplayer is experimental.</string>
+    <string name="hs_proxy_hint">This network resolves the node domain to 198.18.x.x (a proxy / VPN fake-IP), so the Hongshi tunnel cannot connect directly. Turn off the proxy/VPN or switch networks and retry.</string>
+    <string name="tg_guide_step_1">Open the world, press Esc → "Open to LAN" and start the LAN world (otherwise hosting stays stuck on scanning).</string>
+    <string name="tg_guide_step_2">Tap "I want to host" to get an invite code U/XXXX-XXXX-XXXX-XXXX, send it to a friend; they pick "I want to join" on the same page.</string>
+    <string name="tg_guide_step_3">Game version, loader and mods must match; after joining, refresh the in-game Multiplayer list and enter the Terracotta lobby.</string>
     <!-- PCL_LINK_STRINGS -->
     <string name="pcl_link_intro">Scaffolding protocol · room code U/XXXX-XXXX-XXXX-XXXX. Both players need ZyNova; PCL-CE 3.0 clients using Scaffolding rooms can join too.</string>
     <string name="pcl_link_disabled_hint">PCL multiplayer shares the same core as Terracotta. Turn on multiplayer here and read the notice first, then choose Host or Join.</string>
+    <string name="hs_guide_step_1">Host: open a singleplayer world → Esc → "Open to LAN" and note the port (25565 by default).</string>
+    <string name="hs_guide_step_2">Open Multiplayer → Hongshi, pick a node, enter the local port and tap "Create tunnel".</string>
+    <string name="hs_guide_step_3">When it succeeds, copy the `&lt;node&gt;:&lt;port&gt;` address and send it to a friend.</string>
+    <string name="hs_guide_step_4">Guests do not need ZyNova: enter that address under Multiplayer → Direct Connection in the game.</string>
+    <string name="hs_guide_step_5">Keep the game running while hosting; stopping the tunnel invalidates the address. Hongshi multiplayer is experimental.</string>
+    <string name="hs_proxy_hint">This network resolves the node domain to 198.18.x.x (a proxy / VPN fake-IP), so the Hongshi tunnel cannot connect directly. Turn off the proxy/VPN or switch networks and retry.</string>
     <!-- HONGSHI_LINK_STRINGS -->
     <!-- 红石联机（Hongshi relay）：键名统一 hs_ 前缀，中英成对 -->
     <string name="hs_intro">Hongshi is a free public relay. The host opens a world to LAN and shares the public address; friends paste it into Direct Connect and need to install nothing.</string>

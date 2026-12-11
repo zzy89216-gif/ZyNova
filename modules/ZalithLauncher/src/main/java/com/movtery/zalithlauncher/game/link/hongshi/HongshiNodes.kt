@@ -49,7 +49,9 @@ data class HongshiNode(
     /** 探测时 TCP 端口是否可连。 */
     val reachable: Boolean = false,
     /** 探测延迟（毫秒），不可达时为 null。 */
-    val latencyMs: Long? = null
+    val latencyMs: Long? = null,
+    /** 域名被代理/VPN 解析成 fake-IP（198.18.0.0/15）——这种网络下裸 TCP 隧道连不上。 */
+    val fakeIp: Boolean = false
 )
 
 object HongshiNodes {
@@ -114,16 +116,21 @@ object HongshiNodes {
     /** TCP 探测节点控制端口，返回带延迟的节点信息；连接失败按不可达返回。 */
     private fun probe(name: String, address: String): HongshiNode {
         val started = System.nanoTime()
+        val fakeIp = HongshiDns.isFakeIp(address)
+        val realIp = HongshiDns.resolveRealIp(address)
         return try {
             Socket().use { socket ->
                 socket.tcpNoDelay = true
-                socket.connect(InetSocketAddress(address, HongshiProtocol.CONTROL_PORT), PROBE_TIMEOUT_MS)
+                socket.connect(
+                    InetSocketAddress(realIp ?: address, HongshiProtocol.CONTROL_PORT),
+                    PROBE_TIMEOUT_MS
+                )
             }
             val latency = (System.nanoTime() - started) / 1_000_000
             HongshiNode(name = name, address = address, reachable = true, latencyMs = latency)
         } catch (e: Exception) {
             Logger.info(TAG, "节点 $name($address) 探测失败：${e.message}")
-            HongshiNode(name = name, address = address)
+            HongshiNode(name = name, address = address, fakeIp = fakeIp)
         }
     }
 
@@ -145,4 +152,118 @@ object HongshiNodes {
             connection.disconnect()
         }
     }
+
+/**
+ * 红石联机用的最小 DNS 解析器。
+ *
+ * 很多代理 / VPN 客户端会把所有域名解析成 198.18.0.0/15 的 fake-IP；这种地址上
+ * 直接跑裸 TCP（红石 relay 的控制端口）会被代理层 reset，表现就是「Connection reset」。
+ * 这里先看系统解析结果，若是 fake-IP 就绕过系统 DNS，直接向公共 DNS（223.5.5.5 /
+ * 119.29.29.29）发一次 UDP A 查询，拿到真实 IP 后直连。
+ *
+ * 只解析 A 记录、只用于红石节点；失败时返回 null，由调用方回退到原域名。
+ */
+object HongshiDns {
+    private const val TAG = "HongshiDns"
+    private const val DNS_TIMEOUT_MS = 2000
+    private val SERVERS = listOf("223.5.5.5", "119.29.29.29")
+
+    private data class Entry(val ip: String, val at: Long)
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Entry>()
+    private const val TTL_MS = 10 * 60 * 1000L
+
+    fun isFakeIp(host: String): Boolean {
+        val ip = runCatching { java.net.InetAddress.getByName(host).hostAddress }.getOrNull() ?: return false
+        return isFakeIpAddress(ip)
+    }
+
+    private fun isFakeIpAddress(ip: String): Boolean {
+        // 198.18.0.0/15（RFC 2544 基准测试网段，常见 fake-IP 实现使用）
+        val parts = ip.split('.').mapNotNull { it.toIntOrNull() }
+        if (parts.size != 4) return false
+        return parts[0] == 198 && (parts[1] == 18 || parts[1] == 19)
+    }
+
+    /** 返回真实 IP；系统解析不是 fake-IP 时直接用它，是 fake-IP 时走 UDP DNS。 */
+    fun resolveRealIp(host: String): String? {
+        val cached = cache[host]
+        if (cached != null && System.currentTimeMillis() - cached.at < TTL_MS) return cached.ip
+        val system = runCatching { java.net.InetAddress.getByName(host).hostAddress }.getOrNull()
+        if (system != null && !isFakeIpAddress(system)) {
+            cache[host] = Entry(system, System.currentTimeMillis())
+            return system
+        }
+        for (server in SERVERS) {
+            val ip = queryA(host, server) ?: continue
+            cache[host] = Entry(ip, System.currentTimeMillis())
+            return ip
+        }
+        return null
+    }
+
+    private fun queryA(host: String, server: String): String? = runCatching {
+        java.net.DatagramSocket().use { socket ->
+            socket.soTimeout = DNS_TIMEOUT_MS
+            val query = buildQuery(host)
+            socket.send(java.net.DatagramPacket(query, query.size, java.net.InetAddress.getByName(server), 53))
+            val buf = ByteArray(1500)
+            val packet = java.net.DatagramPacket(buf, buf.size)
+            socket.receive(packet)
+            parseFirstA(buf, packet.length)
+        }
+    }.onFailure { Logger.info(TAG, "UDP DNS 查询 $host@$server 失败：${it.message}") }.getOrNull()
+
+    private fun buildQuery(host: String): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val id = (System.currentTimeMillis() and 0xFFFF).toInt()
+        out.write(id shr 8); out.write(id and 0xFF)
+        out.write(0x01); out.write(0x00) // RD
+        out.write(0); out.write(1) // QDCOUNT
+        repeat(6) { out.write(0) }
+        for (label in host.trim('.').split('.')) {
+            val bytes = label.toByteArray(Charsets.US_ASCII)
+            out.write(bytes.size); out.write(bytes)
+        }
+        out.write(0)
+        out.write(0); out.write(1) // A
+        out.write(0); out.write(1) // IN
+        return out.toByteArray()
+    }
+
+    private fun parseFirstA(data: ByteArray, length: Int): String? {
+        if (length < 12) return null
+        val qd = ((data[4].toInt() and 0xFF) shl 8) or (data[5].toInt() and 0xFF)
+        val an = ((data[6].toInt() and 0xFF) shl 8) or (data[7].toInt() and 0xFF)
+        var pos = 12
+        repeat(qd) {
+            pos = skipName(data, pos) ?: return null
+            pos += 4 // type + class
+            if (pos > length) return null
+        }
+        repeat(an) {
+            pos = skipName(data, pos) ?: return null
+            if (pos + 10 > length) return null
+            val type = ((data[pos].toInt() and 0xFF) shl 8) or (data[pos + 1].toInt() and 0xFF)
+            val rdLength = ((data[pos + 8].toInt() and 0xFF) shl 8) or (data[pos + 9].toInt() and 0xFF)
+            pos += 10
+            if (type == 1 && rdLength == 4) {
+                return "${data[pos].toInt() and 0xFF}.${data[pos + 1].toInt() and 0xFF}." +
+                        "${data[pos + 2].toInt() and 0xFF}.${data[pos + 3].toInt() and 0xFF}"
+            }
+            pos += rdLength
+        }
+        return null
+    }
+
+    private fun skipName(data: ByteArray, start: Int): Int? {
+        var pos = start
+        while (pos < data.size) {
+            val len = data[pos].toInt() and 0xFF
+            if (len == 0) return pos + 1
+            if (len and 0xC0 == 0xC0) return pos + 2 // compression pointer
+            pos += 1 + len
+        }
+        return null
+    }
+}
 }

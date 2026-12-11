@@ -8,6 +8,8 @@
 - Ironized Zink 需要设备 Vulkan 驱动可用；失败时先降低它的 OpenGL 版本，或换 MobileGlues / GL4ES。
 - LTW 仅 arm64，实验性，可能崩溃。
 - **PCL 联机 / 红石联机为实验性**：协议与界面已接入，但跨端互通还没有经过双端真机验证。
+  红石联机需要直连网络：如果系统把节点域名解析到 `198.18.x.x`（代理 / VPN 的 fake-IP），隧道会报
+  `Connection reset`，请关闭代理/VPN 或换网络后重试。
   红石依赖第三方 `hongshi.site` relay，服务与协议可能随时变化；失败时请附日志反馈。
 - 背景模糊在极低端设备上仍有开销（已限定上限 24dp、≤4 核自动降到 12dp）。
 - 导出只支持 Modrinth。

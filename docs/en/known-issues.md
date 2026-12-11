@@ -10,7 +10,9 @@
 - Ironized Zink needs a working Vulkan driver; if it fails, lower its OpenGL version or use MobileGlues / GL4ES.
 - LTW is arm64-only and experimental.
 - **PCL multiplayer / Hongshi multiplayer are experimental**: the protocol and UI are in place, but
-  cross-client interoperability has not been verified on two real devices. Hongshi depends on the third-party
+  cross-client interoperability has not been verified on two real devices. Hongshi needs a direct network:
+  if the system resolves the node domain to `198.18.x.x` (proxy / VPN fake-IP), the tunnel fails with
+  `Connection reset`; turn off the proxy/VPN or switch networks and retry. Hongshi depends on the third-party
   `hongshi.site` relay, whose service and protocol may change at any time; please report failures with logs.
 - Background blur still costs something on very low-end devices (capped at 24dp, 12dp on <=4-core devices).
 - Export supports Modrinth only.

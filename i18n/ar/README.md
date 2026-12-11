@@ -9,10 +9,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.5** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.6** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.5-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.5)
+[![Release](https://img.shields.io/badge/Release-28.5.6-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.6)
 
 مشغّل **Minecraft: Java Edition** لأندرويد، يُطوَّر ويُنشر باستقلال انطلاقًا من شيفرة ZalithLauncher2. ليس إصدارًا رسميًا.
 

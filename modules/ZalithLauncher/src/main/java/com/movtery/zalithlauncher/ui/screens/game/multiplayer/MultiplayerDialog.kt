@@ -104,6 +104,7 @@ sealed interface TerracottaLogOperation {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MultiplayerMenuSurface(
+    title: String,
     onClose: () -> Unit,
     dialogState: TerracottaState.Ready?,
     logOperation: TerracottaLogOperation,
@@ -119,6 +120,7 @@ fun MultiplayerMenuSurface(
     onGuestCopyUrl: (TerracottaState.GuestOK) -> Unit,
     onBack: () -> Unit,
     onShowToast: (AndroidStringText) -> Unit = {},
+    hint: String? = null,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -133,9 +135,16 @@ fun MultiplayerMenuSurface(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = stringResource(R.string.terracotta_menu),
+                text = title,
                 style = MaterialTheme.typography.headlineSmall
             )
+            if (!hint.isNullOrBlank()) {
+                Text(
+                    text = hint,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             val commonModifier = Modifier
                 .weight(1f, fill = false)

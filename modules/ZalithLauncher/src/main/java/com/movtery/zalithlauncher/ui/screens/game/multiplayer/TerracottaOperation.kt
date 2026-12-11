@@ -149,6 +149,7 @@ fun TerracottaMenuSection(
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
 
     MultiplayerMenuSurface(
+        title = stringResource(R.string.multiplayer_mode_terracotta_title),
         modifier = modifier,
         onClose = onClose,
         dialogState = viewModel.dialogState,
