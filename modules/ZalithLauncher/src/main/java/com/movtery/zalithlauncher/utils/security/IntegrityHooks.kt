@@ -45,6 +45,9 @@ object IntegrityHooks {
     private const val TAG = "IntegrityHooks"
     private const val REMOTE_TIMEOUT_MS = 4000
 
+    /** 官方包名。只对这个包名做「非官方签名」的硬拦截；换包名的分支/自编译不拦（GPL 合规）。 */
+    private const val OFFICIAL_PACKAGE = "com.zynova.launcher"
+
     private val P1 = intArrayOf(15, 86, 83, 86, 83, 7, 83, 2, 86, 4, 1, 86, 85, 6, 15, 0)
     private val P2 = intArrayOf(90, 82, 10, 89, 88, 88, 90, 83, 95, 93, 10, 89, 8, 88, 88, 92)
     private val P3 = intArrayOf(162, 160, 163, 162, 242, 240, 244, 169, 243, 166, 166, 242, 169, 167, 243, 167, 168, 247, 164, 164, 167, 242, 166, 240, 162, 165, 163, 245, 161, 168, 160, 245)
@@ -56,6 +59,8 @@ object IntegrityHooks {
     fun sanity(context: Context): Boolean {
         //仅供维护者的「干净构建」：-PdisableIntegrity=true；正式分发包不得设置。
         if (BuildConfig.DISABLE_INTEGRITY) return true
+        //换包名的 fork / 自编译不拦截：GPL 允许修改与再分发，只禁止冒充官方包名。
+        if (context.packageName != OFFICIAL_PACKAGE) return true
         val ok = runCatching { isOfficial(context.applicationContext) }.getOrDefault(false)
         if (!ok) report(context.applicationContext)
         return ok
@@ -73,6 +78,7 @@ object IntegrityHooks {
      */
     suspend fun sanityWithRemote(context: Context): Boolean? = withContext(Dispatchers.IO) {
         if (BuildConfig.DISABLE_INTEGRITY) return@withContext null
+        if (context.packageName != OFFICIAL_PACKAGE) return@withContext null
         runCatching {
             val url = decode(U, 0x5A)
             val connection = URL(url).openConnection() as HttpURLConnection

@@ -2,6 +2,11 @@
 
 **Root/Shizuku?** Not needed to play.
 **Microsoft login?** Yes, device-code flow; offline and third-party are also available.
+**Why does my re-signed / modified build show a red block screen?** Official builds verify the APK signature.
+Forks and custom builds should change the package name and branding (a different package name is not blocked);
+a build that keeps the official package name but uses another certificate is treated as an impersonated build.
+For a clean build with official support, email ZyNovaLauncher@outlook.com.
+
 **Does tapping "Launch game" after returning to the launcher restart the game?** No. While the game is still
 running in the background, "Launch game" returns to the existing session; the top bar also shows "Return to game".
 

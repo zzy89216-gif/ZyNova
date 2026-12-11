@@ -281,6 +281,8 @@ PY
   Application 里分散调用；本地比对签名证书 SHA-256，异步再与 `meta/official-signature.json`（GitHub raw）核对。
   指纹拆成三段编码存放、URL 也编码，**不要把指纹/URL 改回明文**；`meta/official-signature.json` 必须与签名证书一致。
   校验失败会拉起 `PiracyWarningActivity`（全屏红、20 秒倒计时、立即退出、官方 GitHub 链接）并结束相关进程。
+  **只对官方包名 `com.zynova.launcher` 做硬拦截**：换包名的 fork / 自编译不拦（GPL 允许修改再分发）；
+  干净构建开关 `-PdisableIntegrity=true` 仅供维护者自用，默认 false，不得随正式包分发。
   这是提高改包成本，不承诺不可破解；**不要因此改签名密钥**。
 - **联机页底部模式 = 陶瓦 / PCL / 红石 / 樱花**（28.5.4 起，`MultiplayerMode`）：PCL 复用陶瓦内核
   （`terracotta/PclNodeList.kt` + `PclLinkSection`，内核支持 PCL2CE / Scaffolding 房间码）；红石是纯 Kotlin 的
