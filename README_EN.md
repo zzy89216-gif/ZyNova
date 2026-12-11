@@ -12,7 +12,7 @@
 
 **A Minecraft: Java Edition launcher for Android built on ZalithLauncher2 (unofficial, GPL-3.0); currently 28.5.4, a pre-release.**
 
-**What's new**: fixed the launcher crashing on launch on Android 8–10; tapping **Launch game** while the game is running in the background now returns to the existing session (a **Return to game** chip appears in the top bar); the in-game **Multiplayer** entry now opens a full-screen page inside the game and closing it returns to the game in one step; **Control layouts** is now a first-level Settings sidebar entry; the About page no longer shows a mascot. Also synced a batch of upstream fixes: download timeouts, offline skin UUID, Java runtime fallback, renderer library name and EGL constants.
+**What's new**: fixed the launcher crashing on launch on Android 8–10; tapping **Launch game** while the game is running in the background now returns to the existing session (a **Return to game** chip appears in the top bar); the in-game **Multiplayer** entry now opens a full-screen page inside the game and closing it returns to the game in one step; **Control layouts** is now a first-level Settings sidebar entry; the About page no longer shows a mascot. Also synced a batch of upstream fixes: download timeouts, offline skin UUID, Java runtime fallback, renderer library name and EGL constants. The multiplayer page adds **PCL multiplayer** and **Hongshi multiplayer** (experimental; existing kernel / pure-Kotlin tunnel).
 
 ## Download
 

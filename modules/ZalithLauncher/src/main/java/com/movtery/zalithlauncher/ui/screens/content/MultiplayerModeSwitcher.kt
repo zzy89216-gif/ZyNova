@@ -20,6 +20,8 @@ package com.movtery.zalithlauncher.ui.screens.content
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -49,6 +51,12 @@ enum class MultiplayerMode(
     /** 陶瓦联机（点对点，双方都装启动器） */
     TERRACOTTA(R.string.multiplayer_mode_terracotta_title),
 
+    /** PCL-CE 联机（Scaffolding 房间码，复用陶瓦内核的 EasyTier + Scaffolding） */
+    PCL(R.string.multiplayer_mode_pcl_title),
+
+    /** 红石联机（Hongshi relay 隧道，纯 Kotlin 实现） */
+    HONGSHI(R.string.multiplayer_mode_hongshi_title),
+
     /** 樱花内网穿透（需要自己的隧道与访问密钥） */
     FRP(R.string.frp_entry_title)
 }
@@ -76,7 +84,9 @@ fun MultiplayerModeSwitcher(
         shadowElevation = 6.dp
     ) {
         Row(
-            modifier = Modifier.padding(all = 4.dp),
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(all = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {

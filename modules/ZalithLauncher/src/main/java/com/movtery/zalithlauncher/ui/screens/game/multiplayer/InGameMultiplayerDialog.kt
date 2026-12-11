@@ -54,6 +54,8 @@ import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
 import com.movtery.zalithlauncher.ui.screens.content.FrpContent
 import com.movtery.zalithlauncher.ui.screens.content.MultiplayerMode
 import com.movtery.zalithlauncher.ui.screens.content.MultiplayerModeSwitcher
+import com.movtery.zalithlauncher.ui.screens.content.multiplayer.HongshiLinkSection
+import com.movtery.zalithlauncher.ui.screens.content.multiplayer.PclLinkSection
 import com.movtery.zalithlauncher.ui.screens.content.TerracottaEnableCard
 import com.movtery.zalithlauncher.ui.theme.cardColor
 
@@ -115,6 +117,15 @@ fun InGameMultiplayerDialog(
                                 viewModel = viewModel,
                                 onClose = onDismiss,
                                 onShowToast = onShowToast
+                            )
+                            MultiplayerMode.PCL -> PclLinkSection(
+                                viewModel = viewModel,
+                                onClose = onDismiss,
+                                onShowToast = onShowToast,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            MultiplayerMode.HONGSHI -> HongshiLinkSection(
+                                modifier = Modifier.fillMaxSize()
                             )
                             MultiplayerMode.FRP -> FrpInGameContent()
                         }

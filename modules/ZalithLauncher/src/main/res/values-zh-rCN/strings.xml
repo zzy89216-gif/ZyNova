@@ -2095,4 +2095,43 @@
     <!-- 游戏内「多人联机」独立页面（需求 5） -->
     <string name="igmp_terracotta_disabled_hint">多人联机未启用。先在这里打开开关并阅读须知，再选择当房主或房客。</string>
     <string name="igmp_frp_process_hint">这里的樱花隧道由游戏进程托管。不用了请在离开游戏前停止隧道。</string>
+    <string name="multiplayer_mode_pcl_title">PCL 联机</string>
+    <string name="multiplayer_mode_hongshi_title">红石联机</string>
+    <string name="pcl_link_launcher_hint">PCL-CE 联机在游戏内进行：打开游戏内菜单 →「多人联机」→「PCL 联机」，创建房间或输入房间码加入。</string>
+    <!-- PCL_LINK_STRINGS -->
+    <string name="pcl_link_intro">Scaffolding 协议 · 房间码 U/XXXX-XXXX-XXXX-XXXX。双方都装 ZyNova 即可联机，PCL-CE 3.0 的 Scaffolding 房间也能互通。</string>
+    <string name="pcl_link_disabled_hint">PCL 联机与陶瓦联机共用同一套内核。请先在这里打开多人联机并阅读须知，再选择当房主或房客。</string>
+    <!-- HONGSHI_LINK_STRINGS -->
+    <!-- 红石联机（Hongshi relay）：键名统一 hs_ 前缀，中英成对 -->
+    <string name="hs_intro">红石联机是 hongshi.site 提供的免费公共中转：房主把本机世界「对局域网开放」后拿到一个公网地址，朋友把地址填进「直接连接」即可，访客什么都不用装。</string>
+    <string name="hs_experimental_notice">实验性功能：隧道按开源协议用 Kotlin 实现，尚未完成真机联机验证。</string>
+    <string name="hs_host_title">房主：把本机世界分享出去</string>
+    <string name="hs_host_intro">先在 Minecraft 里「对局域网开放」，再选节点、填局域网端口并创建隧道。</string>
+    <string name="hs_node_label">中转节点</string>
+    <string name="hs_node_refresh">刷新</string>
+    <string name="hs_node_loading">正在加载节点…</string>
+    <string name="hs_node_empty">暂无可用节点</string>
+    <string name="hs_nodes_load_failed">节点列表加载失败：</string>
+    <string name="hs_node_latency_ms">%1$d 毫秒</string>
+    <string name="hs_node_unreachable">不可达</string>
+    <string name="hs_local_port_label">本地局域网端口</string>
+    <string name="hs_local_port_hint">Minecraft 默认 25565；以「对局域网开放」后游戏聊天栏显示的端口为准。</string>
+    <string name="hs_local_port_invalid">请输入 1 到 65535 之间的端口</string>
+    <string name="hs_node_required">请先选择节点</string>
+    <string name="hs_start">创建隧道</string>
+    <string name="hs_stop">停止隧道</string>
+    <string name="hs_starting">正在创建隧道…</string>
+    <string name="hs_public_address_label">公网地址</string>
+    <string name="hs_public_address_hint">把这个地址发给朋友；对方在「多人游戏 → 直接连接」里粘贴即可进入。</string>
+    <string name="hs_copy">复制</string>
+    <string name="hs_copied">已复制</string>
+    <string name="hs_tunnel_closed">隧道已被节点关闭。</string>
+    <string name="hs_tunnel_error">隧道错误：</string>
+    <string name="hs_encryption_notice">隧道按明文 TCP 中转，请勿在其中传输隐私内容；线上模式的 Minecraft 会话本身仍有加密。</string>
+    <string name="hs_guest_title">访客：加入朋友的世界</string>
+    <string name="hs_guest_intro">加入不需要安装任何东西。向房主要公网地址，直接连即可。</string>
+    <string name="hs_guest_address_label">公网地址</string>
+    <string name="hs_guest_address_placeholder">cd.hongshi.site:34575</string>
+    <string name="hs_invalid_address">请输入 host:port 形式的有效地址</string>
+    <string name="hs_guest_join_hint">在 Minecraft 里打开「多人游戏 → 直接连接」，粘贴地址加入。</string>
 </resources>

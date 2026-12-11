@@ -85,6 +85,12 @@
   `AdvancedSettingsScreen` 删除旧入口与孤儿 summary 文案。
 - **关于页**：删除吉祥物「无聊的克林」（`AboutExtras.MascotRow`、`AboutInfoScreen` 调用、`img_mascot_kelin.jpg`、
   4 个语言的 `about_mascot_*` 文案）。
+- **联机模式扩展（实验性）**：底部 `MultiplayerMode` 增加了 `PCL` 与 `HONGSHI` 两项。`PCL` 复用陶瓦内核
+  （`terracotta/PclNodeList.kt` 提供 PCL-CE 公共 EasyTier 节点，`PclLinkSection` 走同一套 setScanning/setGuesting，
+  支持 Scaffolding 房间码）；`HONGSHI` 为纯 Kotlin 的 Hongshi relay 隧道（`game/link/hongshi/`，控制口 9768、
+  NUL 分隔 JSON、Heartbeat/Connection/Accept，房主建隧道拿公网地址）。两者**都未经双端真机互通验证**，
+  上线为测试功能；红石协议按 hongshionline-core21 实现，官方说明「协议未冻结」，后续如有变更需同步。
+  **不要把 PCL / 红石说成已验证可用**，遇到失败按实验性功能提示。
 - **游戏内联机页**：新增 `ui/screens/game/multiplayer/InGameMultiplayerDialog.kt`（全屏 Dialog，`decorFitsSystemWindows=false`），
   侧边栏「多人联机」不再跨进程切启动器；底部复用 `MultiplayerModeSwitcher`（陶瓦 / 樱花）。`MultiplayerDialog` 抽成内容面板
   `MultiplayerMenuSurface`，`TerracottaOperation.kt` 迁出 `TerracottaVpnPermissionEffect` / `TerracottaMenuSection`，

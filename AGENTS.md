@@ -276,6 +276,11 @@ PY
 - **游戏内「多人联机」是游戏内全屏页**（28.5.4 起，和音乐播放器同思路）：不再把启动器切到前台，
   `MainActivity` 的 `EXTRA_OPEN_MULTIPLAYER` / `onNewIntent` 跨进程入口保留但游戏菜单不再使用。
 - **关于页不显示吉祥物**（28.5.4 起，维护者要求删除「无聊的克林」）；不要加回。
+- **联机页底部模式 = 陶瓦 / PCL / 红石 / 樱花**（28.5.4 起，`MultiplayerMode`）：PCL 复用陶瓦内核
+  （`terracotta/PclNodeList.kt` + `PclLinkSection`，内核支持 PCL2CE / Scaffolding 房间码）；红石是纯 Kotlin 的
+  Hongshi relay 隧道（`game/link/hongshi/`，实验性）。两者都**没有经过双端真机互通验证**，
+  文档、Release 说明和 UI 文案都不要写成「已验证可用」；协议/服务变更时先看
+  `research/pcl-link.md` / `research/hongshi.md`（仓库外）再改。
 
 ## 八、给你的建议顺序
 

@@ -2124,4 +2124,43 @@
     <!-- 游戏内「多人联机」独立页面（需求 5） -->
     <string name="igmp_terracotta_disabled_hint">Multiplayer is off. Turn it on here and read the notice, then choose Host or Join.</string>
     <string name="igmp_frp_process_hint">SakuraFrp here is managed by the game process. Stop the tunnel before leaving the game if you no longer need it.</string>
+    <string name="multiplayer_mode_pcl_title">PCL multiplayer</string>
+    <string name="multiplayer_mode_hongshi_title">Hongshi multiplayer</string>
+    <string name="pcl_link_launcher_hint">PCL-CE multiplayer runs inside the game: open the in-game menu → Multiplayer → PCL, then create or enter a room code.</string>
+    <!-- PCL_LINK_STRINGS -->
+    <string name="pcl_link_intro">Scaffolding protocol · room code U/XXXX-XXXX-XXXX-XXXX. Both players need ZyNova; PCL-CE 3.0 clients using Scaffolding rooms can join too.</string>
+    <string name="pcl_link_disabled_hint">PCL multiplayer shares the same core as Terracotta. Turn on multiplayer here and read the notice first, then choose Host or Join.</string>
+    <!-- HONGSHI_LINK_STRINGS -->
+    <!-- 红石联机（Hongshi relay）：键名统一 hs_ 前缀，中英成对 -->
+    <string name="hs_intro">Hongshi is a free public relay. The host opens a world to LAN and shares the public address; friends paste it into Direct Connect and need to install nothing.</string>
+    <string name="hs_experimental_notice">Experimental: the tunnel is implemented in Kotlin from the open-source protocol and has not been verified on a physical device yet.</string>
+    <string name="hs_host_title">Host: share your local world</string>
+    <string name="hs_host_intro">Open your world to LAN in Minecraft first, then pick a node, enter the LAN port and create the tunnel.</string>
+    <string name="hs_node_label">Relay node</string>
+    <string name="hs_node_refresh">Refresh</string>
+    <string name="hs_node_loading">Loading nodes…</string>
+    <string name="hs_node_empty">No available nodes</string>
+    <string name="hs_nodes_load_failed">Failed to load the node list:</string>
+    <string name="hs_node_latency_ms">%1$d ms</string>
+    <string name="hs_node_unreachable">Unreachable</string>
+    <string name="hs_local_port_label">Local LAN port</string>
+    <string name="hs_local_port_hint">Minecraft defaults to 25565; use the port shown in chat after opening the world to LAN.</string>
+    <string name="hs_local_port_invalid">Enter a port between 1 and 65535</string>
+    <string name="hs_node_required">Select a relay node first</string>
+    <string name="hs_start">Create tunnel</string>
+    <string name="hs_stop">Stop tunnel</string>
+    <string name="hs_starting">Creating tunnel…</string>
+    <string name="hs_public_address_label">Public address</string>
+    <string name="hs_public_address_hint">Send this to a friend; in Minecraft they choose Multiplayer → Direct Connect and paste it.</string>
+    <string name="hs_copy">Copy</string>
+    <string name="hs_copied">Copied</string>
+    <string name="hs_tunnel_closed">The tunnel was closed by the relay.</string>
+    <string name="hs_tunnel_error">Tunnel error:</string>
+    <string name="hs_encryption_notice">Traffic is relayed as plain TCP; do not send private content through it. Online-mode Minecraft still encrypts the game session.</string>
+    <string name="hs_guest_title">Guest: join a friend\'s world</string>
+    <string name="hs_guest_intro">You do not need to install anything to join. Ask the host for the public address and connect directly.</string>
+    <string name="hs_guest_address_label">Public address</string>
+    <string name="hs_guest_address_placeholder">cd.hongshi.site:34575</string>
+    <string name="hs_invalid_address">Enter a valid address like host:port</string>
+    <string name="hs_guest_join_hint">In Minecraft choose Multiplayer → Direct Connect, paste the address and join.</string>
 </resources>

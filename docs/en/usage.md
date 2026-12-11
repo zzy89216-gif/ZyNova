@@ -84,8 +84,9 @@ To add your own content: Settings → Basics → Home → Manage news cards, the
 - **To reach Minecraft's own pause menu**: open the launcher menu → tap "Send ESC (game pause menu)";
 - The menu also has "Back to the launcher", which **does not stop the game** — use the **Return to game** button next to
   the title in the launcher top bar to come back to the same session;
-- The menu's **Multiplayer** entry **opens the full-screen multiplayer page inside the game** (Terracotta and SakuraFrp
-  live there); closing it or pressing Back returns to the game in one step, and the game never quits;
+- The menu's **Multiplayer** entry **opens the full-screen multiplayer page inside the game** (switch between Terracotta /
+  PCL / Hongshi / SakuraFrp at the bottom; PCL and Hongshi are experimental); closing it or pressing Back returns to the
+  game in one step, and the game never quits;
 - While the game is still running in the background, tapping **Launch game** on the launcher home screen also returns
   to the running session instead of starting a new one;
 - Changing controls, checking logs or switching input methods all happen in this menu — no need to quit the game.

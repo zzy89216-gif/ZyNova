@@ -2,6 +2,10 @@
 
 No port forwarding, no server, and **both sides install ZyNova**. Entry: **Multiplayer** in the top bar
 (pick "Terracotta" in the floating switcher at the bottom of the screen).
+The same switcher also has **PCL multiplayer** (shares the Terracotta EasyTier + Scaffolding core and accepts
+PCL-CE 3.0 Scaffolding room codes `U/XXXX-XXXX-XXXX-XXXX`) and **Hongshi multiplayer** (Hongshi public relay
+tunnel: the host creates a tunnel and sends `<node>:<port>` to guests). PCL and Hongshi are **experimental**:
+interoperability has not been verified on two real devices yet; please report issues.
 You can also open it from inside the game: launcher menu → **Multiplayer** — a **full-screen multiplayer page opens
 inside the game**; pick the Terracotta section there; closing it or pressing Back returns to the game in one step, and **the game keeps running**.
 

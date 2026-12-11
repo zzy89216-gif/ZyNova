@@ -73,6 +73,8 @@ import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPositi
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCardColumn
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SwitchSettingsCard
+import com.movtery.zalithlauncher.ui.screens.content.multiplayer.HongshiLinkSection
+import com.movtery.zalithlauncher.ui.screens.content.multiplayer.PclLinkInfo
 import com.movtery.zalithlauncher.ui.theme.cardTitleColor
 import com.movtery.zalithlauncher.utils.file.shareFile
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
@@ -133,6 +135,22 @@ fun MultiplayerScreen(
                             )
                         }
                     }
+                }
+
+                MultiplayerMode.PCL -> {
+                    PclLinkInfo(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(bottom = 64.dp)
+                    )
+                }
+
+                MultiplayerMode.HONGSHI -> {
+                    HongshiLinkSection(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(bottom = 64.dp)
+                    )
                 }
 
                 MultiplayerMode.FRP -> {
