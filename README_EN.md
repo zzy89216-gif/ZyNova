@@ -8,11 +8,11 @@
 # ZyNova
 
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
+[![Release](https://img.shields.io/badge/Release-28.5.4-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.4)
 
-**A Minecraft: Java Edition launcher for Android built on ZalithLauncher2 (unofficial, GPL-3.0); currently 28.5.3, a stable release.**
+**A Minecraft: Java Edition launcher for Android built on ZalithLauncher2 (unofficial, GPL-3.0); currently 28.5.4, a pre-release.**
 
-**What's new**: importing a home page is now importing a card — under Settings → Basics → Home → Manage news cards you can import a local Markdown file or a link, and the new card is pinned to the top of the news section. The home type now only has Blank / Card Home; existing local or web home page content is migrated into an imported card automatically.
+**What's new**: fixed the launcher crashing on launch on Android 8–10; tapping **Launch game** while the game is running in the background now returns to the existing session (a **Return to game** chip appears in the top bar); the in-game **Multiplayer** entry now opens a full-screen page inside the game and closing it returns to the game in one step; **Control layouts** is now a first-level Settings sidebar entry; the About page no longer shows a mascot. Also synced a batch of upstream fixes: download timeouts, offline skin UUID, Java runtime fallback, renderer library name and EGL constants.
 
 ## Download
 

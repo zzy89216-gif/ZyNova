@@ -8,14 +8,12 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.4** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
+[![Release](https://img.shields.io/badge/Release-28.5.4-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.4)
 
 Un lanceur **Minecraft: Java Edition** pour Android, développé à partir des sources de ZalithLauncher2 et publié de façon indépendante.
-
-**Nouveautés de la 28.5.3** : l'import de la page d'accueil devient un import de cartes : dans « Paramètres → Paramètres de base → Accueil → Gérer les cartes d'actualités », importez un fichier local ou un lien ; la nouvelle carte est épinglée en haut de la section des actualités. Il ne reste que deux types d'accueil, « Vide / Accueil à cartes », et l'ancien contenu local / web est migré automatiquement vers une carte importée.
 
 ## Téléchargement
 

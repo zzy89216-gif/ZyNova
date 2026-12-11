@@ -240,6 +240,23 @@ fun MainScreen(
         }
     }
 
+    /**
+     * 顶栏「返回游戏」：把后台的游戏会话切回前台，不重新启动。
+     *
+     * 点击时当场校验（resumeGame 内部会再查一次会话）：会话已经结束就**立即收起入口并提示**，
+     * 绝不拉起没有启动参数的空壳（以前点「返回游戏」闪退就是这么来的）。
+     */
+    val returnToGame: () -> Unit = {
+        if (!resumeGame(context)) {
+            gameRunning = false
+            Toast.makeText(
+                context,
+                R.string.home_return_to_game_expired,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     //系统返回键 / 手势：只退一层。
     //以前主界面没有注册任何 OnBackPressedCallback，顶栏返回按钮走
     //`onBackPressedDispatcher.onBackPressed()` 时没有回调接住 → 直接 finish 掉
@@ -337,6 +354,9 @@ fun MainScreen(
                 changeExpandedState = {
                     changeTasksExpandedState()
                 },
+                //游戏还在后台跑时，顶栏标题旁显示「返回游戏」入口（旧版是底部悬浮胶囊）
+                gameRunning = gameRunning,
+                onReturnToGame = returnToGame,
             )
 
             Box(
@@ -365,27 +385,6 @@ fun MainScreen(
                         .padding(all = 6.dp)
                 ) {
                     changeTasksExpandedState()
-                }
-
-                //游戏还在后台跑时，主界面底部常驻一个「返回游戏」入口
-                if (inLauncherScreen && gameRunning) {
-                    ReturnToGamePill(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 18.dp),
-                        onClick = {
-                            //点击时当场校验（resumeGame 内部会再查一次会话）：
-                            //会话已经结束就**立即收起胶囊并提示**，绝不拉起没有启动参数的空壳
-                            if (!resumeGame(context)) {
-                                gameRunning = false
-                                Toast.makeText(
-                                    context,
-                                    R.string.home_return_to_game_expired,
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        }
-                    )
                 }
             }
         }
@@ -1074,54 +1073,6 @@ private fun TaskItem(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-/**
- * 启动器主界面底部的「返回游戏」胶囊。
- *
- * 游戏（`:game` 进程）只是退到后台，并没有退出：点这里直接把它拉回前台
- * （`REORDER_TO_FRONT`），不会重新启动、不会丢进度。
- *
- * @param onClick 由调用方做「点击时当场校验 + 失效收起提示」，组件本身只管点击
- */
-@Composable
-private fun ReturnToGamePill(
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.extraLarge)
-            .clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = cardColor(false),
-        contentColor = onCardColor(),
-        tonalElevation = 3.dp,
-        shadowElevation = 6.dp
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(
-                modifier = Modifier.size(16.dp),
-                painter = painterResource(R.drawable.ic_sports_esports_filled),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Column {
-                Text(
-                    text = stringResource(R.string.main_return_to_game),
-                    style = MaterialTheme.typography.labelLarge
-                )
-                Text(
-                    text = stringResource(R.string.main_return_to_game_hint),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }

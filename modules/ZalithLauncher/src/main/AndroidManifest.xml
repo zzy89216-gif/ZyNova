@@ -79,12 +79,35 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <data android:scheme="file"/>
                 <data android:scheme="content"/>
-                <data android:mimeType="application/*"/>
+                <!--
+                    只收整合包真正会用到的 MIME。
+                    以前写 application/* 会把「打开方式 / 分享」里所有二进制文件都列成「导入整合包」，
+                    包括 APK、PDF 等，用户误点后启动器被拉起、导入失败。
+                -->
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/x-zip"/>
+                <data android:mimeType="application/octet-stream"/>
             </intent-filter>
             <intent-filter>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <action android:name="android.intent.action.SEND"/>
-                <data android:mimeType="application/*"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/x-zip"/>
+                <data android:mimeType="application/octet-stream"/>
+            </intent-filter>
+            <!--
+                文件管理器给出的 MIME 经常不是 zip 系列（octet-stream 或 */*），靠扩展名兜住 .mrpack。
+                SEND 没有 path 数据，所以只有 VIEW 需要 pathPattern。
+            -->
+            <intent-filter>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <action android:name="android.intent.action.VIEW"/>
+                <data android:scheme="file"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:pathPattern=".*\\.mrpack"/>
             </intent-filter>
         </activity-alias>
 

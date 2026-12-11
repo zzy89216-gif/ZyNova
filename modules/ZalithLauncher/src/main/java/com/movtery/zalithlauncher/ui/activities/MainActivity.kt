@@ -164,10 +164,14 @@ class MainActivity : BaseAppCompatActivity() {
      *
      * 运行中可能被用户在系统设置里关掉，所以不能只在组合里记一次：
      * onResume 会重新求值，值变了就重新走权限门禁 / 重新解析路径。
+     *
+     * ⚠️ 初始值必须是 `false`，第一次求值放在 [onCreate] 的 `super.onCreate()` 之后。
+     * 字段初始化跑在 Activity 构造期，此时还没有 `attachBaseContext`，`this` 的 base context 为 null：
+     * Android 8–10 上 `isStorageReady(this)` 会走 `ActivityCompat.checkSelfPermission()` →
+     * `Context.checkPermission()`，直接 `NullPointerException`，表现为「打开启动器就崩」（议题 #107）。
+     * Android 11+ 走 `Environment.isExternalStorageManager()` 不使用 context，所以只有旧系统会中招。
      */
-    private val storageGrantedState = androidx.compose.runtime.mutableStateOf(
-        com.movtery.zalithlauncher.utils.isStorageReady(this)
-    )
+    private val storageGrantedState = androidx.compose.runtime.mutableStateOf(false)
 
     /**
      * 游戏内菜单点了「多人联机」：请求已收到、还没被 Compose 消费掉。
@@ -232,6 +236,9 @@ class MainActivity : BaseAppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        //⚠️ 必须在这里才第一次求值存储状态：super.onCreate() 之后 base context 才挂上，
+        //放到字段初始化里会在 Android 8–10 上构造期空指针（议题 #107）。
+        storageGrantedState.value = com.movtery.zalithlauncher.utils.isStorageReady(this)
         //处理外部导入
         val isImporting = handleImportIfNeeded(intent)
         //处理「游戏内菜单 → 多人联机」的跨进程请求（进程被杀后从游戏返回时走这里）

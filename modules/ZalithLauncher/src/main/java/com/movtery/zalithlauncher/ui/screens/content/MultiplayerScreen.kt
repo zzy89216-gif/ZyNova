@@ -173,7 +173,8 @@ private fun MultiplayerOperation(
     operation: MultiplayerOperation,
     onChange: (MultiplayerOperation) -> Unit,
     onNoticeRead: () -> Unit,
-    onNoticeRefused: () -> Unit
+    onNoticeRefused: () -> Unit,
+    onNotificationHandled: () -> Unit = {}
 ) {
     when (operation) {
         is MultiplayerOperation.None -> {}
@@ -191,12 +192,15 @@ private fun MultiplayerOperation(
                 text = stringResource(R.string.notification_data_terracotta_message),
                 onGranted = {
                     onChange(MultiplayerOperation.None)
+                    onNotificationHandled()
                 },
                 onIgnore = {
                     onChange(MultiplayerOperation.None)
+                    onNotificationHandled()
                 },
                 onDismiss = {
                     onChange(MultiplayerOperation.None)
+                    onNotificationHandled()
                 }
             )
         }
@@ -212,26 +216,6 @@ private fun MainMenu(
     eventViewModel: EventViewModel,
     onShareLogs: () -> Unit
 ) {
-    val context = LocalContext.current
-    var operation by remember { mutableStateOf<MultiplayerOperation>(MultiplayerOperation.None) }
-
-    MultiplayerOperation(
-        operation = operation,
-        onChange = { operation = it },
-        onNoticeRead = {
-            AllSettings.terracottaNoticeVer.save(Terracotta.TERRACOTTA_USER_NOTICE_VERSION)
-            operation = if (!NotificationManager.checkNotificationEnabled(context)) {
-                MultiplayerOperation.WarningNotification
-            } else {
-                MultiplayerOperation.None
-            }
-        },
-        onNoticeRefused = {
-            AllSettings.enableTerracotta.save(false)
-            operation = MultiplayerOperation.None
-        }
-    )
-
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
@@ -258,26 +242,10 @@ private fun MainMenu(
         SettingsCardColumn(
             modifier = Modifier.fillMaxWidth()
         ) {
-            //启用多人联机
-            SwitchSettingsCard(
+            //启用多人联机（与游戏内「多人联机」页共用同一份开关 / 同意流程）
+            TerracottaEnableCard(
                 modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Top,
-                unit = AllSettings.enableTerracotta,
-                title = stringResource(R.string.terracotta_enable),
-                verticalAlignment = Alignment.CenterVertically,
-                onCheckedChange = { value ->
-                    if (value) {
-                        when {
-                            AllSettings.terracottaNoticeVer.getValue() < Terracotta.TERRACOTTA_USER_NOTICE_VERSION -> {
-                                //未阅读公告
-                                operation = MultiplayerOperation.Notice
-                            }
-                            !NotificationManager.checkNotificationEnabled(context) -> {
-                                operation = MultiplayerOperation.WarningNotification
-                            }
-                        }
-                    }
-                }
+                position = CardPosition.Top
             )
 
             // 自定义服务器节点
@@ -333,6 +301,72 @@ private fun MainMenu(
             )
         }
     }
+}
+
+/**
+ * 「启用多人联机」开关 + 用户须知 / 通知权限流程。
+ *
+ * 启动器联机页与游戏内联机页（[com.movtery.zalithlauncher.ui.screens.game.multiplayer.InGameMultiplayerDialog]）
+ * 共用这一份：任何入口开启多人联机都必须先读用户须知，不能因为换了个入口就绕过同意流程。
+ *
+ * @param position 卡片在一组设置卡片中的位置（外侧圆角 / 内侧小圆角）
+ * @param onEnabled 用户走完「打开开关 → 读完用户须知 →（如需要）处理通知权限」之后的回调。
+ *   游戏内联机页用它把「未启用」的提示卡换成真正的联机菜单；
+ *   启动器联机页不需要额外动作（默认空实现）。
+ */
+@Composable
+fun TerracottaEnableCard(
+    modifier: Modifier = Modifier,
+    position: CardPosition = CardPosition.Top,
+    onEnabled: () -> Unit = {}
+) {
+    val context = LocalContext.current
+    var operation by remember { mutableStateOf<MultiplayerOperation>(MultiplayerOperation.None) }
+
+    MultiplayerOperation(
+        operation = operation,
+        onChange = { operation = it },
+        onNoticeRead = {
+            AllSettings.terracottaNoticeVer.save(Terracotta.TERRACOTTA_USER_NOTICE_VERSION)
+            if (!NotificationManager.checkNotificationEnabled(context)) {
+                //还没通知权限：等用户处理完（授权 / 忽略 / 关闭）再算启用完成
+                operation = MultiplayerOperation.WarningNotification
+            } else {
+                operation = MultiplayerOperation.None
+                onEnabled()
+            }
+        },
+        onNoticeRefused = {
+            AllSettings.enableTerracotta.save(false)
+            operation = MultiplayerOperation.None
+        },
+        onNotificationHandled = {
+            operation = MultiplayerOperation.None
+            onEnabled()
+        }
+    )
+
+    SwitchSettingsCard(
+        modifier = modifier,
+        position = position,
+        unit = AllSettings.enableTerracotta,
+        title = stringResource(R.string.terracotta_enable),
+        verticalAlignment = Alignment.CenterVertically,
+        onCheckedChange = { value ->
+            if (value) {
+                when {
+                    AllSettings.terracottaNoticeVer.getValue() < Terracotta.TERRACOTTA_USER_NOTICE_VERSION -> {
+                        //未阅读公告
+                        operation = MultiplayerOperation.Notice
+                    }
+                    !NotificationManager.checkNotificationEnabled(context) -> {
+                        operation = MultiplayerOperation.WarningNotification
+                    }
+                    else -> onEnabled()
+                }
+            }
+        }
+    )
 }
 
 /**

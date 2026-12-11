@@ -58,8 +58,10 @@ private const val TAG = "AdvancedSettings"
  * 设置中心 → 高级设置（议题 #37 / #41）
  *
  * 只放两类东西：
- * 1. **低频但有用**的入口（Java 管理、鼠标/手势、手柄、按键布局管理）；
+ * 1. **低频但有用**的入口（Java 管理、鼠标/手势、手柄）；
  * 2. **出问题才需要**的诊断项（日志保留、日志打包）。
+ *
+ * 「按键布局（控制管理）」已经按维护者要求独立成左侧栏入口，不再出现在这里。
  *
  * 常规设置不往这里塞：这里的存在意义是「让主界面保持简单」，
  * 而不是把什么都藏进来。
@@ -155,13 +157,8 @@ fun AdvancedSettingsScreen(
                         onClick = { toSettingsScreen(NormalNavKey.Settings.Gamepad) }
                     )
 
-                    SettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Middle,
-                        title = stringResource(R.string.settings_tab_control_manage),
-                        summary = stringResource(R.string.settings_advanced_control_manage_entry_summary),
-                        onClick = { toSettingsScreen(NormalNavKey.Settings.ControlManager) }
-                    )
+                    //「按键布局（控制管理）」已按维护者要求独立成左侧栏入口（见 SettingsScreen 的 TabMenu），
+                    //这里不再保留同一个入口，避免两处重复、也避免高级设置里出现两个「按键布局」。
 
                     //议题 #39：收藏与本地归档（导入 / 查看 / 删除）
                     SettingsCard(

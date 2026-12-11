@@ -30,6 +30,7 @@ import com.movtery.zalithlauncher.ZLApplication
 import com.movtery.zalithlauncher.bridge.LoggerBridge.append
 import com.movtery.zalithlauncher.bridge.LoggerBridge.appendTitle
 import com.movtery.zalithlauncher.bridge.ZLBridge
+import com.movtery.zalithlauncher.components.jre.Jre
 import com.movtery.zalithlauncher.context.readAssetFile
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.account.AccountType
@@ -232,6 +233,11 @@ class GameLauncher(
         javaRuntime: String,
         customArgs: String
     ): Int {
+        //即使别的入口绕过 getRuntime() 传进来一个已删除 / 损坏的运行时名字，
+        //也给出可读的业务错误，而不是让 native 层在启动时才炸
+        if (!RuntimesManager.isRuntimeExists(javaRuntime)) {
+            throw RuntimeException("Selected Java runtime is broken or missing: $javaRuntime")
+        }
         val runtime = RuntimesManager.forceReload(javaRuntime)
 
         val gameDirPath = version.getGameDir()
@@ -310,15 +316,25 @@ class GameLauncher(
 
     /**
      * 获取Java运行环境名称，
-     * 如果版本独立设置了运行环境，则直接选定它；
-     * 如果版本未设置，则根据全局设置或自动选择
+     * 如果版本独立设置了**有效**的运行环境，则直接选定它；
+     * 如果版本未设置、或设置的环境已被删除 / 已损坏，则回落到全局设置 → 内置 Internal-8 → 自动挑选。
+     *
+     * ⚠️ 必须校验目录是否存在：用户清理存储、迁移数据、手动删目录后，
+     * 原来会直接把一个空的运行时名字交给 forceReload，启动以看不懂的异常失败，也不会回落到内置环境。
      */
     private fun getRuntime(): String {
-        val versionRuntime = version.getJavaRuntime().takeIf { it.isNotEmpty() } ?: ""
-        if (versionRuntime.isNotEmpty()) return versionRuntime
+        val versionRuntime = version.getJavaRuntime()
+        var runtime = versionRuntime.ifEmpty { AllSettings.javaRuntime.getValue() }
 
-        val runtime = AllSettings.javaRuntime.getValue()
-        val pickedRuntime = RuntimesManager.loadRuntime(runtime)
+        if (!RuntimesManager.isRuntimeExists(runtime)) {
+            //全局或版本设置中的环境不存在、已损坏：回落到内置 Internal-8，并沿用下面的自动挑选逻辑
+            Logger.warning(TAG, "Java runtime '$runtime' does not exist, falling back to ${Jre.JRE_8.jreName}")
+            runtime = Jre.JRE_8.jreName
+        } else if (versionRuntime.isNotEmpty()) {
+            return runtime
+        }
+
+        val pickedRuntime = RuntimesManager.forceReload(runtime)
 
         if (AllSettings.autoPickJavaRuntime.getValue()) {
             val loaderInfo = version.getVersionInfo()?.loaderInfo
@@ -419,7 +435,11 @@ private fun setRendererEnv(envMap: MutableMap<String, String>) {
     val rendererId = renderer.getRendererId()
 
     // SDL 环境变量
-    envMap["SDL_OPENGL_LIBRARY"] = rendererId
+    //
+    //⚠️ 这里要的是「渲染器对应的 GL 库文件名」（libgl4es_114.so / libmobileglues.so …），
+    //不是渲染器 id（opengles2 / vulkan_zink）。传 id 会让 SDL 的 SDL_GL_LoadLibrary 加载失败，
+    //然后静默回退到系统 GL 解析，SDL 路径下表现为和预期渲染器不一致。
+    envMap["SDL_OPENGL_LIBRARY"] = renderer.getRendererLibrary()
 
     if (rendererId.startsWith("opengles2")) {
         //议题：GL4ES 的这些参数以前写死，现在可以在「设置 → 高级设置」里改。

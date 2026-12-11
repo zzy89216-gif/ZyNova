@@ -8,14 +8,12 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.4** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
+[![Release](https://img.shields.io/badge/Release-28.5.4-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.4)
 
 Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스에서 독립적으로 개발·배포하며 공식 빌드가 아닙니다.
-
-**28.5.3 업데이트**: 홈 페이지 가져오기가 "카드 가져오기"로 바뀌었습니다. "설정 → 기본 설정 → 홈 → 뉴스 카드 관리"에서 로컬 파일이나 링크를 가져오면 새 카드가 뉴스 영역 맨 위에 고정됩니다. 홈 유형은 "빈 화면 / 카드 홈" 두 가지만 남았으며, 기존 로컬 / 웹 홈 내용은 자동으로 가져온 카드 한 장으로 이전됩니다.
 
 ## 다운로드
 

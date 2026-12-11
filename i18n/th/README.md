@@ -8,14 +8,12 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.4** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
+[![Release](https://img.shields.io/badge/Release-28.5.4-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.4)
 
 ตัวเปิดเกม **Minecraft: Java Edition** บน Android พัฒนาแยกจากซอร์สโค้ด ZalithLauncher2 ด้วยตนเอง ไม่ใช่บิลด์ทางการ
-
-**อัปเดต 28.5.3**: การนำเข้าหน้าแรกเปลี่ยนเป็นการนำเข้าการ์ด: ไปที่ "การตั้งค่า → การตั้งค่าพื้นฐาน → หน้าแรก → จัดการการ์ดข่าว" แล้วนำเข้าไฟล์ในเครื่องหรือลิงก์ การ์ดใหม่จะถูกปักหมุดไว้บนสุดของส่วนข่าว ประเภทหน้าแรกเหลือเพียง "ว่าง / หน้าแรกแบบการ์ด" และเนื้อหาหน้าแรกแบบไฟล์ในเครื่อง / เว็บเดิมจะย้ายเป็นการ์ดที่นำเข้าให้อัตโนมัติ
 
 ## ดาวน์โหลด
 

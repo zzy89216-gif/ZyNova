@@ -8,14 +8,12 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.4** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
+[![Release](https://img.shields.io/badge/Release-28.5.4-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.4)
 
 Лаунчер **Minecraft: Java Edition** для Android на коді ZalithLauncher2. Незалежний проєкт, не офіційна збірка.
-
-**Оновлення 28.5.3**: імпорт головного екрана тепер є імпортом карток: у «Налаштування → Основні → Головний екран → Керування новинними картками» імпортуйте локальний файл або посилання, і нова картка закріплюється вгорі розділу новин. Залишилося лише два типи головного екрана: «Порожній / Екран із картками»; попередній локальний / мережевий вміст автоматично переноситься в одну імпортовану картку.
 
 ## Завантаження
 

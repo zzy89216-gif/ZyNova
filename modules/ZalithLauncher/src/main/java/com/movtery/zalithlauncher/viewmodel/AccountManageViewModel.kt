@@ -44,7 +44,6 @@ import com.movtery.zalithlauncher.game.account.refreshMicrosoft
 import com.movtery.zalithlauncher.game.account.wardrobe.EmptyCape
 import com.movtery.zalithlauncher.game.account.wardrobe.SkinModelType
 import com.movtery.zalithlauncher.game.account.wardrobe.capeLocalRes
-import com.movtery.zalithlauncher.game.account.wardrobe.getLocalUUIDWithSkinModel
 import com.movtery.zalithlauncher.game.account.wardrobe.isSlimModel
 import com.movtery.zalithlauncher.game.account.wardrobe.validateSkinFile
 import com.movtery.zalithlauncher.game.account.yggdrasil.PlayerProfile
@@ -844,8 +843,11 @@ class AccountManageViewModel @AssistedInject constructor(
 
         TaskSystem.submitTask(Task.runTask(dispatcher = Dispatchers.IO, task = {
             if (validateSkinFile(file)) {
+                //⚠️ 换皮肤**不要**重生成 profileId（UUID）。
+                //以前这里会按皮肤模型翻一次 UUID 的奇偶（让原版客户端按 UUID 渲染经典/纤细模型），
+                //结果是同一个离线玩家换一次皮肤就变成"另一个人"：服务器白名单、领地、经济插件、
+                //玩家数据全部对不上。皮肤外观由皮肤文件本身决定，与 UUID 无关。
                 account.skinModelType = model
-                account.profileId = getLocalUUIDWithSkinModel(account.username, model)
                 file.copyTo(skinFile, true)
                 FileUtils.deleteQuietly(file)
                 AccountsManager.suspendSaveAccount(account)
@@ -884,7 +886,7 @@ class AccountManageViewModel @AssistedInject constructor(
             account.apply {
                 FileUtils.deleteQuietly(getSkinFile())
                 skinModelType = SkinModelType.NONE
-                profileId = getLocalUUIDWithSkinModel(username, skinModelType)
+                //同上：重置皮肤也不动 profileId
                 AccountsManager.suspendSaveAccount(this)
                 AccountsManager.refreshWardrobe()
             }

@@ -29,6 +29,7 @@ import coil3.disk.DiskCache
 import coil3.gif.GifDecoder
 import coil3.memory.MemoryCache
 import coil3.request.CachePolicy
+import coil3.request.addLastModifiedToFileCacheKey
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
 import com.kyant.fishnet.Fishnet
@@ -131,6 +132,11 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
                 add(GifDecoder.Factory())
                 add(SvgDecoder.Factory())
             }
+            //⚠️ 把文件修改时间加进缓存键：coil3 默认只用路径做键，
+            //同一路径的图片被覆盖（整合包装完写 VersionIcon.png、换背景图 / 皮肤、截图管理刷新）后，
+            //仍会命中旧的内存 / 磁盘缓存，表现为「换了图片界面没变、重启才变」。
+            //（对齐上游 672947e67 的最小部分；完整 LocalImage 版本总线暂不移植）
+            .addLastModifiedToFileCacheKey(true)
             .crossfade(true)
             .build()
     }

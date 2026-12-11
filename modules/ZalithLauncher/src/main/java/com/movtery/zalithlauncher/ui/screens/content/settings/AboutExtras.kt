@@ -1,5 +1,5 @@
 /*
- * ZyNova Launcher — 关于页：联系与关注 / 吉祥物
+ * ZyNova Launcher — 关于页：联系与关注
  * GPL-3.0-or-later
  */
 package com.movtery.zalithlauncher.ui.screens.content.settings
@@ -12,7 +12,6 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,12 +32,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
@@ -47,68 +42,6 @@ import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPositi
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
 import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
-
-/**
- * 吉祥物条目：圆形头像 + 名字 + 「吉祥物」小标签。
- *
- * 视觉上弱于维护者条目（字号/透明度略低），不抢 zzy 的位置；
- * 读屏整行念作「吉祥物：无聊的克林」，头像本身不单独朗读（避免重复）。
- */
-@Composable
-fun MascotRow(modifier: Modifier = Modifier) {
-    val desc = stringResource(R.string.about_mascot_desc)
-    Surface(
-        modifier = modifier,
-        color = itemColor(),
-        contentColor = onItemColor(),
-        shape = MaterialTheme.shapes.large
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 8.dp)
-                .semantics(mergeDescendants = true) { contentDescription = desc },
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape),
-                painter = painterResource(R.drawable.img_mascot_kelin),
-                contentDescription = null,
-                contentScale = ContentScale.Crop
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.about_mascot_title),
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    ) {
-                        Text(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                            text = stringResource(R.string.about_mascot_tag),
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
-                }
-                Text(
-                    modifier = Modifier.alpha(0.7f),
-                    text = stringResource(R.string.about_mascot_text),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
-    }
-}
 
 /**
  * 「联系与关注」分组：官方 X + 项目公开邮箱。

@@ -1367,10 +1367,6 @@
     <string name="about_contact_x">Official X (main account)</string>
     <string name="about_contact_email">Project email</string>
     <string name="about_contact_copied">Copied to clipboard</string>
-    <string name="about_mascot_title">无聊的克林</string>
-    <string name="about_mascot_tag">Mascot</string>
-    <string name="about_mascot_text">ZyNova Mascot</string>
-    <string name="about_mascot_desc">Mascot: Wuliaode Kelin</string>
     <string name="about_launcher_version">Launcher Version: %s</string>
     <string name="about_launcher_unofficial_notice">ZyNova is an unofficial modified version of ZalithLauncher2, independently maintained by zzy, and is not an official release.</string>
     <string name="about_launcher_license">License</string>
@@ -1777,7 +1773,6 @@
     <string name="settings_advanced_java_entry_summary">Install or switch Java runtimes.</string>
     <string name="settings_advanced_control_entry_summary">Mouse, gestures, gyroscope and sensitivity.</string>
     <string name="settings_advanced_gamepad_entry_summary">Gamepad mapping, stick mode and dead zone.</string>
-    <string name="settings_advanced_control_manage_entry_summary">Manage key layout files, import and export.</string>
     <string name="settings_game_entries_title">More game settings</string>
     <string name="settings_game_java_entry_summary">Install, import or remove Java runtimes.</string>
     <string name="settings_game_control_entry_summary">Mouse, gestures and gyroscope.</string>
@@ -2126,4 +2121,7 @@
     <string name="settings_advanced_mod_title">Mods and required APIs</string>
     <string name="settings_mod_api_lock_title">Mod API lock</string>
     <string name="settings_mod_api_lock_summary">On: choosing Fabric, Quilt or Legacy Fabric adds the matching API automatically, and that API cannot be deleted or disabled in mod management. Off: nothing is added automatically and manual install, deletion and disabling are allowed; install or skip the APIs yourself.</string>
+    <!-- 游戏内「多人联机」独立页面（需求 5） -->
+    <string name="igmp_terracotta_disabled_hint">Multiplayer is off. Turn it on here and read the notice, then choose Host or Join.</string>
+    <string name="igmp_frp_process_hint">SakuraFrp here is managed by the game process. Stop the tunnel before leaving the game if you no longer need it.</string>
 </resources>

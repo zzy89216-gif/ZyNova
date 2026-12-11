@@ -126,18 +126,23 @@ fun SettingsScreen(
 }
 
 /**
- * 设置中心的七大分类（议题 #41）
+ * 设置中心的八大分类（议题 #41，维护者后续要求把「按键布局」独立成一栏）
  *
  * 顺序就是用户看到的顺序，固定为：
- * 基础设置 → 游戏设置 → 渲染器设置 → 网络与下载 → AI 设置 → 高级设置 → 关于与插件。
+ * 基础设置 → 游戏设置 → 按键布局 → 渲染器设置 → 网络与下载 → AI 设置 → 高级设置 → 关于与插件。
  *
- * 原来的「控制设置 / 手柄设置 / Java 管理 / 控制管理」不再单独占一栏：
+ * 原来的「控制设置 / 手柄设置 / Java 管理」不再单独占一栏：
  * 它们仍然是独立页面，但入口收敛到「游戏设置」与「高级设置」里，
  * 避免左侧栏越堆越长、也避免「控制设置」和「控制管理」两个同名入口让人分不清。
+ *
+ * 但「控制管理（按键布局）」是维护者明确要求单独放进侧边栏的入口：
+ * 它从「高级设置 → 操作与按键」里拆出来，直接指向 ControlManageScreen，
+ * 高级设置里不再保留同一个入口（否则就是重复入口）。
  */
 private val settingItems = listOf(
     CategoryItem(NormalNavKey.Settings.Launcher, { CategoryIcon(R.drawable.ic_setting_launcher, R.string.settings_tab_basic) }, R.string.settings_tab_basic),
     CategoryItem(NormalNavKey.Settings.Game, { CategoryIcon(R.drawable.ic_rocket_launch_filled, R.string.settings_tab_game) }, R.string.settings_tab_game),
+    CategoryItem(NormalNavKey.Settings.ControlManager, { CategoryIcon(R.drawable.ic_touch_app_outlined, R.string.settings_tab_control_manage) }, R.string.settings_tab_control_manage),
     CategoryItem(NormalNavKey.Settings.Renderer, { CategoryIcon(R.drawable.ic_video_settings, R.string.settings_tab_renderer) }, R.string.settings_tab_renderer),
     CategoryItem(NormalNavKey.Settings.Network, { CategoryIcon(R.drawable.ic_download_2_filled, R.string.settings_tab_network) }, R.string.settings_tab_network),
     CategoryItem(NormalNavKey.Settings.AI, { CategoryIcon(R.drawable.ic_ai_filled, R.string.settings_tab_ai) }, R.string.settings_tab_ai),

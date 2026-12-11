@@ -23,17 +23,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -63,15 +59,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.terracotta.TerracottaState
 import com.movtery.zalithlauncher.terracotta.profile.TerracottaProfile
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.MarqueeText
-import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
 import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.itemColor
@@ -88,7 +81,12 @@ sealed interface TerracottaLogOperation {
 }
 
 /**
- * 多人联机菜单Dialog
+ * 陶瓦联机菜单的内容面板（**不含窗口 / 弹层**）。
+ *
+ * 需求 5 起，游戏内「多人联机」是一个独立的全屏页面（[InGameMultiplayerDialog]），
+ * 页面里的「陶瓦联机」区块直接渲染这个面板；不再需要外面套一层 Dialog。
+ * 弹层窗口（全屏、返回键关闭、不抢游戏输入）由页面自己处理。
+ *
  * @param logOperation 陶瓦联机核心日志展示状态
  * @param onShowLog 联机菜单请求切换到日志展示状态
  * @param onHideLog 联机菜单请求退出日志展示状态
@@ -101,10 +99,11 @@ sealed interface TerracottaLogOperation {
  * @param onGuestPositive 房客正确输入邀请码
  * @param onGuestCopyUrl 房客复制备用链接
  * @param onBack 退出当前步骤
+ * @param modifier 外部尺寸 / 位置，页面里用它控制宽度与高度上限
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MultiplayerDialog(
+fun MultiplayerMenuSurface(
     onClose: () -> Unit,
     dialogState: TerracottaState.Ready?,
     logOperation: TerracottaLogOperation,
@@ -119,192 +118,172 @@ fun MultiplayerDialog(
     onGuestPositive: (roomCode: String) -> Unit,
     onGuestCopyUrl: (TerracottaState.GuestOK) -> Unit,
     onBack: () -> Unit,
-    onShowToast: (AndroidStringText) -> Unit = {}
+    onShowToast: (AndroidStringText) -> Unit = {},
+    modifier: Modifier = Modifier
 ) {
-    Dialog(
-        onDismissRequest = {},
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnBackPress = false,
-            dismissOnClickOutside = false
-        )
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = cardColor(false),
+        contentColor = onCardColor(),
+        shadowElevation = 6.dp
     ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth(0.7f)
-                .heightIn(max = rememberDialogMaxHeight())
-                .fillMaxHeight(),
-            contentAlignment = Alignment.Center
+        Column(
+            modifier = Modifier.padding(all = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = 6.dp)
-                    .heightIn(max = (maxHeight - 12.dp).coerceAtMost(rememberDialogMaxHeight()))
-                    .wrapContentHeight(),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = cardColor(false),
-                contentColor = onCardColor(),
-                shadowElevation = 6.dp
-            ) {
-                Column(
-                    modifier = Modifier.padding(all = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.terracotta_menu),
-                        style = MaterialTheme.typography.titleLarge
-                    )
+            Text(
+                text = stringResource(R.string.terracotta_menu),
+                style = MaterialTheme.typography.titleLarge
+            )
 
-                    val commonModifier = Modifier
-                        .weight(1f, fill = false)
-                        .fillMaxWidth()
+            val commonModifier = Modifier
+                .weight(1f, fill = false)
+                .fillMaxWidth()
 
-                    when (logOperation) {
-                        is TerracottaLogOperation.None, TerracottaLogOperation.CollectingLog -> {
-                            when (dialogState) {
-                                null -> {
-                                    Box(
-                                        modifier = commonModifier,
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        LoadingIndicator()
-                                    }
-                                }
-                                is TerracottaState.Waiting -> {
-                                    WaitingUI(
-                                        modifier = commonModifier,
-                                        onHostClick = onHostRoleClick,
-                                        onGuestPositive = onGuestPositive,
-                                        isInteractive = isWaitingInteractive,
-                                        onShowToast = onShowToast
-                                    )
-                                }
-                                is TerracottaState.HostScanning -> {
-                                    CommonProgressLayout(
-                                        modifier = commonModifier,
-                                        progress = stringResource(R.string.terracotta_status_host_scanning),
-                                        text = {
-                                            Text(
-                                                text = stringResource(R.string.terracotta_status_host_scanning_desc),
-                                                style = MaterialTheme.typography.labelMedium
-                                            )
-                                        },
-                                        backDescription = stringResource(R.string.terracotta_status_host_scanning_back),
-                                        onBack = onBack
-                                    )
-                                }
-                                is TerracottaState.HostStarting -> {
-                                    CommonProgressLayout(
-                                        modifier = commonModifier,
-                                        progress = stringResource(R.string.terracotta_status_host_starting),
-                                        backDescription = stringResource(R.string.terracotta_status_host_starting_back),
-                                        onBack = onBack
-                                    )
-                                }
-                                is TerracottaState.HostOK -> {
-                                    OkRoomUI(
-                                        modifier = commonModifier,
-                                        code = dialogState.code ?: "",//不会为null
-                                        profiles = profiles,
-                                        onCopy = {
-                                            onHostCopyCode(dialogState)
-                                        },
-                                        onExit = onBack,
-                                        okText = stringResource(R.string.terracotta_status_host_ok),
-                                        codeLabel = stringResource(R.string.terracotta_status_host_ok_code),
-                                        copyTitle = stringResource(R.string.terracotta_status_host_ok_code_copy),
-                                        copyDesc = stringResource(R.string.terracotta_status_host_ok_code_desc),
-                                        backDesc = stringResource(R.string.terracotta_status_host_ok_back)
-                                    )
-                                }
-                                is TerracottaState.GuestConnecting -> {
-                                    CommonProgressLayout(
-                                        modifier = commonModifier,
-                                        progress = stringResource(R.string.terracotta_status_guest_starting),
-                                        backDescription = stringResource(R.string.terracotta_status_guest_starting_back),
-                                        onBack = onBack
-                                    )
-                                }
-                                is TerracottaState.GuestStarting -> {
-                                    GuestStartingUI(
-                                        modifier = commonModifier,
-                                        difficulty = dialogState.difficulty,
-                                        onBack = onBack
-                                    )
-                                }
-                                is TerracottaState.GuestOK -> {
-                                    OkRoomUI(
-                                        modifier = commonModifier,
-                                        code = dialogState.url ?: "",
-                                        profiles = profiles,
-                                        onCopy = {
-                                            onGuestCopyUrl(dialogState)
-                                        },
-                                        onExit = onBack,
-                                        okText = stringResource(R.string.terracotta_status_guest_ok),
-                                        codeLabel = stringResource(R.string.terracotta_status_guest_ok_address),
-                                        copyTitle = stringResource(R.string.terracotta_status_guest_ok_address_copy),
-                                        copyDesc = stringResource(R.string.terracotta_status_guest_ok_address_desc),
-                                        backDesc = stringResource(R.string.terracotta_status_guest_ok_back)
-                                    )
-                                }
-                                is TerracottaState.Exception -> {
-                                    ExceptionUI(
-                                        modifier = commonModifier,
-                                        title = stringResource(dialogState.getEnumType().textRes),
-                                        onExit = onBack
-                                    )
-                                }
-                            }
-                        }
-                        is TerracottaLogOperation.EnableLog -> {
-                            LogUI(
+            when (logOperation) {
+                is TerracottaLogOperation.None, TerracottaLogOperation.CollectingLog -> {
+                    when (dialogState) {
+                        null -> {
+                            Box(
                                 modifier = commonModifier,
-                                logString = logOperation.logString,
-                                onExit = onHideLog
-                            )
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        //版本号
-                        Column(modifier = Modifier.weight(1f)) {
-                            val terracottaVer0 = terracottaVer ?: stringResource(R.string.generic_loading)
-                            val easyTierVer0 = easyTierVer ?: stringResource(R.string.generic_loading)
-                            Text(
-                                text = stringResource(R.string.terracotta_metadata_ver, terracottaVer0),
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                            Text(
-                                text = stringResource(R.string.terracotta_metadata_easytier_ver, easyTierVer0),
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        }
-
-                        //查看日志
-                        TextButton(
-                            onClick = onShowLog,
-                            enabled = logOperation !is TerracottaLogOperation.CollectingLog
-                        ) {
-                            if (logOperation is TerracottaLogOperation.EnableLog) {
-                                //切换文字到 -> 刷新
-                                Text(text = stringResource(R.string.generic_refresh))
-                            } else {
-                                Text(text = stringResource(R.string.terracotta_log))
+                                contentAlignment = Alignment.Center
+                            ) {
+                                LoadingIndicator()
                             }
                         }
-
-                        //关闭
-                        TextButton(
-                            onClick = onClose
-                        ) {
-                            Text(text = stringResource(R.string.generic_close))
+                        is TerracottaState.Waiting -> {
+                            WaitingUI(
+                                modifier = commonModifier,
+                                onHostClick = onHostRoleClick,
+                                onGuestPositive = onGuestPositive,
+                                isInteractive = isWaitingInteractive,
+                                onShowToast = onShowToast
+                            )
+                        }
+                        is TerracottaState.HostScanning -> {
+                            CommonProgressLayout(
+                                modifier = commonModifier,
+                                progress = stringResource(R.string.terracotta_status_host_scanning),
+                                text = {
+                                    Text(
+                                        text = stringResource(R.string.terracotta_status_host_scanning_desc),
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                },
+                                backDescription = stringResource(R.string.terracotta_status_host_scanning_back),
+                                onBack = onBack
+                            )
+                        }
+                        is TerracottaState.HostStarting -> {
+                            CommonProgressLayout(
+                                modifier = commonModifier,
+                                progress = stringResource(R.string.terracotta_status_host_starting),
+                                backDescription = stringResource(R.string.terracotta_status_host_starting_back),
+                                onBack = onBack
+                            )
+                        }
+                        is TerracottaState.HostOK -> {
+                            OkRoomUI(
+                                modifier = commonModifier,
+                                code = dialogState.code ?: "",//不会为null
+                                profiles = profiles,
+                                onCopy = {
+                                    onHostCopyCode(dialogState)
+                                },
+                                onExit = onBack,
+                                okText = stringResource(R.string.terracotta_status_host_ok),
+                                codeLabel = stringResource(R.string.terracotta_status_host_ok_code),
+                                copyTitle = stringResource(R.string.terracotta_status_host_ok_code_copy),
+                                copyDesc = stringResource(R.string.terracotta_status_host_ok_code_desc),
+                                backDesc = stringResource(R.string.terracotta_status_host_ok_back)
+                            )
+                        }
+                        is TerracottaState.GuestConnecting -> {
+                            CommonProgressLayout(
+                                modifier = commonModifier,
+                                progress = stringResource(R.string.terracotta_status_guest_starting),
+                                backDescription = stringResource(R.string.terracotta_status_guest_starting_back),
+                                onBack = onBack
+                            )
+                        }
+                        is TerracottaState.GuestStarting -> {
+                            GuestStartingUI(
+                                modifier = commonModifier,
+                                difficulty = dialogState.difficulty,
+                                onBack = onBack
+                            )
+                        }
+                        is TerracottaState.GuestOK -> {
+                            OkRoomUI(
+                                modifier = commonModifier,
+                                code = dialogState.url ?: "",
+                                profiles = profiles,
+                                onCopy = {
+                                    onGuestCopyUrl(dialogState)
+                                },
+                                onExit = onBack,
+                                okText = stringResource(R.string.terracotta_status_guest_ok),
+                                codeLabel = stringResource(R.string.terracotta_status_guest_ok_address),
+                                copyTitle = stringResource(R.string.terracotta_status_guest_ok_address_copy),
+                                copyDesc = stringResource(R.string.terracotta_status_guest_ok_address_desc),
+                                backDesc = stringResource(R.string.terracotta_status_guest_ok_back)
+                            )
+                        }
+                        is TerracottaState.Exception -> {
+                            ExceptionUI(
+                                modifier = commonModifier,
+                                title = stringResource(dialogState.getEnumType().textRes),
+                                onExit = onBack
+                            )
                         }
                     }
+                }
+                is TerracottaLogOperation.EnableLog -> {
+                    LogUI(
+                        modifier = commonModifier,
+                        logString = logOperation.logString,
+                        onExit = onHideLog
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                //版本号
+                Column(modifier = Modifier.weight(1f)) {
+                    val terracottaVer0 = terracottaVer ?: stringResource(R.string.generic_loading)
+                    val easyTierVer0 = easyTierVer ?: stringResource(R.string.generic_loading)
+                    Text(
+                        text = stringResource(R.string.terracotta_metadata_ver, terracottaVer0),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Text(
+                        text = stringResource(R.string.terracotta_metadata_easytier_ver, easyTierVer0),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+
+                //查看日志
+                TextButton(
+                    onClick = onShowLog,
+                    enabled = logOperation !is TerracottaLogOperation.CollectingLog
+                ) {
+                    if (logOperation is TerracottaLogOperation.EnableLog) {
+                        //切换文字到 -> 刷新
+                        Text(text = stringResource(R.string.generic_refresh))
+                    } else {
+                        Text(text = stringResource(R.string.terracotta_log))
+                    }
+                }
+
+                //关闭
+                TextButton(
+                    onClick = onClose
+                ) {
+                    Text(text = stringResource(R.string.generic_close))
                 }
             }
         }

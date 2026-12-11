@@ -8,14 +8,12 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.4** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
+[![Release](https://img.shields.io/badge/Release-28.5.4-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.4)
 
 Um launcher de **Minecraft: Java Edition** para Android, mantido de forma independente a partir do código do ZalithLauncher2. Não é um build oficial.
-
-**Novidades da 28.5.3**: a importação da página inicial agora é importação de cartões: em "Configurações → Configurações básicas → Início → Gerenciar cartões de notícias" importe um arquivo local ou um link, e o novo cartão fica fixado no topo da seção de notícias. Restam apenas dois tipos de início, "Em branco / Início com cartões", e o conteúdo local / web existente é migrado automaticamente para um cartão importado.
 
 ## Download
 

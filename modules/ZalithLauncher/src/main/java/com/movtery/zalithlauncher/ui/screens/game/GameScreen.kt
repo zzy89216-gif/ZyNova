@@ -18,7 +18,6 @@
 
 package com.movtery.zalithlauncher.ui.screens.game
 
-import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -88,7 +87,6 @@ import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme
 import com.movtery.zalithlauncher.setting.enums.toAction
 import com.movtery.zalithlauncher.terracotta.Terracotta
-import com.movtery.zalithlauncher.ui.activities.MainActivity
 import com.movtery.zalithlauncher.ui.activities.backToLauncher
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.MenuState
@@ -115,7 +113,8 @@ import com.movtery.zalithlauncher.ui.screens.game.elements.ReplacementControlOpe
 import com.movtery.zalithlauncher.ui.screens.game.elements.ReplacementControlState
 import com.movtery.zalithlauncher.ui.screens.game.elements.SendKeycodeOperation
 import com.movtery.zalithlauncher.ui.screens.game.elements.SendKeycodeState
-import com.movtery.zalithlauncher.ui.screens.game.multiplayer.TerracottaOperation
+import com.movtery.zalithlauncher.ui.screens.game.multiplayer.InGameMultiplayerDialog
+import com.movtery.zalithlauncher.ui.screens.game.multiplayer.TerracottaVpnPermissionEffect
 import com.movtery.zalithlauncher.ui.screens.game.multiplayer.rememberTerracottaViewModel
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.ControlEditor
 import com.movtery.zalithlauncher.utils.getDisplayFriendlyRes
@@ -520,6 +519,10 @@ fun GameScreen(
         getUserName = getAccountName
     )
 
+    //需求 5：游戏内「多人联机」独立页面的显示状态。
+    //和音乐弹层一样挂在菜单之外（菜单收起时页面必须还在），关闭即回游戏。
+    var showMultiplayerPage by remember { mutableStateOf(false) }
+
     LaunchedEffect(viewModel.isEditingLayout) {
         val state = viewModel.isEditingLayout
         //向VMActivity同步状态，编辑控制布局时，不会继续处理按键事件
@@ -549,7 +552,9 @@ fun GameScreen(
         replacementControl = { viewModel.replaceControlLayout(it) }
     )
 
-    TerracottaOperation(
+    //陶瓦联机 VPN 权限申请：游戏运行期间一直挂着，页面打开 / 关闭都不影响权限回调
+    //（原来这份注册在游戏内联机弹窗 TerracottaOperation 里，需求 5 起搬到新页面文件里统一维护）
+    TerracottaVpnPermissionEffect(
         viewModel = terracottaViewModel,
         onShowToast = { text, duration ->
             eventViewModel.sendToast(text, duration)
@@ -702,23 +707,12 @@ fun GameScreen(
                 viewModel.gameMenuState = MenuState.HIDE
                 backToLauncher(context)
             },
-            //28.2.4 新需求：回启动器并直接打开「多人联机」页（陶瓦 / 樱花内网穿透都在那一页）。
-            //游戏跑在 `:game` 进程，启动器的导航栈在主进程里、跨进程读不到，
-            //所以只能带一个 Intent extra 回主进程，由 MainActivity 在 composition 里消费。
-            //flags 与 backToLauncher() 保持一致：只把（可能已存在的）MainActivity 排到前台，
-            //不新建任务、也不结束 VMActivity —— JVM 不退出、联机不断，从「返回游戏」还能回来。
+            //需求 5：在游戏内直接打开「多人联机」独立页面（全屏 Dialog，独立窗口不抢游戏输入），
+            //不再把启动器进程排到前台。关闭 / 返回一步回到游戏，少绕一圈。
+            //启动器侧的跨进程入口（MainActivity onNewIntent）保留给其它入口使用，这里不再触发。
             onOpenMultiplayer = {
                 viewModel.gameMenuState = MenuState.HIDE
-                runCatching {
-                    val intent = Intent(context, MainActivity::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                        //正常情况 context 就是 VMActivity；万一被包成非 Activity 的 Context，
-                        //startActivity 必须带 NEW_TASK，否则会抛 AndroidRuntimeException
-                        if (context !is android.app.Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        putExtra(MainActivity.EXTRA_OPEN_MULTIPLAYER, true)
-                    }
-                    context.startActivity(intent)
-                }
+                showMultiplayerPage = true
             },
             //游戏内 ESC：以前绑在系统返回键上，现在挪到侧边栏按钮，
             //点了就相当于键盘按一下 Esc（打开/关闭 Minecraft 自己的暂停菜单）
@@ -736,8 +730,6 @@ fun GameScreen(
                 }
             },
             onSwitchLog = { onLogStateChange(logState.next()) },
-            enableTerracotta = AllSettings.enableTerracotta.state,
-            onOpenTerracottaMenu = { terracottaViewModel.openMenu() },
             onRefreshWindowSize = { eventViewModel.sendEvent(EventViewModel.Event.Game.RefreshSize) },
             onInputMethod = {
                 eventViewModel.sendEvent(EventViewModel.Event.Game.SwitchIme(null))
@@ -753,6 +745,17 @@ fun GameScreen(
                 eventViewModel.sendToast(text, duration)
             }
         )
+
+        //需求 5：游戏内「多人联机」页面（全屏 Dialog，独立窗口；关闭 / 返回一步回到游戏）
+        if (showMultiplayerPage) {
+            InGameMultiplayerDialog(
+                viewModel = terracottaViewModel,
+                onDismiss = { showMultiplayerPage = false },
+                onShowToast = { text, duration ->
+                    eventViewModel.sendToast(text, duration)
+                }
+            )
+        }
 
         if (AllSettings.gamepadControl.state) {
             //手柄事件捕获层

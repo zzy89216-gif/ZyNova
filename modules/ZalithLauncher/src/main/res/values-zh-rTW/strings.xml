@@ -1635,10 +1635,6 @@
     <string name="about_contact_x">官方 X（主賬號）</string>
     <string name="about_contact_email">專案郵箱</string>
     <string name="about_contact_copied">已複製到剪貼簿</string>
-    <string name="about_mascot_title">無聊的克林</string>
-    <string name="about_mascot_tag">吉祥物</string>
-    <string name="about_mascot_text">ZyNova Mascot</string>
-    <string name="about_mascot_desc">吉祥物：無聊的克林</string>
     <string name="about_launcher_unofficial_notice">ZyNova 是 ZalithLauncher2 的非官方修改版本，由 zzy 獨立維護，並非官方釋出。</string>
     <string name="about_launcher_license">許可證</string>
     <string name="about_launcher_author_zzy_title">zzy</string>
@@ -1724,7 +1720,6 @@
     <string name="settings_advanced_java_entry_summary">安裝或切換 Java 執行環境。</string>
     <string name="settings_advanced_control_entry_summary">改滑鼠、手勢、陀螺儀和靈敏度。</string>
     <string name="settings_advanced_gamepad_entry_summary">手柄按鍵對映、搖桿和死區。</string>
-    <string name="settings_advanced_control_manage_entry_summary">管理按鍵佈局檔案，可以匯入匯出。</string>
     <string name="settings_game_entries_title">更多遊戲設定</string>
     <string name="settings_game_java_entry_summary">安裝、匯入或刪除 Java 執行環境。</string>
     <string name="settings_game_control_entry_summary">滑鼠、手勢、陀螺儀。</string>

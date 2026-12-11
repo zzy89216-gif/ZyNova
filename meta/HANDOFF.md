@@ -56,7 +56,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.5.3**（`launcher_version_code=285003`，**正式版**，已发布；界面视觉保持 28.4.0）；
+- 当前版本 **28.5.4**（`launcher_version_code=285004`，**预发行 / 测试版**，已发布；界面视觉保持 28.5.3）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -68,7 +68,36 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.5.3**（`launcher_version_code=285003`，**正式版**，已发布）
+**当前版本：28.5.4**（`launcher_version_code=285004`，**预发行 / 测试版**，已发布）
+
+### 28.5.4 预发行版（#107 启动崩溃修复 + 启动/返回与联机体验 + 上游同步）
+
+- **版本与分支**：基于 `28.5.3` 的 `main` 直接推进；版本号 `28.5.4 / 285004`，**按维护者要求发预发行版**（勾 `prerelease`，保留不删）。
+- **#107 修复（Android 8–10 打开即崩）**：`MainActivity.storageGrantedState` 原来在字段初始化里调用
+  `isStorageReady(this)`，Activity 构造期 base context 尚未挂上，旧系统走 `ActivityCompat.checkSelfPermission()`
+  → `ContextWrapper.checkPermission()` 空指针。现在初始值为 `false`，在 `onCreate` 的 `super.onCreate()` 之后第一次求值；
+  `onResume` 的复检逻辑不变。**不要再把权限 / context 相关调用放回字段初始化。**
+- **启动即恢复**：`LaunchGameViewModel.tryLaunch()` 开头检测 `isGameProcessAlive()`，会话存活就 `resumeGame()` 并 return，
+  不再重新启动把正在运行的窗口顶掉；只拦 `tryLaunch`，快速加入服务器 / 存档保持原语义（用户主动切服务器）。
+- **「返回游戏」入口上移**：删除 `MainScreen` 底部悬浮胶囊 `ReturnToGamePill`，改到 `LauncherTopBar` 标题旁的
+  `ReturnToGameChip`；点击仍走 `resumeGame`，失效时收起并 Toast。
+- **设置侧栏**：`SettingsScreen` 的 `settingItems` 在「游戏设置」后新增「按键布局」（`NormalNavKey.Settings.ControlManager`），
+  `AdvancedSettingsScreen` 删除旧入口与孤儿 summary 文案。
+- **关于页**：删除吉祥物「无聊的克林」（`AboutExtras.MascotRow`、`AboutInfoScreen` 调用、`img_mascot_kelin.jpg`、
+  4 个语言的 `about_mascot_*` 文案）。
+- **游戏内联机页**：新增 `ui/screens/game/multiplayer/InGameMultiplayerDialog.kt`（全屏 Dialog，`decorFitsSystemWindows=false`），
+  侧边栏「多人联机」不再跨进程切启动器；底部复用 `MultiplayerModeSwitcher`（陶瓦 / 樱花）。`MultiplayerDialog` 抽成内容面板
+  `MultiplayerMenuSurface`，`TerracottaOperation.kt` 迁出 `TerracottaVpnPermissionEffect` / `TerracottaMenuSection`，
+  `MultiplayerScreen` 抽出共用 `TerracottaEnableCard`。**已知限制：樱花隧道在 `:game` 进程托管，退出游戏可能留下孤儿 frpc /
+  通知残留；彻底解决需跨进程服务化（未做）。** 启动器侧 `EXTRA_OPEN_MULTIPLAYER` 入口保留但游戏菜单不再产生。
+- **上游同源修复（8 项）**：下载超时不再被当成取消（`NetWorkUtils` 抛 `TimeoutException`）；换离线皮肤不再改 UUID；
+  manifest 的 `application/*` 收窄到 zip / `.mrpack`；坏 Java 运行时按「实例 → 全局 → Internal-8 → 自动」回退；
+  `SDL_OPENGL_LIBRARY` 改取 `getRendererLibrary()`；`sdl_hook.c` 的 EGL KHR 常量（`0x3098/0x30FB`）与 ES profile 修正；
+  版本列表补 26.4；Vulkan 检测跟随全局「系统驱动」开关；coil 图片缓存加 `addLastModifiedToFileCacheKey`。
+  明确**未**带入：PanVK、SDL 整套上下文升级、SDL AAR 更新、NeoForge 镜像、RtL 图标等（见研究记录）。
+- **渲染器**：MobileGlues × MC ≥ 26.3 的除零崩溃上游仍未修复（ZL2 未跟 MG 2.0.1，MG issue #70 仍 open），
+  `RendererCompatibility` 禁用规则与提示保留；自动 / 手动选择都会回退 Ironized Zink。依赖审计结论：本版不升级 MG / Zink / GL4ES / LTW / frpc。
+- **文档**：`docs/zh|en` 的 usage / frp / terracotta / crash-log 已同步新行为；CHANGELOG、AGENTS、README / i18n 版本号同步。
 
 ### 28.5.3 正式版（卡片主页「导入卡片」，维护者 2026-12 要求）
 

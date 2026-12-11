@@ -8,7 +8,7 @@ Find the log before you screenshot anything: the first `Caused by` usually expla
 | Launcher crash | The crash screen lists the stack; the file is `/ZyNova/logs/launcher_crash.log` |
 | Launcher logs | `/ZyNova/logs/` (public storage, visible in any file manager) |
 | Game run log | Instance page, Run log |
-| Multiplayer (Terracotta) | Multiplayer menu, View log; use Share multiplayer core log on the Multiplayer page to send it |
+| Multiplayer (Terracotta) | Multiplayer page, View log; use Share multiplayer core log on the Multiplayer page to send it |
 | SakuraFrp | The log card at the bottom of the page keeps the `frpc` output |
 
 > `ZyNova` is the folder in public storage: `/storage/emulated/0/ZyNova/`.

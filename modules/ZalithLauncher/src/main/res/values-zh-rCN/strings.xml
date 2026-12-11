@@ -1367,10 +1367,6 @@
     <string name="about_contact_x">官方 X（主账号）</string>
     <string name="about_contact_email">项目邮箱</string>
     <string name="about_contact_copied">已复制到剪贴板</string>
-    <string name="about_mascot_title">无聊的克林</string>
-    <string name="about_mascot_tag">吉祥物</string>
-    <string name="about_mascot_text">ZyNova Mascot</string>
-    <string name="about_mascot_desc">吉祥物：无聊的克林</string>
     <string name="about_launcher_version">启动器版本：%s</string>
     <string name="about_launcher_unofficial_notice">ZyNova 是 ZalithLauncher2 的非官方修改版本，由 zzy 独立维护，并非官方发布。</string>
     <string name="about_launcher_license">许可证</string>
@@ -1748,7 +1744,6 @@
     <string name="settings_advanced_java_entry_summary">安装或切换 Java 运行环境。</string>
     <string name="settings_advanced_control_entry_summary">改鼠标、手势、陀螺仪和灵敏度。</string>
     <string name="settings_advanced_gamepad_entry_summary">手柄按键映射、摇杆和死区。</string>
-    <string name="settings_advanced_control_manage_entry_summary">管理按键布局文件，可以导入导出。</string>
     <string name="settings_game_entries_title">更多游戏设置</string>
     <string name="settings_game_java_entry_summary">安装、导入或删除 Java 运行环境。</string>
     <string name="settings_game_control_entry_summary">鼠标、手势、陀螺仪。</string>
@@ -2097,4 +2092,7 @@
     <string name="settings_advanced_mod_title">模组与前置 API</string>
     <string name="settings_mod_api_lock_title">模组 API 锁死</string>
     <string name="settings_mod_api_lock_summary">开启时，选择 Fabric / Quilt / Legacy Fabric 会自动补齐对应的前置 API，模组管理里也不能单独删除或禁用。关闭后不再自动补齐，也不会拦截手动安装；前置 API 按普通模组处理，装不装由你自己决定。</string>
+    <!-- 游戏内「多人联机」独立页面（需求 5） -->
+    <string name="igmp_terracotta_disabled_hint">多人联机未启用。先在这里打开开关并阅读须知，再选择当房主或房客。</string>
+    <string name="igmp_frp_process_hint">这里的樱花隧道由游戏进程托管。不用了请在离开游戏前停止隧道。</string>
 </resources>

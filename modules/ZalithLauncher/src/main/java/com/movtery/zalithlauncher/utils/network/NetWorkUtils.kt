@@ -88,6 +88,11 @@ fun isUsingMobileData(context: Context): Boolean {
 
 /**
  * 下载单个文件到本地（动态分块、自动换源、降级重试）
+ *
+ * ⚠️ 超时必须转成 [TimeoutException]：`withTimeout` 抛的是 `TimeoutCancellationException`（`CancellationException` 子类），
+ * 而 TaskSystem 对 `CancellationException` 是**静默当成用户取消**（不打错误、任务阶段停在 RUNNING），
+ * 结果就是「下载超时后一直显示下载中、点取消也没反应」。转成普通异常后，超时会走正常的失败路径。
+ *
  * @throws TimeoutException 整体超时
  */
 suspend fun downloadFile(
@@ -95,12 +100,19 @@ suspend fun downloadFile(
     outputFile: File,
     sha1: String? = null,
     sizeCallback: (Long) -> Unit = {}
-): Unit = withTimeout(DOWNLOAD_PER_FILE_TIMEOUT.milliseconds) {
-    DownloadEngine.download(DownloadRequest(listOf(url), outputFile, sha1), sizeCallback = sizeCallback)
+): Unit = try {
+    withTimeout(DOWNLOAD_PER_FILE_TIMEOUT.milliseconds) {
+        DownloadEngine.download(DownloadRequest(listOf(url), outputFile, sha1), sizeCallback = sizeCallback)
+    }
+} catch (_: TimeoutCancellationException) {
+    throw TimeoutException("Download timed out after ${DOWNLOAD_PER_FILE_TIMEOUT}ms: $url")
 }
 
 /**
  * 按优先级从多个候选源下载单个文件，失败时自动沿源列表轮转
+ *
+ * 超时处理同 [downloadFile]：转成 [TimeoutException] 让任务真正失败，而不是被当成取消吞掉。
+ *
  * @throws TimeoutException 整体超时
  */
 suspend fun downloadFileFromSources(
@@ -108,8 +120,12 @@ suspend fun downloadFileFromSources(
     outputFile: File,
     sha1: String? = null,
     sizeCallback: (Long) -> Unit = {}
-): Unit = withTimeout(DOWNLOAD_SOURCES_TIMEOUT.milliseconds) {
-    DownloadEngine.download(DownloadRequest(urls, outputFile, sha1), sizeCallback = sizeCallback)
+): Unit = try {
+    withTimeout(DOWNLOAD_SOURCES_TIMEOUT.milliseconds) {
+        DownloadEngine.download(DownloadRequest(urls, outputFile, sha1), sizeCallback = sizeCallback)
+    }
+} catch (_: TimeoutCancellationException) {
+    throw TimeoutException("Download timed out after ${DOWNLOAD_SOURCES_TIMEOUT}ms: $outputFile")
 }
 
 /**

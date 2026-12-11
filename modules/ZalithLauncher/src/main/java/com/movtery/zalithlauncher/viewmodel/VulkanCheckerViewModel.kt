@@ -23,6 +23,7 @@ import com.movtery.zalithlauncher.game.plugin.driver.Driver
 import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.path.PathManager
+import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.launcherMMKV
 import com.movtery.zalithlauncher.ui.vulkan_checker.VCOperation
 import com.movtery.zalithlauncher.utils.GSON
@@ -82,7 +83,7 @@ class VulkanCheckerViewModel: ViewModel() {
     suspend fun check(version: Version): VulkanCheckResult {
         return mutex.withLock {
             val driver = DriverPluginManager.getDriver(version.getDriver())
-            val useTurnip = !driver.isLauncher
+            val useTurnip = useCustomDriver(driver)
             val result = doCheck(useTurnip, driver)
             //只有得出明确结论（可用 / 不可用）时才写入缓存。
             //检测失败不代表设备不支持，写入缓存会导致以后再也不重新检测。
@@ -103,7 +104,7 @@ class VulkanCheckerViewModel: ViewModel() {
 
     suspend fun ensureSupported(version: Version): Boolean {
         val driver = DriverPluginManager.getDriver(version.getDriver())
-        val useTurnip = !driver.isLauncher
+        val useTurnip = useCustomDriver(driver)
         val path = driverPath(useTurnip, driver)
 
         loadRecord()?.takeIf { last ->
@@ -116,6 +117,18 @@ class VulkanCheckerViewModel: ViewModel() {
         waitForVulkanChecker(version)
         loadRecord()?.let { return it.allSupported }
         return false
+    }
+
+    /**
+     * 本次 Vulkan 检测是否应该用自定义驱动（内置 Turnip / 插件驱动）跑。
+     *
+     * ⚠️ 必须跟随全局「使用系统 Vulkan 驱动」开关：启动时该开关会让 native 跳过自定义驱动——
+     * `Launcher.kt` 会设 `POJAV_ZINK_PREFER_SYSTEM_DRIVER=1`，`egl_bridge.c` 的 `load_vulkan()`
+     * 在该变量为 "1" 时直接走系统 loader。检测若仍按自定义驱动跑，结论就和实际运行不一致，
+     * 会把可用设备判成不支持（拦下启动）或反过来（进去就崩）。
+     */
+    private fun useCustomDriver(driver: Driver): Boolean {
+        return !AllSettings.zinkPreferSystemDriver.getValue() && !driver.isLauncher
     }
 
     private fun driverPath(useTurnip: Boolean, driver: Driver): String {

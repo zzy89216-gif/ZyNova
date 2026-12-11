@@ -1,0 +1,247 @@
+/*
+ * ZyNova Launcher
+ * Copyright (C) 2026 zzy89216-gif and contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
+ */
+
+package com.movtery.zalithlauncher.ui.screens.game.multiplayer
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.ui.AndroidStringText
+import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
+import com.movtery.zalithlauncher.ui.screens.content.FrpContent
+import com.movtery.zalithlauncher.ui.screens.content.MultiplayerMode
+import com.movtery.zalithlauncher.ui.screens.content.MultiplayerModeSwitcher
+import com.movtery.zalithlauncher.ui.screens.content.TerracottaEnableCard
+import com.movtery.zalithlauncher.ui.theme.cardColor
+
+/**
+ * 游戏内「多人联机」独立页面（维护者需求 5）。
+ *
+ * 以前侧边栏的「多人联机」会把启动器进程排到前台、跨进程打开启动器的联机页，
+ * 用户想回游戏还得在启动器里绕一圈；现在改成跟「音乐」一样：**在游戏内直接弹一个全屏页面**。
+ *
+ * 关键点：
+ * - 用 [Dialog] 而不是往游戏画面里叠 Compose 层：Dialog 是**独立窗口**，触摸不会穿透到
+ *   `ControlBoxLayout` / 虚拟鼠标层，不影响输入映射；返回键由 Dialog 自己处理，一步关闭回游戏。
+ * - 页面里两种联机方式与启动器联机页完全一致（底部悬浮菜单）：陶瓦联机 / 樱花内网穿透。
+ * - 陶瓦用 `:game` 进程内的 [TerracottaViewModel]（[TerracottaMenuSection]），
+ *   樱花直接复用启动器联机页的 [FrpContent]（状态来自进程内的 `FrpManager`），没有第二份状态源。
+ * - 关闭页面只销毁 UI：陶瓦核心 / VPN / 樱花隧道都还在 `:game` 进程里继续跑，
+ *   重新打开页面不会重建联机状态，退出游戏前才会随进程结束。
+ *
+ * @param viewModel 游戏进程内的陶瓦联机 ViewModel（与游戏运行同生命周期）
+ * @param onDismiss 关闭页面（返回键 / 顶栏关闭 / 陶瓦区块的关闭都走这里）
+ * @param onShowToast 联机失败等提示的统一 Toast 出口
+ */
+@Composable
+fun InGameMultiplayerDialog(
+    viewModel: TerracottaViewModel,
+    onDismiss: () -> Unit,
+    onShowToast: (AndroidStringText, Int) -> Unit
+) {
+    //当前展示哪种联机方式：与启动器联机页共用同一个设置项，
+    //退出页面 / 下次从侧边栏进来仍停在同一页
+    var mode by remember { mutableStateOf(AllSettings.multiplayerMode.getValue()) }
+
+    Dialog(
+        //返回键 = 关闭页面 = 一步回到游戏
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            //全屏显示：联机页需要比系统默认对话框宽得多的空间
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = cardColor(influencedByBackground = false)
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    InGameMultiplayerHeader(onClose = onDismiss)
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            //底部给悬浮切换菜单留出高度，别让最后一排内容被盖住
+                            .padding(bottom = 64.dp)
+                    ) {
+                        when (mode) {
+                            MultiplayerMode.TERRACOTTA -> TerracottaInGameContent(
+                                viewModel = viewModel,
+                                onClose = onDismiss,
+                                onShowToast = onShowToast
+                            )
+                            MultiplayerMode.FRP -> FrpInGameContent()
+                        }
+                    }
+                }
+
+                //屏幕中下方的悬浮切换菜单（与启动器联机页同一组件，两处交互保持一致）
+                MultiplayerModeSwitcher(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 14.dp),
+                    mode = mode,
+                    onModeChange = {
+                        mode = it
+                        AllSettings.multiplayerMode.save(it)
+                    }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * 页面顶栏：标题 + 关闭按钮（与游戏内音乐页顶栏样式一致）。
+ */
+@Composable
+private fun InGameMultiplayerHeader(onClose: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = stringResource(R.string.game_menu_option_multiplayer),
+            style = MaterialTheme.typography.titleLarge
+        )
+        IconButton(onClick = onClose) {
+            Icon(
+                painter = painterResource(R.drawable.ic_close),
+                contentDescription = stringResource(R.string.generic_close)
+            )
+        }
+    }
+}
+
+/**
+ * 「陶瓦联机」区块。
+ *
+ * 未开启多人联机时先让用户在这里打开开关（复用启动器联机页的 [TerracottaEnableCard]，
+ * 包括用户须知与通知权限流程）；开启后直接展示房主 / 房客菜单。
+ */
+@Composable
+private fun TerracottaInGameContent(
+    viewModel: TerracottaViewModel,
+    onClose: () -> Unit,
+    onShowToast: (AndroidStringText, Int) -> Unit
+) {
+    //本地记一份「启用已完成」状态：
+    //用户打开开关后要先走完用户须知 /（必要时）通知权限流程，页面才切换到联机菜单。
+    //如果直接按 AllSettings.enableTerracotta.state 切换，开关一保存就会把还没确认的须知弹窗顶掉。
+    var enabled by remember { mutableStateOf(AllSettings.enableTerracotta.state) }
+
+    if (!enabled) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                modifier = Modifier.fillMaxWidth(0.7f),
+                text = stringResource(R.string.igmp_terracotta_disabled_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            TerracottaEnableCard(
+                modifier = Modifier.fillMaxWidth(0.6f),
+                onEnabled = { enabled = true }
+            )
+        }
+        return
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        //与之前游戏内联机弹窗相同的尺寸策略：占屏宽 70%，高度不超过通用弹窗上限
+        TerracottaMenuSection(
+            viewModel = viewModel,
+            onClose = onClose,
+            onShowToast = onShowToast,
+            modifier = Modifier
+                .fillMaxWidth(0.7f)
+                .heightIn(max = rememberDialogMaxHeight())
+                .fillMaxHeight()
+                .padding(all = 6.dp)
+        )
+    }
+}
+
+/**
+ * 「樱花内网穿透」区块，直接复用启动器联机页的内容。
+ */
+@Composable
+private fun FrpInGameContent() {
+    Column(modifier = Modifier.fillMaxSize()) {
+        //游戏进程内的隧道跟随游戏进程：退出游戏前不用了就先停掉，避免留下无人托管的进程
+        Text(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            text = stringResource(R.string.igmp_frp_process_hint),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            FrpContent(isVisible = true)
+        }
+    }
+}

@@ -8,14 +8,12 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.4** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
+[![Release](https://img.shields.io/badge/Release-28.5.4-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.4)
 
 Android için **Minecraft: Java Edition** başlatıcısı. ZalithLauncher2 kaynağından bağımsız olarak geliştirilip yayımlanıyor; resmî bir yapı değil.
-
-**28.5.3 güncellemesi**: ana sayfa içe aktarma artık "kart içe aktarma" olarak çalışıyor: "Ayarlar → Temel ayarlar → Ana sayfa → Haber kartlarını yönet" bölümünden yerel bir dosya veya bağlantı içe aktarın; yeni kart haber bölümünün en üstüne sabitlenir. Ana sayfa türü artık yalnızca "Boş / Kart ana sayfa" olarak ikiye indi; mevcut yerel / web ana sayfa içeriği otomatik olarak bir içe aktarılmış karta taşınır.
 
 ## İndirme
 

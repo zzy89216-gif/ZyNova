@@ -102,8 +102,6 @@ fun GameMenuSubscreen(
     onOpenMultiplayer: () -> Unit,
     onSendEscape: () -> Unit,
     onSwitchLog: () -> Unit,
-    enableTerracotta: Boolean,
-    onOpenTerracottaMenu: () -> Unit,
     onRefreshWindowSize: () -> Unit,
     onInputMethod: () -> Unit,
     onSendKeycode: () -> Unit,
@@ -195,8 +193,6 @@ fun GameMenuSubscreen(
                 onOpenMultiplayer = onOpenMultiplayer,
                 onSendEscape = onSendEscape,
                 onSwitchLog = onSwitchLog,
-                enableTerracotta = enableTerracotta,
-                onOpenTerracottaMenu = onOpenTerracottaMenu,
                 onRefreshWindowSize = onRefreshWindowSize,
                 //点击音乐：先收起启动器菜单，再打开全屏播放弹层（Dialog 独立窗口，不抢游戏输入）
                 onOpenMusic = {
@@ -220,8 +216,6 @@ private fun GameActionContent(
     onOpenMultiplayer: () -> Unit,
     onSendEscape: () -> Unit,
     onSwitchLog: () -> Unit,
-    enableTerracotta: Boolean,
-    onOpenTerracottaMenu: () -> Unit,
     onRefreshWindowSize: () -> Unit,
     onOpenMusic: () -> Unit,
     onShowToast: (AndroidStringText, Int) -> Unit,
@@ -272,9 +266,8 @@ private fun GameActionContent(
                 contentColor = contentColor,
             )
         }
-        //28.2.4 新需求：一键回启动器并直接打开「多人联机」页（陶瓦 / 樱花内网穿透都在那一页）。
-        //游戏不退出：VMActivity 留在后台继续跑，从启动器的「返回游戏」还能回来，
-        //所以这里**不**走强制关闭，只是把启动器排到前台并带上「要打开哪个页面」的 extra。
+        //需求 5：打开**游戏内**的「多人联机」独立页面（陶瓦 / 樱花内网穿透都在那一页），
+        //不再把启动器进程排到前台 —— 跟上面的「音乐」一样，关掉页面一步回到游戏。
         item {
             MenuTextButton(
                 modifier = Modifier.fillMaxWidth(),
@@ -303,24 +296,6 @@ private fun GameActionContent(
                 color = color,
                 contentColor = contentColor,
             )
-        }
-
-        //如果开启多人联机，则展示这个按钮
-        if (enableTerracotta) {
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-
-            //打开联机菜单
-            item {
-                MenuTextButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(R.string.terracotta_menu),
-                    onClick = onOpenTerracottaMenu,
-                    color = color,
-                    contentColor = contentColor,
-                )
-            }
         }
 
         item {

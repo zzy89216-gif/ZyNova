@@ -8,14 +8,12 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.4** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
+[![Release](https://img.shields.io/badge/Release-28.5.4-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.4)
 
 Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 のソースから独立して開発・配布しています（公式ビルドではありません）。
-
-**28.5.3 の更新**: ホームページのインポートは「カードのインポート」に変わりました。「設定 → 基本設定 → ホーム → ニュースカードを管理」からローカルファイルまたはリンクをインポートすると、生成されたカードがニュース欄の最上部に固定されます。ホームの種類は「空白 / カードホーム」の 2 つだけになり、既存のローカル / ウェブホームの内容は自動的に 1 枚のインポートカードへ移行されます。
 
 ## ダウンロード
 

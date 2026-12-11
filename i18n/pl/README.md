@@ -8,14 +8,12 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.3** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.5.4** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.3-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3)
+[![Release](https://img.shields.io/badge/Release-28.5.4-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.4)
 
 Launcher **Minecraft: Java Edition** na Androida, rozwijany niezależnie na bazie kodu ZalithLauncher2. To nie jest oficjalna kompilacja.
-
-**Nowości w 28.5.3**: import strony głównej to teraz import kart: w „Ustawienia → Ustawienia podstawowe → Strona główna → Zarządzaj kartami wiadomości” zaimportuj plik lokalny lub link, a nowa karta jest przypinana na górze sekcji wiadomości. Dostępne są tylko dwa typy strony głównej: „Pusta / Strona z kartami”, a dotychczasowa treść lokalna / sieciowa jest automatycznie przenoszona do jednej zaimportowanej karty.
 
 ## Pobieranie
 

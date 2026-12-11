@@ -26,6 +26,7 @@ const char *SDL_GetError(void);
 SDL_Window *SDL_GetWindowFromEvent(const void *event);
 SDL_Window *SDL_GetWindowFromID(uint32_t id);
 bool SDL_GL_SetAttribute(int attr, int value);
+bool SDL_GL_GetAttribute(int attr, int *value);
 void *SDL_LoadObject(const char *path);
 void SDL_UnloadObject(void *handle);
 void *SDL_LoadFunction(void *handle, const char *name);
@@ -45,6 +46,7 @@ DECL_DLSYM(SDL_GetError);
 DECL_DLSYM(SDL_GetWindowFromEvent)
 DECL_DLSYM(SDL_GetWindowFromID)
 DECL_DLSYM(SDL_GL_SetAttribute)
+DECL_DLSYM(SDL_GL_GetAttribute)
 DECL_DLSYM(SDL_LoadObject)
 DECL_DLSYM(SDL_UnloadObject)
 DECL_DLSYM(SDL_LoadFunction)
@@ -62,15 +64,26 @@ typedef EGLBoolean (*eglChooseConfig_t)(EGLDisplay dpy, const EGLint *attrib_lis
 typedef void *(*eglCreateContext_t)(EGLDisplay dpy, EGLConfig config, void *share, const EGLint *attrib_list);
 typedef EGLBoolean (*eglSwapBuffers_t)(EGLDisplay dpy, void *surface);
 
-// EGL 常量（EGL/egl.h），避免引入完整 EGL 头
+// EGL 常量（EGL/egl.h + EGL/eglext.h），避免引入完整 EGL 头
 #define EGL_NONE              0x3038
 #define EGL_RENDERABLE_TYPE   0x3040
 #define EGL_OPENGL_BIT        0x0008
 #define EGL_OPENGL_ES2_BIT    0x0004
 #define EGL_OPENGL_ES3_BIT    0x0040
 #define EGL_CONTEXT_CLIENT_VERSION    0x3098
-#define EGL_CONTEXT_MAJOR_VERSION_KHR 0x30FB
-#define EGL_CONTEXT_MINOR_VERSION_KHR 0x30FC
+//EGL_KHR_create_context：MAJOR 与 CLIENT_VERSION 同值（0x3098），MINOR 才是 0x30FB。
+//以前这里两个常量都错位了一位（MAJOR 写成 0x30FB、MINOR 写成 0x30FC），
+//导致 normalizeEglContextAttribs() 认错属性、KHR 版本属性的剔除与 CLIENT_VERSION 回补都没真正生效。
+#define EGL_CONTEXT_MAJOR_VERSION_KHR 0x3098
+#define EGL_CONTEXT_MINOR_VERSION_KHR 0x30FB
+
+// SDL_GL attr（SDL_video.h）
+#define SDL_GL_CONTEXT_MAJOR_VERSION 17
+#define SDL_GL_CONTEXT_MINOR_VERSION 18
+#define SDL_GL_CONTEXT_FLAGS         19
+#define SDL_GL_CONTEXT_PROFILE_MASK  20
+#define SDL_GL_CONTEXT_PROFILE_ES    0x0004
+#define SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG 0x0002
 
 
 
@@ -135,32 +148,29 @@ static EGLBoolean normalizeEglChooseConfigList(const EGLint *attrib_list, EGLint
     return n > 0;
 }
 
-// 剔除宿主不识别的 KHR 版本属性，生成兼容重试表；返回请求的主版本号（无则 0）
+// 生成去除 KHR 版本属性的兼容重试表，并返回请求的主版本号（无则 0）
+//
+// 注意：EGL_CONTEXT_MAJOR_VERSION_KHR 与 EGL_CONTEXT_CLIENT_VERSION 是同一个值（0x3098），
+// 所以这里把两者统一当作"记录了主版本、并从表里剔除"，最后再按语义补回 CLIENT_VERSION。
 static int normalizeEglContextAttribs(const EGLint *attrib_list, EGLint *fixed, int cap, bool esSemantics) {
     int version = 0;
-    bool hasClientVersion = false;
     if (attrib_list == NULL) return 0;
     int n = 0;
     for (int i = 0; n < cap - 2; i += 2) {
         EGLint attr = attrib_list[i];
         EGLint val = attrib_list[i + 1];
         if (attr == EGL_NONE) break;
-        if (attr == EGL_CONTEXT_MAJOR_VERSION_KHR) { // 记录主版本后剔除
+        if (attr == EGL_CONTEXT_MAJOR_VERSION_KHR) { // 记录主版本后剔除（与 CLIENT_VERSION 同值）
             if (version == 0) version = val;
             continue;
         }
         if (attr == EGL_CONTEXT_MINOR_VERSION_KHR) continue;
-        if (attr == EGL_CONTEXT_CLIENT_VERSION) {
-            hasClientVersion = true;
-            if (version == 0) version = val;
-        }
         if (n >= cap - 2) return 0;
         fixed[n++] = attr;
         fixed[n++] = val;
     }
-    // 仅 ES 语义下补写 CLIENT_VERSION（避免退化成驱动默认版本）；
-    // desktop 语义不补写——桌面 context 不使用 CLIENT_VERSION
-    if (esSemantics && version > 0 && !hasClientVersion) {
+    // ES 语义下补写 CLIENT_VERSION（避免退化成驱动默认版本）；桌面 GL 不使用该属性
+    if (esSemantics && version > 0) {
         if (n >= cap - 2) return 0;
         fixed[n++] = EGL_CONTEXT_CLIENT_VERSION;
         fixed[n++] = version;
@@ -188,6 +198,13 @@ static bool sdlGlesCompatEnabled(void) {
     if (strcmp(renderer, "custom_gallium") == 0 || strcmp(renderer, "vulkan_zink") == 0) return false;
     if (strncmp(renderer, "opengles", 8) == 0) return true; // 内置 GL4ES/NGGL4ES
     return isMobileGluesEgl(); // MobileGlues
+}
+
+// 使用渲染器声明的 ES 主版本，避免把桌面 GL 版本直接塞进 ES 请求
+static int sdlGlesMajorVersion(void) {
+    const char *value = getenv("LIBGL_ES");
+    int version = value != NULL ? (int) strtol(value, NULL, 0) : 2;
+    return version >= 2 && version <= 3 ? version : 2;
 }
 
 static bool sForcedEsProfile = false;
@@ -220,10 +237,13 @@ static void *proxyEglCreateContext(EGLDisplay dpy, EGLConfig config, void *share
 
     LOG_TO_W("SDL_Hook: retrying eglCreateContext without KHR version attrs (CV=%d)", version);
     ctx = sOrigEglCreateContext(dpy, config, share, fixed);
-    if (ctx != NULL || !esSemantics || version <= 2) return ctx; // CV=2 为移动端最后兜底
+    if (ctx != NULL || !esSemantics || version <= 2) return ctx; // 走到这里说明请求的版本 > 2
 
-    LOG_TO_W("SDL_Hook: retrying eglCreateContext with CV=2 after CV=%d failed", version);
-    EGLint es2[3] = {EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE};
+    // 最后只保留当前渲染器的 ES 主版本：以前硬编码降到 CV=2，
+    // 会让 ES3 后端（MobileGlues / LTW）被降级成 ES2，表现为上下文不完整
+    int fallbackVersion = sdlGlesMajorVersion();
+    LOG_TO_W("SDL_Hook: retrying eglCreateContext with renderer ES version CV=%d after CV=%d failed", fallbackVersion, version);
+    EGLint es2[3] = {EGL_CONTEXT_CLIENT_VERSION, fallbackVersion, EGL_NONE};
     return sOrigEglCreateContext(dpy, config, share, es2);
 }
 
@@ -399,10 +419,27 @@ static bool custom_SDL_InitSubSystem_Func(SDL_InitFlags flags) {
 static void forceEglProfileEs(void) {
     if (!sdlGlesCompatEnabled()) return;
     SET_DLSYM_PTR(dlopen("libSDL3.so", RTLD_NOLOAD), SDL_GL_SetAttribute);
-    if (SDL_GL_SetAttribute_p) {
-        SDL_GL_SetAttribute_p(20 /* SDL_GL_CONTEXT_PROFILE_MASK */, 4 /* SDL_GL_CONTEXT_PROFILE_ES */);
-        sForcedEsProfile = true;
+    if (SDL_GL_SetAttribute_p == NULL) return;
+    //可选：老版本 SDL3 没有 GetAttribute 时 dlsym 会失败并留空，下面按 NULL 跳过
+    SET_DLSYM_PTR(dlopen("libSDL3.so", RTLD_NOLOAD), SDL_GL_GetAttribute);
+
+    //窗口创建前统一 profile 与版本：以前只强制了 ES profile、不强制版本，
+    //游戏按桌面 GL 惯例请求的 4.x 版本会被宿主拒绝；ES2 渲染器还会被当成 ES3 请求
+    int majorVersion = sdlGlesMajorVersion();
+    SDL_GL_SetAttribute_p(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute_p(SDL_GL_CONTEXT_MAJOR_VERSION, majorVersion);
+    if (majorVersion == 2) {
+        SDL_GL_SetAttribute_p(SDL_GL_CONTEXT_MINOR_VERSION, 0);
     }
+    //GLES 不使用桌面 core profile 的 forward-compatible 标志，留着会被部分宿主拒绝
+    if (SDL_GL_GetAttribute_p != NULL) {
+        int flags = 0;
+        if (SDL_GL_GetAttribute_p(SDL_GL_CONTEXT_FLAGS, &flags) &&
+            (flags & SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG) != 0) {
+            SDL_GL_SetAttribute_p(SDL_GL_CONTEXT_FLAGS, flags & ~SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
+        }
+    }
+    sForcedEsProfile = true;
 }
 
 // --- Android 单窗口约束下的主窗口复用 ---
