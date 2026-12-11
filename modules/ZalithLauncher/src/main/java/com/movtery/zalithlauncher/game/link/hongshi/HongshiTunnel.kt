@@ -140,6 +140,7 @@ object HongshiTunnelManager {
                 //失败一个端口就关掉连接换下一个，全部失败时把最后一个错误抛给 UI。
                 var publicPort = 0
                 var lastError: Exception? = null
+                var sessionInput: BufferedInputStream? = null
                 for (port in HongshiProtocol.CONTROL_PORTS) {
                     var candidate: Socket? = null
                     try {
@@ -164,6 +165,7 @@ object HongshiTunnelManager {
                         }
                         //成功：固定本次会话的控制端口（数据连接必须同端口）
                         sessionControlPort = port
+                        sessionInput = input
                         candidate.soTimeout = 0
                         controlSocket = candidate
                         openSockets.add(candidate)
@@ -181,6 +183,7 @@ object HongshiTunnelManager {
                 )
                 // 握完手后控制连接要长期保持，超时设为无限；停止时靠 close() 唤醒读线程。
                 socket.soTimeout = 0
+                val input = sessionInput ?: throw IOException("握手成功但没有可用的控制输入流")
                 val publicAddress = "${node.address}:$publicPort"
                 updateState(sessionGeneration) {
                     it.copy(
