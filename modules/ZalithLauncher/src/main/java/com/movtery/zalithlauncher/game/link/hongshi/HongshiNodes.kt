@@ -163,6 +163,8 @@ object HongshiNodes {
  *
  * 只解析 A 记录、只用于红石节点；失败时返回 null，由调用方回退到原域名。
  */
+}
+
 object HongshiDns {
     private const val TAG = "HongshiDns"
     private const val DNS_TIMEOUT_MS = 2000
@@ -265,5 +267,4 @@ object HongshiDns {
         }
         return null
     }
-}
 }
