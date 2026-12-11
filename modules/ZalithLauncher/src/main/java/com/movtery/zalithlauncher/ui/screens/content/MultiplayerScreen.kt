@@ -399,7 +399,7 @@ private data class TabItem(
  * 教程菜单
  */
 @Composable
-private fun TutorialMenu(
+fun TutorialMenu(
     modifier: Modifier = Modifier
 ) {
     BackgroundCard(

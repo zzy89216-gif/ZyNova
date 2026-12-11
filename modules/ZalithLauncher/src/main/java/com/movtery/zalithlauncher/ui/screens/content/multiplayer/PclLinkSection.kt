@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.multiplayer
 
+import androidx.compose.foundation.layout.Row
 import android.widget.Toast
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -154,33 +155,21 @@ fun PclLinkSection(
     //支持任何房间，实时展示所有玩家配置
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
 
-    //维护者要求：联机页 UI 放大，不再限制 70% 宽度 / 弹窗高度上限，整页铺开
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
+    //维护者要求：版式照樱花联机页——左侧教程标签卡，右侧房主/房客操作。
+    Row(modifier = modifier.fillMaxSize()) {
+        LinkTutorialTabs(
+            tabs = pclTutorialTabs(),
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            LinkGuideCard(
-                steps = listOf(
-                    R.string.pcl_guide_step_1,
-                    R.string.pcl_guide_step_2,
-                    R.string.pcl_guide_step_3,
-                    R.string.pcl_guide_step_4,
-                    R.string.pcl_guide_step_5
-                )
-            )
-
-            MultiplayerMenuSurface(
+                .weight(0.5f)
+                .padding(start = 12.dp)
+        )
+        MultiplayerMenuSurface(
                 title = stringResource(R.string.multiplayer_mode_pcl_title),
                 hint = stringResource(R.string.pcl_link_intro),
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
+                    .weight(0.5f)
+                    .fillMaxHeight()
+                    .padding(end = 12.dp),
                 onClose = onClose,
                 dialogState = viewModel.dialogState,
                 logOperation = viewModel.dialogLogOperation,
@@ -244,7 +233,6 @@ fun PclLinkSection(
                 },
                 onShowToast = { text -> onShowToast(androidText(text), Toast.LENGTH_SHORT) }
             )
-        }
     }
 }
 
@@ -257,26 +245,46 @@ fun PclLinkSection(
 fun PclLinkInfo(
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.pcl_link_launcher_hint),
-            style = MaterialTheme.typography.bodyMedium
+    //同样照樱花版式：左侧教程标签卡，右侧说明（PCL 的房主/房客菜单只能在游戏内用）。
+    Row(modifier = modifier.fillMaxSize()) {
+        LinkTutorialTabs(
+            tabs = pclTutorialTabs(),
+            modifier = Modifier
+                .weight(0.5f)
+                .padding(start = 12.dp)
         )
-        LinkGuideCard(
-            steps = listOf(
-                R.string.pcl_guide_step_1,
-                R.string.pcl_guide_step_2,
-                R.string.pcl_guide_step_3,
-                R.string.pcl_guide_step_4,
-                R.string.pcl_guide_step_5
-            ),
-            initiallyExpanded = true
-        )
+        Column(
+            modifier = Modifier
+                .weight(0.5f)
+                .fillMaxHeight()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.pcl_link_launcher_hint),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
     }
 }
+
+/** PCL 联机的四个教程分区（开始之前 / 房主 / 房客 / 出问题）。 */
+private fun pclTutorialTabs(): List<LinkTutorialTab> = listOf(
+    LinkTutorialTab(
+        R.string.link_tab_before,
+        listOf(R.string.pcl_guide_step_1, R.string.pcl_guide_step_5)
+    ),
+    LinkTutorialTab(
+        R.string.link_tab_host,
+        listOf(R.string.pcl_guide_step_2)
+    ),
+    LinkTutorialTab(
+        R.string.link_tab_guest,
+        listOf(R.string.pcl_guide_step_3, R.string.pcl_guide_step_4)
+    ),
+    LinkTutorialTab(
+        R.string.link_tab_trouble,
+        listOf(R.string.pcl_guide_step_4, R.string.pcl_link_intro)
+    )
+)

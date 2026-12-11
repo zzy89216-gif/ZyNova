@@ -38,7 +38,7 @@ import java.net.URL
  * （节点展示名 -> 中继域名），例如 `{"成都":"cd.hongshi.site"}`。
  * 列表里还会带一条 `help.hongshi.site` 的迁移提示，它不是可用节点，必须过滤掉。
  *
- * 每个节点用 TCP 连一次 [HongshiProtocol.CONTROL_PORT] 探测可用性与延迟；
+ * 每个节点依次尝试 [HongshiProtocol.CONTROL_PORTS] 里的控制端口，探测可用性与延迟；
  * 所有网络操作都在 IO 线程，调用方（Compose）不会因此阻塞。
  */
 data class HongshiNode(
@@ -118,20 +118,28 @@ object HongshiNodes {
         val started = System.nanoTime()
         val fakeIp = HongshiDns.isFakeIp(address)
         val realIp = HongshiDns.resolveRealIp(address)
-        return try {
-            Socket().use { socket ->
-                socket.tcpNoDelay = true
-                socket.connect(
-                    InetSocketAddress(realIp ?: address, HongshiProtocol.CONTROL_PORT),
-                    PROBE_TIMEOUT_MS
+        for (port in HongshiProtocol.CONTROL_PORTS) {
+            try {
+                Socket().use { socket ->
+                    socket.tcpNoDelay = true
+                    socket.connect(
+                        InetSocketAddress(realIp ?: address, port),
+                        PROBE_TIMEOUT_MS
+                    )
+                }
+                val latency = (System.nanoTime() - started) / 1_000_000
+                return HongshiNode(
+                    name = name,
+                    address = address,
+                    reachable = true,
+                    latencyMs = latency
                 )
+            } catch (_: Exception) {
+                // 换下一个控制端口
             }
-            val latency = (System.nanoTime() - started) / 1_000_000
-            HongshiNode(name = name, address = address, reachable = true, latencyMs = latency)
-        } catch (e: Exception) {
-            Logger.info(TAG, "节点 $name($address) 探测失败：${e.message}")
-            HongshiNode(name = name, address = address, fakeIp = fakeIp)
         }
+        Logger.info(TAG, "节点 $name($address) 所有控制端口探测失败")
+        return HongshiNode(name = name, address = address, fakeIp = fakeIp)
     }
 
     private fun httpGet(url: String): String {

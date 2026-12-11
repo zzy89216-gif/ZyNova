@@ -56,7 +56,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.5.6**（`launcher_version_code=285006`，**预发行 / 测试版**，已发布；界面视觉保持 28.5.5）；
+- 当前版本 **28.5.7**（`launcher_version_code=285007`，**预发行 / 测试版**，已发布；界面视觉保持 28.5.6）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -68,7 +68,20 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.5.6**（`launcher_version_code=285006`，**预发行 / 测试版**，已发布）
+**当前版本：28.5.7**（`launcher_version_code=285007`，**预发行 / 测试版**，已发布）
+
+### 28.5.7 预发行版（红石端口修正 / 联机页字号 / 教程版式）
+
+- **红石控制端口**：core21 源码是 `CONTROL_PORT = 7835`；`HongshiProtocol.CONTROL_PORTS = [7835, 9768]`。
+  `HongshiTunnel` 按顺序尝试握手，成功后 `sessionControlPort` 固定给数据连接用；`HongshiNodes.probe` 也两个端口都探测。
+  修复维护者反馈的「连接节点后马上断开」（9768 上握手后 relay 直接关连接）。
+- **游戏内联机页字号**：`InGameMultiplayerDialog` 根节点用 `LocalDensity` 把 fontScale ×1.25（只放大字体）。
+- **游戏内陶瓦搬启动器版式**：`TutorialMenu` 改为 public，游戏内陶瓦用 `Row { TutorialMenu(0.5) ; TerracottaMenuSection(0.5) }`，
+  与启动器主界面 / 樱花同款左右分栏。
+- **教程版式**：新增 `LinkTutorialTabs`（左侧标签卡：开始之前 / 房主 / 房客 / 出问题）；PCL 与红石在启动器页和游戏内页都改成
+  `Row { LinkTutorialTabs(0.5) ; 操作面板(0.5) }`，与樱花一致。PCL 的 `PclLinkInfo` 也改为左教程右说明。
+- 字符串：`link_tab_*` 四个标签（中英）。
+- 版本 `28.5.7 / 285007`。
 
 ### 28.5.6 预发行版（红石错误诊断 / 菜单区分 / 教程引导）
 

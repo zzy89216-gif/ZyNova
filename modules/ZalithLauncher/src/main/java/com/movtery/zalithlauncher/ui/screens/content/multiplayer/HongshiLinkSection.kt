@@ -25,6 +25,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -79,6 +80,35 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun HongshiLinkSection(
+    modifier: Modifier = Modifier
+) {
+    //维护者要求：版式照樱花联机页——左侧教程标签卡，右侧建房 / 加入操作。
+    Row(modifier = modifier.fillMaxSize()) {
+        LinkTutorialTabs(
+            tabs = hongshiTutorialTabs(),
+            modifier = Modifier
+                .weight(0.5f)
+                .padding(start = 12.dp)
+        )
+        HongshiLinkContent(
+            modifier = Modifier
+                .weight(0.5f)
+                .fillMaxHeight()
+                .padding(end = 12.dp)
+        )
+    }
+}
+
+/** 红石联机的四个教程分区（开始之前 / 房主 / 房客 / 出问题）。 */
+private fun hongshiTutorialTabs(): List<LinkTutorialTab> = listOf(
+    LinkTutorialTab(R.string.link_tab_before, listOf(R.string.hs_guide_step_1)),
+    LinkTutorialTab(R.string.link_tab_host, listOf(R.string.hs_guide_step_2, R.string.hs_guide_step_3)),
+    LinkTutorialTab(R.string.link_tab_guest, listOf(R.string.hs_guide_step_4)),
+    LinkTutorialTab(R.string.link_tab_trouble, listOf(R.string.hs_guide_step_5, R.string.hs_proxy_hint))
+)
+
+@Composable
+private fun HongshiLinkContent(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current

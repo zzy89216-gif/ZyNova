@@ -100,6 +100,10 @@ object HongshiTunnelManager {
     @Volatile
     private var controlSocket: Socket? = null
 
+    /** 本次会话握手成功的控制端口；数据连接必须使用同一端口。 */
+    @Volatile
+    private var sessionControlPort: Int = HongshiProtocol.CONTROL_PORTS.first()
+
     private val openSockets: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
 
     /**
@@ -132,30 +136,49 @@ object HongshiTunnelManager {
                         "当前网络把 ${node.address} 解析到 198.18.x.x（代理/VPN 的 fake-IP），红石联机需要直连网络；请关闭代理或 VPN 后重试"
                     )
                 }
-                val socket = HongshiProtocol.openSocket(
-                    realIp ?: node.address,
-                    HongshiProtocol.CONTROL_PORT,
-                    CONNECT_TIMEOUT_MS
-                )
-                control = socket
-                socket.soTimeout = HANDSHAKE_TIMEOUT_MS
-                controlSocket = socket
-                openSockets.add(socket)
+                //端口不写死：core21 是 7835，旧版 hongshi21 是 9768；按顺序试到握手成功。
+                //失败一个端口就关掉连接换下一个，全部失败时把最后一个错误抛给 UI。
+                var publicPort = 0
+                var lastError: Exception? = null
+                for (port in HongshiProtocol.CONTROL_PORTS) {
+                    var candidate: Socket? = null
+                    try {
+                        candidate = HongshiProtocol.openSocket(
+                            realIp ?: node.address,
+                            port,
+                            CONNECT_TIMEOUT_MS
+                        )
+                        candidate.soTimeout = HANDSHAKE_TIMEOUT_MS
+                        val input = BufferedInputStream(candidate.getInputStream(), BUFFER_SIZE)
+                        val output = candidate.getOutputStream()
+                        HongshiProtocol.writeFrame(output, HongshiProtocol.encodeConnHeader(uuid))
+                        HongshiProtocol.writeFrame(output, HongshiProtocol.encodeHello())
 
-                val input = BufferedInputStream(socket.getInputStream(), BUFFER_SIZE)
-                val output = socket.getOutputStream()
-                HongshiProtocol.writeFrame(output, HongshiProtocol.encodeConnHeader(uuid))
-                HongshiProtocol.writeFrame(output, HongshiProtocol.encodeHello())
-
-                val helloFrame = HongshiProtocol.readFrame(input)
-                    ?: throw IOException("节点在握手后直接断开连接")
-                val publicPort = when (val message = HongshiProtocol.parseServerMessage(helloFrame)) {
-                    is HongshiServerMessage.Hello -> message.port
-                    is HongshiServerMessage.ServerError -> throw IOException("节点拒绝建房：${message.message}")
-                    HongshiServerMessage.Challenge -> throw IOException("节点要求密钥鉴权，公共节点不支持")
-                    else -> throw IOException("节点返回了无法识别的握手响应")
+                        val helloFrame = HongshiProtocol.readFrame(input)
+                            ?: throw IOException("节点在握手后直接断开连接（端口 $port）")
+                        publicPort = when (val message = HongshiProtocol.parseServerMessage(helloFrame)) {
+                            is HongshiServerMessage.Hello -> message.port
+                            is HongshiServerMessage.ServerError -> throw IOException("节点拒绝建房：${message.message}")
+                            HongshiServerMessage.Challenge -> throw IOException("节点要求密钥鉴权，公共节点不支持")
+                            else -> throw IOException("节点返回了无法识别的握手响应（端口 $port）")
+                        }
+                        //成功：固定本次会话的控制端口（数据连接必须同端口）
+                        sessionControlPort = port
+                        candidate.soTimeout = 0
+                        controlSocket = candidate
+                        openSockets.add(candidate)
+                        control = candidate
+                        Logger.info(TAG, "控制端口 $port 握手成功")
+                        break
+                    } catch (e: Exception) {
+                        lastError = e
+                        runCatching { candidate?.close() }
+                        Logger.info(TAG, "控制端口 $port 握手失败：${e.message}")
+                    }
                 }
-
+                val socket = control ?: throw IOException(
+                    "节点所有控制端口都握手失败：${lastError?.message ?: "未知错误"}"
+                )
                 // 握完手后控制连接要长期保持，超时设为无限；停止时靠 close() 唤醒读线程。
                 socket.soTimeout = 0
                 val publicAddress = "${node.address}:$publicPort"
@@ -270,7 +293,7 @@ object HongshiTunnelManager {
             try {
                 if (generation.get() != sessionGeneration) return@launch
 
-                val remoteSocket = HongshiProtocol.openSocket(nodeAddress, HongshiProtocol.CONTROL_PORT, CONNECT_TIMEOUT_MS)
+                val remoteSocket = HongshiProtocol.openSocket(nodeAddress, sessionControlPort, CONNECT_TIMEOUT_MS)
                 remote = remoteSocket
                 openSockets.add(remoteSocket)
                 val remoteOutput = remoteSocket.getOutputStream()

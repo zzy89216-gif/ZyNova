@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.multiplayer
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,8 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -55,6 +58,7 @@ import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
 import com.movtery.zalithlauncher.ui.screens.content.FrpContent
 import com.movtery.zalithlauncher.ui.screens.content.MultiplayerMode
 import com.movtery.zalithlauncher.ui.screens.content.MultiplayerModeSwitcher
+import com.movtery.zalithlauncher.ui.screens.content.TutorialMenu
 import com.movtery.zalithlauncher.ui.screens.content.multiplayer.HongshiLinkSection
 import com.movtery.zalithlauncher.ui.screens.content.multiplayer.LinkGuideCard
 import com.movtery.zalithlauncher.ui.screens.content.multiplayer.PclLinkSection
@@ -99,6 +103,12 @@ fun InGameMultiplayerDialog(
             decorFitsSystemWindows = false
         )
     ) {
+        //维护者反馈：游戏内联机页字太小（尤其在平板上），整体把字体放大 1.25 倍；
+        //只放大 fontScale，不放大 dp，避免布局被撑爆。
+        val density = LocalDensity.current
+        CompositionLocalProvider(
+            LocalDensity provides Density(density.density, density.fontScale * 1.25f)
+        ) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = cardColor(influencedByBackground = false)
@@ -162,6 +172,7 @@ fun InGameMultiplayerDialog(
                 )
             }
         }
+        }
     }
 }
 
@@ -206,28 +217,27 @@ private fun TerracottaInGameContent(
         return
     }
 
-    //维护者要求：联机页 UI 放大，不再限制 70% 宽度 / 弹窗高度上限，整页铺开；
-    //并且和 PCL / 红石一样带「使用步骤」教程。
-    Column(
+    //维护者要求：游戏内陶瓦直接搬启动器主界面的那一套（左侧教程 + 右侧操作），
+    //和樱花联机页保持同样的版式。
+    Row(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
-        LinkGuideCard(
-            steps = listOf(
-                R.string.tg_guide_step_1,
-                R.string.tg_guide_step_2,
-                R.string.tg_guide_step_3
-            )
+        TutorialMenu(
+            modifier = Modifier
+                .weight(0.5f)
+                .fillMaxHeight()
+                .padding(end = 6.dp)
         )
         TerracottaMenuSection(
             viewModel = viewModel,
             onClose = onClose,
             onShowToast = onShowToast,
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
+                .weight(0.5f)
+                .fillMaxHeight()
+                .padding(start = 6.dp)
         )
     }
 }

@@ -2113,6 +2113,10 @@
     <string name="tg_guide_step_1">先在存档里按 Esc →「对局域网开放」并创建局域网世界（没开的话房主会一直卡在扫描）。</string>
     <string name="tg_guide_step_2">点「我想当房主」生成邀请码，把 U/XXXX-XXXX-XXXX-XXXX 发给朋友；朋友在同一页选「我想当房客」输入。</string>
     <string name="tg_guide_step_3">双方游戏版本 / 加载器 / 模组需一致；加入后回游戏「多人游戏」刷新，进入陶瓦联机大厅。</string>
+    <string name="link_tab_before">开始之前</string>
+    <string name="link_tab_host">房主</string>
+    <string name="link_tab_guest">房客</string>
+    <string name="link_tab_trouble">出问题怎么办</string>
     <!-- PCL_LINK_STRINGS -->
     <string name="pcl_link_intro">Scaffolding 协议 · 房间码 U/XXXX-XXXX-XXXX-XXXX。双方都装 ZyNova 即可联机，PCL-CE 3.0 的 Scaffolding 房间也能互通。</string>
     <string name="pcl_link_disabled_hint">PCL 联机与陶瓦联机共用同一套内核。请先在这里打开多人联机并阅读须知，再选择当房主或房客。</string>

@@ -33,7 +33,7 @@ import java.nio.charset.StandardCharsets
  * 实现依据 `hongshionline/hongshionline-core21`（MIT，基于 bore 的客户端）：
  * Axolotl 的 `hongshi.rs` 只是桌面端拉起内嵌内核，真正的协议在 core21 里。要点：
  *
- * 1. 控制连接：TCP 连到节点 [CONTROL_PORT]（默认 9768）。
+ * 1. 控制连接：TCP 连到节点控制端口（core21 = 7835；旧版 hongshi21 = 9768，按顺序尝试）。
  * 2. 每一帧是 **NUL 结尾的 JSON**（serde 外部标签风格），例如 `{"Hello":34575}`、`"Heartbeat"`。
  * 3. 首包 `{"uuid":"<uuidv4>"}` 声明身份。relay 用这个 uuid 去 `sign.shithub.site` 查等级，
  *    查不到/失败按普通用户放行，所以任意随机 uuid 都能建房。
@@ -48,8 +48,15 @@ import java.nio.charset.StandardCharsets
  * 离线模式局域网则本来就是明文）。协议官方也可能调整；失败时按「节点不可用」处理。
  */
 object HongshiProtocol {
-    /** 红石 relay 的控制端口（core21 协议）。 */
-    const val CONTROL_PORT: Int = 9768
+    /**
+     * 红石 relay 的控制端口，按优先级尝试：
+     * - 7835：hongshionline-core21（当前开源实现，MIT）的控制端口；
+     * - 9768：旧版 hongshi21 内核（Axolotl 桌面端）使用的端口，服务端仍可能兼容。
+     *
+     * 官方没有冻结端口，节点域名也不带端口，所以这里两个都试；
+     * 成功握手后，数据连接必须使用**同一个**端口。
+     */
+    val CONTROL_PORTS: List<Int> = listOf(7835, 9768)
 
     /** 官方节点列表（JSON 对象：节点名 -> 域名）。 */
     const val NODE_LIST_URL: String = "https://hongshi.site/api/server/list"

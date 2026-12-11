@@ -2142,6 +2142,10 @@
     <string name="tg_guide_step_1">Open the world, press Esc → "Open to LAN" and start the LAN world (otherwise hosting stays stuck on scanning).</string>
     <string name="tg_guide_step_2">Tap "I want to host" to get an invite code U/XXXX-XXXX-XXXX-XXXX, send it to a friend; they pick "I want to join" on the same page.</string>
     <string name="tg_guide_step_3">Game version, loader and mods must match; after joining, refresh the in-game Multiplayer list and enter the Terracotta lobby.</string>
+    <string name="link_tab_before">Before you start</string>
+    <string name="link_tab_host">Host</string>
+    <string name="link_tab_guest">Guest</string>
+    <string name="link_tab_trouble">Troubleshooting</string>
     <!-- PCL_LINK_STRINGS -->
     <string name="pcl_link_intro">Scaffolding protocol · room code U/XXXX-XXXX-XXXX-XXXX. Both players need ZyNova; PCL-CE 3.0 clients using Scaffolding rooms can join too.</string>
     <string name="pcl_link_disabled_hint">PCL multiplayer shares the same core as Terracotta. Turn on multiplayer here and read the notice first, then choose Host or Join.</string>
