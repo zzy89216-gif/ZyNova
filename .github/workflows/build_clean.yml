@@ -1,0 +1,40 @@
+name: Build Clean APK (no integrity check)
+
+# 仅维护者手动触发：构建一个关闭签名校验的「干净包」，用于自有设备验证 / 调试。
+# 产物只作为 Actions artifact，不发布 Release；不要把该 APK 对外分发。
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+      OAUTH_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
+      CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build clean APK (integrity disabled)
+        run: |
+          chmod +x gradlew
+          ./gradlew ZalithLauncher:assembleUniversalRelease -PdisableIntegrity=true --console=plain
+
+      - name: Upload clean APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZyNova-clean
+          path: modules/ZalithLauncher/build/outputs/apk/universal/release/*.apk
+          if-no-files-found: error

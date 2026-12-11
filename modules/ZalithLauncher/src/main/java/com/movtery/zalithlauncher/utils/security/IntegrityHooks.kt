@@ -24,6 +24,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import com.google.gson.JsonParser
+import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.ui.activities.PiracyWarningActivity
 import com.movtery.zalithlauncher.utils.logging.Logger
 import kotlinx.coroutines.Dispatchers
@@ -53,6 +54,8 @@ object IntegrityHooks {
 
     /** 高频调用也没关系：只做内存比对；失败时只会弹一次警告页。 */
     fun sanity(context: Context): Boolean {
+        //仅供维护者的「干净构建」：-PdisableIntegrity=true；正式分发包不得设置。
+        if (BuildConfig.DISABLE_INTEGRITY) return true
         val ok = runCatching { isOfficial(context.applicationContext) }.getOrDefault(false)
         if (!ok) report(context.applicationContext)
         return ok
@@ -69,6 +72,7 @@ object IntegrityHooks {
      * 返回 null 表示网络不可用 / 解析失败（不阻塞启动，回退本地判据）。
      */
     suspend fun sanityWithRemote(context: Context): Boolean? = withContext(Dispatchers.IO) {
+        if (BuildConfig.DISABLE_INTEGRITY) return@withContext null
         runCatching {
             val url = decode(U, 0x5A)
             val connection = URL(url).openConnection() as HttpURLConnection

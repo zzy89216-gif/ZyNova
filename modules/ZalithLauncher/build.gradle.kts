@@ -60,6 +60,9 @@ android {
     namespace = zalithPackageName
     compileSdk = 37
 
+    //仅用于维护者本地/CI 的「干净构建」：默认 false，正式分发包必须保持 false。
+    val disableIntegrity = (project.findProperty("disableIntegrity") as? String)?.toBoolean() ?: false
+
     signingConfigs {
         create("releaseBuild") {
             storeFile = file("zalith_launcher_debug.jks")
@@ -82,6 +85,7 @@ android {
         versionCode = launcherVersionCode
         versionName = launcherVersionName
         manifestPlaceholders["launcher_name"] = launcherAPPName
+        buildConfigField("boolean", "DISABLE_INTEGRITY", disableIntegrity.toString())
     }
 
     flavorDimensions += "abi"
