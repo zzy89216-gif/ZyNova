@@ -2145,12 +2145,6 @@
     <!-- PCL_LINK_STRINGS -->
     <string name="pcl_link_intro">Scaffolding protocol · room code U/XXXX-XXXX-XXXX-XXXX. Both players need ZyNova; PCL-CE 3.0 clients using Scaffolding rooms can join too.</string>
     <string name="pcl_link_disabled_hint">PCL multiplayer shares the same core as Terracotta. Turn on multiplayer here and read the notice first, then choose Host or Join.</string>
-    <string name="hs_guide_step_1">Host: open a singleplayer world → Esc → "Open to LAN" and note the port (25565 by default).</string>
-    <string name="hs_guide_step_2">Open Multiplayer → Hongshi, pick a node, enter the local port and tap "Create tunnel".</string>
-    <string name="hs_guide_step_3">When it succeeds, copy the `&lt;node&gt;:&lt;port&gt;` address and send it to a friend.</string>
-    <string name="hs_guide_step_4">Guests do not need ZyNova: enter that address under Multiplayer → Direct Connection in the game.</string>
-    <string name="hs_guide_step_5">Keep the game running while hosting; stopping the tunnel invalidates the address. Hongshi multiplayer is experimental.</string>
-    <string name="hs_proxy_hint">This network resolves the node domain to 198.18.x.x (a proxy / VPN fake-IP), so the Hongshi tunnel cannot connect directly. Turn off the proxy/VPN or switch networks and retry.</string>
     <!-- HONGSHI_LINK_STRINGS -->
     <!-- 红石联机（Hongshi relay）：键名统一 hs_ 前缀，中英成对 -->
     <string name="hs_intro">Hongshi is a free public relay. The host opens a world to LAN and shares the public address; friends paste it into Direct Connect and need to install nothing.</string>

@@ -2116,12 +2116,6 @@
     <!-- PCL_LINK_STRINGS -->
     <string name="pcl_link_intro">Scaffolding 协议 · 房间码 U/XXXX-XXXX-XXXX-XXXX。双方都装 ZyNova 即可联机，PCL-CE 3.0 的 Scaffolding 房间也能互通。</string>
     <string name="pcl_link_disabled_hint">PCL 联机与陶瓦联机共用同一套内核。请先在这里打开多人联机并阅读须知，再选择当房主或房客。</string>
-    <string name="hs_guide_step_1">房主：进入单人存档 → Esc →「对局域网开放」，记下端口（默认 25565）。</string>
-    <string name="hs_guide_step_2">打开「多人联机」→「红石联机」，选一个节点、填本地端口 →「创建隧道」。</string>
-    <string name="hs_guide_step_3">创建成功后复制 `&lt;节点&gt;:&lt;端口&gt;` 地址，发给朋友。</string>
-    <string name="hs_guide_step_4">访客不用装 ZyNova：在游戏「多人游戏 → 直接连接」里输入这个地址。</string>
-    <string name="hs_guide_step_5">联机期间房主保持游戏运行；停止隧道后地址立即失效。红石联机为实验性功能。</string>
-    <string name="hs_proxy_hint">当前网络把节点域名解析到 198.18.x.x（代理 / VPN 的 fake-IP），红石联机无法直连；请关闭代理或 VPN、或换一个网络后重试。</string>
     <!-- HONGSHI_LINK_STRINGS -->
     <!-- 红石联机（Hongshi relay）：键名统一 hs_ 前缀，中英成对 -->
     <string name="hs_intro">红石联机是 hongshi.site 提供的免费公共中转：房主把本机世界「对局域网开放」后拿到一个公网地址，朋友把地址填进「直接连接」即可，访客什么都不用装。</string>
