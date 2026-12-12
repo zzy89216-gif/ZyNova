@@ -8,9 +8,9 @@
 # ZyNova
 
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.8-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.8)
+[![Release](https://img.shields.io/badge/Release-28.5.9-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.9)
 
-**A Minecraft: Java Edition launcher for Android built on ZalithLauncher2 (unofficial, GPL-3.0); currently 28.5.8, a pre-release.**
+**A Minecraft: Java Edition launcher for Android built on ZalithLauncher2 (unofficial, GPL-3.0); currently 28.5.9, a pre-release.**
 
 **What's new**: fixed the launcher crashing on launch on Android 8–10; tapping **Launch game** while the game is running in the background now returns to the existing session (a **Return to game** chip appears in the top bar); the in-game **Multiplayer** entry now opens a full-screen page inside the game and closing it returns to the game in one step; **Control layouts** is now a first-level Settings sidebar entry; the About page no longer shows a mascot. Also synced a batch of upstream fixes: download timeouts, offline skin UUID, Java runtime fallback, renderer library name and EGL constants. The in-game multiplayer page is larger and no longer gets stuck on a stale "Exit" screen; **Return to game** moved next to the **Home** capsule and shows on every page; the page adds **PCL multiplayer** and **Hongshi multiplayer** (experimental).
 

@@ -1168,6 +1168,8 @@
     <string name="settings_launcher_ui_generation_classic">旧版</string>
     <string name="settings_launcher_festivals_effects_title">持续型节日彩蛋效果</string>
     <string name="settings_launcher_festivals_effects_summary">在特定时间段显示持续型彩蛋效果</string>
+    <string name="settings_launcher_home_cards_title">卡片主页</string>
+    <string name="settings_launcher_home_cards_summary">开启后主页显示卡片；关闭时使用空白主页。</string>
     <string name="settings_launcher_home_page_title">主页</string>
     <string name="settings_launcher_home_card_size_title">卡片大小</string>
     <string name="settings_launcher_home_card_size_summary">调整卡片式主页中卡片的大小：调小可以让更多实例同屏显示，调大更易点击；100% 保持原有外观。</string>

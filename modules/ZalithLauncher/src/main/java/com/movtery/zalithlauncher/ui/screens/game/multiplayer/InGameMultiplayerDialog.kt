@@ -60,7 +60,6 @@ import com.movtery.zalithlauncher.ui.screens.content.MultiplayerMode
 import com.movtery.zalithlauncher.ui.screens.content.MultiplayerModeSwitcher
 import com.movtery.zalithlauncher.ui.screens.content.TutorialMenu
 import com.movtery.zalithlauncher.ui.screens.content.multiplayer.HongshiLinkSection
-import com.movtery.zalithlauncher.ui.screens.content.multiplayer.LinkGuideCard
 import com.movtery.zalithlauncher.ui.screens.content.multiplayer.PclLinkSection
 import com.movtery.zalithlauncher.ui.screens.content.TerracottaEnableCard
 import com.movtery.zalithlauncher.ui.theme.cardColor

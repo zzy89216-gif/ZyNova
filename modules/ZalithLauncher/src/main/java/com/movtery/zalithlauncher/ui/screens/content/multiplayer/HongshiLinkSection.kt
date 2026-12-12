@@ -169,16 +169,6 @@ private fun HongshiLinkContent(
             color = MaterialTheme.colorScheme.error
         )
 
-        LinkGuideCard(
-            steps = listOf(
-                R.string.hs_guide_step_1,
-                R.string.hs_guide_step_2,
-                R.string.hs_guide_step_3,
-                R.string.hs_guide_step_4,
-                R.string.hs_guide_step_5
-            )
-        )
-
         //代理/VPN 的 fake-IP 会让裸 TCP 隧道失败（连接被 reset）。
         //这里在节点探测阶段就能识别出来，提前给出可操作提示。
         if (nodes.any { it.fakeIp }) {

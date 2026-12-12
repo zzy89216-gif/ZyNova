@@ -56,7 +56,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.5.8**（`launcher_version_code=285008`，**预发行 / 测试版**，已发布；界面视觉保持 28.5.7）；
+- 当前版本 **28.5.9**（`launcher_version_code=285009`，**预发行 / 测试版**，已发布）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -68,7 +68,7 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.5.8**（`launcher_version_code=285008`，**预发行 / 测试版**，已发布）
+**当前版本：28.5.9**（`launcher_version_code=285009`，**预发行 / 测试版**，已发布）
 
 ### 28.5.8 预发行版（启动签名校验 / 防盗版拦截页）
 
@@ -91,6 +91,15 @@
   构建后再用测试密钥重签，得到一个**可与官方包共存、签名不同、打开会红屏**的测试包；
   该测试包绝不发布 Release。带防盗版的正式 APK 不往维护者手机上放（维护者自己从 Releases 下载）。
   以上只给维护者自用，不发布 Release、不公开分发；正式包必须保留签名校验。
+
+### 28.5.9 预发行版（防盗版页全屏 / 联机页去重 / 主页开关）
+
+- `PiracyWarningActivity`：`WindowCompat.setDecorFitsSystemWindows(false)` + 隐藏系统栏，红色铺满整屏；
+  官方 GitHub 链接改为可点击（`LocalUriHandler` 打开 `https://github.com/zzy89216-gif/ZyNova`）。
+- 联机页：删除红石页里与左侧教程标签重复的 `LinkGuideCard`（文件一并删除），所有联机方式只保留一套步骤教程。
+- 设置 → 基础设置 → 主页：`HomePageType` 从单选按钮改为 `Switch`（关=空白、开=卡片），
+  新增 `settings_launcher_home_cards_title/summary` 中英文案；卡片大小仍只在开启时显示。
+- 版本 `28.5.9 / 285009`。
 
 ### 维护者本机交付与防盗版测试（28.5.8 起）
 

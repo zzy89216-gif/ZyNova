@@ -26,6 +26,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -54,6 +56,9 @@ import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.launch.GameService
 import com.movtery.zalithlauncher.utils.security.IntegrityHooks
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import kotlinx.coroutines.delay
 
 /**
@@ -67,6 +72,13 @@ import kotlinx.coroutines.delay
 class PiracyWarningActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        //真全屏：内容铺到状态栏/导航栏下面，并隐藏系统栏（维护者要求整屏变红，不要顶部黑边）。
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
 
         //不允许返回键跳过拦截
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -89,6 +101,8 @@ class PiracyWarningActivity : ComponentActivity() {
     @Composable
     private fun RedWarningScreen(onExit: () -> Unit) {
         var countdown by remember { mutableIntStateOf(20) }
+        val uriHandler = LocalUriHandler.current
+        val officialUrl = "https://github.com/zzy89216-gif/ZyNova"
 
         LaunchedEffect(Unit) {
             while (countdown > 0) {
@@ -143,23 +157,27 @@ class PiracyWarningActivity : ComponentActivity() {
                     Text(text = stringResource(R.string.piracy_exit_now))
                 }
                 Spacer(modifier = Modifier.height(24.dp))
-                Text(
+                Column(
                     modifier = Modifier
-                        .padding(4.dp)
-                        .fillMaxWidth(),
-                    text = stringResource(R.string.piracy_github),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    textAlign = TextAlign.Center,
-                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
-                )
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = "github.com/zzy89216-gif/zynova",
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    textAlign = TextAlign.Center
-                )
+                        .fillMaxWidth()
+                        .clickable { uriHandler.openUri(officialUrl) }
+                        .padding(4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = stringResource(R.string.piracy_github),
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        textAlign = TextAlign.Center,
+                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
+                    )
+                    Text(
+                        text = "github.com/zzy89216-gif/zynova",
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     }

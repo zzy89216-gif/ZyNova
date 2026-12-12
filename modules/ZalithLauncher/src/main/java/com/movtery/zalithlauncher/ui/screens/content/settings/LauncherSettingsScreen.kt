@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,7 +48,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.nonInteractiveScrollbar
@@ -376,32 +375,35 @@ fun LauncherSettingsScreen(
                                 text = stringResource(R.string.settings_launcher_home_page_title),
                                 style = MaterialTheme.typography.titleSmall
                             )
-                            //类型选择：空白 / 卡片主页
-                            FlowRow(
+                            //维护者要求：用开关代替单选按钮（关 = 空白主页，开 = 卡片主页）
+                            Row(
                                 modifier = Modifier
                                     .padding(top = 4.dp)
                                     .fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(28.dp)
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                HomePageType.entries.forEach { type ->
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        RadioButton(
-                                            selected = type == typeUnit.state,
-                                            onClick = {
-                                                typeUnit.save(type)
-                                                eventViewModel.sendEvent(
-                                                    EventViewModel.Event.HomePage.Reload
-                                                )
-                                            }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.settings_launcher_home_cards_title),
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.settings_launcher_home_cards_summary),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Switch(
+                                    checked = typeUnit.state == HomePageType.Cards,
+                                    onCheckedChange = { checked ->
+                                        typeUnit.save(
+                                            if (checked) HomePageType.Cards else HomePageType.Blank
                                         )
-                                        Text(
-                                            text = stringResource(type.textRes),
-                                            style = MaterialTheme.typography.labelMedium,
+                                        eventViewModel.sendEvent(
+                                            EventViewModel.Event.HomePage.Reload
                                         )
                                     }
-                                }
+                                )
                             }
                         }
 
