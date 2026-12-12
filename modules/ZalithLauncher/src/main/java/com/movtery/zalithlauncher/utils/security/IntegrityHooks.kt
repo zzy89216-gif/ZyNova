@@ -59,6 +59,12 @@ object IntegrityHooks {
     fun sanity(context: Context): Boolean {
         //仅供维护者的「干净构建」：-PdisableIntegrity=true；正式分发包不得设置。
         if (BuildConfig.DISABLE_INTEGRITY) return true
+        //测试包：即使换了包名也强制校验（用来验证红屏；正式包默认 false）。
+        if (BuildConfig.FORCE_INTEGRITY) {
+            val ok = runCatching { isOfficial(context.applicationContext) }.getOrDefault(false)
+            if (!ok) report(context.applicationContext)
+            return ok
+        }
         //换包名的 fork / 自编译不拦截：GPL 允许修改与再分发，只禁止冒充官方包名。
         if (context.packageName != OFFICIAL_PACKAGE) return true
         val ok = runCatching { isOfficial(context.applicationContext) }.getOrDefault(false)

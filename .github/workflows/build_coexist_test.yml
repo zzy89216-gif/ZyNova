@@ -1,0 +1,36 @@
+name: Build Coexist Test APK
+
+# 仅维护者手动触发：debug 包名（com.zynova.launcher.debug）+ 强制签名校验，
+# 用于验证防盗版红屏，同时可与官方包共存；产物只作为 Actions artifact，不发布。
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+      OAUTH_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
+      CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build coexist test APK
+        run: |
+          chmod +x gradlew
+          ./gradlew ZalithLauncher:assembleUniversalDebug -PforceIntegrity=true --console=plain
+      - name: Upload coexist test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZyNova-coexist-test
+          path: modules/ZalithLauncher/build/outputs/apk/universal/debug/*.apk
+          if-no-files-found: error
