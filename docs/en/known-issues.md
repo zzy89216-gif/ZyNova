@@ -16,6 +16,13 @@
   `hongshi.site` relay, whose service and protocol may change at any time; please report failures with logs.
 - Background blur still costs something on very low-end devices (capped at 24dp, 12dp on <=4-core devices).
 - Export supports Modrinth only.
+- **If a third-party auth server only supports `http://`, the password travels over plaintext HTTP**: this version
+  still keeps the global cleartext policy (so such servers keep working); sign in on a trusted network or ask the
+  server owner to enable HTTPS.
+- **File sharing through the file manager has a broad FileProvider scope** (the whole shared storage): only share
+  files you have checked yourself; this will be narrowed in a later version.
+- **Extraction limits**: one extraction is capped at 20 GB cumulative (or half of free space, whichever is smaller)
+  and 200,000 entries; oversized modpacks or malformed archives abort with an error.
 - Uninstalling clears private app storage (runtimes, favourites archive, accounts, settings); game data under
   `/ZyNova` is kept.
 - Under 18, launching is limited to Friday / Saturday / Sunday and public holidays, 20:00-21:00

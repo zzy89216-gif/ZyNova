@@ -8,6 +8,7 @@
 |---|---|
 | [`README.md`](../README.md) / [`README_EN.md`](../README_EN.md) | 项目介绍、下载与校验、快速开始（中 / 英） |
 | [`AGENTS.md`](../AGENTS.md) | 接手必读：状态、发版流程、文档规则、历史决定 |
+| [`SECURITY.md`](../SECURITY.md) | 安全说明、漏洞报告渠道与已公开事件记录 |
 | `build.gradle.kts` / `settings.gradle.kts` | 根构建脚本与子项目声明 |
 | `gradle.properties` / `gradle/` / `gradlew` / `gradlew.bat` | 根工程属性与 Gradle Wrapper |
 | `LICENSE` | GPL-3.0 许可证全文 |

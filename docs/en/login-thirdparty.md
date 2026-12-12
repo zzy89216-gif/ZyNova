@@ -2,6 +2,7 @@
 
 - You need an Authlib-Injector server address (usually `https://...`).
 - The address must be reachable and have a valid certificate.
+- The address is used as you typed it (only a missing `https://` is added); path case is preserved. If the server only supports http, make sure the network is trusted.
 - If sign-in fails, check the server first.
 
 ## LittleSkin quick sign-in

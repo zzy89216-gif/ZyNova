@@ -36,7 +36,7 @@ If the fingerprint does not match, do not install it: download again from [Relea
 
 ## Docs
 
-[Chinese user docs](docs/zh/README.md) · [English user docs](docs/en/README.md) · [CHANGELOG](meta/CHANGELOG.md) ｜ [Third-party notices](meta/THIRD_PARTY_NOTICES.md)
+[Chinese user docs](docs/zh/README.md) · [English user docs](docs/en/README.md) · [CHANGELOG](meta/CHANGELOG.md) ｜ [Third-party notices](meta/THIRD_PARTY_NOTICES.md) ｜ [Security](SECURITY.md)
 
 ## Feedback
 

@@ -36,7 +36,7 @@ Release APK 长期由同一张证书签名，用 `apksigner verify --print-certs
 
 ## 文档
 
-[中文用户文档](docs/zh/README.md) · [English docs](docs/en/README.md) · [CHANGELOG](meta/CHANGELOG.md) ｜ [第三方声明](meta/THIRD_PARTY_NOTICES.md)
+[中文用户文档](docs/zh/README.md) · [English docs](docs/en/README.md) · [CHANGELOG](meta/CHANGELOG.md) ｜ [第三方声明](meta/THIRD_PARTY_NOTICES.md) ｜ [安全说明](SECURITY.md)
 
 ## 反馈
 

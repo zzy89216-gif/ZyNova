@@ -34,7 +34,9 @@ turn "background blur" down or set "background opacity" to 100% (blur is skipped
 **Deleting a version feels slow?** It walks the whole version folder first (counting files and size), then deletes
 them one by one, so large versions take a while. Deletion now shows a full-screen determinate progress you can
 cancel at any time; cancelling restores the version when possible and tells you how many files were already gone.
-**Does the AI delete things?** In full-control mode it can execute writes; use confirm mode if unsure.
+**Does the AI delete things?** In full-control mode it can execute writes; use confirm mode if unsure. Deleting a
+game-directory file moves it into `.recycle_bin` (restorable from a file manager), but do not rely on that; every
+write is recorded in the audit log with keys and passwords redacted.
 **Logs private?** They may contain IDs and paths; review before sharing.
 
 **What happens if I tap download twice?** Nothing starts twice and it is no longer reported as an error. The game
@@ -45,6 +47,8 @@ install" after a launcher restart.
 
 **How do I report a problem?** Open a GitHub issue with the matching template; if you are unsure, pick
 "Other / Unsure", or ask on Discord first.
+For security issues (leaked credentials, privilege bypass, etc.) follow the channels in
+[SECURITY.md](https://github.com/zzy89216-gif/ZyNova/blob/main/SECURITY.md) instead of opening a public issue first.
 
 **How can I reach you outside GitHub and Discord?**
 There is only one project mailbox, and it works everywhere:

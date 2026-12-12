@@ -32,6 +32,10 @@ installing the game itself / modpacks / resources, editing instance settings, re
 
 ## Safety boundaries
 
-- Permission mode, loop detection, the stop button and the write audit log are always kept.
+- Permission mode, loop detection, a cap of 40 tool-call rounds per task, the stop button and the write audit log are always kept.
+- File tools can only reach the game directory and launcher data directories; deleting a game-directory file moves it
+  into `.recycle_bin` first (restorable), while Download / gallery cleanup goes through the public-storage tools and
+  must be confirmed first.
+- Audit records are redacted (API keys, passwords and similar fields) before they are written or exported.
 - Do not let it run instructions from unknown sources; never paste your API key into the chat.
-- When it deletes or overwrites something, double-check the target it reported.
+- Double-check the target it reported before it overwrites something.

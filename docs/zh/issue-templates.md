@@ -10,3 +10,6 @@ GitHub Issues 现在分 6 类：
 - ❓ 其他 / 不确定
 
 不确定就选「其他」，或先来 Discord。
+
+**安全问题（凭据泄露、越权等）不要发公开 Issue**：按 [SECURITY.md](https://github.com/zzy89216-gif/ZyNova/blob/main/SECURITY.md)
+的渠道报告（Security Advisories 或项目邮箱），我们会私下跟进。

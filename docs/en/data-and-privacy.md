@@ -16,6 +16,13 @@
 "Private app storage" is under `Android/data/com.zynova.launcher/`, which most file managers hide.
 Public storage is the plain `/storage/emulated/0/ZyNova/` folder you can open directly.
 
+## Cloud backup / switching devices
+
+- The account database (including third-party login passwords), AI conversations and the write audit log, and
+  settings that hold API keys are **excluded from system cloud backup and device transfer**: a new phone will not
+  receive them, so accounts must sign in again and API keys must be re-entered.
+- Game data lives in public storage and is not part of app backup; copy `/ZyNova/.Minecraft/` when switching devices.
+
 ## Permissions
 
 - "All files access" (Android 11+) is required, otherwise `/ZyNova` cannot be read or written and the

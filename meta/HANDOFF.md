@@ -81,7 +81,7 @@
   AI 主循环 40 轮上限。
 - **未改动**：全局明文流量策略、`FileProvider` 共享范围——都会改变现有行为（第三方 HTTP 认证服、文件管理器分享），
   需维护者决策。
-- 致谢：安全审计报告由 [@dengmini](https://github.com/dengmini) 提供。
+- 公开口径：新增 [`SECURITY.md`](../SECURITY.md)（报告渠道、处理原则、本次事件记录）；发行说明不点名致谢，不对第三方报告背书。
 - 发版按正式版流程执行：CI 绿 → 建 Release（`prerelease=false`）→ 等资产。
 
 ### 28.5.8 预发行版（启动签名校验 / 防盗版拦截页）
@@ -96,13 +96,9 @@
   禁用返回键；倒计时结束 stop GameService + killBackgroundProcesses + finishAffinity + killProcess。
 - **远程文件**：`meta/official-signature.json` 内含当前签名证书 SHA-256；换签名密钥时**必须同步**（但签名密钥不要换）。
 - 版本 `28.5.8 / 285008`。
-- **发版收尾（维护者 2026-12 要求）**：每次更新后要交付两样东西到开发者手机下载目录
-  （当前为 `/sdcard/Download/DSH-Go/`）：
-  1. `ZyNova-<版本>-clean.apk`：触发 `Build Clean APK`（`-PdisableIntegrity=true`）后下载 artifact；
-  2. `ZyNova-clean-src-<版本>.tar.gz`：不含防盗版校验的全量源码（从最近一个无防盗版提交导出，
-     当前基线 `11e442e`；或基于 main 移除 `IntegrityHooks` / `PiracyWarningActivity` / `sanity` 调用 / 相关 workflow 后打包）。
-  带防盗版的正式 APK 不往维护者手机上放（维护者自己从 Releases 下载）。
-  以上只给维护者自用，不发布 Release、不公开分发；正式包必须保留签名校验。
+- **发版收尾（维护者 2026-12 要求）**：每次更新后只交付「无防盗版全量源码 + `说明.txt`」两样到开发者手机下载目录
+  （当前 `/sdcard/Download/DSH-Go/`），详见本文末尾「维护者本机交付与纯净包」。
+  带防盗版的正式 APK 不往维护者手机上放（维护者自己从 Releases 下载）；以上只给维护者自用，不发布 Release、不公开分发。
 
 ### 28.6.0 正式版（汇总 28.5.5–28.5.9 + 启动签名校验）
 
@@ -127,7 +123,7 @@
 
 | 产物 | 来源 | 命名 | 规则 |
 |---|---|---|---|
-| 纯净全量源码 | `git archive <最近无防盗版提交>`（当前基线 `11e442e`），再叠加当前版本的非防盗版改动 | `ZyNova-clean-src-<版本>.tar.gz` | 放维护者手机；**不发布 Release**；打包前确认无 `IntegrityHooks` 等引用 |
+| 纯净全量源码 | `git archive <最近无防盗版提交>`（当前基线 `11e442e`），再叠加当前版本的非防盗版改动；<br>**28.6.1 起的做法**：直接基于 main 移除 `IntegrityHooks` / `PiracyWarningActivity` / `official-signature.json` / `build_clean.yml` 与全部调用点后打包 | `ZyNova-clean-src-<版本>.tar.gz` | 放维护者手机；**不发布 Release**；打包前确认无 `IntegrityHooks` 等引用 |
 | 说明文件 | 手写纯文本 | `说明.txt` | 说明源码包是什么、怎么解压/构建、只给维护者自用、正式包去哪下载 |
 
 补充：

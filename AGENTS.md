@@ -184,7 +184,9 @@ POST /repos/zzy89216-gif/ZyNova/releases
 
 1. **无防盗版全量源码**：从最近一个不含防盗版校验的提交导出源码（当前基线 `11e442e`），
    或基于 main 移除 `IntegrityHooks` / `PiracyWarningActivity` / 各处 `sanity` 调用 / 相关 workflow 后打包；
-   产物命名 `ZyNova-clean-src-<版本>.tar.gz`。28.5.9 的做法：导出 `11e442e` 后覆盖 28.5.9 的非防盗版文件
+   产物命名 `ZyNova-clean-src-<版本>.tar.gz`。28.6.1 的做法：直接基于 main 移除
+   `IntegrityHooks` / `PiracyWarningActivity` / `official-signature.json` / `build_clean.yml` 与全部调用点后打包。
+   28.5.9 的做法：导出 `11e442e` 后覆盖 28.5.9 的非防盗版文件
    （`LauncherSettingsScreen` / `HongshiLinkSection` / `InGameMultiplayerDialog` / 中英 strings / `gradle.properties`），
    删除 `LinkGuideCard`，最后确认源码里没有任何 `IntegrityHooks` / `PiracyWarningActivity` / `FORCE_INTEGRITY` 引用。
 2. **`说明.txt`**：写清这个源码包是什么、怎么解压、怎么构建、只给维护者自用、正式包去哪里下载。
