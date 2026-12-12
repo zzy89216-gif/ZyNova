@@ -87,9 +87,7 @@
   1. `ZyNova-<版本>-clean.apk`：触发 `Build Clean APK`（`-PdisableIntegrity=true`）后下载 artifact；
   2. `ZyNova-clean-src-<版本>.tar.gz`：不含防盗版校验的全量源码（从最近一个无防盗版提交导出，
      当前基线 `11e442e`；或基于 main 移除 `IntegrityHooks` / `PiracyWarningActivity` / `sanity` 调用 / 相关 workflow 后打包）。
-  另外，维护者需要本地验证防盗版时，用 `Build Coexist Test APK`（debug 包名 + `-PforceIntegrity=true`）
-  构建后再用测试密钥重签，得到一个**可与官方包共存、签名不同、打开会红屏**的测试包；
-  该测试包绝不发布 Release。带防盗版的正式 APK 不往维护者手机上放（维护者自己从 Releases 下载）。
+  带防盗版的正式 APK 不往维护者手机上放（维护者自己从 Releases 下载）。
   以上只给维护者自用，不发布 Release、不公开分发；正式包必须保留签名校验。
 
 ### 28.5.9 预发行版（防盗版页全屏 / 联机页去重 / 主页开关）
@@ -109,14 +107,12 @@
 |---|---|---|---|
 | 纯净 APK | `Build Clean APK`（`-PdisableIntegrity=true`）artifact | `ZyNova-<版本>-clean.apk` | 放维护者手机；**不发布 Release** |
 | 纯净全量源码 | `git archive <最近无防盗版提交>`（当前基线 `11e442e`） | `ZyNova-clean-src-<版本>.tar.gz` | 放维护者手机；**不发布 Release** |
-| 共存测试包 | `Build Coexist Test APK`（debug 包名 + `-PforceIntegrity=true`）artifact，再用测试密钥重签 | `ZyNova-<版本>-coexist-test.apk` | 放维护者手机本地测试；**任何情况下都不传 Release** |
-| 说明文件 | 手写纯文本 | `说明.txt` | 放维护者手机；逐项说明 clean APK / clean 源码 / 共存测试包是什么、能否安装、能否公开、正式包去哪下载；每次更新同步改版本号与文件名 |
+| 说明文件 | 手写纯文本 | `说明.txt` | 放维护者手机；逐项说明 clean APK / clean 源码是什么、能否安装、能否公开、正式包去哪下载；每次更新同步改版本号与文件名 |
 | 正式防盗版 APK | GitHub Releases | `ZyNova-<版本>.apk` | **不复制到维护者手机**；维护者自行从 Releases 下载 |
 
 补充：
-- 测试密钥只保存在构建机（`zynova-test.jks`），**不入库、不写进文档**；共存测试包签名不同、包名 `com.zynova.launcher.debug`，可与官方包共存，打开会进红色防盗版页。
 - 「签名不同的包」一律不上传 Release，只作为维护者本地测试产物。
-- 纯净包 / 纯净源码 / 共存测试包都只给维护者自用，不公开分发。
+- 纯净包 / 纯净源码都只给维护者自用，不公开分发。
 
 ### 28.5.7 预发行版（红石端口修正 / 联机页字号 / 教程版式）
 
