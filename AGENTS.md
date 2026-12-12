@@ -178,23 +178,25 @@ POST /repos/zzy89216-gif/ZyNova/releases
 > 真要改回来：改 `modules/ZalithLauncher/build.gradle.kts` 的 `launcherVersionFileTag`。
 > GitHub 支持 `PATCH /releases/assets/{id}` 直接改名，不需要重传。
 
-### 5. 发版后：给开发者手机放一份纯净包（维护者 2026-12 要求）
+### 5. 发版后：给开发者手机放一份纯净源码（维护者 2026-12 要求）
 
-每次发版后都要做，供维护者本机验证 / 备用：
+每次发版后只交付两样，**手机上只保留这两个文件**：
 
-1. Actions → **Build Clean APK (no integrity check)** → Run workflow（内部用 `-PdisableIntegrity=true` 构建 release APK）；
-2. 构建完成后下载 artifact `ZyNova-clean`，解压出 APK，重命名为 `ZyNova-<版本>-clean.apk`；
-3. **同时准备「无防盗版全量源码」**：从最近一个不含防盗版校验的提交导出源码（当前基线 `11e442e`），
+1. **无防盗版全量源码**：从最近一个不含防盗版校验的提交导出源码（当前基线 `11e442e`），
    或基于 main 移除 `IntegrityHooks` / `PiracyWarningActivity` / 各处 `sanity` 调用 / 相关 workflow 后打包；
-   产物命名 `ZyNova-clean-src-<基线版本>.tar.gz`。28.5.9 的做法：导出 `11e442e` 后覆盖 28.5.9 的非防盗版文件
+   产物命名 `ZyNova-clean-src-<版本>.tar.gz`。28.5.9 的做法：导出 `11e442e` 后覆盖 28.5.9 的非防盗版文件
    （`LauncherSettingsScreen` / `HongshiLinkSection` / `InGameMultiplayerDialog` / 中英 strings / `gradle.properties`），
-   删除 `LinkGuideCard`，最后确认源码里没有任何 `IntegrityHooks` / `PiracyWarningActivity` / `FORCE_INTEGRITY` 引用；
-4. **写一份 `说明.txt` 一起放过去**（纯文本、中文）：逐项说明 clean APK / clean 源码分别是什么、
-   能不能直接装、能不能公开分发、正式包去哪下载；每次更新都要更新里面的版本号与文件名；
-5. 把 clean APK、clean 源码压缩包、`说明.txt` 三样一起复制到开发者手机下载目录（当前挂载 `/sdcard/Download/DSH-Go/`）；
-6. **不要把带防盗版的正式 APK 复制到维护者手机**（维护者自己去 Releases 下载）；
-7. 以上产物**只给维护者自用，不发布 Release、不公开分发**；正式分发包必须保留签名校验（默认构建）。
-8. 如果手机存储路径变化，以实际挂载为准；不要在仓库里写死多台设备的路径。
+   删除 `LinkGuideCard`，最后确认源码里没有任何 `IntegrityHooks` / `PiracyWarningActivity` / `FORCE_INTEGRITY` 引用。
+2. **`说明.txt`**：写清这个源码包是什么、怎么解压、怎么构建、只给维护者自用、正式包去哪里下载。
+
+然后：
+
+3. 把源码包和 `说明.txt` 复制到开发者手机下载目录（当前挂载 `/sdcard/Download/DSH-Go/`）；
+4. **清掉该目录里的其他文件**：干净 APK、测试包、链接页、旧版本包等一律不留在本地；
+5. 两者只给维护者自用，不发布 Release、不公开分发；正式防盗版 APK 由维护者自行从 Releases 下载。
+
+> 如果临时需要干净 APK，可用 `Build Clean APK (no integrity check)` 构建后自行使用，
+> 但**不要把 APK 常驻在交付目录**。
 
 ### 6. 修 Bug 必须升版本号
 已发布的 tag **不覆盖、不改写**。修 Bug → 升 code/name → 正常发新版本。
@@ -302,8 +304,9 @@ PY
   **只对官方包名 `com.zynova.launcher` 做硬拦截**：换包名的 fork / 自编译不拦（GPL 允许修改再分发）；
   干净构建开关 `-PdisableIntegrity=true` 仅供维护者自用，默认 false，不得随正式包分发。
   这是提高改包成本，不承诺不可破解；**不要因此改签名密钥**。
-- **维护者本机交付（2026-12 要求）**：每次更新后把「无防盗版 clean APK + 无防盗版全量源码 + 说明」放到维护者手机下载目录；
-  带防盗版的正式 APK 不复制到维护者手机，由维护者自行从 Releases 下载；任何测试类包都不上传 Release。
+- **维护者本机交付（2026-12 要求）**：每次更新后只把「无防盗版全量源码 + 说明.txt」放到维护者手机下载目录，
+  **本地只保留这两个文件**，干净 APK / 测试包 / 链接页等其他文件都不要留；
+  带防盗版的正式 APK 由维护者自行从 Releases 下载；任何测试类包都不上传 Release。
   详见 HANDOFF「维护者本机交付与纯净包」。
 - **联机页底部模式 = 陶瓦 / PCL / 红石 / 樱花**（28.5.4 起，`MultiplayerMode`）：PCL 复用陶瓦内核
   （`terracotta/PclNodeList.kt` + `PclLinkSection`，内核支持 PCL2CE / Scaffolding 房间码）；红石是纯 Kotlin 的
