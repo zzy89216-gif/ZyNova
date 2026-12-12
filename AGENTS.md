@@ -187,12 +187,14 @@ POST /repos/zzy89216-gif/ZyNova/releases
 3. **同时准备「无防盗版全量源码」**：从最近一个不含防盗版校验的提交导出源码（当前基线 `11e442e`），
    或基于 main 移除 `IntegrityHooks` / `PiracyWarningActivity` / 各处 `sanity` 调用 / 相关 workflow 后打包；
    产物命名 `ZyNova-clean-src-<基线版本>.tar.gz`；
-4. 把 clean APK 与 clean 源码压缩包一起复制到开发者手机下载目录（当前挂载 `/sdcard/Download/DSH-Go/`）；
-5. 需要验证防盗版时，再给维护者手机放一个**共存测试包**：用 `Build Coexist Test APK` 工作流
+4. **写一份 `说明.txt` 一起放过去**（纯文本、中文）：逐项说明 clean APK / clean 源码 / 共存测试包分别是什么、
+   能不能直接装、能不能公开分发、正式包去哪下载；每次更新都要更新里面的版本号与文件名；
+5. 把 clean APK、clean 源码压缩包、`说明.txt` 三样一起复制到开发者手机下载目录（当前挂载 `/sdcard/Download/DSH-Go/`）；
+6. 需要验证防盗版时，再给维护者手机放一个**共存测试包**：用 `Build Coexist Test APK` 工作流
    （debug 包名 + `-PforceIntegrity=true`）构建，再用测试密钥重签；**任何情况下都不要把这个包传 Release**；
-6. **不要把带防盗版的正式 APK 复制到维护者手机**（维护者自己去 Releases 下载）；
-7. 以上产物**只给维护者自用，不发布 Release、不公开分发**；正式分发包必须保留签名校验（默认构建）。
-8. 如果手机存储路径变化，以实际挂载为准；不要在仓库里写死多台设备的路径。
+7. **不要把带防盗版的正式 APK 复制到维护者手机**（维护者自己去 Releases 下载）；
+8. 以上产物**只给维护者自用，不发布 Release、不公开分发**；正式分发包必须保留签名校验（默认构建）。
+9. 如果手机存储路径变化，以实际挂载为准；不要在仓库里写死多台设备的路径。
 
 ### 6. 修 Bug 必须升版本号
 已发布的 tag **不覆盖、不改写**。修 Bug → 升 code/name → 正常发新版本。
