@@ -8,11 +8,11 @@
 # ZyNova
 
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.6.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.6.0)
+[![Release](https://img.shields.io/badge/Release-28.6.1-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.6.1)
 
-**A Minecraft: Java Edition launcher for Android built on ZalithLauncher2 (unofficial, GPL-3.0); currently 28.6.0, a stable release.**
+**A Minecraft: Java Edition launcher for Android built on ZalithLauncher2 (unofficial, GPL-3.0); currently 28.6.1, a stable release.**
 
-**What's new in 28.6.0**: launch-time signature verification (anti-piracy) with a full-screen red warning when the build is not signed with the official certificate; fixed the launcher crashing on launch on Android 8–10; multiplayer pages now use the "Before you start / Host / Guest / Troubleshooting" tutorial layout, Hongshi multiplayer fixes its control port and the "disconnects right after connecting" issue, the in-game multiplayer page is larger and Terracotta reuses the launcher tutorial layout; Settings → Basic → Home page type is now a switch; the About page no longer shows a mascot.
+**What's new in 28.6.1**: security and stability fixes. Account database and AI audit logs are no longer carried off-device by cloud backup; the AI file tools' writable roots are narrowed and deletions now go to a recycle bin; audit and frpc logs are redacted; the 2 MB guard for log uploads actually works; the local authlib server binds to loopback only; web fetches re-validate every redirect; archive extraction now has size and entry limits; fixed auth-server URLs having their path lower-cased, a misleading "refresh failed" error for incomplete third-party accounts, and the AI agent loop having no round cap.
 
 ## Download
 

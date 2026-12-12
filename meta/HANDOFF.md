@@ -56,7 +56,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.6.0**（`launcher_version_code=286000`，**正式版**，已发布）；
+- 当前版本 **28.6.1**（`launcher_version_code=286100`，**正式版**，已发布）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -68,7 +68,21 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.6.0**（`launcher_version_code=286000`，**正式版**，已发布）
+**当前版本：28.6.1**（`launcher_version_code=286100`，**正式版**，已发布）
+
+### 28.6.1 正式版（安全审计修复）
+
+- 版本 `28.6.1 / 286100`，正式版（`prerelease=false`）。
+- 内容：按一份外部安全审计报告逐条核对源码后，修复 12 项代码级问题：
+  备份规则排除账号库 / AI 审计日志 / 含 Key 的设置、`Account.toString()` 脱敏、AI 文件工具允许根不再向上递推、
+  `delete_file` 改走回收站、AI 审计日志落盘与导出脱敏、日志上传 2MB 守卫修正、本地 authlib 只绑回环、
+  `fetch_webpage` 逐跳校验重定向、公有目录保护区按段忽略大小写、`FolderProvider` canonical 校验、
+  frpc 回显日志打码、解压体积 / 条目上限、外置账号残缺字段按离线启动、认证服 URL 只转小写 scheme/host、
+  AI 主循环 40 轮上限。
+- **未改动**：全局明文流量策略、`FileProvider` 共享范围——都会改变现有行为（第三方 HTTP 认证服、文件管理器分享），
+  需维护者决策。
+- 致谢：安全审计报告由 [@dengmini](https://github.com/dengmini) 提供。
+- 发版按正式版流程执行：CI 绿 → 建 Release（`prerelease=false`）→ 等资产。
 
 ### 28.5.8 预发行版（启动签名校验 / 防盗版拦截页）
 

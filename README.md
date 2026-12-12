@@ -8,11 +8,11 @@
 # ZyNova
 
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.6.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.6.0)
+[![Release](https://img.shields.io/badge/Release-28.6.1-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.6.1)
 
-**基于 ZalithLauncher2 的 Minecraft: Java Edition Android 启动器（非官方，GPL-3.0）；当前为 28.6.0 正式版。**
+**基于 ZalithLauncher2 的 Minecraft: Java Edition Android 启动器（非官方，GPL-3.0）；当前为 28.6.1 正式版。**
 
-**本版更新（28.6.0）**：加入启动签名校验（防盗版），签名与官方不一致时显示全屏红色警告页；修复 Android 8–10 打开启动器即崩溃；联机页改为「开始之前 / 房主 / 房客 / 出问题」教程，红石联机修正控制端口并修复「连接后立刻断开」，游戏内联机页字号放大、陶瓦改用启动器同款教程布局；设置 → 基础设置 → 主页改为开关；关于页不再显示吉祥物。
+**本版更新（28.6.1）**：安全与稳定性修复。账号库 / AI 审计日志不再随云备份离开设备；AI 文件工具的可写范围收窄，删除改为进回收站；审计日志与 frpc 日志脱敏；日志上传的 2MB 守卫修正；本地 authlib 服务只绑回环；网页抓取逐跳校验重定向；归档解压增加体积与条目上限；修复外置账号字段残缺时被误报「刷新失败」、认证服地址 path 被转小写、AI 主循环无轮数上限。
 
 ## 下载
 

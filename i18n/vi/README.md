@@ -8,14 +8,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.6.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.6.1** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.6.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.6.0)
+[![Release](https://img.shields.io/badge/Release-28.6.1-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.6.1)
 
 Trình khởi chạy **Minecraft: Java Edition** trên Android, phát triển độc lập từ mã nguồn ZalithLauncher2. Đây không phải bản dựng chính thức.
 
-**Cập nhật 28.6.0**: nhập trang chủ giờ là nhập thẻ: trong "Cài đặt → Cài đặt cơ bản → Trang chủ → Quản lý thẻ tin tức" hãy nhập tệp cục bộ hoặc liên kết, thẻ mới được ghim ở trên cùng phần tin tức. Loại trang chủ chỉ còn "Trống / Trang chủ dạng thẻ", và nội dung trang chủ cục bộ / web cũ được tự động chuyển thành một thẻ đã nhập.
+**Cập nhật 28.6.1**: bản sửa lỗi an toàn và ổn định: cơ sở dữ liệu tài khoản và nhật ký kiểm toán AI không còn bị sao lưu đám mây mang ra khỏi thiết bị; phạm vi ghi của công cụ tệp AI được thu hẹp, thao tác xóa chuyển vào thùng rác; nhật ký kiểm toán và frpc được che thông tin nhạy cảm; giới hạn 2 MB khi tải nhật ký đã hoạt động; dịch vụ authlib cục bộ chỉ lắng nghe loopback; tải trang web kiểm tra lại từng lần chuyển hướng; giải nén có giới hạn dung lượng và số mục.
 
 ## Tải về
 
