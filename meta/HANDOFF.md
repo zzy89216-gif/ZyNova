@@ -92,6 +92,22 @@
   该测试包绝不发布 Release。带防盗版的正式 APK 不往维护者手机上放（维护者自己从 Releases 下载）。
   以上只给维护者自用，不发布 Release、不公开分发；正式包必须保留签名校验。
 
+### 维护者本机交付与防盗版测试（28.5.8 起）
+
+维护者 2026-12 明确要求，每次更新后按下表执行；目录以实际挂载为准（当前 `/sdcard/Download/DSH-Go/`）：
+
+| 产物 | 来源 | 命名 | 规则 |
+|---|---|---|---|
+| 纯净 APK | `Build Clean APK`（`-PdisableIntegrity=true`）artifact | `ZyNova-<版本>-clean.apk` | 放维护者手机；**不发布 Release** |
+| 纯净全量源码 | `git archive <最近无防盗版提交>`（当前基线 `11e442e`） | `ZyNova-clean-src-<版本>.tar.gz` | 放维护者手机；**不发布 Release** |
+| 共存测试包 | `Build Coexist Test APK`（debug 包名 + `-PforceIntegrity=true`）artifact，再用测试密钥重签 | `ZyNova-<版本>-coexist-test.apk` | 放维护者手机本地测试；**任何情况下都不传 Release** |
+| 正式防盗版 APK | GitHub Releases | `ZyNova-<版本>.apk` | **不复制到维护者手机**；维护者自行从 Releases 下载 |
+
+补充：
+- 测试密钥只保存在构建机（`zynova-test.jks`），**不入库、不写进文档**；共存测试包签名不同、包名 `com.zynova.launcher.debug`，可与官方包共存，打开会进红色防盗版页。
+- 「签名不同的包」一律不上传 Release，只作为维护者本地测试产物。
+- 纯净包 / 纯净源码 / 共存测试包都只给维护者自用，不公开分发。
+
 ### 28.5.7 预发行版（红石端口修正 / 联机页字号 / 教程版式）
 
 - **红石控制端口**：core21 源码是 `CONTROL_PORT = 7835`；`HongshiProtocol.CONTROL_PORTS = [7835, 9768]`。

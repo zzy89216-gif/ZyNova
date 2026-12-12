@@ -300,6 +300,10 @@ PY
   **只对官方包名 `com.zynova.launcher` 做硬拦截**：换包名的 fork / 自编译不拦（GPL 允许修改再分发）；
   干净构建开关 `-PdisableIntegrity=true` 仅供维护者自用，默认 false，不得随正式包分发。
   这是提高改包成本，不承诺不可破解；**不要因此改签名密钥**。
+- **维护者本机交付（2026-12 要求）**：每次更新后把「无防盗版 clean APK + 无防盗版全量源码」放到维护者手机下载目录；
+  需要验证防盗版时再构建「共存测试包」（debug 包名 + `-PforceIntegrity=true` + 测试密钥重签），
+  **签名不同的包一律不上传 Release**；带防盗版的正式 APK 不复制到维护者手机，由维护者自行从 Releases 下载。
+  测试密钥只保存在构建机，不入库。详见 HANDOFF「维护者本机交付与防盗版测试」。
 - **联机页底部模式 = 陶瓦 / PCL / 红石 / 樱花**（28.5.4 起，`MultiplayerMode`）：PCL 复用陶瓦内核
   （`terracotta/PclNodeList.kt` + `PclLinkSection`，内核支持 PCL2CE / Scaffolding 房间码）；红石是纯 Kotlin 的
   Hongshi relay 隧道（`game/link/hongshi/`，实验性）。两者都**没有经过双端真机互通验证**，
