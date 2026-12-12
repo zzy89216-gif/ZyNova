@@ -106,7 +106,7 @@
 | 产物 | 来源 | 命名 | 规则 |
 |---|---|---|---|
 | 纯净 APK | `Build Clean APK`（`-PdisableIntegrity=true`）artifact | `ZyNova-<版本>-clean.apk` | 放维护者手机；**不发布 Release** |
-| 纯净全量源码 | `git archive <最近无防盗版提交>`（当前基线 `11e442e`） | `ZyNova-clean-src-<版本>.tar.gz` | 放维护者手机；**不发布 Release** |
+| 纯净全量源码 | `git archive <最近无防盗版提交>`（当前基线 `11e442e`），再叠加当前版本的非防盗版改动 | `ZyNova-clean-src-<版本>.tar.gz` | 放维护者手机；**不发布 Release**；打包前确认无 `IntegrityHooks` 等引用 |
 | 说明文件 | 手写纯文本 | `说明.txt` | 放维护者手机；逐项说明 clean APK / clean 源码是什么、能否安装、能否公开、正式包去哪下载；每次更新同步改版本号与文件名 |
 | 正式防盗版 APK | GitHub Releases | `ZyNova-<版本>.apk` | **不复制到维护者手机**；维护者自行从 Releases 下载 |
 

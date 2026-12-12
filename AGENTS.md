@@ -186,7 +186,9 @@ POST /repos/zzy89216-gif/ZyNova/releases
 2. 构建完成后下载 artifact `ZyNova-clean`，解压出 APK，重命名为 `ZyNova-<版本>-clean.apk`；
 3. **同时准备「无防盗版全量源码」**：从最近一个不含防盗版校验的提交导出源码（当前基线 `11e442e`），
    或基于 main 移除 `IntegrityHooks` / `PiracyWarningActivity` / 各处 `sanity` 调用 / 相关 workflow 后打包；
-   产物命名 `ZyNova-clean-src-<基线版本>.tar.gz`；
+   产物命名 `ZyNova-clean-src-<基线版本>.tar.gz`。28.5.9 的做法：导出 `11e442e` 后覆盖 28.5.9 的非防盗版文件
+   （`LauncherSettingsScreen` / `HongshiLinkSection` / `InGameMultiplayerDialog` / 中英 strings / `gradle.properties`），
+   删除 `LinkGuideCard`，最后确认源码里没有任何 `IntegrityHooks` / `PiracyWarningActivity` / `FORCE_INTEGRITY` 引用；
 4. **写一份 `说明.txt` 一起放过去**（纯文本、中文）：逐项说明 clean APK / clean 源码分别是什么、
    能不能直接装、能不能公开分发、正式包去哪下载；每次更新都要更新里面的版本号与文件名；
 5. 把 clean APK、clean 源码压缩包、`说明.txt` 三样一起复制到开发者手机下载目录（当前挂载 `/sdcard/Download/DSH-Go/`）；
