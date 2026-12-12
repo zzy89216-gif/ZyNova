@@ -8,10 +8,10 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.5.9** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.6.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.5.9-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.9)
+[![Release](https://img.shields.io/badge/Release-28.6.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.6.0)
 
 Android-നുള്ള **Minecraft: Java Edition** ലോഞ്ചർ. ZalithLauncher2-ന്റെ കോഡിൽ നിന്ന് സ്വതന്ത്രമായി വികസിപ്പിച്ച് പ്രസിദ്ധീകരിക്കുന്നു; ഇത് ഔദ്യോഗിക ബിൽഡ് അല്ല.
 
