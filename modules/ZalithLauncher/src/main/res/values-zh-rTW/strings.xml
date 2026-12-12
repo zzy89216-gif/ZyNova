@@ -1471,6 +1471,7 @@
     <string name="ai_error_no_api_key">還沒有設定 %1$s 的 API Key，請點右上角進入 AI 設定。</string>
     <string name="ai_error_no_model">還沒有選擇模型，請點右上角進入 AI 設定並取得模型清單。</string>
     <string name="ai_error_runaway">偵測到「%1$s」被用完全相同的參數重複呼叫 %2$d 次，判斷已陷入無限迴圈，已停止。請換一種方式描述需求，或手動檢查一下。</string>
+    <string name="ai_error_step_limit">已達到本次任務的工具呼叫輪數上限（%1$d 輪），已停止。請確認是否繼續，或把任務拆小一點再試。</string>
     <string name="ai_error_conversation_missing">這段對話已經不存在了。</string>
     <string name="ai_error_unknown">未知錯誤</string>
     <string name="ai_error_no_tool">沒有名為 `%1$s` 的工具。可用工具請參考系統提示中的清單。</string>

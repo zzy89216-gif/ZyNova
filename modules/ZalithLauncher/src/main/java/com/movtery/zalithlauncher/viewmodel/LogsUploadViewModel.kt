@@ -75,7 +75,10 @@ class LogsUploadViewModel: ViewModel() {
      * 检查文件是否超过 2MB
      */
     private fun File.exceeds2MB(): Boolean {
-        return !exists() && !isFile && length() > 2 * 1024 * 1024
+        //⚠️ 三个条件必须同时成立：存在、是普通文件、体积超过 2MB。
+        //以前的写法是 `!exists() && !isFile && ...`，对任何真实文件都会短路成 false，
+        //等于这个守卫从来没生效（安全审计 F-05）。
+        return exists() && isFile && length() > 2L * 1024 * 1024
     }
 
     private suspend fun <E: AbstractAPI> mirroredAPI(

@@ -42,6 +42,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.net.InetAddress
 import java.net.URL
 import java.util.concurrent.TimeUnit
 
@@ -73,9 +74,16 @@ internal val httpClient: OkHttpClient by lazy {
     createOkHttpClientBuilder { builder ->
         builder.connectTimeout(12, TimeUnit.SECONDS)
         builder.readTimeout(25, TimeUnit.SECONDS)
-        builder.followRedirects(true)
+        //⚠️ 不自动跟随重定向：跳到哪一跳都要重新过 SSRF 检查，
+        //否则「公网地址 302 到 http://127.0.0.1:端口」能直接绕过检查（安全审计 F-09）。
+        //真正的逐跳跟随在 get() 里手动做。
+        builder.followRedirects(false)
+        builder.followSslRedirects(false)
     }.build()
 }
+
+/** 手动跟随重定向的最大跳数 */
+private const val MAX_REDIRECTS = 5
 
 /** DeepSeek Search 官方限制：query 1~128 个字符，超了会直接 400 */
 private const val MAX_DEEPSEEK_QUERY_CHARS = 128
@@ -427,15 +435,29 @@ internal fun decodeDdg(href: String): String? {
 }
 
 private fun get(url: String, headers: Map<String, String> = emptyMap()): String {
-    val builder = Request.Builder()
-        .url(url)
-        .header("User-Agent", USER_AGENT)
-        .header("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8")
-    headers.forEach { (k, v) -> builder.header(k, v) }
-    val request = builder.build()
-    httpClient.newCall(request).execute().use { response ->
-        if (!response.isSuccessful) error("HTTP ${response.code}")
-        return response.body?.string().orEmpty()
+    var current = url
+    var hop = 0
+    while (true) {
+        //每一跳都重新校验：重定向目标同样必须是公网 http/https
+        ssrfReason(current)?.let { error(it) }
+
+        val builder = Request.Builder()
+            .url(current)
+            .header("User-Agent", USER_AGENT)
+            .header("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8")
+        headers.forEach { (k, v) -> builder.header(k, v) }
+        val request = builder.build()
+        val response = httpClient.newCall(request).execute()
+        response.use { r ->
+            if (r.isRedirect) {
+                if (++hop > MAX_REDIRECTS) error("重定向次数过多")
+                val location = r.header("Location") ?: error("重定向缺少 Location")
+                current = r.request.url.resolve(location)?.toString() ?: error("重定向地址无效：$location")
+            } else {
+                if (!r.isSuccessful) error("HTTP ${r.code}")
+                return r.body?.string().orEmpty()
+            }
+        }
     }
 }
 
@@ -480,25 +502,45 @@ internal fun unescapeEntities(s: String): String = s
  */
 private fun ssrfReason(raw: String): String? {
     val url = runCatching { URL(raw) }.getOrNull() ?: return "地址格式不对：$raw"
-    if (url.protocol !in listOf("http", "https")) return "只支持 http / https"
+    if (url.protocol.lowercase() !in listOf("http", "https")) return "只支持 http / https"
     val host = url.host.lowercase()
     if (host.isBlank()) return "地址里没有主机名"
     if (host == "localhost" || host.endsWith(".local") || host.endsWith(".internal")) {
         return "出于安全考虑，禁止访问本机或内网地址：$host"
     }
-    // IP 字面量：拒绝内网 / 回环 / 链路本地
-    val ip = host.trim('[', ']')
-    if (ip.matches(Regex("\\d{1,3}(\\.\\d{1,3}){3}"))) {
-        val parts = ip.split('.').mapNotNull { it.toIntOrNull() }
-        if (parts.size == 4) {
+
+    val literal = host.trim('[', ']')
+    // IPv4 字面量：拒绝内网 / 回环 / 链路本地；
+    // IPv4-mapped IPv6（[::ffff:127.0.0.1]）以前会整串漏过，这里取最后一段再按 IPv4 判一次
+    val ipv4 = when {
+        literal.matches(Regex("\\d{1,3}(\\.\\d{1,3}){3}")) -> literal
+        literal.contains(':') && literal.contains('.') -> literal.substringAfterLast(':')
+        else -> null
+    }
+    if (ipv4 != null) {
+        val parts = ipv4.split('.').mapNotNull { it.toIntOrNull() }
+        if (parts.size == 4 && parts.all { it in 0..255 }) {
             val (a, b) = parts[0] to parts[1]
             val private = a == 10 || a == 127 || a == 0 ||
                     (a == 172 && b in 16..31) || (a == 192 && b == 168) || (a == 169 && b == 254)
-            if (private) return "出于安全考虑，禁止访问内网地址：$ip"
+            if (private) return "出于安全考虑，禁止访问内网地址：$ipv4"
         }
     }
-    if (ip.startsWith("fe80") || ip.startsWith("fc") || ip.startsWith("fd") || ip == "::1") {
-        return "出于安全考虑，禁止访问内网地址：$ip"
+    if (literal.contains(':')) {
+        val v6 = literal.lowercase()
+        if (v6 == "::1" || v6 == "::" || v6.startsWith("fe80") || v6.startsWith("fc") || v6.startsWith("fd")) {
+            return "出于安全考虑，禁止访问内网地址：$literal"
+        }
+    }
+
+    //域名也可能被解析到内网（例如 127.0.0.1.nip.io）：解析结果同样要过一遍。
+    //解析失败就交给真正的请求自己报错，不能因为这里解析不了就拒掉走 DoH 的场景。
+    runCatching { InetAddress.getAllByName(url.host) }.getOrNull()?.forEach { address ->
+        if (address.isLoopbackAddress || address.isSiteLocalAddress ||
+            address.isLinkLocalAddress || address.isAnyLocalAddress || address.isMulticastAddress
+        ) {
+            return "出于安全考虑，禁止访问内网地址：$host"
+        }
     }
     return null
 }

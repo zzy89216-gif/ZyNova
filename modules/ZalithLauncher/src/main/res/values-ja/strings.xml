@@ -1207,6 +1207,7 @@
     <string name="ai_error_no_api_key">%1$s の API キーが未設定です。右上から AI 設定を開いてください。</string>
     <string name="ai_error_no_model">モデルが未選択です。右上から AI 設定を開き、モデル一覧を取得してください。</string>
     <string name="ai_error_runaway">「%1$s」がまったく同じ引数で %2$d 回呼び出されました。ループに陥っていると判断して停止しました。依頼内容を別の言い方で伝えるか、手動で確認してください。</string>
+    <string name="ai_error_step_limit">このタスクのツール呼び出し回数上限（%1$d 回）に達したため停止しました。続行が必要かを確認するか、タスクを小さく分けてください。</string>
     <string name="ai_error_conversation_missing">その会話はもう存在しません。</string>
     <string name="ai_error_unknown">不明なエラー</string>
     <string name="ai_error_no_tool">`%1$s` というツールはありません。利用可能なツールはシステムプロンプトの一覧を参照してください。</string>

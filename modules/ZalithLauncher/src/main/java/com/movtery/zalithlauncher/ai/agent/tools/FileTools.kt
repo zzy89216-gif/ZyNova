@@ -23,6 +23,9 @@ import com.movtery.zalithlauncher.ai.agent.AIToolRisk
 import com.movtery.zalithlauncher.ai.agent.AIToolSchema
 import com.movtery.zalithlauncher.path.PathManager
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * 文件管理工具。
@@ -145,9 +148,8 @@ internal fun fileTools(): List<AITool> = listOf(
     aiTool(
         name = "delete_file",
         description = """
-            删除**游戏目录内**的文件或空目录。
-            **直接删除、不进回收站、不可恢复**：确认确实要删再调用，删前建议先 copy_file 备份。
-            清理公有存储（Download 等）请用 public_move_to_recycle_bin（移到 .recycle_bin/，可恢复）；
+            删除**游戏目录内**的文件（不是真的抹掉：会先移到启动器的 .recycle_bin，可从文件管理器捞回来）。
+            不能删目录。清理公有存储（Download 等）请用 public_move_to_recycle_bin；
             删除模组请优先用 delete_mod。这里主要用于清理损坏的配置文件、.part 残留等。
         """.trimIndent(),
         parameters = AIToolSchema.objectSchema(
@@ -161,8 +163,16 @@ internal fun fileTools(): List<AITool> = listOf(
         val file = AIToolSupport.resolveInside(args.str("path")!!, PathManager.DIR_GAME)
         require(file.exists()) { "文件不存在：${file.absolutePath}" }
         require(!file.isDirectory) { "拒绝删除目录（避免误删整个实例）：${file.absolutePath}" }
-        if (!file.delete()) throw IllegalStateException("删除失败：${file.absolutePath}")
-        "已删除：${file.absolutePath}"
+        //先复制到 .recycle_bin 再删原件：模型即使在提示注入下删错文件，用户也能自己恢复（安全审计 F-02）
+        val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+        val bin = File(PathManager.DIR_FILES_EXTERNAL, ".recycle_bin/$stamp/game").apply { mkdirs() }
+        var dest = File(bin, file.name)
+        if (dest.exists()) dest = File(bin, "${file.name}-${System.currentTimeMillis()}")
+        file.copyTo(dest, overwrite = false)
+        if (!file.delete()) {
+            throw IllegalStateException("已备份到 ${dest.absolutePath}，但原文件删除失败：${file.absolutePath}")
+        }
+        "已移入回收站（可恢复）：${dest.absolutePath}"
     },
 
     aiTool(

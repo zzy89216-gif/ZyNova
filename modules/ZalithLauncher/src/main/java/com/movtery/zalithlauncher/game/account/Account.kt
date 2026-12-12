@@ -68,6 +68,24 @@ data class Account(
 
     fun getCapeFile() = File(PathManager.DIR_ACCOUNT_CAPE, "$uniqueUUID.png")
 
+    /**
+     * ⚠️ 不要把凭据打出去。
+     *
+     * data class 默认 toString 会带出 accessToken / refreshToken / otherPassword，
+     * 一旦被日志、异常信息或调试输出打印就是明文泄露（安全审计 F-01）。
+     */
+    override fun toString(): String = buildString {
+        append("Account(uniqueUUID=").append(uniqueUUID)
+        append(", username=").append(username)
+        append(", accountType=").append(accountType)
+        append(", profileId=").append(profileId)
+        append(", otherBaseUrl=").append(otherBaseUrl ?: "-")
+        append(", hasAccessToken=").append(accessToken.isNotBlank() && accessToken != "0")
+        append(", hasRefreshToken=").append(refreshToken.isNotBlank() && refreshToken != "0")
+        append(", hasOtherPassword=").append(!otherPassword.isNullOrBlank())
+        append(")")
+    }
+
     private fun getTempSkinFile() = File(PathManager.DIR_CACHE, "account_skin_${uniqueUUID}.tmp.png")
     private fun getTempCapeFile() = File(PathManager.DIR_CACHE, "account_cape_${uniqueUUID}.tmp.png")
 

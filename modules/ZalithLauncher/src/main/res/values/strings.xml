@@ -1681,6 +1681,7 @@
     <string name="ai_error_no_api_key">No API key configured for %1$s yet. Tap the top-right corner to open the AI settings.</string>
     <string name="ai_error_no_model">No model selected yet. Tap the top-right corner to open the AI settings and fetch the model list.</string>
     <string name="ai_error_runaway">"%1$s" was called %2$d times with exactly the same arguments, so it looks stuck in a loop and has been stopped. Try describing what you need differently, or check manually.</string>
+    <string name="ai_error_step_limit">Reached the tool-call round limit (%1$d) for this task and stopped. Tell me whether to continue, or split the task into smaller steps.</string>
     <string name="ai_error_conversation_missing">That conversation no longer exists.</string>
     <string name="ai_error_unknown">Unknown error</string>
     <string name="ai_error_no_tool">There is no tool named `%1$s`. See the tool list in the system prompt.</string>

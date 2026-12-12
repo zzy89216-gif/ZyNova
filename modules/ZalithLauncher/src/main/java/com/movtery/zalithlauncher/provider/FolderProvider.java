@@ -130,6 +130,26 @@ public class FolderProvider extends DocumentsProvider {
                 throw new FileNotFoundException(docId + " not found");
             }
         }
+        return checkedInRoot(f, docId);
+    }
+
+    /**
+     * 纵深防御：documentId 里的 subPath 没有做过滤，
+     * `android_data/../../..` 可以直接跳出根目录（openDocument 还允许目标不存在，能越界创建文件）。
+     * 这里 canonical 化后必须仍然落在 [androidDataDir] 内，否则拒绝（安全审计 F-06）。
+     */
+    private File checkedInRoot(File f, String docId) throws FileNotFoundException {
+        final String root;
+        final String path;
+        try {
+            root = androidDataDir.getCanonicalPath();
+            path = f.getCanonicalPath();
+        } catch (IOException e) {
+            throw new FileNotFoundException(docId + " not found");
+        }
+        if (!path.equals(root) && !path.startsWith(root + File.separator)) {
+            throw new FileNotFoundException(docId + " is outside of the root directory");
+        }
         return f;
     }
 

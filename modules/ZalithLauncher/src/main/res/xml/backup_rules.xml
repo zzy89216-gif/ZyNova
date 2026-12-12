@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older that API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+   备份规则（API 30 及以下 / android:fullBackupContent）
+
+   为什么全部排除：
+   - `database` 里是账号库（launcher_data.db），外置登录的账号密码是明文列；
+   - `file` 里是 AI 对话与写操作审计日志（可能含用户贴进来的 API Key）；
+   - `sharedpref` 里是设置（含 AI API Key、frp token 等）。
+   这些内容一旦随云备份 / 设备迁移离开设备，就等于把可直接使用的凭据交出去。
+   游戏数据在公共存储（ZyNova/.Minecraft），本来就不走应用备份，所以排除这些不影响存档迁移。
+   修复见安全审计 F-01。
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="external" path="." />
 </full-backup-content>

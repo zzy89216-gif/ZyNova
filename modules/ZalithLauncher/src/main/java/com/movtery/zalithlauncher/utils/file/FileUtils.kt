@@ -28,6 +28,7 @@ import com.movtery.zalithlauncher.utils.string.naturalCompare
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import okio.Buffer
 import okio.BufferedSource
 import okio.buffer
 import okio.sink
@@ -50,6 +51,19 @@ import java.util.zip.ZipOutputStream
 import org.apache.commons.compress.archivers.zip.ZipFile as CompressZipFile
 
 private const val TAG = "FileUtils"
+
+/**
+ * 单次解压的累计字节上限。
+ * 路径穿越已经防住了，但没有总量上限时，一个高压缩比 zip bomb 可以一路把共享存储写满，
+ * 表现为「导入卡住 / 失败」，极端情况下影响整机可用性（安全审计 F-15）。
+ */
+private const val MAX_EXTRACTED_BYTES = 20L * 1024 * 1024 * 1024
+
+/** 单次解压的条目数上限：防止海量小文件把 inode / 目录项塞爆 */
+private const val MAX_EXTRACTED_ENTRIES = 200_000
+
+/** 解压搬运的单块大小 */
+private const val COPY_BUFFER_BYTES = 64L * 1024
 
 fun File.ifExists() = this.takeIf { it.exists() }
 
@@ -334,6 +348,13 @@ private suspend fun <T : ZipEntryBase> extractZipEntries(
 
     val createdDirs = HashSet<String>()
 
+    //上限取「20GB」与「可用空间一半」的较小值：把磁盘写满同样会让整机不可用
+    val usableSpace = runCatching { outputDir.usableSpace }.getOrDefault(0L)
+    val maxExtractedBytes =
+        if (usableSpace > 0) minOf(MAX_EXTRACTED_BYTES, usableSpace / 2) else MAX_EXTRACTED_BYTES
+    var extractedEntries = 0
+    var extractedBytes = 0L
+
     withContext(Dispatchers.IO) {
         while (entriesIter.hasNext()) {
             ensureActive()
@@ -359,6 +380,11 @@ private suspend fun <T : ZipEntryBase> extractZipEntries(
                 throw SecurityException("Illegal path outside output directory: $name")
             }
 
+            extractedEntries++
+            if (extractedEntries > MAX_EXTRACTED_ENTRIES) {
+                throw SecurityException("Archive has too many entries (limit=$MAX_EXTRACTED_ENTRIES), aborted.")
+            }
+
             if (entry.isDirectory) {
                 val absDir = targetFile.absolutePath
                 if (createdDirs.add(absDir)) {
@@ -375,7 +401,19 @@ private suspend fun <T : ZipEntryBase> extractZipEntries(
 
             inputStreamProvider(entry).source().use { source ->
                 targetFile.sink().buffer().use { sink ->
-                    sink.writeAll(source)
+                    //分块搬运并累计体积：单个超大条目也不能先写完再检查
+                    val buffer = Buffer()
+                    while (true) {
+                        val read = source.read(buffer, COPY_BUFFER_BYTES)
+                        if (read == -1L) break
+                        sink.write(buffer, read)
+                        extractedBytes += read
+                        if (extractedBytes > maxExtractedBytes) {
+                            throw SecurityException(
+                                "Archive exceeds the size limit ($maxExtractedBytes bytes), aborted to avoid filling the disk."
+                            )
+                        }
+                    }
                 }
             }
         }

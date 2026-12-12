@@ -41,15 +41,11 @@ internal object AIToolSupport {
         add(PathManager.DIR_FILES_EXTERNAL)
         add(PathManager.DIR_GAME)
         add(PathManager.DIR_LAUNCHER_LOGS)
-        //每个实例的目录 + 它所在的游戏路径根（父目录），
-        //否则 `/storage/emulated/0/Minecraft` 这种「实例的祖先」会被误判为越界
-        VersionsManager.versions.value.forEach { version ->
-            val dir = version.getGameDir()
-            add(dir)
-            generateSequence(dir.parentFile) { it.parentFile }
-                .take(2)
-                .forEach { add(it) }
-        }
+        //每个实例自己的游戏目录。
+        //⚠️ 以前这里还会把父目录、祖父目录一并加进来（generateSequence(dir.parentFile).take(2)），
+        //未开版本隔离时祖父目录就是 /storage/emulated/0 —— 等于把整块共享存储变成 Agent 的允许根，
+        //delete_file / write_file 可以碰到相册、Download 和别的应用数据（安全审计 F-02）。
+        VersionsManager.versions.value.forEach { version -> add(version.getGameDir()) }
         //配置过的游戏路径根（例如 /storage/emulated/0/Minecraft）也算允许范围
         runCatching {
             com.movtery.zalithlauncher.game.path.GamePathManager.gamePathData.value

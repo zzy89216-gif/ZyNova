@@ -25,7 +25,6 @@ import java.util.Locale
  * - **删除不真删**：一律先移到 App 私有目录的 `.recycle_bin/<时间戳>/`，用户能自己捞回来。
  */
 private const val EXTERNAL_ROOT = "/storage/emulated/0"
-private val BLOCKED_SEGMENTS = listOf("/Android/data", "/Android/obb")
 
 private fun isGranted(): Boolean = Environment.isExternalStorageManager()
 
@@ -41,8 +40,16 @@ private fun resolvePublic(raw: String): File {
     require(file.path == root.path || file.path.startsWith(root.path + "/")) {
         "只允许访问 $EXTERNAL_ROOT 下的文件"
     }
-    BLOCKED_SEGMENTS.forEach { blocked ->
-        require(!file.path.contains(blocked)) { "禁止访问 $blocked（系统保护区）" }
+    //按路径分段、忽略大小写比较：部分设备的共享存储大小写不敏感，
+    //以前对整条路径做区分大小写的 contains，"Android/Data" 这种写法就绕过去了（安全审计 F-10）
+    val segments = file.path.split(File.separatorChar).filter { it.isNotEmpty() }
+    segments.forEachIndexed { index, segment ->
+        if (segment.equals("Android", ignoreCase = true)) {
+            val next = segments.getOrNull(index + 1)
+            require(!(next?.equals("data", ignoreCase = true) == true || next?.equals("obb", ignoreCase = true) == true)) {
+                "禁止访问 Android/data 或 Android/obb（系统保护区）"
+            }
+        }
     }
     return file
 }

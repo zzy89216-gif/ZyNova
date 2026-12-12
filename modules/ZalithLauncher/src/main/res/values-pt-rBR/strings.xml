@@ -1670,6 +1670,7 @@
     <string name="settings_network_cache_summary">Arquivos temporários usam %1$s. A limpeza nunca toca nos jogos instalados.</string>
     <string name="settings_network_cache_clear">Limpar</string>
     <string name="ai_error_runaway">"%1$s" foi chamado %2$d vezes com exatamente os mesmos argumentos, então parece travado em loop e foi interrompido. Tente descrever o que precisa de outra forma.</string>
+    <string name="ai_error_step_limit">Atingido o limite de rodadas de chamadas de ferramentas (%1$d) desta tarefa e interrompido. Diga se devo continuar ou divida a tarefa em passos menores.</string>
     <string name="ai_error_no_tool">Não existe ferramenta chamada `%1$s`. Veja a lista de ferramentas no prompt do sistema.</string>
     <!-- 28.3.2 移植（#91 主页改版）：最近游玩世界 / 全部世界列表 / 自定义主页资讯；渲染器详目标题修正 -->
     <string name="home_recent_worlds_title">Jogados recentemente</string>

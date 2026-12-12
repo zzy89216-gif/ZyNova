@@ -1652,6 +1652,7 @@
     <string name="ai_error_no_api_key">还没有配置 %1$s 的 API Key，请点右上角进入 AI 设置。</string>
     <string name="ai_error_no_model">还没有选择模型，请点右上角进入 AI 设置并拉取模型列表。</string>
     <string name="ai_error_runaway">检测到「%1$s」被用完全相同的参数重复调用 %2$d 次，判断已陷入死循环，已停止。请换一种方式描述需求，或手动检查一下。</string>
+    <string name="ai_error_step_limit">已达到本次任务的工具调用轮数上限（%1$d 轮），已停止。请确认是否继续，或把任务拆小一点再试。</string>
     <string name="ai_error_conversation_missing">这段对话已经不存在了。</string>
     <string name="ai_error_unknown">未知错误</string>
     <string name="ai_error_no_tool">没有名为 `%1$s` 的工具。可用工具请参考系统提示中的清单。</string>

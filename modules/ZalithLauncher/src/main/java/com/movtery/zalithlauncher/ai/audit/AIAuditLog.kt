@@ -22,12 +22,73 @@ import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.utils.logging.Logger
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 private const val TAG = "AIAuditLog"
+
+/** 字段名命中这些关键字时，参数值一律打码（大小写 / 下划线 / 连字符不敏感）*/
+private val SENSITIVE_KEY_HINTS = listOf(
+    "apikey", "password", "passwd", "token", "secret", "authorization", "credential",
+)
+
+/** 明文里出现的常见密钥形态兜底打码（用户可能把 Key 直接说在聊天里）*/
+private val INLINE_SECRET = Regex(
+    "(?i)(sk-[A-Za-z0-9_\\-]{8,}|gh[pous]_[A-Za-z0-9]{20,}|bearer\\s+[A-Za-z0-9._\\-]{8,})"
+)
+
+private fun isSensitiveKey(key: String): Boolean {
+    val normalized = key.lowercase(Locale.ROOT).replace("_", "").replace("-", "")
+    return SENSITIVE_KEY_HINTS.any { normalized.contains(it) }
+}
+
+/** 递归给 JSON 里的敏感字段打码；`update_ai_setting` 这种 `{field, value}` 形态也覆盖 */
+private fun maskSensitiveJson(element: JsonElement): JsonElement = when (element) {
+    is JsonObject -> {
+        val sensitiveField = (element["field"] as? JsonPrimitive)?.content
+            ?.takeIf { it.isNotBlank() }
+            ?.let { isSensitiveKey(it) } == true
+        JsonObject(
+            element.mapValues { (key, value) ->
+                when {
+                    isSensitiveKey(key) -> JsonPrimitive("***")
+                    sensitiveField && key == "value" -> JsonPrimitive("***")
+                    else -> maskSensitiveJson(value)
+                }
+            }
+        )
+    }
+
+    is JsonArray -> JsonArray(element.map { maskSensitiveJson(it) })
+    else -> element
+}
+
+/**
+ * 审计落盘 / 导出前的统一脱敏。
+ *
+ * 为什么必须有：`AIAgent` 把工具参数原样交给审计日志，
+ * 用户在聊天里说「我的 Key 是 xxx，帮我配上」之后，
+ * `update_ai_setting` 的参数就会连同 Key 一起写进 `audit.jsonl`，
+ * 再被「导出审计日志 → 分享」带走（安全审计 F-03）。
+ */
+private fun redactSensitive(text: String): String {
+    if (text.isBlank()) return text
+    val masked = runCatching {
+        val element = Json.parseToJsonElement(text)
+        if (element is JsonObject || element is JsonArray) {
+            maskSensitiveJson(element).toString()
+        } else {
+            text
+        }
+    }.getOrDefault(text)
+    return masked.replace(INLINE_SECRET, "***")
+}
 
 /** 审计记录的执行结果 */
 enum class AIAuditStatus {
@@ -71,7 +132,7 @@ data class AIAuditRecord(
             AIAuditStatus.DENIED.name -> "被拒绝"
             else -> status
         }
-        return "[$ts] $tool ($risk) → $statusText\n    参数: $args\n    结果: $detail"
+        return "[$ts] $tool ($risk) → $statusText\n    参数: ${redactSensitive(args)}\n    结果: ${redactSensitive(detail)}"
     }
 
     //⚠️ 这里**不能**写 `private companion object`：
@@ -129,9 +190,9 @@ object AIAuditLog {
                 time = System.currentTimeMillis(),
                 tool = tool,
                 risk = risk,
-                args = args.take(MAX_ARGS),
+                args = redactSensitive(args).take(MAX_ARGS),
                 status = status.name,
-                detail = detail.take(MAX_DETAIL),
+                detail = redactSensitive(detail).take(MAX_DETAIL),
             )
             file.appendText(json.encodeToString(AIAuditRecord.serializer(), record) + "\n")
             trimIfNeeded()

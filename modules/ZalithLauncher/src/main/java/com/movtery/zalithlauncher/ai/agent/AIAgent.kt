@@ -92,6 +92,14 @@ object AIAgent {
      */
     private const val MAX_IDENTICAL_CALLS = 6
 
+    /**
+     * 一次任务里「模型 → 工具 → 模型」的最大轮数。
+     *
+     * 以前没有上限：模型只要每次换参数（遍历目录、反复微调配置）就能一直跑下去，
+     * 持续消耗用户额度并不断写文件，只能靠用户手动点停止（安全审计 F-14）。
+     */
+    private const val MAX_TOOL_ROUNDS = 40
+
     fun run(
         providerType: AIProviderType,
         apiKey: String,
@@ -113,8 +121,14 @@ object AIAgent {
         val history = conversation.toMutableList()
         /** 本次运行中「工具名 + 参数」的出现次数，用于识别死循环 */
         val callSignatures = mutableMapOf<String, Int>()
+        /** 已经跑过的轮数，用于步数上限 */
+        var toolRound = 0
 
         while (true) {
+            if (++toolRound > MAX_TOOL_ROUNDS) {
+                emit(AgentEvent.Failed(aiString(R.string.ai_error_step_limit, MAX_TOOL_ROUNDS)))
+                return@flow
+            }
             val request = AIChatRequest(
                 apiKey = apiKey,
                 baseUrl = baseUrl,

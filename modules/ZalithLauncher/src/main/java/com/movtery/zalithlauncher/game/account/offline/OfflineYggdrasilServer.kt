@@ -82,7 +82,9 @@ class OfflineYggdrasilServer(
     private var server: EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration>? = null
 
     fun start() {
-        server = embeddedServer(CIO, port = port) {
+        //只绑回环：这个服务只给本机 authlib 用（公告地址就是 http://localhost:port），
+        //不指定 host 时 Ktor 会监听 0.0.0.0，同一 Wi-Fi 下的设备都能枚举本机角色（安全审计 F-08）
+        server = embeddedServer(CIO, host = "127.0.0.1", port = port) {
             install(ContentNegotiation) {
                 json(Json {
                     prettyPrint = true

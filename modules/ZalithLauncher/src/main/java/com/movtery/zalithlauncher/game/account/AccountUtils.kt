@@ -475,9 +475,24 @@ fun tryGetFullServerUrl(baseUrl: String): String {
  * <br>原项目版权归原作者所有，遵循GPL v3协议
  */
 private fun addHttpsIfMissing(baseUrl: String): String {
-    return if (!baseUrl.startsWith("http://", true) && !baseUrl.startsWith("https://")) {
-        "https://$baseUrl".lowercase(Locale.ROOT)
-    } else baseUrl.lowercase(Locale.ROOT)
+    //补齐 scheme 时才转小写；已经带 scheme 的地址不要整条 lowercase（安全审计 F-13）
+    val withScheme = if (
+        !baseUrl.startsWith("http://", ignoreCase = true) &&
+        !baseUrl.startsWith("https://", ignoreCase = true)
+    ) {
+        "https://$baseUrl"
+    } else {
+        baseUrl
+    }
+    //只把 scheme 与 host 部分转小写：path / query 原样保留，
+    //否则 `/AuthServer/authenticate` 这种路径和带 Base64 的查询参数会被改坏，
+    //表现为「地址填对了却一直 404 / 鉴权失败」
+    val schemeEnd = withScheme.indexOf("://")
+    if (schemeEnd < 0) return withScheme.lowercase(Locale.ROOT)
+    val authorityStart = schemeEnd + 3
+    val pathStart = withScheme.indexOfAny(charArrayOf('/', '?', '#'), authorityStart)
+        .let { if (it < 0) withScheme.length else it }
+    return withScheme.substring(0, pathStart).lowercase(Locale.ROOT) + withScheme.substring(pathStart)
 }
 
 /**

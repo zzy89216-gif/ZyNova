@@ -65,10 +65,10 @@ private val LAN_PORT_REGEXES = listOf(
  * - 维护前台服务，避免息屏后隧道被系统回收；
  * - 本机端口占用检测。
  *
- * ⚠️ 访问密钥只会以环境变量 `NATFRP_TOKEN` 传给子进程：
- * - 不出现在命令行参数里（`ps` 看不到）；
- * - 不写进任何日志；
- * - 磁盘上只保存 Keystore 加密后的密文。
+ * ⚠️ 访问密钥的传递方式：樱花定制 frpc 只认 `-f <访问密钥>:<隧道ID>` 命令行参数
+ * （它不读 NATFRP_TOKEN / NATFRP_TARGET 环境变量，传了也会立刻退出），
+ * 所以密钥会出现在子进程的 argv 里（同 uid 才能从 /proc 读到，风险有限）；
+ * 磁盘上仍然只保存 Keystore 加密后的密文，回显日志里也会打码（安全审计 F-11）。
  */
 object FrpManager {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -104,6 +104,10 @@ object FrpManager {
 
     @Volatile
     private var currentTunnelId: Int = -1
+
+    /** 当前隧道启动时用的访问密钥，只留在内存里给日志打码用，不写盘、不打日志 */
+    @Volatile
+    private var logSecret: String? = null
 
     @Volatile
     private var appContext: Context? = null
@@ -265,6 +269,7 @@ object FrpManager {
         //27.10.1 / 28.0.0 用的是 `--disable_log_color` + 环境变量 NATFRP_TOKEN/NATFRP_TARGET，
         //而樱花定制的 frpc 根本不读这两个环境变量 —— 结果就是 frpc 启动后立刻退出，
         //界面显示「未运行」，看起来像「点了启动没反应」。
+        logSecret = accessToken
         val started = runCatching {
             val builder = ProcessBuilder(
                 binary.absolutePath,
@@ -326,6 +331,7 @@ object FrpManager {
         }
         process = null
         currentTunnelId = -1
+        logSecret = null
     }
 
     private fun readProcessOutput(running: Process) {
@@ -341,7 +347,11 @@ object FrpManager {
     }
 
     private fun appendLog(line: String) {
-        _logs.value = (_logs.value + line).takeLast(MAX_LOG_LINES)
+        //frpc 启动失败时会把完整命令行原样回显，里面带着「访问密钥:隧道ID」，
+        //直接显示到界面日志面板等于把密钥摆出来（安全审计 F-11）
+        val secret = logSecret
+        val safeLine = if (secret.isNullOrBlank()) line else line.replace(secret, "***")
+        _logs.value = (_logs.value + safeLine).takeLast(MAX_LOG_LINES)
     }
 
     fun clearLogs() {

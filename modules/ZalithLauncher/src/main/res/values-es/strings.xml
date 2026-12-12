@@ -1202,6 +1202,7 @@
     <string name="versions_export_tip_remote_1">Al exportar, el launcher intentará emparejar recursos remotos en la plataforma %s y enlazarlos en lugar de empaquetarlos</string>
     <string name="versions_export_tip_remote_2">Al mismo tiempo, los mods desactivados se incluirán como componentes opcionales.</string>
     <string name="ai_error_runaway">«%1$s» se llamó %2$d veces con exactamente los mismos argumentos, parece atascado en un bucle y se ha detenido</string>
+    <string name="ai_error_step_limit">Se alcanzó el límite de rondas de llamadas a herramientas (%1$d) para esta tarea y se detuvo. Dime si debo continuar o divide la tarea en pasos más pequeños.</string>
     <string name="ai_privacy_message">Cuando las funciones de IA están activas, lo siguiente **se envía al proveedor de IA que configuraste** (DeepSeek o el endpoint compatible que introdujiste):\n\n· datos del juego</string>
     <!-- 28.3.2 移植（#91 主页改版）：最近游玩世界 / 全部世界列表 / 自定义主页资讯；渲染器详目标题修正 -->
     <string name="home_recent_worlds_title">Jugados recientemente</string>

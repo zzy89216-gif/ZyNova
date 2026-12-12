@@ -28,6 +28,7 @@ import com.movtery.zalithlauncher.coroutine.buildPhase
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.account.AccountsManager
 import com.movtery.zalithlauncher.game.account.auth_server.AuthServerHelper
+import com.movtery.zalithlauncher.game.account.isAuthServerAccount
 import com.movtery.zalithlauncher.game.account.isLocalAccount
 import com.movtery.zalithlauncher.game.account.isMicrosoftAccount
 import com.movtery.zalithlauncher.game.account.isReloginRequired
@@ -152,9 +153,12 @@ class GameLaunchFlow(scope: CoroutineScope) {
                     try {
                         if (account.isMicrosoftAccount()) {
                             checkMicrosoftAccount(task, account)
-                        } else {
+                        } else if (account.isAuthServerAccount()) {
                             checkOtherAccount(task, context, account)
                         }
+                        //else：既不是微软账号、也没有完整外置登录信息的历史账号（otherBaseUrl 为 null / "0"）。
+                        //以前这里无条件进 checkOtherAccount，字段上的 !! 会抛 NPE，再被包成「账号刷新失败」；
+                        //现在按离线账号直接启动，不再给出误导性报错（安全审计 F-12）
                         AccountsManager.markSessionValidated(account)
                         AccountsManager.suspendSaveAccount(account)
                     } catch (e: CancellationException) {
@@ -206,12 +210,23 @@ class GameLaunchFlow(scope: CoroutineScope) {
      * 外置账号：依次尝试 validate 与 refresh，均被服务端拒绝时再用账号密码重新登录
      */
     private suspend fun checkOtherAccount(task: Task, context: Context, account: Account) {
+        val baseUrl = account.otherBaseUrl
+        val serverName = account.accountType
+        val email = account.otherAccount
+        val password = account.otherPassword
+        if (baseUrl.isNullOrBlank() || serverName.isNullOrBlank() ||
+            email.isNullOrBlank() || password.isNullOrBlank()
+        ) {
+            //历史残留账号：外置登录字段不完整。以前这里直接 !! 抛 NPE，再被包成
+            //「账号刷新失败」，用户完全看不出真实原因；现在按离线账号启动（安全审计 F-12）
+            return
+        }
         task.updateMessage(androidText(R.string.account_logging_in, account.username))
         val helper = AuthServerHelper(
-            baseUrl = account.otherBaseUrl!!,
-            serverName = account.accountType!!,
-            email = account.otherAccount!!,
-            password = account.otherPassword!!
+            baseUrl = baseUrl,
+            serverName = serverName,
+            email = email,
+            password = password,
         )
         if (!helper.validateOrRefresh(context, account)) {
             helper.passwordLogin(context, account)
