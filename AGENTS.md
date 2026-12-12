@@ -303,7 +303,7 @@ PY
   干净构建开关 `-PdisableIntegrity=true` 仅供维护者自用，默认 false，不得随正式包分发。
   这是提高改包成本，不承诺不可破解；**不要因此改签名密钥**。
 - **维护者本机交付（2026-12 要求）**：每次更新后把「无防盗版 clean APK + 无防盗版全量源码 + 说明」放到维护者手机下载目录；
-  **签名不同的测试包一律不上传 Release**；带防盗版的正式 APK 不复制到维护者手机，由维护者自行从 Releases 下载。
+  带防盗版的正式 APK 不复制到维护者手机，由维护者自行从 Releases 下载；任何测试类包都不上传 Release。
   详见 HANDOFF「维护者本机交付与防盗版测试」。
 - **联机页底部模式 = 陶瓦 / PCL / 红石 / 樱花**（28.5.4 起，`MultiplayerMode`）：PCL 复用陶瓦内核
   （`terracotta/PclNodeList.kt` + `PclLinkSection`，内核支持 PCL2CE / Scaffolding 房间码）；红石是纯 Kotlin 的
