@@ -87,7 +87,10 @@
   1. `ZyNova-<版本>-clean.apk`：触发 `Build Clean APK`（`-PdisableIntegrity=true`）后下载 artifact；
   2. `ZyNova-clean-src-<版本>.tar.gz`：不含防盗版校验的全量源码（从最近一个无防盗版提交导出，
      当前基线 `11e442e`；或基于 main 移除 `IntegrityHooks` / `PiracyWarningActivity` / `sanity` 调用 / 相关 workflow 后打包）。
-  只给维护者自用，不发布 Release、不公开分发；正式包必须保留签名校验。
+  另外，维护者需要本地验证防盗版时，用 `Build Coexist Test APK`（debug 包名 + `-PforceIntegrity=true`）
+  构建后再用测试密钥重签，得到一个**可与官方包共存、签名不同、打开会红屏**的测试包；
+  该测试包绝不发布 Release。带防盗版的正式 APK 不往维护者手机上放（维护者自己从 Releases 下载）。
+  以上只给维护者自用，不发布 Release、不公开分发；正式包必须保留签名校验。
 
 ### 28.5.7 预发行版（红石端口修正 / 联机页字号 / 教程版式）
 
