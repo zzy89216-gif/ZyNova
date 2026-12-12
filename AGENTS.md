@@ -183,10 +183,13 @@ POST /repos/zzy89216-gif/ZyNova/releases
 每次发版后都要做，供维护者本机验证 / 备用：
 
 1. Actions → **Build Clean APK (no integrity check)** → Run workflow（内部用 `-PdisableIntegrity=true` 构建 release APK）；
-2. 构建完成后下载 artifact `ZyNova-clean`，解压出 APK；
-3. 重命名为 `ZyNova-<版本>-clean.apk`，复制到开发者手机的下载目录（当前手机挂载为 `/sdcard/Download/DSH-Go/`）；
-4. 该包**只给维护者自用，不发布 Release、不公开分发**；正式分发包必须保留签名校验（默认构建）。
-5. 如果手机存储路径变化，以实际挂载为准；不要在仓库里写死多台设备的路径。
+2. 构建完成后下载 artifact `ZyNova-clean`，解压出 APK，重命名为 `ZyNova-<版本>-clean.apk`；
+3. **同时准备「无防盗版全量源码」**：从最近一个不含防盗版校验的提交导出源码（当前基线 `11e442e`），
+   或基于 main 移除 `IntegrityHooks` / `PiracyWarningActivity` / 各处 `sanity` 调用 / 相关 workflow 后打包；
+   产物命名 `ZyNova-clean-src-<基线版本>.tar.gz`；
+4. 把 clean APK 与 clean 源码压缩包一起复制到开发者手机下载目录（当前挂载 `/sdcard/Download/DSH-Go/`）；
+5. 两者**只给维护者自用，不发布 Release、不公开分发**；正式分发包必须保留签名校验（默认构建）。
+6. 如果手机存储路径变化，以实际挂载为准；不要在仓库里写死多台设备的路径。
 
 ### 6. 修 Bug 必须升版本号
 已发布的 tag **不覆盖、不改写**。修 Bug → 升 code/name → 正常发新版本。
