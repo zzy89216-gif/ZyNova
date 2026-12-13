@@ -90,7 +90,7 @@ export const zh = {
     },
     release: {
       eyebrow: '最新版本', ctaDownload: '下载 APK', ctaChangelog: '更新日志',
-      note: '需要自备 Minecraft: Java Edition。请只从 GitHub Releases（或本站标注的官方镜像）下载；其他来源不是 ZyNova。',
+      note: '需要自备 Minecraft: Java Edition。请只从 GitHub Releases 下载；其他来源不是 ZyNova。',
       notesHint: '',
     },
     community: { eyebrow: '社区', title: '加入我们', lead: '反馈问题、提出想法，或只是看看项目进展。' },
@@ -114,10 +114,9 @@ export const zh = {
     download: { eyebrow: '下载与内容', h2a: '安装、更新、管理，', h2b: '都在一个入口', lead: '原版、Fabric、Forge、NeoForge、Quilt、OptiFine 与整合包都能安装；依赖自动解析，进度集中在任务菜单里，也可以随时取消。', chips: ['Modrinth', 'CurseForge', '整合包', '资源包 / 光影'], cta: '常见问题', alt: '下载与管理游戏版本' },
   },
   download: {
-    latest: { eyebrow: '最新正式版', lead: '需要自备 Minecraft: Java Edition。安装后按提示完成地区检查、存储权限、三份声明与年龄选择。', note: '请只从本仓库 Releases（或本站标注的官方镜像）下载；其他来源的安装包不是 ZyNova。', github: 'GitHub Releases' },
+    latest: { eyebrow: '最新正式版', lead: '需要自备 Minecraft: Java Edition。安装后按提示完成地区检查、存储权限、三份声明与年龄选择。', note: '请只从本仓库 Releases 下载；其他来源的安装包不是 ZyNova。', github: 'GitHub Releases' },
     pre: { title: '预发行版', text: '最新的预发行版本是 {v}（{d}）。预发行版用于提前验证修复，可能不稳定。', none: '目前没有已确认的预发行版本。', cta: '在 Releases 中查看' },
     single: { title: '为什么只有一个 APK', text: '自 28.1.1 起不再发布按架构拆分的体积优化包，统一发布通用版 APK，避免下错架构。' },
-    mirror: { title: '镜像下载', configured: 'GitHub 访问不畅时可使用镜像。镜像文件与 Releases 相同，安装前请核对下方证书指纹。', cta: '镜像下载', none: '尚未配置镜像。当前请使用 GitHub Releases；配置后这里会出现镜像入口。' },
     launch: { title: '首次启动', text: '直接安装 APK（Android 8.0+），按屏幕提示完成地区检查、存储权限、三份声明与年龄选择。' },
     verify: { title: '校验安装包', intro: 'Release APK 长期由同一张证书签名，用以下命令核对证书 SHA-256（无 SDK 时用第二行）：', label: '证书指纹：', note: '指纹不符请不要安装，请回到', releasesLink: 'Releases' },
   },

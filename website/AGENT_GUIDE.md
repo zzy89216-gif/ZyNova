@@ -55,19 +55,15 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 `npm run build`（先 `tsc --noEmit` 再 `vite build`）。`vite.config.ts` 的 `base` 固定为 `/ZyNova/`，换域名需同步修改。
 部署由 `.github/workflows/website.yml` 完成：推送到 `main` 且包含 `website/**` 变更时，自动构建并发布到 GitHub Pages（`build_type: workflow`）。
 
-## 镜像站 / 镜像下载（Cloudflare Pages + R2，可选）
-仓库已包含自动部署，不开通也不影响主站；未配置时页面显示「尚未配置」。
-
-- **镜像官网**：`.github/workflows/website.yml` 在发布 GitHub Pages 之外，还会用 `vite build --base=/` 再构建一份并部署到 Cloudflare Pages。
-  需要的仓库 Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`；Variables：`CF_PAGES_PROJECT`（默认 `zynova`）。
-- **镜像下载**：`.github/workflows/mirror_r2.yml` 在每次 Release 发布后，等 APK 资产上传完成，再把 APK / mapping 传到 R2。
-  需要的 Secrets：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`；Variables：`R2_BUCKET`（默认 `zynova-mirror`）、`R2_PUBLIC_BASE`。
-- **页面入口**：由构建期环境变量控制，来源是仓库 Variables —— `MIRROR_SITE` → `VITE_MIRROR_SITE`（页脚「镜像站」）、
-  `MIRROR_DOWNLOAD` → `VITE_MIRROR_DOWNLOAD`（下载页「镜像下载」按钮）。
-- R2 桶需在 Cloudflare 控制台开启 **Public Development URL**（或绑定自定义域名），把地址填进 `R2_PUBLIC_BASE`；
-  `MIRROR_DOWNLOAD` 建议填 `<R2_PUBLIC_BASE>/ZyNova-latest.apk`（每次发版自动覆盖，无需改代码）。
-- 镜像 APK 必须与 Releases 是同一文件（证书指纹一致）；不要把第三方加速代理冒充官方镜像。
-- 密钥只放 GitHub Secrets，绝不入库。
+## 镜像站（Cloudflare Pages，已自动部署）
+- 线上镜像：<https://zynova-9gi.pages.dev/>（Cloudflare Pages 项目名 `zynova`；`zynova.pages.dev` 已被占用，所以是 `-9gi` 后缀）。
+  与主站同源构建：根路径英文，`/zh-CN/` 中文。
+- 部署：`.github/workflows/website.yml` 在发布 GitHub Pages 之外，用 `vite build --base=/ --outDir dist-mirror` 再构建一份，
+  再 `wrangler pages deploy` 到 Cloudflare Pages。需要的仓库 Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`；
+  Variables：`CF_PAGES_PROJECT`（默认 `zynova`）。
+- 页面入口：仓库 Variable `MIRROR_SITE` → 构建期 `VITE_MIRROR_SITE` → 页脚「镜像站」链接；未配置则不显示。
+- **APK 不做镜像**：所有下载按钮统一指向 GitHub Releases 最新版；不要把第三方加速链接写成官方镜像。
+- 密钥只放 GitHub Secrets（加密存储，仓库里没有明文），泄露或不用时到 Cloudflare 撤销并重新生成。
 
 ## 已知待办
 - 文档页目前只链接到仓库内的 Markdown 文档；若未来单独建文档站，改 `links.ts` 与 `Docs` 页。

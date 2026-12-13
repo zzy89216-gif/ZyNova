@@ -91,7 +91,7 @@ export const en: Dict = {
     },
     release: {
       eyebrow: 'Latest version', ctaDownload: 'Download APK', ctaChangelog: 'Changelog',
-      note: 'Minecraft: Java Edition is required. Download only from GitHub Releases (or the official mirror marked on this site); builds from other sources are not ZyNova.',
+      note: 'Minecraft: Java Edition is required. Download only from GitHub Releases; builds from other sources are not ZyNova.',
       notesHint: 'Release notes are published on GitHub (in Chinese).',
     },
     community: { eyebrow: 'Community', title: 'Join us', lead: 'Report problems, share ideas, or just follow the project.' },
@@ -115,10 +115,9 @@ export const en: Dict = {
     download: { eyebrow: 'Downloads & content', h2a: 'Install, update, manage,', h2b: 'all in one place', lead: 'Vanilla, Fabric, Forge, NeoForge, Quilt, OptiFine and modpacks all install; dependencies are resolved automatically, progress is collected in the tasks menu, and can be cancelled.', chips: ['Modrinth', 'CurseForge', 'Modpacks', 'Resource packs / shaders'], cta: 'FAQ', alt: 'Download and manage game versions' },
   },
   download: {
-    latest: { eyebrow: 'Latest stable', lead: 'Minecraft: Java Edition is required. After installation, follow the prompts for region check, storage permission, the three notices and age selection.', note: "Download only from this repository's Releases (or the official mirror marked on this site); installers from other sources are not ZyNova.", github: 'GitHub Releases' },
+    latest: { eyebrow: 'Latest stable', lead: 'Minecraft: Java Edition is required. After installation, follow the prompts for region check, storage permission, the three notices and age selection.', note: "Download only from this repository's Releases; installers from other sources are not ZyNova.", github: 'GitHub Releases' },
     pre: { title: 'Pre-release', text: 'The latest pre-release is {v} ({d}). Pre-releases validate fixes early and may be unstable.', none: 'No confirmed pre-release at the moment.', cta: 'View in Releases' },
     single: { title: 'Why only one APK', text: 'Since 28.1.1 there are no per-architecture size-optimized builds; a single universal APK is published so nobody picks the wrong architecture.' },
-    mirror: { title: 'Mirror download', configured: 'If GitHub is slow, use the mirror. The file is the same as on Releases; verify the certificate fingerprint below before installing.', cta: 'Mirror download', none: 'No mirror configured yet. Use GitHub Releases for now; the entry appears here once configured.' },
     launch: { title: 'First launch', text: 'Install the APK (Android 8.0+), then follow the on-screen prompts: region check, storage permission, three notices and age selection.' },
     verify: { title: 'Verify the package', intro: 'Release APKs are signed by the same certificate; verify the certificate SHA-256 with the commands below (use the second line without the SDK):', label: 'Certificate fingerprint:', note: 'If the fingerprint does not match, do not install; go back to', releasesLink: 'Releases' },
   },

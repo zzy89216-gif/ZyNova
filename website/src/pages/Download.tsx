@@ -45,14 +45,6 @@ export default function Download() {
               <p>{d.single.text}</p>
             </article>
           </Reveal>
-          <Reveal delay={90}>
-            <article className="card">
-              <h3>{d.mirror.title}</h3>
-              {LINKS.mirrorDownload
-                ? <><p>{d.mirror.configured}</p><Ext href={LINKS.mirrorDownload}>{d.mirror.cta}</Ext></>
-                : <p>{d.mirror.none}</p>}
-            </article>
-          </Reveal>
           <Reveal delay={120}>
             <article className="card">
               <h3>{d.launch.title}</h3>

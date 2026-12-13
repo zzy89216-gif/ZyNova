@@ -26,7 +26,6 @@ jobs:
     env:
       # 仓库 Settings → Variables 配置镜像地址后，页面会自动出现「镜像站 / 镜像下载」入口
       VITE_MIRROR_SITE: ${{ vars.MIRROR_SITE }}
-      VITE_MIRROR_DOWNLOAD: ${{ vars.MIRROR_DOWNLOAD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
