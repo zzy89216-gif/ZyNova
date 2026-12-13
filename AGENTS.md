@@ -26,6 +26,29 @@
 > 落到这个仓库的具体要求：交付前自己过 diff、跑通云端构建、文档/文案/行为三者对齐；
 > 不交半成品，不用「差不多」「应该能编译」交差；不确定就先查文档或问维护者，不要猜着改历史 / 改 tag。
 
+## ⚠️ 长期项目：两条硬规矩（维护者 2026-12 明确要求，优先级最高）
+
+**1. 同步必须全量，禁止半头子。** 这个项目是超长期项目。每次发版 / 功能更新 / 界面变更，以下必须**一起**更新，
+不许只改一处、也不许交半成品：
+
+- 主站：`website/` 源码（releases.ts → `i18n/zh.ts` + `en.ts` → `public/shots/` 截图 → `links.ts`）；
+- 镜像站：同一份源码，推送后由 `website.yml` 自动更新（不需要手动操作）；
+- 介绍页：`README.md` / `README_ZH.md` / `i18n/*/README.md` 的版本、下载、链接入口（中文介绍页指镜像站，其它语言指主站）；
+- 文档：`docs/zh` + `docs/en`（成对）、`docs/*/README.md` 索引、`meta/CHANGELOG.md`、`meta/HANDOFF.md`；
+- APK：`gradle.properties` 版本号 → Release 资产 → 官网下载直链版本号一致。
+
+**发布前逐项确认**：主站 <https://zzy89216-gif.github.io/ZyNova/>、中文 <https://zzy89216-gif.github.io/ZyNova/zh-CN/>、
+镜像站 <https://zynova-launcher.pages.dev/>（根默认中文）、`/EN/`、页脚「镜像站」入口、README 链接、坏链 0、CI 全绿。
+任何一项没过，就不算完成。
+
+**2. 密钥只给 GitHub Token。** 维护者日常只会提供 **GitHub Token**（用于推送 / 触发 Actions），
+不需要、也不应该再次提供 Cloudflare 密钥：
+
+- `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 已存在仓库 Actions Secrets（加密，仓库无明文）；
+- 需要重新发布镜像时，用 GitHub API 触发 `Website` workflow（`workflow_dispatch`）即可，workflow 会自动读取 Secrets；
+- R2 / APK 镜像已取消，不再需要任何 R2 密钥；
+- **不要**向维护者索要 Cloudflare 账号密码或重复索要 Token。若 Token 失效，才请维护者重新生成一次。
+
 ## 一、项目速览
 
 | 项 | 值 |
@@ -243,6 +266,10 @@ POST /repos/zzy89216-gif/ZyNova/releases
    **APK 不做镜像**，下载统一指向 GitHub Releases；不要把第三方加速链接标成官方镜像。
    密钥只放 GitHub Secrets（加密），绝不入库；配置细节见 `website/AGENT_GUIDE.md`。
    维护者日常只需提供 **GitHub Token**（推送用）即可，Cloudflare 凭据已存在 Secrets，推送 `main` 会自动更新两站。
+
+10. **全站同步确认（缺一不可）**：推送后确认 `Website` workflow 绿，然后实际打开
+   主站根（英文）、主站 `/zh-CN/`、镜像站根（中文）、镜像站 `/EN/`、页脚「镜像站」入口、README 各语言链接；
+   有任何 404 / 破图 / 语言错位都算没完成。
 
 - 本地预览：`cd website && npm install && npm run dev`；构建：`npm run build`（产物 `website/dist/` 已在
   `.gitignore`，不要提交）。

@@ -1,5 +1,12 @@
 # Agent Guide · ZyNova 官方网站
 
+## 长期项目约定（维护者 2026-12）
+- 这个项目是超长期项目，**不允许半成品**：任何发版 / 界面变更都必须同时更新 `releases.ts`、`i18n/zh.ts` + `en.ts`、
+  `public/shots/`，然后推送；`website.yml` 会自动更新 GitHub Pages 主站与 Cloudflare 镜像站。
+- 推送后必须实际打开并确认：主站根（英文）、主站 `/zh-CN/`、镜像站根（中文）、镜像站 `/EN/`、页脚镜像入口、README 链接。
+- 维护者只提供 **GitHub Token**；Cloudflare 凭据已在 Actions Secrets，需要重发时用 `workflow_dispatch` 触发 workflow，
+  不要向维护者索要 Cloudflare 密钥。
+
 ## 技术栈
 React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，无后端、无密钥。
 样式：`src/styles/global.css` 单一文件，使用 `:root` Design Tokens（颜色 / 圆角 / 缓动 / 字体）。
