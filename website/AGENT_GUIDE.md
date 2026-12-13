@@ -27,7 +27,18 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 
 ## 外部链接
 改 `src/config/links.ts`。文档链接指向 GitHub `main` 分支的 `docs/zh/**.md`；英文文档 `docs/en`。
-未配置项（如镜像下载）保持 `null`，不要指向无关页面。
+- `zl2`：上游 ZalithLauncher2 官网 <https://www.zalithlauncher.cn/>；`upstream`：上游 GitHub 源码。两者都保留，不要混用。
+- Discord 邀请码**区分大小写**：正确为 `https://discord.gg/dbHTApYNYJ`（小写 `p`），写成大写 `P` 会返回 404 Unknown Invite。
+- 未配置项（如 `mirrorDownload`）保持 `null`，不要指向无关页面。
+
+## 调试与截图检查
+- URL 加 `?static=1` 可跳过 Reveal 滚动动画（Playwright / 整页截图检查用）。
+- 移动端断点：≤980 切换抽屉导航，≤620 单列布局与更小间距。改样式后用 390×844 视口检查：
+  `document.documentElement.scrollWidth` 应等于 `window.innerWidth`（无横向溢出）。
+
+## 发版同步（必做）
+每次发版按仓库 [`AGENTS.md`](../AGENTS.md) 第四节「7. 官网同步」更新：`releases.ts`、截图、`links.ts`、文案，
+然后推送 `main`；`.github/workflows/website.yml` 会自动构建并发布。不要手改 `dist/`。
 
 ## 构建与部署
 `npm run build`（先 `tsc --noEmit` 再 `vite build`）。`vite.config.ts` 的 `base` 固定为 `/ZyNova/`，换域名需同步修改。

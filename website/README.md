@@ -36,4 +36,5 @@ public/
   favicon.svg / robots.txt / sitemap.xml / og 分享图
 ```
 
-维护与后续迭代说明见 [`AGENT_GUIDE.md`](AGENT_GUIDE.md)。
+发版时按仓库 [`AGENTS.md`](../AGENTS.md) 第四节「7. 官网同步」更新 `releases.ts` / 截图 / 链接与文案。
+调试截图可加 `?static=1` 跳过滚动动画。维护说明见 [`AGENT_GUIDE.md`](AGENT_GUIDE.md)。
