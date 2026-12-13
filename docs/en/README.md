@@ -1,6 +1,8 @@
 # ZyNova Documentation
 
 User-facing guides, FAQ, troubleshooting, and maintenance notes.
+Website: <https://zzy89216-gif.github.io/ZyNova/>
+
 Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/README.md).
 
 ## Start here

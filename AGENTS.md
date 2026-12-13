@@ -231,6 +231,9 @@ POST /repos/zzy89216-gif/ZyNova/releases
    不要指向无关页面。
 5. **文案**：首页 / 产品页的能力描述必须与 README、`docs/` 一致；不写未实现的功能。
 6. 推送后等 `Website` workflow 变绿，再打开线上地址确认（调试时可用 `?static=1` 跳过滚动动画截图检查）。
+7. **入口同步**：`README.md` / `README_ZH.md`、`i18n/*/README.md` 各语言介绍页、`docs/README.md` 与
+   `docs/zh|en/README.md` 索引都必须保留官网链接；每次发版顺带检查这些入口仍指向
+   <https://zzy89216-gif.github.io/ZyNova/>，不要出现失效或指向旧站的链接。
 
 - 本地预览：`cd website && npm install && npm run dev`；构建：`npm run build`（产物 `website/dist/` 已在
   `.gitignore`，不要提交）。
@@ -246,7 +249,8 @@ POST /repos/zzy89216-gif/ZyNova/releases
 6. **版本号只能有一个来源**（`gradle.properties`），文档里的数字必须与它一致。
 7. **改完必须全量检查**：坏链、中英对齐、索引登记、版本一致、CHANGELOG 首条；
    本地可以跑 `python3 .github/scripts/check_docs.py`，push 后 `Docs Check` 工作流也会跑同一套检查。
-8. **`meta/THIRD_PARTY_NOTICES.md` 有两个副本**：`meta/` 仓库版 + `modules/ZalithLauncher/src/main/assets/licenses/` 的 APK 内版本。
+8. **介绍页与文档索引都要有官网入口**：根目录 README（中英）、i18n 各语言介绍页、`docs/` 三个索引页都要保留官网链接，发版时一并同步。
+9. **`meta/THIRD_PARTY_NOTICES.md` 有两个副本**：`meta/` 仓库版 + `modules/ZalithLauncher/src/main/assets/licenses/` 的 APK 内版本。
    应用内「第三方声明」页渲染的是**APK 里那份**，所以改动必须两边同步，**并且跟着一次真实构建走**——
    只改仓库会造成「应用内文本 ≠ 仓库文本」。
 

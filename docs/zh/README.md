@@ -1,6 +1,8 @@
 # ZyNova 文档中心
 
 用户向的说明、常见问题、故障排查与维护约定都在这里；根目录 `README.md` 只负责介绍与下载。
+官网：[https://zzy89216-gif.github.io/ZyNova/](https://zzy89216-gif.github.io/ZyNova/)
+
 English: [docs/en/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/README.md)
 
 ## 先读这几篇
