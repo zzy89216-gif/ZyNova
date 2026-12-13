@@ -4,6 +4,8 @@
 <a href="../uk/README.md">Українська</a> · <a href="../pl/README.md">Polski</a> · <a href="../pt-BR/README.md">Português (Brasil)</a> · <a href="../ar/README.md">العربية</a> · <a href="../fa/README.md">فارسی</a> · <a href="../id/README.md">Bahasa Indonesia</a> · <a href="../it/README.md">Italiano</a> · <a href="../el/README.md">Ελληνικά</a> · <a href="../ml/README.md">മലയാളം</a> · <a href="../ur-Latn/README.md">Roman Urdu</a> · <a href="../ro/README.md">Română</a> · <a href="../bg/README.md">Български</a> · <a href="../lzh/README.md">文言</a>
 </sub></p>
 
+<p align="center"><sub><a href="https://zzy89216-gif.github.io/ZyNova/web/ko/">Web version</a></sub></p>
+
 <p align="center"><img src="../../docs/assets/icon.png" width="160" alt="ZyNova"></p>
 
 # ZyNova

@@ -18,7 +18,7 @@
 当前版本 <b>28.6.1</b> · Android 8.0+ · 通用 APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
 </sub></p>
 
-<p align="center"><sub><a href="https://zzy89216-gif.github.io/ZyNova/">网页版介绍页</a></sub></p>
+<p align="center"><sub><a href="https://zzy89216-gif.github.io/ZyNova/web/zh/">网页版介绍页</a></sub></p>
 
 <p align="center">
   <a href="docs/zh/README.md">安装指南</a> ·
