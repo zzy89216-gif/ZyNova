@@ -320,6 +320,7 @@ PY
 | 条款文本冻结 | APK 内的条款/声明是打包时冻结的，改条款必须重新构建 |
 | `gradle.properties` 位置 | 版本号在 `modules/ZalithLauncher/gradle.properties`，不在根目录 |
 | `namespace` | 不要改 `com.movtery.zalithlauncher`，否则要改几百个文件的 package |
+| 官网从分支部署 | `Website` 只应在 `main` 上部署；从其它分支 `workflow_dispatch` 时，build + Cloudflare 镜像会成功，但 GitHub Pages deploy 会被 `github-pages` 环境的分支策略拒绝 → **镜像更新了、主站没更新**。分支上只做本地 build 验证，确认后合回 `main` 再部署。 |
 
 ## 七、历史决定（避免反复讨论）
 

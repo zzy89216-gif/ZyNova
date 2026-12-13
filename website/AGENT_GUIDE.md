@@ -71,6 +71,8 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 - 页面入口：仓库 Variable `MIRROR_SITE` → 构建期 `VITE_MIRROR_SITE` → 页脚「镜像站」链接；未配置则不显示。
 - **APK 不做镜像**：所有下载按钮统一指向 GitHub Releases 最新版；不要把第三方加速链接写成官方镜像。
 - 密钥只放 GitHub Secrets（加密存储，仓库里没有明文），泄露或不用时到 Cloudflare 撤销并重新生成。
+- **只从 `main` 部署**：在其它分支上手动 `workflow_dispatch` 时，Cloudflare 镜像会更新成功，但 GitHub Pages deploy
+  会被环境分支策略拒绝，导致两站不一致；分支上只做本地 `npm run build` 验证。
 - **维护者日常只需要提供 GitHub Token（推送用）**；Cloudflare 的 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`
   已存在仓库 Secrets，AI 直接推 `main` 就会同时更新主站和镜像站，不需要再登录 Cloudflare。
 - 发版同步清单：`releases.ts`（版本/日期/链接/要点）→ `i18n/zh.ts` + `en.ts`（中英文案）→ `public/shots/`（界面截图）→ 推送。
