@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="../docs/assets/readme/header.png" width="620" alt="ZyNova">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../docs/assets/readme/header-dark.png">
+    <img src="../docs/assets/readme/header-light.png" width="600" alt="ZyNova">
+  </picture>
 </p>
 
 # ZyNova — 多语言介绍 / Language index
