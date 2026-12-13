@@ -48,7 +48,7 @@
 </p>
 
 <details>
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ui/summary-en-dark.png"><img src="docs/assets/readme/ui/summary-en-light.png" height="24" alt="Certificate SHA-256 (tap to copy)"></picture></summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ui/summary-en-dark.png"><img src="docs/assets/readme/ui/summary-en-light.png" height="15" alt="Certificate SHA-256 (tap to copy)"></picture></summary>
 
 ```
 8A:DA:D0:D5:A3:6A:B1:87:19:A2:33:18:46:A2:C3:37:31:23:CA:E8:B7:7C:86:B6:9F:55:6C:7A:34:2D:09:1D
