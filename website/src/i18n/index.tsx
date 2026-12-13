@@ -16,8 +16,8 @@ export function langFromPath(pathname: string): Lang | null {
 }
 
 export function detectLang(): Lang {
-  // 根路径（/ZyNova/）默认英文；中文走 /ZyNova/zh-CN/，页脚可切换。
-  return langFromPath(location.pathname) ?? 'EN'
+  // 路径优先；无路径前缀时用构建期默认语言（主站英文、国内镜像站中文）
+  return langFromPath(location.pathname) ?? ((import.meta.env.VITE_DEFAULT_LANG === 'zh-CN') ? 'zh-CN' : 'EN')
 }
 
 export const asset = (p: string) => `${BASE}${p.replace(/^\/+/, '')}`

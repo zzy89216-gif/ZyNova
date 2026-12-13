@@ -238,7 +238,7 @@ POST /repos/zzy89216-gif/ZyNova/releases
    `docs/zh|en/README.md` 索引都必须保留官网链接；每次发版顺带检查这些入口仍指向
    <https://zzy89216-gif.github.io/ZyNova/>，不要出现失效或指向旧站的链接。
 9. **镜像站（Cloudflare Pages）**：`.github/workflows/website.yml` 会用 `base=/` 再构建一份并发布到 Cloudflare Pages
-   （<https://zynova-9gi.pages.dev/>），页脚「镜像站」入口由仓库 Variable `MIRROR_SITE` 注入，无需改代码。
+   （<https://zzy-zynovalauncher.pages.dev/>，根路径默认中文），页脚「镜像站」入口由仓库 Variable `MIRROR_SITE` 注入，无需改代码。
    **APK 不做镜像**，下载统一指向 GitHub Releases；不要把第三方加速链接标成官方镜像。
    密钥只放 GitHub Secrets（加密），绝不入库；配置细节见 `website/AGENT_GUIDE.md`。
 
