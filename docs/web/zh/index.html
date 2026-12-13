@@ -163,7 +163,7 @@
     <a class="cta" href="https://github.com/zzy89216-gif/ZyNova/releases/latest/download/ZyNova-28.6.1.apk">
       <img src="../../assets/readme/download.png" width="660" alt="Download the latest stable APK (Android 8.0+)">
     </a>
-    <p class="meta">Current release <b>28.6.1</b> · Android 8.0+ · universal APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">all releases</a></p>
+    <p class="meta">当前版本 <b>28.6.1</b> · Android 8.0+ · 通用 APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a></p>
 
     <nav class="links">
       <a href="https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/README.md">安装指南</a>
@@ -178,12 +178,12 @@
   <section>
     <div class="gallery">
       <figure>
-        <img src="../../assets/readme/preview.jpg" alt="Home screen">
-        <figcaption>Home screen</figcaption>
+        <img src="../../assets/readme/preview.jpg" alt="主界面">
+        <figcaption>主界面</figcaption>
       </figure>
       <figure>
-        <img src="../../assets/readme/preview-ai.jpg" alt="AI agent">
-        <figcaption>AI agent</figcaption>
+        <img src="../../assets/readme/preview-ai.jpg" alt="AI 助手">
+        <figcaption>AI 助手</figcaption>
       </figure>
     </div>
   </section>
@@ -200,7 +200,7 @@
       </ul>
     </div>
     <details class="langs">
-      <summary>Languages · 25</summary>
+      <summary>语言 · 25</summary>
       <div>
         <a href="https://zzy89216-gif.github.io/ZyNova/">English</a> ·
         <b>简体中文</b> ·
@@ -236,7 +236,7 @@
       <p class="lede">Release APK 长期由同一张证书签名，用 <code>apksigner verify --print-certs ZyNova-&lt;版本&gt;.apk</code>（无 SDK 时用 <code>keytool -printcert -jarfile</code>）核对证书 SHA-256：</p>
       <div class="codebox">
         <code id="fingerprint">8A:DA:D0:D5:A3:6A:B1:87:19:A2:33:18:46:A2:C3:37:31:23:CA:E8:B7:7C:86:B6:9F:55:6C:7A:34:2D:09:1D</code>
-        <button class="copy" id="copy" type="button">Copy</button>
+        <button class="copy" id="copy" type="button">复制</button>
       </div>
       <p class="lede">指纹不符请不要安装，换回 <a href="https://github.com/zzy89216-gif/ZyNova/releases">Releases</a> 重新下载。</p>
 
@@ -249,7 +249,7 @@
 
   <footer>
     <p class="slogan"><b>ZyNova</b> — Context First. Less Steps.</p>
-    <p>Also on <a href="https://github.com/zzy89216-gif/ZyNova">GitHub</a> · <a href="https://discord.gg/dbHTAPYNYJ">Discord</a> · <a href="https://x.com/ZyNovaProject">X</a></p>
+    <p>其他平台：<a href="https://github.com/zzy89216-gif/ZyNova">GitHub</a> · <a href="https://discord.gg/dbHTAPYNYJ">Discord</a> · <a href="https://x.com/ZyNovaProject">X</a></p>
   </footer>
 
 </div>
@@ -258,7 +258,7 @@
   if (btn) btn.addEventListener('click', function () {
     var el = document.getElementById('fingerprint');
     var text = el ? el.textContent.trim() : '';
-    var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); };
+    var done = function () { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = '复制'; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, done); } else { done(); }
   });
 </script>
