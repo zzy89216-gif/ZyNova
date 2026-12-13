@@ -1,5 +1,12 @@
 <p align="center">
   <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/header-dark.png">
+    <img src="docs/assets/readme/header-light.png" width="600" alt="ZyNova">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ui/tagline-en-dark.png">
     <img src="docs/assets/readme/ui/tagline-en-light.png" height="35" alt="A Minecraft: Java Edition launcher for Android · Built on ZalithLauncher2 · Unofficial · GPL-3.0">
   </picture>
