@@ -22,7 +22,7 @@ export default function Download() {
               </div>
               <div>
                 <p className="lead">需要自备 Minecraft: Java Edition。安装后按提示完成地区检查、存储权限、三份声明与年龄选择。</p>
-                <p className="note">请只从本仓库 Releases 下载；其他来源的安装包不是 ZyNova。</p>
+                <p className="note">请只从本仓库 Releases（或本站标注的官方镜像）下载；其他来源的安装包不是 ZyNova。</p>
               </div>
             </div>
           </div>
@@ -40,6 +40,14 @@ export default function Download() {
             <article className="card">
               <h3>为什么只有一个 APK</h3>
               <p>自 28.1.1 起不再发布按架构拆分的体积优化包，统一发布通用版 APK，避免下错架构。</p>
+            </article>
+          </Reveal>
+          <Reveal delay={90}>
+            <article className="card">
+              <h3>镜像下载</h3>
+              {LINKS.mirrorDownload
+                ? <><p>GitHub 访问不畅时可使用镜像。镜像文件与 Releases 相同，安装前请核对下方证书指纹。</p><Ext href={LINKS.mirrorDownload}>镜像下载</Ext></>
+                : <p>尚未配置镜像。当前请使用 GitHub Releases；配置后这里会出现镜像入口。</p>}
             </article>
           </Reveal>
           <Reveal delay={120}>

@@ -114,6 +114,7 @@ export default function App() {
                 <a href={LINKS.license} target="_blank" rel="noopener noreferrer">许可证</a>
                 <a href={LINKS.notices} target="_blank" rel="noopener noreferrer">第三方声明</a>
                 <a href={LINKS.zl2} target="_blank" rel="noopener noreferrer">上游官网</a>
+                {LINKS.mirrorSite && <a href={LINKS.mirrorSite} target="_blank" rel="noopener noreferrer">镜像站</a>}
               </nav>
             </div>
           </div>

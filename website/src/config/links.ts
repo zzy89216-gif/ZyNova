@@ -24,6 +24,8 @@ export const LINKS = {
   x: 'https://x.com/ZyNovaProject',
   email: 'mailto:ZyNovaLauncher@outlook.com',
   emailAddress: 'ZyNovaLauncher@outlook.com',
-  mirrorDownload: null as string | null,
+  // 镜像由仓库 Variables 注入（见 .github/workflows/website.yml），未配置时为 null
+  mirrorSite: (import.meta.env.VITE_MIRROR_SITE || null) as string | null,
+  mirrorDownload: (import.meta.env.VITE_MIRROR_DOWNLOAD || null) as string | null,
 }
 export const downloadUrl = (version: string) => `${REPO}/releases/download/v${version}/ZyNova-${version}.apk`

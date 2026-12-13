@@ -1,7 +1,8 @@
 name: Website
 
-# 官网（website/ 源码）构建并发布到 GitHub Pages：
-# https://zzy89216-gif.github.io/ZyNova/
+# 官网（website/ 源码）构建并发布：
+#   1. GitHub Pages（主站）https://zzy89216-gif.github.io/ZyNova/
+#   2. Cloudflare Pages（国内镜像，可选）——配置了 CLOUDFLARE_API_TOKEN 才执行
 on:
   push:
     branches: [ "main" ]
@@ -22,6 +23,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # 仓库 Settings → Variables 配置镜像地址后，页面会自动出现「镜像站 / 镜像下载」入口
+      VITE_MIRROR_SITE: ${{ vars.MIRROR_SITE }}
+      VITE_MIRROR_DOWNLOAD: ${{ vars.MIRROR_DOWNLOAD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,7 +37,7 @@ jobs:
       - name: Install
         working-directory: website
         run: npm ci
-      - name: Build
+      - name: Build (GitHub Pages, base=/ZyNova/)
         working-directory: website
         run: npm run build
       - uses: actions/configure-pages@v5
@@ -41,6 +46,27 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website/dist
+
+      # ---- 国内镜像（Cloudflare Pages，可选）----
+      - name: Build mirror (base=/)
+        if: env.CF_API_TOKEN != ''
+        working-directory: website
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx vite build --base=/ --outDir dist-mirror
+      - name: Deploy mirror to Cloudflare Pages
+        if: env.CF_API_TOKEN != ''
+        working-directory: website
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler@3 pages project create "${{ vars.CF_PAGES_PROJECT || 'zynova' }}" --production-branch=main || true
+          npx wrangler@3 pages deploy dist-mirror --project-name="${{ vars.CF_PAGES_PROJECT || 'zynova' }}" --branch=main --commit-dirty=true
+
   deploy:
     environment:
       name: github-pages

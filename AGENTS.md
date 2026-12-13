@@ -234,6 +234,10 @@ POST /repos/zzy89216-gif/ZyNova/releases
 7. **入口同步**：`README.md` / `README_ZH.md`、`i18n/*/README.md` 各语言介绍页、`docs/README.md` 与
    `docs/zh|en/README.md` 索引都必须保留官网链接；每次发版顺带检查这些入口仍指向
    <https://zzy89216-gif.github.io/ZyNova/>，不要出现失效或指向旧站的链接。
+8. **镜像（可选）**：镜像官网走 `.github/workflows/website.yml` 的 Cloudflare Pages 步骤，APK 镜像走
+   `.github/workflows/mirror_r2.yml`（Release 发布后自动传 R2）；页面入口由仓库 Variables
+   `MIRROR_SITE` / `MIRROR_DOWNLOAD` 注入，无需改代码。镜像 APK 必须与当期 Releases 是同一个文件（证书指纹一致），
+   不得把第三方加速服务标成官方镜像。密钥只放 Secrets，绝不入库。配置细节见 `website/AGENT_GUIDE.md`。
 
 - 本地预览：`cd website && npm install && npm run dev`；构建：`npm run build`（产物 `website/dist/` 已在
   `.gitignore`，不要提交）。

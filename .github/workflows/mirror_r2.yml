@@ -1,0 +1,55 @@
+name: Mirror APK (R2)
+
+# 把每次正式发布的 APK / mapping 同步到 Cloudflare R2，供国内镜像下载。
+# 需要的 Secrets：R2_ACCOUNT_ID、R2_ACCESS_KEY_ID、R2_SECRET_ACCESS_KEY
+# 需要的 Variables：R2_BUCKET（默认 zynova-mirror）、R2_PUBLIC_BASE（r2.dev 或自定义域名，可选）
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ vars.R2_BUCKET || 'zynova-mirror' }}
+      R2_PUBLIC_BASE: ${{ vars.R2_PUBLIC_BASE }}
+    steps:
+      - name: Check secrets
+        run: |
+          if [ -z "$R2_ACCOUNT_ID" ] || [ -z "$AWS_ACCESS_KEY_ID" ]; then
+            echo "R2 secrets not configured; skip." && exit 0
+          fi
+      - name: Wait for release assets
+        run: |
+          for i in $(seq 1 60); do
+            code=$(curl -sIL -o /dev/null -w '%{http_code}' "https://github.com/zzy89216-gif/ZyNova/releases/download/$TAG/ZyNova-${TAG#v}.apk")
+            [ "$code" = "200" ] && break
+            echo "asset not ready ($code), retry $i/60" && sleep 30
+          done
+      - name: Download assets
+        run: |
+          mkdir -p out && cd out
+          gh release download "$TAG" --repo zzy89216-gif/ZyNova --pattern "ZyNova-*.apk" --pattern "mapping.universal.zip"
+      - name: Upload to R2
+        run: |
+          V="${TAG#v}"
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          for f in out/ZyNova-*.apk; do
+            aws s3 cp "$f" "s3://$R2_BUCKET/ZyNova-$V.apk" --endpoint-url "$EP" --region auto
+            aws s3 cp "$f" "s3://$R2_BUCKET/ZyNova-latest.apk" --endpoint-url "$EP" --region auto
+          done
+          if [ -f out/mapping.universal.zip ]; then
+            aws s3 cp out/mapping.universal.zip "s3://$R2_BUCKET/ZyNova-$V-mapping.universal.zip" --endpoint-url "$EP" --region auto
+          fi
+          echo "Uploaded ZyNova-$V"
+          [ -n "$R2_PUBLIC_BASE" ] && echo "镜像直链：$R2_PUBLIC_BASE/ZyNova-latest.apk"
