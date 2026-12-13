@@ -19,7 +19,7 @@ export const LINKS = {
   crash: `${BLOB}/docs/zh/crash-analyzer.md`,
   dataLocations: `${BLOB}/docs/zh/data-locations.md`,
   upstream: 'https://github.com/ZalithLauncher/ZalithLauncher2',
-  discord: 'https://discord.gg/dbHTAPYNYJ',
+  discord: 'https://discord.gg/dbHTApYNYJ',
   x: 'https://x.com/ZyNovaProject',
   email: 'mailto:ZyNovaLauncher@outlook.com',
   emailAddress: 'ZyNovaLauncher@outlook.com',
