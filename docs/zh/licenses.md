@@ -9,7 +9,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 |---|---|
 | 许可证 | **GNU GPL-3.0** |
 | 全文 | 仓库根目录 [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE)，应用内「设置 → 关于与插件 → 开源与合规」也可看 |
-| 来源 | 基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) 源码维护，ZyNova 是**非官方修改版** |
+| 来源 | 基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) 源码维护（上游官网：[zalithlauncher.cn](https://www.zalithlauncher.cn/)），ZyNova 是**非官方修改版** |
 | 上游署名 | Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉的版权声明**完整保留**在 `LICENSE` 与各源文件头部 |
 
 GPL-3.0 的含义（说人话）：

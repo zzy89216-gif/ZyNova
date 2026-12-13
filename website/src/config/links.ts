@@ -18,6 +18,7 @@ export const LINKS = {
   multiplayer: `${BLOB}/docs/zh/terracotta.md`,
   crash: `${BLOB}/docs/zh/crash-analyzer.md`,
   dataLocations: `${BLOB}/docs/zh/data-locations.md`,
+  zl2: 'https://www.zalithlauncher.cn/',
   upstream: 'https://github.com/ZalithLauncher/ZalithLauncher2',
   discord: 'https://discord.gg/dbHTApYNYJ',
   x: 'https://x.com/ZyNovaProject',

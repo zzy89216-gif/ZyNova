@@ -10,7 +10,7 @@ and what you are allowed to do with it.
 |---|---|
 | Licence | **GNU GPL-3.0** |
 | Full text | [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE) in the repo root, also readable in-app under Settings → About & Plugins → Open source & compliance |
-| Origin | Maintained from [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2); ZyNova is an **unofficial modified build** |
+| Origin | Maintained from [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) (upstream site: [zalithlauncher.cn](https://www.zalithlauncher.cn/)); ZyNova is an **unofficial modified build** |
 | Upstream credits | The copyright notices of Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher are **kept intact** in `LICENSE` and in each source file header |
 
 What GPL-3.0 means in plain words:

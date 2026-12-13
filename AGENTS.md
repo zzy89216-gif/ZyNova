@@ -31,7 +31,7 @@
 | 项 | 值 |
 |---|---|
 | 名称 | ZyNova（ZyNova Launcher） |
-| 性质 | 基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) 的**非官方** Minecraft: Java Edition Android 启动器 |
+| 性质 | 基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2)（上游官网 <https://www.zalithlauncher.cn/>）的**非官方** Minecraft: Java Edition Android 启动器 |
 | 许可证 | GPL-3.0（上游同为 GPL-3.0，必须保持开源） |
 | 仓库 | <https://github.com/zzy89216-gif/ZyNova>，分支 `main` |
 | 包名 | `com.zynova.launcher`（namespace 仍是 `com.movtery.zalithlauncher`，**不要改**） |

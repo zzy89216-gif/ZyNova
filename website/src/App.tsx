@@ -94,6 +94,7 @@ export default function App() {
                 <a href={LINKS.releases} target="_blank" rel="noopener noreferrer">Releases</a>
                 <a href={LINKS.issues} target="_blank" rel="noopener noreferrer">Issues</a>
                 <a href={LINKS.discussions} target="_blank" rel="noopener noreferrer">Discussions</a>
+                <a href={LINKS.upstream} target="_blank" rel="noopener noreferrer">上游 GitHub</a>
               </nav>
             </div>
             <div>
@@ -112,6 +113,7 @@ export default function App() {
                 <a href={LINKS.changelog} target="_blank" rel="noopener noreferrer">CHANGELOG</a>
                 <a href={LINKS.license} target="_blank" rel="noopener noreferrer">许可证</a>
                 <a href={LINKS.notices} target="_blank" rel="noopener noreferrer">第三方声明</a>
+                <a href={LINKS.zl2} target="_blank" rel="noopener noreferrer">上游官网</a>
               </nav>
             </div>
           </div>

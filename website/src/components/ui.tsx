@@ -19,8 +19,9 @@ export const Chip = ({ children, tone }: { children: React.ReactNode; tone?: 'ok
 
 export const Disclaimer = () => (
   <p className="note">
-    ZyNova 是基于 ZalithLauncher2 开源代码的非官方项目，与 ZalithLauncher2 官方不存在合作、授权或隶属关系。上游：
-    <a href={LINKS.upstream} target="_blank" rel="noopener noreferrer">ZalithLauncher2</a>。
+    ZyNova 是基于 ZalithLauncher2 开源代码的非官方项目，与 ZalithLauncher2 官方不存在合作、授权或隶属关系。上游官网：
+    <a href={LINKS.zl2} target="_blank" rel="noopener noreferrer">zalithlauncher.cn</a> · 上游源码：
+    <a href={LINKS.upstream} target="_blank" rel="noopener noreferrer">GitHub</a>。
   </p>
 )
 
