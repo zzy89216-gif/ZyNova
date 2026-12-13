@@ -235,8 +235,9 @@ POST /repos/zzy89216-gif/ZyNova/releases
    推送后分别打开 `/EN/` 与 `/zh-CN/` 确认，并检查页脚语言切换正常。
 
 8. **入口同步**：`README.md` / `README_ZH.md`、`i18n/*/README.md` 各语言介绍页、`docs/README.md` 与
-   `docs/zh|en/README.md` 索引都必须保留官网链接；每次发版顺带检查这些入口仍指向
-   <https://zzy89216-gif.github.io/ZyNova/>，不要出现失效或指向旧站的链接。
+   `docs/zh|en/README.md` 索引都必须保留官网链接。**中文介绍页**（`README_ZH.md`、`i18n/zh-Hant/README.md`）
+   指向国内镜像 <https://zzy-zynovalauncher.pages.dev/>；**其他语言**指向 GitHub Pages 主站
+   <https://zzy89216-gif.github.io/ZyNova/>。发版时检查这些入口不要失效或指向旧站。
 9. **镜像站（Cloudflare Pages）**：`.github/workflows/website.yml` 会用 `base=/` 再构建一份并发布到 Cloudflare Pages
    （<https://zzy-zynovalauncher.pages.dev/>，根路径默认中文），页脚「镜像站」入口由仓库 Variable `MIRROR_SITE` 注入，无需改代码。
    **APK 不做镜像**，下载统一指向 GitHub Releases；不要把第三方加速链接标成官方镜像。
