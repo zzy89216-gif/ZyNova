@@ -106,8 +106,8 @@ export default function Home() {
           {SHOTS.map((s, i) => (
             <Reveal key={s.src} delay={i * 50}>
               <figure className="shot">
-                <div className="media"><img loading="lazy" src={s.src} alt={s.cap} /></div>
                 <figcaption className="cap">{s.cap}</figcaption>
+                <div className="media"><img loading="lazy" src={s.src} alt={s.cap} /></div>
               </figure>
             </Reveal>
           ))}
