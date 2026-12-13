@@ -4,6 +4,7 @@ ZyNova 官方网站源码：React 18 + TypeScript + Vite + 手写 CSS Design Tok
 
 - 线上地址：<https://zzy89216-gif.github.io/ZyNova/>
 - 路由：HashRouter（GitHub Pages 项目路径 `/ZyNova/` 下刷新不会 404）
+- 多语言：`/ZyNova/EN/`（英文）、`/ZyNova/zh-CN`（中文），根路径按浏览器语言自动选择；文案在 `src/i18n/zh.ts` / `en.ts`
 - 所有外部链接集中在 `src/config/links.ts`，版本数据在 `src/config/releases.ts`
 - 截图位于 `public/shots/`
 

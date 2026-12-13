@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { LINKS } from '../config/links'
+import { useI18n } from '../i18n'
 
 export const Ext = ({ href, children, cls = 'btn', ariaLabel }: { href: string; children: React.ReactNode; cls?: string; ariaLabel?: string }) => (
   <a className={cls} href={href} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel}>{children}</a>
@@ -17,26 +18,32 @@ export const Chip = ({ children, tone }: { children: React.ReactNode; tone?: 'ok
   <span className={`chip${tone ? ` ${tone}` : ''}`}>{children}</span>
 )
 
-export const Disclaimer = () => (
-  <p className="note">
-    ZyNova 是基于 ZalithLauncher2 开源代码的非官方项目，与 ZalithLauncher2 官方不存在合作、授权或隶属关系。上游官网：
-    <a href={LINKS.zl2} target="_blank" rel="noopener noreferrer">zalithlauncher.cn</a> · 上游源码：
-    <a href={LINKS.upstream} target="_blank" rel="noopener noreferrer">GitHub</a>。
-  </p>
-)
+export const Disclaimer = () => {
+  const { t } = useI18n()
+  return (
+    <p className="note">
+      {t.disclaimer.pre}
+      <a href={LINKS.zl2} target="_blank" rel="noopener noreferrer">zalithlauncher.cn</a>
+      {t.disclaimer.mid}
+      <a href={LINKS.upstream} target="_blank" rel="noopener noreferrer">{t.disclaimer.source}</a>
+      {t.disclaimer.post}
+    </p>
+  )
+}
 
 export const CopyBtn = ({ text }: { text: string }) => {
+  const { t } = useI18n()
   const [done, setDone] = useState(false)
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text)
       setDone(true)
       setTimeout(() => setDone(false), 1600)
-    } catch { /* 剪贴板不可用时不提示 */ }
+    } catch { /* clipboard unavailable */ }
   }
   return (
     <button type="button" className="btn small" onClick={copy} aria-live="polite">
-      {done ? '已复制' : '复制指纹'}
+      {done ? t.ui.copied : t.ui.copy}
     </button>
   )
 }

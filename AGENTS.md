@@ -39,7 +39,7 @@
 | 构建 | JDK 17 + Android SDK/NDK，`./gradlew ZalithLauncher:assembleRelease` |
 | 核心原则 | **Context First. Less Steps.** 能自动判断就不让用户选；能一步就别拆两步 |
 | 官方渠道 | GitHub <https://github.com/zzy89216-gif/ZyNova> · Discord <https://discord.gg/dbHTApYNYJ> · X（主账号）<https://x.com/ZyNovaProject> |
-| 官网 | <https://zzy89216-gif.github.io/ZyNova/>（源码在 `website/`，推送后自动发布） |
+| 官网 | <https://zzy89216-gif.github.io/ZyNova/>（`/EN/` 英文、`/zh-CN` 中文，根路径按浏览器语言选择；源码在 `website/`，推送后自动发布） |
 | 联系邮箱 | <ZyNovaLauncher@outlook.com>（唯一公开项目邮箱） |
 
 ## 二、当前状态（写这份文档时的事实）
@@ -231,10 +231,13 @@ POST /repos/zzy89216-gif/ZyNova/releases
    不要指向无关页面。
 5. **文案**：首页 / 产品页的能力描述必须与 README、`docs/` 一致；不写未实现的功能。
 6. 推送后等 `Website` workflow 变绿，再打开线上地址确认（调试时可用 `?static=1` 跳过滚动动画截图检查）。
-7. **入口同步**：`README.md` / `README_ZH.md`、`i18n/*/README.md` 各语言介绍页、`docs/README.md` 与
+7. **多语言同步**：改官网文案必须同时改 `website/src/i18n/zh.ts` 与 `en.ts`（`en.ts` 以中文 dict 为类型，漏 key 会编译失败）；
+   推送后分别打开 `/EN/` 与 `/zh-CN/` 确认，并检查页脚语言切换正常。
+
+8. **入口同步**：`README.md` / `README_ZH.md`、`i18n/*/README.md` 各语言介绍页、`docs/README.md` 与
    `docs/zh|en/README.md` 索引都必须保留官网链接；每次发版顺带检查这些入口仍指向
    <https://zzy89216-gif.github.io/ZyNova/>，不要出现失效或指向旧站的链接。
-8. **镜像（可选）**：镜像官网走 `.github/workflows/website.yml` 的 Cloudflare Pages 步骤，APK 镜像走
+9. **镜像（可选）**：镜像官网走 `.github/workflows/website.yml` 的 Cloudflare Pages 步骤，APK 镜像走
    `.github/workflows/mirror_r2.yml`（Release 发布后自动传 R2）；页面入口由仓库 Variables
    `MIRROR_SITE` / `MIRROR_DOWNLOAD` 注入，无需改代码。镜像 APK 必须与当期 Releases 是同一个文件（证书指纹一致），
    不得把第三方加速服务标成官方镜像。密钥只放 Secrets，绝不入库。配置细节见 `website/AGENT_GUIDE.md`。

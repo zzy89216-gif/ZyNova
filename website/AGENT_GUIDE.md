@@ -11,12 +11,23 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
   - `Ext` 外链按钮；`Head` 子页面页头；`Chip` 标签；`CopyBtn` 复制；`Disclaimer` 非官方声明；
   - `Reveal` 滚动进入动画（IntersectionObserver，CSS 在 `prefers-reduced-motion` 下自动关闭）。
 - `src/pages/`：`Home`、`Product`、`Download`、`Changelog`、`Docs`、`Community`、`About`。
+- `src/i18n/zh.ts` / `en.ts`：**全部文案**（导航、页脚、各页内容）；`en.ts` 以 `Dict = typeof zh` 约束，缺 key 会编译失败。
+- `scripts/postbuild.mjs`：构建后生成 `EN/`、`zh-CN/` 入口页与 `404.html`。
 - `public/shots/`：真实截图（`home`、`ai-install`、`download`、`task`、`renderer`、`renderer-list`、`multiplayer`、`music`）。
 - `public/sitemap.xml` / `robots.txt`：站点地址固定为 `https://zzy89216-gif.github.io/ZyNova/`。
 
 ## 页面与路由
 `/` 首页 · `/product` 产品 · `/download` 下载 · `/changelog` 更新日志 · `/docs` 文档 · `/community` 社区 · `/about` 关于。
 新增页面：在 `src/pages/` 建组件 → `App.tsx` 里加 `<Route>` 与 `NAV` 项 → 在 `TITLES` 里加页面标题。
+
+## 多语言（English / 简体中文）
+- 线上地址：`/ZyNova/EN/`（英文）、`/ZyNova/zh-CN`（中文）；根路径 `/ZyNova/` 不跳转，按浏览器语言自动选择（`zh*` → 中文，其余 → 英文）。
+- 语言判定与切换在 `src/i18n/index.tsx`：`detectLang()`（路径优先，其次 `navigator.language`）、`langUrl()`（保留当前 hash 路由）。
+- 页脚最下方有语言切换（当前语言 → 另一种语言）。
+- 改文案必须**同时**改 `zh.ts` 与 `en.ts`；`en.ts` 类型为 `Dict`，漏 key 直接编译报错。
+- 页面里的图片一律用 `asset('shots/...')`，不要写相对路径（`/EN/` 子路径下会 404）。
+- `npm run build` 会生成 `dist/`、`dist/EN/`、`dist/zh-CN/`、`dist/404.html`；镜像站构建也需跑 `node scripts/postbuild.mjs dist-mirror`。
+- 已知：截图是应用中文界面，英文站暂时复用；若以后补英文截图，可按语言切换 `shots/` 目录。
 
 ## 设计规范（摘要）
 - 深空黑背景 + 克制的蓝色环境光；玻璃材质只用于导航、卡片、面板等层级，不滥用。
