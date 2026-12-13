@@ -56,7 +56,7 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 部署由 `.github/workflows/website.yml` 完成：推送到 `main` 且包含 `website/**` 变更时，自动构建并发布到 GitHub Pages（`build_type: workflow`）。
 
 ## 镜像站（Cloudflare Pages，已自动部署）
-- 线上镜像：<https://zzy-zynovalauncher.pages.dev/>（Cloudflare Pages 项目名 `zynova`；`zynova.pages.dev` 已被占用，所以是 `-9gi` 后缀）。
+- 线上镜像：<https://zynova-launcher.pages.dev/>（Cloudflare Pages 项目名 `zynova`；`zynova.pages.dev` 已被占用，所以是 `-9gi` 后缀）。
   与主站同源构建，但**根路径默认中文**（国内镜像）；英文走 `/EN/`。
 - 部署：`.github/workflows/website.yml` 在发布 GitHub Pages 之外，用 `vite build --base=/ --outDir dist-mirror` 再构建一份，
   再 `wrangler pages deploy` 到 Cloudflare Pages。需要的仓库 Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`；

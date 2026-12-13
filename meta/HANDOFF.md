@@ -59,7 +59,7 @@
 - 官网源码在 `website/`（React + TypeScript + Vite，HashRouter，`base='/ZyNova/'`），不在 APK 里，**不进 APK 构建**。
 - 线上：
   - 主站 **<https://zzy89216-gif.github.io/ZyNova/>**：根路径默认英文，`/EN/` 英文、`/zh-CN` 中文；
-  - 国内镜像 **<https://zzy-zynovalauncher.pages.dev/>**（Cloudflare Pages）：根路径默认中文，`/EN/` 英文。
+  - 国内镜像 **<https://zynova-launcher.pages.dev/>**（Cloudflare Pages）：根路径默认中文，`/EN/` 英文。
   - 两站由同一个 `.github/workflows/website.yml` 部署：推 `main` 且改动 `website/**` 时，先构建 GitHub Pages 版本，
     再用 `base=/` 构建一份（带 `VITE_DEFAULT_LANG=zh-CN`）发布到 Cloudflare Pages。
 - 文案在 `website/src/i18n/zh.ts` / `en.ts`（`en.ts` 以中文 dict 为类型，漏 key 编译失败）；页面图片用 `asset()` 拼 base。

@@ -39,7 +39,7 @@
 | 构建 | JDK 17 + Android SDK/NDK，`./gradlew ZalithLauncher:assembleRelease` |
 | 核心原则 | **Context First. Less Steps.** 能自动判断就不让用户选；能一步就别拆两步 |
 | 官方渠道 | GitHub <https://github.com/zzy89216-gif/ZyNova> · Discord <https://discord.gg/dbHTApYNYJ> · X（主账号）<https://x.com/ZyNovaProject> |
-| 官网 | <https://zzy89216-gif.github.io/ZyNova/>（根路径默认英文；`/EN/` 英文、`/zh-CN` 中文，页脚可切换）；国内镜像 <https://zzy-zynovalauncher.pages.dev/>（根路径默认中文）。源码在 `website/`，推送后两站自动发布 |
+| 官网 | <https://zzy89216-gif.github.io/ZyNova/>（根路径默认英文；`/EN/` 英文、`/zh-CN` 中文，页脚可切换）；国内镜像 <https://zynova-launcher.pages.dev/>（根路径默认中文）。源码在 `website/`，推送后两站自动发布 |
 | 联系邮箱 | <ZyNovaLauncher@outlook.com>（唯一公开项目邮箱） |
 
 ## 二、当前状态（写这份文档时的事实）
@@ -236,10 +236,10 @@ POST /repos/zzy89216-gif/ZyNova/releases
 
 8. **入口同步**：`README.md` / `README_ZH.md`、`i18n/*/README.md` 各语言介绍页、`docs/README.md` 与
    `docs/zh|en/README.md` 索引都必须保留官网链接。**中文介绍页**（`README_ZH.md`、`i18n/zh-Hant/README.md`）
-   指向国内镜像 <https://zzy-zynovalauncher.pages.dev/>；**其他语言**指向 GitHub Pages 主站
+   指向国内镜像 <https://zynova-launcher.pages.dev/>；**其他语言**指向 GitHub Pages 主站
    <https://zzy89216-gif.github.io/ZyNova/>。发版时检查这些入口不要失效或指向旧站。
 9. **镜像站（Cloudflare Pages）**：`.github/workflows/website.yml` 会用 `base=/` 再构建一份并发布到 Cloudflare Pages
-   （<https://zzy-zynovalauncher.pages.dev/>，根路径默认中文），页脚「镜像站」入口由仓库 Variable `MIRROR_SITE` 注入，无需改代码。
+   （<https://zynova-launcher.pages.dev/>，根路径默认中文），页脚「镜像站」入口由仓库 Variable `MIRROR_SITE` 注入，无需改代码。
    **APK 不做镜像**，下载统一指向 GitHub Releases；不要把第三方加速链接标成官方镜像。
    密钥只放 GitHub Secrets（加密），绝不入库；配置细节见 `website/AGENT_GUIDE.md`。
    维护者日常只需提供 **GitHub Token**（推送用）即可，Cloudflare 凭据已存在 Secrets，推送 `main` 会自动更新两站。

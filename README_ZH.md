@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://zzy-zynovalauncher.pages.dev/">
+  <a href="https://zynova-launcher.pages.dev/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/header-dark.png">
     <img src="docs/assets/readme/header-light.png" width="600" alt="ZyNova">
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://zzy-zynovalauncher.pages.dev/"><img src="docs/assets/readme/ui/nav-zh-site.png" height="26" alt="官网"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="docs/zh/README.md"><img src="docs/assets/readme/ui/nav-zh-install.png" height="26" alt="安装指南"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="docs/zh/README.md"><img src="docs/assets/readme/ui/nav-zh-docs.png" height="26" alt="用户文档"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="meta/CHANGELOG.md"><img src="docs/assets/readme/ui/nav-zh-changelog.png" height="26" alt="更新日志"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="https://discord.gg/dbHTApYNYJ"><img src="docs/assets/readme/ui/nav-zh-discord.png" height="26" alt="Discord"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="https://x.com/ZyNovaProject"><img src="docs/assets/readme/ui/nav-zh-x.png" height="26" alt="X"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="https://afdian.com/a/hizzy"><img src="docs/assets/readme/ui/nav-zh-sponsor.png" height="26" alt="赞助"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="https://www.zalithlauncher.cn/"><img src="docs/assets/readme/ui/nav-zh-zl2.png" height="26" alt="ZalithLauncher2"></a>
+  <a href="https://zynova-launcher.pages.dev/"><img src="docs/assets/readme/ui/nav-zh-site.png" height="26" alt="官网"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="docs/zh/README.md"><img src="docs/assets/readme/ui/nav-zh-install.png" height="26" alt="安装指南"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="docs/zh/README.md"><img src="docs/assets/readme/ui/nav-zh-docs.png" height="26" alt="用户文档"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="meta/CHANGELOG.md"><img src="docs/assets/readme/ui/nav-zh-changelog.png" height="26" alt="更新日志"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="https://discord.gg/dbHTApYNYJ"><img src="docs/assets/readme/ui/nav-zh-discord.png" height="26" alt="Discord"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="https://x.com/ZyNovaProject"><img src="docs/assets/readme/ui/nav-zh-x.png" height="26" alt="X"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="https://afdian.com/a/hizzy"><img src="docs/assets/readme/ui/nav-zh-sponsor.png" height="26" alt="赞助"></a> <img src="docs/assets/readme/ui/dot.png" height="26" alt="·"> <a href="https://www.zalithlauncher.cn/"><img src="docs/assets/readme/ui/nav-zh-zl2.png" height="26" alt="ZalithLauncher2"></a>
 </p>
 
 <table align="center">
