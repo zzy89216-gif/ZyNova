@@ -1,0 +1,28 @@
+// 所有外部链接集中在这里。null = 未配置（UI 显示“待配置”，不会出现假链接）。
+const REPO = 'https://github.com/zzy89216-gif/ZyNova'
+const BLOB = `${REPO}/blob/main`
+export const LINKS = {
+  repo: REPO,
+  releases: `${REPO}/releases`,
+  latestRelease: `${REPO}/releases/latest`,
+  issues: `${REPO}/issues`,
+  discussions: `${REPO}/discussions`,
+  docs: `${BLOB}/docs/zh/README.md`,
+  docsEn: `${BLOB}/docs/en/README.md`,
+  changelog: `${BLOB}/meta/CHANGELOG.md`,
+  license: `${BLOB}/LICENSE`,
+  notices: `${BLOB}/meta/THIRD_PARTY_NOTICES.md`,
+  installGuide: `${BLOB}/docs/zh/install.md`,
+  faq: `${BLOB}/docs/zh/faq.md`,
+  aiTools: `${BLOB}/docs/zh/ai-tools.md`,
+  multiplayer: `${BLOB}/docs/zh/terracotta.md`,
+  crash: `${BLOB}/docs/zh/crash-analyzer.md`,
+  dataLocations: `${BLOB}/docs/zh/data-locations.md`,
+  upstream: 'https://github.com/ZalithLauncher/ZalithLauncher2',
+  discord: 'https://discord.gg/dbHTAPYNYJ',
+  x: 'https://x.com/ZyNovaProject',
+  email: 'mailto:ZyNovaLauncher@outlook.com',
+  emailAddress: 'ZyNovaLauncher@outlook.com',
+  mirrorDownload: null as string | null,
+}
+export const downloadUrl = (version: string) => `${REPO}/releases/download/v${version}/ZyNova-${version}.apk`

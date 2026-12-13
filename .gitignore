@@ -37,3 +37,6 @@ local.properties
 .ampersand/
 
 .vscode/
+# website (Vite) 构建产物与依赖
+website/node_modules/
+website/dist/

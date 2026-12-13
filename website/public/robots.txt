@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zzy89216-gif.github.io/ZyNova/sitemap.xml
