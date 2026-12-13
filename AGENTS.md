@@ -39,6 +39,7 @@
 | 构建 | JDK 17 + Android SDK/NDK，`./gradlew ZalithLauncher:assembleRelease` |
 | 核心原则 | **Context First. Less Steps.** 能自动判断就不让用户选；能一步就别拆两步 |
 | 官方渠道 | GitHub <https://github.com/zzy89216-gif/ZyNova> · Discord <https://discord.gg/dbHTApYNYJ> · X（主账号）<https://x.com/ZyNovaProject> |
+| 官网 | <https://zzy89216-gif.github.io/ZyNova/>（源码在 `website/`，推送后自动发布） |
 | 联系邮箱 | <ZyNovaLauncher@outlook.com>（唯一公开项目邮箱） |
 
 ## 二、当前状态（写这份文档时的事实）
@@ -122,7 +123,7 @@
 
 ### 0. 前置
 - 版本号只改 `modules/ZalithLauncher/gradle.properties`（name + code），**别处不要写死版本号**。
-- 同步：`meta/CHANGELOG.md`、`meta/HANDOFF.md`、`docs/`，以及介绍页 `README.md`（英文默认）/ `README_ZH.md` + `i18n/*/README.md`（25 种语言，索引见 `i18n/README.md`）。
+- 同步：`meta/CHANGELOG.md`、`meta/HANDOFF.md`、`docs/`，以及介绍页 `README.md`（英文默认）/ `README_ZH.md` + `i18n/*/README.md`（25 种语言，索引见 `i18n/README.md`）；**官网内容见本节第 7 步**。
 - 推送命令（Token 只放命令行，**绝不入库**）：
   ```bash
   git -c credential.helper= push "https://<user>:<TOKEN>@github.com/zzy89216-gif/ZyNova.git" HEAD:main
@@ -210,6 +211,30 @@ POST /repos/zzy89216-gif/ZyNova/releases
 
 ### 6. 修 Bug 必须升版本号
 已发布的 tag **不覆盖、不改写**。修 Bug → 升 code/name → 正常发新版本。
+
+### 7. 官网（`website/`）同步（每次发版 / 界面变更必做）
+
+官网：<https://zzy89216-gif.github.io/ZyNova/>。
+源码在 `website/`（React + TypeScript + Vite，HashRouter，`base='/ZyNova/'`），由
+`.github/workflows/website.yml` 在推送 `main` 且改动 `website/**` 时自动构建并发布到 GitHub Pages
+（Pages 的 `build_type` 为 `workflow`，不要改回 branch 发布）。
+
+每次发版或用户可见功能 / 界面变化后，必须同步官网：
+
+1. **版本与更新日志**：`website/src/config/releases.ts` 增加新版本条目（版本号、正式 / 预发行、真实日期、
+   Release 链接、要点），并让 `LATEST` 指向最新正式版；**不要编造日期或内容**。
+2. **下载入口**：首页与 Download 页的 APK 直链由 `releases.ts` 生成
+   （`releases/download/v<版本>/ZyNova-<版本>.apk`），版本号对得上即可，不用手改 URL。
+3. **截图**：界面有明显变化时替换 / 补充 `website/public/shots/`（`home`、`ai-install`、`download`、
+   `renderer-list`、`multiplayer`、`music` 等），保持同一套截图风格，不要用概念图冒充真实截图。
+4. **链接**：外部链接只在 `website/src/config/links.ts` 改；未确认的链接保持 `null`（页面显示「待配置」），
+   不要指向无关页面。
+5. **文案**：首页 / 产品页的能力描述必须与 README、`docs/` 一致；不写未实现的功能。
+6. 推送后等 `Website` workflow 变绿，再打开线上地址确认（调试时可用 `?static=1` 跳过滚动动画截图检查）。
+
+- 本地预览：`cd website && npm install && npm run dev`；构建：`npm run build`（产物 `website/dist/` 已在
+  `.gitignore`，不要提交）。
+- 只改官网不会触发 APK 编译（`build_apk.yml` 的 `paths-ignore` 已包含 `website/**`）。
 
 ## 五、文档规则（维护者最在意这条）
 
