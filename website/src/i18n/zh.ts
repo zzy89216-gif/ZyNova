@@ -11,7 +11,7 @@ export const zh = {
   },
   nav: { product: '产品', download: '下载', changelog: '更新日志', docs: '文档', community: '社区', about: '关于', github: 'GitHub ↗', menu: '菜单', skip: '跳到内容' },
   footer: {
-    tagline: 'Context First. Less Steps.', tagline2: '留住原点，探索未来。（流程测试）',
+    tagline: 'Context First. Less Steps.', tagline2: '留住原点，探索未来。',
     project: '项目', community: '社区', resources: '资源',
     github: 'GitHub', releases: 'Releases', issues: 'Issues', discussions: 'Discussions', upstreamGithub: '上游 GitHub',
     discord: 'Discord', x: 'X', email: '邮箱', sponsor: '赞助',

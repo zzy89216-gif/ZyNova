@@ -12,7 +12,7 @@ export const en: Dict = {
   },
   nav: { product: 'Product', download: 'Download', changelog: 'Changelog', docs: 'Docs', community: 'Community', about: 'About', github: 'GitHub ↗', menu: 'Menu', skip: 'Skip to content' },
   footer: {
-    tagline: 'Context First. Less Steps.', tagline2: 'Stay grounded, explore ahead. (flow test)',
+    tagline: 'Context First. Less Steps.', tagline2: 'Stay grounded, explore ahead.',
     project: 'Project', community: 'Community', resources: 'Resources',
     github: 'GitHub', releases: 'Releases', issues: 'Issues', discussions: 'Discussions', upstreamGithub: 'Upstream GitHub',
     discord: 'Discord', x: 'X', email: 'Email', sponsor: 'Sponsor',
