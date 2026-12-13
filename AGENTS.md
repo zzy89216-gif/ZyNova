@@ -122,7 +122,7 @@
 
 ### 0. 前置
 - 版本号只改 `modules/ZalithLauncher/gradle.properties`（name + code），**别处不要写死版本号**。
-- 同步：`meta/CHANGELOG.md`、`meta/HANDOFF.md`、`docs/`，以及介绍页 `README.md` / `README_EN.md` + `i18n/*/README.md`（25 种语言，索引见 `i18n/README.md`）。
+- 同步：`meta/CHANGELOG.md`、`meta/HANDOFF.md`、`docs/`，以及介绍页 `README.md`（英文默认）/ `README_ZH.md` + `i18n/*/README.md`（25 种语言，索引见 `i18n/README.md`）。
 - 推送命令（Token 只放命令行，**绝不入库**）：
   ```bash
   git -c credential.helper= push "https://<user>:<TOKEN>@github.com/zzy89216-gif/ZyNova.git" HEAD:main
@@ -279,7 +279,7 @@ PY
   `cache_cleanup.yml`（每天清理 2 天前的 Actions 编译缓存，手动触发可改天数）。
   这几个工作流**不要删**、不要合并成一个大工作流；脚本在 `.github/scripts/`，本地也能直接跑。
 - 维护者要「正常维护、正常修 Bug、正常发版」，**不要**在标题、版本名、文档里加「LTS / 长期支持」这类标签。
-- **所有文档一律严肃写实**（`README.md` / `README_EN.md` / `i18n` 各语言介绍页 / `docs/` / `meta/CHANGELOG.md` / `meta/HANDOFF.md` / `meta/THIRD_PARTY_NOTICES.md` / GitHub Release 说明）：不玩梗、不用颜文字 / 亚文化用语 / 段子；只写事实，不写预期；不能写不存在的功能，也不能把没修的写成修好了。
+- **所有文档一律严肃写实**（`README.md` / `README_ZH.md` / `i18n` 各语言介绍页 / `docs/` / `meta/CHANGELOG.md` / `meta/HANDOFF.md` / `meta/THIRD_PARTY_NOTICES.md` / GitHub Release 说明）：不玩梗、不用颜文字 / 亚文化用语 / 段子；只写事实，不写预期；不能写不存在的功能，也不能把没修的写成修好了。
 - **发版待办不再写进文档**，统一放在 Issue 里跟踪。<br>
   原先在仓库根目录另存过一份《下一次的更新内容》，维护者已要求**删除**：待办只在 Issue 里，别再加回仓库。
 - **28.1.1 起只发一个通用版 APK**：取消 `-arm64-v8a` 体积优化版（功能完全相同，只是省体积），
@@ -299,7 +299,7 @@ PY
   Key 缺失时 CurseForge 请求走 MCIM 镜像兜底，不会崩。
 - **签名密钥不更换、证书指纹公开**：Release 与 Debug 共用 `modules/ZalithLauncher/zalith_launcher_debug.jks`
   （别名 `movtery_zalith_debug`，口令是上游公开默认值）；换密钥会让老用户无法覆盖安装，**不要动**。
-  官方证书 SHA-256 指纹公布在 `README.md` / `README_EN.md` 的「校验官方安装包」一节，跨版本稳定，不用每版重算。
+  官方证书 SHA-256 指纹公布在 `README.md` / `README_ZH.md` 的「Verify the APK / 校验安装包」一节，跨版本稳定，不用每版重算。
 - **「返回游戏」入口在顶栏「主界面」胶囊旁，任何页面都显示，不再放回底部悬浮胶囊**（28.5.5 起；28.5.4 曾在标题旁且只在主界面显示）：游戏在后台时点主界面任何「启动游戏」都等同
   「返回游戏」（只拦 `LaunchGameViewModel.tryLaunch`，**不要**拦快速加入服务器 / 存档）；`VMActivity` 会话存活判断
   继续用心跳 + `:game` 进程，不要改回只靠进程 importance。
