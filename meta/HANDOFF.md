@@ -54,6 +54,22 @@
 ⚠️ **硬性要求**：以后新增功能 / 修 Bug / 改 UI 入口，必须同步更新对应 `docs/` 文件，**并且中英两份都要写**；
 新增文档必须在 `docs/zh/README.md` 与 `docs/en/README.md` 同时登记，文件名保持一致。只改代码不改文档，视为没完成。
 
+### 官网与国内镜像（2026-12 起）
+
+- 官网源码在 `website/`（React + TypeScript + Vite，HashRouter，`base='/ZyNova/'`），不在 APK 里，**不进 APK 构建**。
+- 线上：
+  - 主站 **<https://zzy89216-gif.github.io/ZyNova/>**：根路径默认英文，`/EN/` 英文、`/zh-CN` 中文；
+  - 国内镜像 **<https://zzy-zynovalauncher.pages.dev/>**（Cloudflare Pages）：根路径默认中文，`/EN/` 英文。
+  - 两站由同一个 `.github/workflows/website.yml` 部署：推 `main` 且改动 `website/**` 时，先构建 GitHub Pages 版本，
+    再用 `base=/` 构建一份（带 `VITE_DEFAULT_LANG=zh-CN`）发布到 Cloudflare Pages。
+- 文案在 `website/src/i18n/zh.ts` / `en.ts`（`en.ts` 以中文 dict 为类型，漏 key 编译失败）；页面图片用 `asset()` 拼 base。
+- `scripts/postbuild.mjs` 生成 `EN/`、`zh-CN/`、`404.html` 入口页；镜像构建也要跑一遍。
+- 介绍页链接规则：**中文介绍页**（`README_ZH.md`、`i18n/zh-Hant/README.md`）指向国内镜像；**其他语言**指向 GitHub Pages 主站。
+- 密钥：`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 只存在 GitHub Actions Secrets（加密），仓库无明文；
+  维护者日常只需提供 **GitHub Token**（推送用）即可，推送后两站自动更新。
+- **APK 不做镜像**：所有下载按钮统一指向 GitHub Releases；不要把第三方加速链接标成官方镜像。
+- 每次发版同步清单见 `AGENTS.md` 第四节第 7 步（releases.ts → i18n → 截图 → 推送 → 两站自动发布 → 验证）。
+
 ## 版本基线说明（重要）
 
 - 当前版本 **28.6.1**（`launcher_version_code=286100`，**正式版**，已发布）；
