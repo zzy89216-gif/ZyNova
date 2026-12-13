@@ -12,6 +12,7 @@ on:
     paths-ignore:
       - '**.md'
       - 'docs/**'
+      - 'website/**'
       - 'LICENSE'
       - 'LICENSE.*'
       - '.gitignore'

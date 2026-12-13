@@ -1,7 +1,39 @@
 # ZyNova Website
-React + TypeScript + Vite. HashRouter (GitHub Pages safe, no 404 hacks). Base path `/ZyNova/`.
+
+ZyNova 官方网站源码：React 18 + TypeScript + Vite + 手写 CSS Design Tokens。
+
+- 线上地址：<https://zzy89216-gif.github.io/ZyNova/>
+- 路由：HashRouter（GitHub Pages 项目路径 `/ZyNova/` 下刷新不会 404）
+- 所有外部链接集中在 `src/config/links.ts`，版本数据在 `src/config/releases.ts`
+- 截图位于 `public/shots/`
+
+## 开发
+
+```bash
+npm install
+npm run dev
 ```
-npm install && npm run dev      # develop
-npm run build                   # output: dist/ (deploy to GitHub Pages)
+
+## 构建与部署
+
+```bash
+npm run build   # 输出 dist/
 ```
-Deploy: publish `dist/` via GitHub Pages / Actions. Links: `src/config/links.ts`. Releases: `src/config/releases.ts`. See AGENT_GUIDE.md.
+
+推送到仓库 `main` 且改动涉及 `website/**` 时，`.github/workflows/website.yml` 会自动构建并发布到 GitHub Pages。也可以手动 Run workflow。
+
+## 目录
+
+```
+src/
+  components/ui.tsx   通用组件（Ext / Head / Chip / CopyBtn / Reveal / Disclaimer）
+  config/links.ts     外部链接（唯一修改入口）
+  config/releases.ts  Releases 与官方证书指纹
+  pages/              首页与各子页面
+  styles/global.css   设计 Tokens 与全部样式
+public/
+  shots/              真实截图
+  favicon.svg / robots.txt / sitemap.xml / og 分享图
+```
+
+维护与后续迭代说明见 [`AGENT_GUIDE.md`](AGENT_GUIDE.md)。

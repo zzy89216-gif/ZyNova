@@ -1,12 +1,44 @@
-# Agent Guide
-**Stack:** React 18, TS, Vite 5, react-router-dom (HashRouter), plain CSS tokens in `src/styles/global.css` (`:root`). No backend, no secrets.
-**Structure:** `src/App.tsx` (nav, routes, footer) · `src/pages/Home.tsx` · `src/pages/Pages.tsx` (Product, Download, Changelog, Docs, Community, About) · `src/components/ui.tsx` (Ext link w/ "待配置" fallback, Head, Disclaimer) · `src/config/links.ts` · `src/config/releases.ts`.
-**Links:** edit ONLY `links.ts`. `null` = not configured (button renders disabled). Pending: `discussions`, `docs`, `mirrorDownload`. Issues/Releases URLs derived from the repo; verify.
-**Add page:** add component in `Pages.tsx`, add `<Route>` and entry in `NAV` in `App.tsx`.
-**Design:** colors/ease/radius via CSS vars; `.glass` = shared material; motion respects prefers-reduced-motion.
-**Deploy:** `npm run build`, publish `dist/`. Change `base` in `vite.config.ts` if domain changes.
-## Not done / to verify (do not invent)
-- Could not fetch the live site (client error) or CHANGELOG.md (rate limit): fill `releases.ts` (dates, notes, Pre-release) from real Releases/CHANGELOG.
-- Unconfirmed features deliberately NOT shown: Modrinth, CurseForge, renderer options, in-app AI Agent, multiplayer (repo has a `Terracotta` folder — verify), music player, custom home, download manager. Confirm in source, then add to Home/Product.
-- No real screenshots: hero phone is a labelled concept illustration; replace with real screenshots in `public/`.
-- Docs content, OG image, per-page titles/meta (HashRouter), Lighthouse/mobile device test, Discussions link.
+# Agent Guide · ZyNova 官方网站
+
+## 技术栈
+React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，无后端、无密钥。
+样式：`src/styles/global.css` 单一文件，使用 `:root` Design Tokens（颜色 / 圆角 / 缓动 / 字体）。
+
+## 目录与职责
+- `src/config/links.ts`：**所有外部链接**。未确认的链接用 `null`（UI 用 `待配置` 文案，不要编造 URL）。
+- `src/config/releases.ts`：Releases 列表（版本、渠道、日期、要点、Release 链接）、`LATEST`、`FINGERPRINT`。
+- `src/components/ui.tsx`：
+  - `Ext` 外链按钮；`Head` 子页面页头；`Chip` 标签；`CopyBtn` 复制；`Disclaimer` 非官方声明；
+  - `Reveal` 滚动进入动画（IntersectionObserver，CSS 在 `prefers-reduced-motion` 下自动关闭）。
+- `src/pages/`：`Home`、`Product`、`Download`、`Changelog`、`Docs`、`Community`、`About`。
+- `public/shots/`：真实截图（`home`、`ai-install`、`download`、`task`、`renderer`、`renderer-list`、`multiplayer`、`music`）。
+- `public/sitemap.xml` / `robots.txt`：站点地址固定为 `https://zzy89216-gif.github.io/ZyNova/`。
+
+## 页面与路由
+`/` 首页 · `/product` 产品 · `/download` 下载 · `/changelog` 更新日志 · `/docs` 文档 · `/community` 社区 · `/about` 关于。
+新增页面：在 `src/pages/` 建组件 → `App.tsx` 里加 `<Route>` 与 `NAV` 项 → 在 `TITLES` 里加页面标题。
+
+## 设计规范（摘要）
+- 深空黑背景 + 克制的蓝色环境光；玻璃材质只用于导航、卡片、面板等层级，不滥用。
+- 大标题用 `clamp()` 响应式字号；正文 15–18px；行高 1.7。
+- 圆角：`--r-xl` 30 / `--r-lg` 22 / `--r` 16 / `--r-sm` 12。
+- 动效统一缓动 `--ease`（cubic-bezier(.22,1,.36,1)），时长 .2–.8s；必须有 `prefers-reduced-motion` 降级。
+- 触控目标 ≥ 44px；导航在 ≤980px 切换为抽屉。
+
+## 外部链接
+改 `src/config/links.ts`。文档链接指向 GitHub `main` 分支的 `docs/zh/**.md`；英文文档 `docs/en`。
+未配置项（如镜像下载）保持 `null`，不要指向无关页面。
+
+## 构建与部署
+`npm run build`（先 `tsc --noEmit` 再 `vite build`）。`vite.config.ts` 的 `base` 固定为 `/ZyNova/`，换域名需同步修改。
+部署由 `.github/workflows/website.yml` 完成：推送到 `main` 且包含 `website/**` 变更时，自动构建并发布到 GitHub Pages（`build_type: workflow`）。
+
+## 已知待办
+- 文档页目前只链接到仓库内的 Markdown 文档；若未来单独建文档站，改 `links.ts` 与 `Docs` 页。
+- 站点只有中文；如需英文站点，按页面复制一份并在 `links.ts` 增加语言切换目标。
+- `public/sitemap.xml` 仅列首页；HashRouter 的多路由收录有限，如需完整 SEO 可改 BrowserRouter + 404 兜底。
+- OG 分享图当前复用 `shots/home.jpg`，可替换为专用 1200×630 图。
+- 未做 Lighthouse 实测。
+
+## 内容红线
+只写仓库 README / docs / Releases 中能确认的事实：不编造下载量、用户数、合作、功能与版本号；对外链接只用真实地址。
