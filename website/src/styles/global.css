@@ -164,7 +164,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .media{border-radius:var(--r-xl);overflow:hidden;border:1px solid var(--line-2);box-shadow:var(--shadow);position:relative}
 .media img{display:block;width:100%;height:auto}
 .media::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);pointer-events:none}
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:10px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:960px;margin:24px auto 0}
+.split .media{max-width:560px;margin-left:auto;margin-right:auto}
 .shot{margin:0}
 .shot .media{border-radius:var(--r-lg)}
 .cap{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px;margin:0 0 12px}
