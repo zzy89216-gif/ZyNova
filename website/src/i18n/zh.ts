@@ -40,7 +40,7 @@ export const zh = {
   home: {
     hero: {
       eyebrow: 'Android · Minecraft: Java Edition',
-      h1a: '探索 Minecraft Java', h1b: '的另一种可能',
+      h1a: 'Minecraft Java', h1b: '的另一种可能',
       lead: '让复杂的游戏管理变得简单，让启动体验回归直觉。',
       ctaDownload: '下载 {v} APK', ctaAll: '全部版本',
       meta: 'Android 8.0+ · 通用 APK · GPL-3.0 · 非官方项目',
