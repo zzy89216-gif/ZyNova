@@ -16,10 +16,8 @@ export function langFromPath(pathname: string): Lang | null {
 }
 
 export function detectLang(): Lang {
-  const fromPath = langFromPath(location.pathname)
-  if (fromPath) return fromPath
-  const nav = (navigator.language || 'en').toLowerCase()
-  return nav.startsWith('zh') ? 'zh-CN' : 'EN'
+  // 根路径（/ZyNova/）默认英文；中文走 /ZyNova/zh-CN/，页脚可切换。
+  return langFromPath(location.pathname) ?? 'EN'
 }
 
 export const asset = (p: string) => `${BASE}${p.replace(/^\/+/, '')}`

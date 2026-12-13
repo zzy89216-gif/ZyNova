@@ -39,7 +39,7 @@
 | 构建 | JDK 17 + Android SDK/NDK，`./gradlew ZalithLauncher:assembleRelease` |
 | 核心原则 | **Context First. Less Steps.** 能自动判断就不让用户选；能一步就别拆两步 |
 | 官方渠道 | GitHub <https://github.com/zzy89216-gif/ZyNova> · Discord <https://discord.gg/dbHTApYNYJ> · X（主账号）<https://x.com/ZyNovaProject> |
-| 官网 | <https://zzy89216-gif.github.io/ZyNova/>（`/EN/` 英文、`/zh-CN` 中文，根路径按浏览器语言选择；源码在 `website/`，推送后自动发布） |
+| 官网 | <https://zzy89216-gif.github.io/ZyNova/>（根路径默认英文；`/EN/` 英文、`/zh-CN` 中文，页脚可切换；源码在 `website/`，推送后自动发布） |
 | 联系邮箱 | <ZyNovaLauncher@outlook.com>（唯一公开项目邮箱） |
 
 ## 二、当前状态（写这份文档时的事实）
