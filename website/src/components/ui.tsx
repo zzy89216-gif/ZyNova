@@ -45,7 +45,9 @@ export function Reveal({ children, className = '', delay = 0 }: { children: Reac
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (!('IntersectionObserver' in window)) { el.classList.add('in'); return }
+    const force = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      || new URLSearchParams(window.location.search).has('static')
+    if (force || !('IntersectionObserver' in window)) { el.classList.add('in'); return }
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.isIntersecting) { el.classList.add('in'); io.disconnect() }

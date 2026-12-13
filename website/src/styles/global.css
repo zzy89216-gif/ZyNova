@@ -121,7 +121,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .burger[aria-expanded="true"] i:last-child{top:21.5px;transform:rotate(-45deg)}
 
 /* ============ hero ============ */
-.hero{position:relative;display:grid;grid-template-columns:1.04fr .96fr;gap:56px;align-items:center;min-height:100svh;padding:150px 0 90px}
+.hero{position:relative;display:grid;grid-template-columns:1.04fr .96fr;gap:56px;align-items:center;min-height:min(100svh,980px);padding:150px 0 90px}
 .hero-copy{position:relative;z-index:2}
 .hero h1{margin:24px 0 0;font-size:clamp(42px,6.6vw,82px);font-weight:700;letter-spacing:-.03em;line-height:1.04}
 .hero h1 .grad{background:linear-gradient(100deg,#ffffff 0%,#dcebff 42%,#8fc2ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
