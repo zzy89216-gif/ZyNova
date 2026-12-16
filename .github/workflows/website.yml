@@ -58,6 +58,8 @@ jobs:
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           # Google 验证 HTML 文件（放在 scripts/google-verification/，仅随镜像站发布）
           GOOGLE_VERIFICATION_FILE: google67d73056e45c7009.html
+          # 镜像站的 sitemap/robots 用镜像站自己的域名
+          SITE_ORIGIN: ${{ vars.MIRROR_SITE }}
         run: VITE_DEFAULT_LANG=zh-CN npx vite build --base=/ --outDir dist-mirror && node scripts/postbuild.mjs dist-mirror
       - name: Deploy mirror to Cloudflare Pages
         if: env.CF_API_TOKEN != ''

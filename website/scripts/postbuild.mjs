@@ -22,6 +22,18 @@ if (files.length) {
   console.log('postbuild: _redirects written for google verification files')
 }
 
+// 镜像站：把 sitemap.xml / robots.txt 里的主站地址换成镜像站自己的地址（Search Console 提交用）
+const origin = (process.env.SITE_ORIGIN || '').replace(/\/+$/, '')
+if (origin) {
+  for (const f of ['sitemap.xml', 'robots.txt']) {
+    try {
+      const s = readFileSync(`${dir}/${f}`, 'utf8')
+      writeFileSync(`${dir}/${f}`, s.replaceAll('https://zzy89216-gif.github.io/ZyNova', origin))
+    } catch { /* 文件不存在就跳过 */ }
+  }
+  console.log(`postbuild: sitemap/robots origin -> ${origin}`)
+}
+
 // 写回根 index.html（注入的 meta 也要在根路径生效）
 writeFileSync(`${dir}/index.html`, html)
 for (const lang of ['EN', 'zh-CN']) {
