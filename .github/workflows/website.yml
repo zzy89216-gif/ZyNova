@@ -38,6 +38,10 @@ jobs:
         run: npm ci
       - name: Build (GitHub Pages, base=/ZyNova/)
         working-directory: website
+        env:
+          # 主站的 Google 站点验证（可选，目前未配置；配置后由 postbuild 注入 meta / 复制验证文件，勿删）
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION_MAIN }}
+          GOOGLE_VERIFICATION_FILE: ${{ vars.GOOGLE_VERIFICATION_FILE_MAIN }}
         run: npm run build
       - uses: actions/configure-pages@v5
         with:

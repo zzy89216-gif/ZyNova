@@ -73,6 +73,9 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 - 密钥只放 GitHub Secrets（加密存储，仓库里没有明文），泄露或不用时到 Cloudflare 撤销并重新生成。
 - **镜像站 sitemap / robots**：镜像构建时通过 `SITE_ORIGIN`（= `MIRROR_SITE`）把 `sitemap.xml` / `robots.txt` 里的域名改成
   `https://zynova-launcher.pages.dev`；主站保持 GitHub Pages 域名。Search Console 提交镜像站时用镜像站自己的 sitemap。
+- **主站 Google 验证（可选，目前未配置）**：workflow 的主站构建步骤读 `GOOGLE_SITE_VERIFICATION_MAIN` /
+  `GOOGLE_VERIFICATION_FILE_MAIN` 两个仓库 Variables（与镜像站的 `GOOGLE_SITE_VERIFICATION` / `GOOGLE_VERIFICATION_FILE` 分开）。
+  主站是 `https://zzy89216-gif.github.io/ZyNova/`（URL 前缀资源），配置后同样由 `scripts/postbuild.mjs` 注入 meta / 复制验证文件。
 - **Google 站点验证（仅镜像站，不要删除）**：`*.pages.dev` 的 DNS 由 Cloudflare 托管，**不能加 TXT 记录**；因此在镜像构建时把
   `<meta name="google-site-verification" content="<Google 验证 token>">` 注入到镜像站的 `index.html`（主站不注入）。
   token 存在仓库 Variables `GOOGLE_SITE_VERIFICATION`（**不写进代码/文档**）；`scripts/postbuild.mjs` 读取该环境变量，
