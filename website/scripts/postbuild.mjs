@@ -15,6 +15,12 @@ for (const f of files) {
   copyFileSync(`scripts/google-verification/${f}`, `${dir}/${f}`)
   console.log(`postbuild: google verification file copied -> ${dir}/${f}`)
 }
+if (files.length) {
+  // Cloudflare Pages 默认会把 /xxx.html 308 到 /xxx；用 200 重写让 .html 路径直接 200（Google 验证用）
+  const rules = files.map(f => `/${f} /${f.replace(/\.html$/, '')} 200`).join('\n') + '\n'
+  writeFileSync(`${dir}/_redirects`, rules)
+  console.log('postbuild: _redirects written for google verification files')
+}
 
 // 写回根 index.html（注入的 meta 也要在根路径生效）
 writeFileSync(`${dir}/index.html`, html)
