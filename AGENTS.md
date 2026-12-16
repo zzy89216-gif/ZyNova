@@ -264,6 +264,7 @@ POST /repos/zzy89216-gif/ZyNova/releases
 9. **镜像站（Cloudflare Pages）**：`.github/workflows/website.yml` 会用 `base=/` 再构建一份并发布到 Cloudflare Pages
    （<https://zynova-launcher.pages.dev/>，根路径默认中文），页脚「镜像站」入口由仓库 Variable `MIRROR_SITE` 注入，无需改代码。
    **APK 不做镜像**，下载统一指向 GitHub Releases；不要把第三方加速链接标成官方镜像。
+   Google 站点验证只加镜像站：`*.pages.dev` 改不了 DNS，用 `GOOGLE_SITE_VERIFICATION` 变量在镜像构建时注入 meta，主站不注入。
    密钥只放 GitHub Secrets（加密），绝不入库；配置细节见 `website/AGENT_GUIDE.md`。
    维护者日常只需提供 **GitHub Token**（推送用）即可，Cloudflare 凭据已存在 Secrets，推送 `main` 会自动更新两站。
 

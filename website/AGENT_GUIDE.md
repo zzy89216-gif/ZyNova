@@ -71,6 +71,9 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 - 页面入口：仓库 Variable `MIRROR_SITE` → 构建期 `VITE_MIRROR_SITE` → 页脚「镜像站」链接；未配置则不显示。
 - **APK 不做镜像**：所有下载按钮统一指向 GitHub Releases 最新版；不要把第三方加速链接写成官方镜像。
 - 密钥只放 GitHub Secrets（加密存储，仓库里没有明文），泄露或不用时到 Cloudflare 撤销并重新生成。
+- **Google 站点验证（仅镜像站）**：`*.pages.dev` 的 DNS 由 Cloudflare 托管，**不能加 TXT 记录**；因此在镜像构建时把
+  `<meta name="google-site-verification" content="...">` 注入到镜像站的 `index.html`（主站不注入）。
+  值来自仓库 Variable `GOOGLE_SITE_VERIFICATION`（workflow 里有同样的 fallback；改 token 只改变量并 `workflow_dispatch` 即可，不用改代码）。
 - **只从 `main` 部署**：在其它分支上手动 `workflow_dispatch` 时，Cloudflare 镜像会更新成功，但 GitHub Pages deploy
   会被环境分支策略拒绝，导致两站不一致；分支上只做本地 `npm run build` 验证。
 - **维护者日常只需要提供 GitHub Token（推送用）**；Cloudflare 的 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`
