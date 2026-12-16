@@ -264,12 +264,13 @@ POST /repos/zzy89216-gif/ZyNova/releases
 9. **镜像站（Cloudflare Pages）**：`.github/workflows/website.yml` 会用 `base=/` 再构建一份并发布到 Cloudflare Pages
    （<https://zynova-launcher.pages.dev/>，根路径默认中文），页脚「镜像站」入口由仓库 Variable `MIRROR_SITE` 注入，无需改代码。
    **APK 不做镜像**，下载统一指向 GitHub Releases；不要把第三方加速链接标成官方镜像。
-   **不要删除/不要弄坏 Google 站点验证**：`*.pages.dev` 的 DNS 由 Cloudflare 托管、改不了，所以验证用
-   `<meta name="google-site-verification">` 只在镜像站注入（`scripts/postbuild.mjs` 读取 `GOOGLE_SITE_VERIFICATION`，
-   workflow 镜像构建步骤传入）；token 存在仓库 Variables `GOOGLE_SITE_VERIFICATION`（**不在代码/文档里，不要写真实值**），
-   主站不注入。镜像站另外还发布 Google 验证文件 `google*.html`（放在 `website/scripts/google-verification/`，
-   镜像构建时由 `GOOGLE_VERIFICATION_FILE` 复制到 `dist-mirror/` 根，主站不发布）——**这些验证 meta / 文件都不要删、不要改**；
-   换 token 时只改 Variable 再 `workflow_dispatch`；删掉会让 Search Console 验证失效。
+   **不要删除/不要弄坏 Google 站点验证**：主站 + 镜像站都用 HTML 方式验证（`*.pages.dev` 改不了 DNS）。
+   验证 meta 与验证文件 `google*.html` 由 `scripts/postbuild.mjs` 在对应构建里注入 / 复制：主站构建传
+   `GOOGLE_SITE_VERIFICATION_MAIN` / `GOOGLE_VERIFICATION_FILE_MAIN`，镜像构建传 `GOOGLE_SITE_VERIFICATION` /
+   `GOOGLE_VERIFICATION_FILE`；**这些值都只存在 Actions Secrets（加密）**，不在代码/文档里，查不到真实值。
+   **清理 / 重构时绝对不要删**：`website/scripts/google-verification/` 目录、`scripts/postbuild.mjs` 里的 Google 注入逻辑、
+   workflow 的 `GOOGLE_*` 传参、以及线上 `google*.html` 和 meta——删掉会让 Search Console 验证失效（需要重新验证）。
+   换 token / 换文件时只改对应 Secret，再 `workflow_dispatch`（必须从 main）。
    密钥只放 GitHub Secrets（加密），绝不入库；配置细节见 `website/AGENT_GUIDE.md`。
    维护者日常只需提供 **GitHub Token**（推送用）即可，Cloudflare 凭据已存在 Secrets，推送 `main` 会自动更新两站。
 

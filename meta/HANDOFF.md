@@ -68,9 +68,9 @@
 - 密钥：`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 只存在 GitHub Actions Secrets（加密），仓库无明文；
   维护者日常只需提供 **GitHub Token**（推送用）即可，推送后两站自动更新。
 - **APK 不做镜像**：所有下载按钮统一指向 GitHub Releases；不要把第三方加速链接标成官方镜像。
-- **Google 站点验证（镜像站，勿删）**：`*.pages.dev` 不能加 DNS TXT，验证用 meta 注入 + 验证 HTML 文件；token 存在仓库
-  Variables `GOOGLE_SITE_VERIFICATION`（不写进代码/文档），验证文件在 `website/scripts/google-verification/`；
-  两者都只在镜像构建时发布，主站不发布。**不要删除。**
+- **Google 站点验证（主站 + 镜像站，勿删）**：`*.pages.dev` 不能加 DNS TXT；两边都用 HTML 方式验证（meta + 验证文件），
+  验证值只存在 Actions Secrets（`GOOGLE_SITE_VERIFICATION` / `GOOGLE_VERIFICATION_FILE` 镜像，`*_MAIN` 主站），
+  不写进代码/文档；验证文件在 `website/scripts/google-verification/`。**清理时绝对不要删除这些验证文件、meta 与构建逻辑。**
 - 每次发版同步清单见 `AGENTS.md` 第四节第 7 步（releases.ts → i18n → 截图 → 推送 → 两站自动发布 → 验证）。
 
 ## 版本基线说明（重要）

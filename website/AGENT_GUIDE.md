@@ -73,6 +73,53 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 - 密钥只放 GitHub Secrets（加密存储，仓库里没有明文），泄露或不用时到 Cloudflare 撤销并重新生成。
 - **镜像站 sitemap / robots**：镜像构建时通过 `SITE_ORIGIN`（= `MIRROR_SITE`）把 `sitemap.xml` / `robots.txt` 里的域名改成
   `https://zynova-launcher.pages.dev`；主站保持 GitHub Pages 域名。Search Console 提交镜像站时用镜像站自己的 sitemap。
+- **Google 站点验证（主站 + 镜像站，已配置，勿删）**：两边都用 HTML 方式验证（`*.pages.dev` 改不了 DNS，主站是
+  `https://zzy89216-gif.github.io/ZyNova/` 的网址前缀资源）。验证值全部只存在 Actions **Secrets**（加密）：
+  - 主站：`GOOGLE_SITE_VERIFICATION_MAIN`、`GOOGLE_VERIFICATION_FILE_MAIN`
+  - 镜像站：`GOOGLE_SITE_VERIFICATION`、`GOOGLE_VERIFICATION_FILE`
+  - 主站构建步骤 / 镜像构建步骤分别把对应值传给 `scripts/postbuild.mjs`：meta 注入 `index.html`，验证文件从
+    `scripts/google-verification/`（只存验证文件本身，必须公开）复制到输出根目录；主站还保留自己的 sitemap 域名。
+  - **绝对不要删除**：`scripts/google-verification/` 目录、`postbuild.mjs` 的 Google 注入逻辑、workflow 里的 `GOOGLE_*` 传参、
+    线上 `google*.html` 与 meta。删掉会让 Search Console 验证失效，需要重新验证。
+  - 换 token / 文件：更新对应 Secret，然后从 main `workflow_dispatch` 重新部署。
+
+## 设计规范（摘要）
+- 深空黑背景 + 克制的蓝色环境光；玻璃材质只用于导航、卡片、面板等层级，不滥用。
+- 大标题用 `clamp()` 响应式字号；正文 15–18px；行高 1.7。
+- 圆角：`--r-xl` 30 / `--r-lg` 22 / `--r` 16 / `--r-sm` 12。
+- 动效统一缓动 `--ease`（cubic-bezier(.22,1,.36,1)），时长 .2–.8s；必须有 `prefers-reduced-motion` 降级。
+- 触控目标 ≥ 44px；导航在 ≤980px 切换为抽屉。
+
+## 外部链接
+改 `src/config/links.ts`。文档链接指向 GitHub `main` 分支的 `docs/zh/**.md`；英文文档 `docs/en`。
+- `zl2`：上游 ZalithLauncher2 官网 <https://www.zalithlauncher.cn/>；`upstream`：上游 GitHub 源码。两者都保留，不要混用。
+- Discord 邀请码**区分大小写**：正确为 `https://discord.gg/dbHTApYNYJ`（小写 `p`），写成大写 `P` 会返回 404 Unknown Invite。
+- 未配置项（如 `mirrorDownload`）保持 `null`，不要指向无关页面。
+
+## 调试与截图检查
+- URL 加 `?static=1` 可跳过 Reveal 滚动动画（Playwright / 整页截图检查用）。
+- 移动端断点：≤980 切换抽屉导航，≤620 单列布局与更小间距。改样式后用 390×844 视口检查：
+  `document.documentElement.scrollWidth` 应等于 `window.innerWidth`（无横向溢出）。
+
+## 发版同步（必做）
+每次发版按仓库 [`AGENTS.md`](../AGENTS.md) 第四节「7. 官网同步」更新：`releases.ts`、截图、`links.ts`、文案，
+然后推送 `main`；`.github/workflows/website.yml` 会自动构建并发布。不要手改 `dist/`。
+
+## 构建与部署
+`npm run build`（先 `tsc --noEmit` 再 `vite build`）。`vite.config.ts` 的 `base` 固定为 `/ZyNova/`，换域名需同步修改。
+部署由 `.github/workflows/website.yml` 完成：推送到 `main` 且包含 `website/**` 变更时，自动构建并发布到 GitHub Pages（`build_type: workflow`）。
+
+## 镜像站（Cloudflare Pages，已自动部署）
+- 线上镜像：<https://zynova-launcher.pages.dev/>（Cloudflare Pages 项目名 `zynova`；`zynova.pages.dev` 已被占用，所以是 `-9gi` 后缀）。
+  与主站同源构建，但**根路径默认中文**（国内镜像）；英文走 `/EN/`。
+- 部署：`.github/workflows/website.yml` 在发布 GitHub Pages 之外，用 `vite build --base=/ --outDir dist-mirror` 再构建一份，
+  再 `wrangler pages deploy` 到 Cloudflare Pages。需要的仓库 Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`；
+  Variables：`CF_PAGES_PROJECT`（默认 `zynova`）。
+- 页面入口：仓库 Variable `MIRROR_SITE` → 构建期 `VITE_MIRROR_SITE` → 页脚「镜像站」链接；未配置则不显示。
+- **APK 不做镜像**：所有下载按钮统一指向 GitHub Releases 最新版；不要把第三方加速链接写成官方镜像。
+- 密钥只放 GitHub Secrets（加密存储，仓库里没有明文），泄露或不用时到 Cloudflare 撤销并重新生成。
+- **镜像站 sitemap / robots**：镜像构建时通过 `SITE_ORIGIN`（= `MIRROR_SITE`）把 `sitemap.xml` / `robots.txt` 里的域名改成
+  `https://zynova-launcher.pages.dev`；主站保持 GitHub Pages 域名。Search Console 提交镜像站时用镜像站自己的 sitemap。
 - **主站 Google 验证（可选，目前未配置）**：workflow 的主站构建步骤读 `GOOGLE_SITE_VERIFICATION_MAIN` /
   `GOOGLE_VERIFICATION_FILE_MAIN` 两个仓库 Variables（与镜像站的 `GOOGLE_SITE_VERIFICATION` / `GOOGLE_VERIFICATION_FILE` 分开）。
   主站是 `https://zzy89216-gif.github.io/ZyNova/`（URL 前缀资源），配置后同样由 `scripts/postbuild.mjs` 注入 meta / 复制验证文件。
