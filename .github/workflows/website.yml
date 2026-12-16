@@ -54,8 +54,10 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # 仅镜像站注入 Google 站点验证 meta（仓库 Variables 配置，主站不读取）
-          # 不要删除：Google Search Console 验证 meta（仅镜像站）。token 存在仓库 Variables，不写进仓库。
+          # 不要删除：Google Search Console 验证（仅镜像站）。token 存在仓库 Variables，不写进仓库。
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          # Google 验证 HTML 文件（放在 scripts/google-verification/，仅随镜像站发布）
+          GOOGLE_VERIFICATION_FILE: google67d73056e45c7009.html
         run: VITE_DEFAULT_LANG=zh-CN npx vite build --base=/ --outDir dist-mirror && node scripts/postbuild.mjs dist-mirror
       - name: Deploy mirror to Cloudflare Pages
         if: env.CF_API_TOKEN != ''

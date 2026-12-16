@@ -267,7 +267,9 @@ POST /repos/zzy89216-gif/ZyNova/releases
    **不要删除/不要弄坏 Google 站点验证**：`*.pages.dev` 的 DNS 由 Cloudflare 托管、改不了，所以验证用
    `<meta name="google-site-verification">` 只在镜像站注入（`scripts/postbuild.mjs` 读取 `GOOGLE_SITE_VERIFICATION`，
    workflow 镜像构建步骤传入）；token 存在仓库 Variables `GOOGLE_SITE_VERIFICATION`（**不在代码/文档里，不要写真实值**），
-   主站不注入。换 token 时只改 Variable 再 `workflow_dispatch`；删掉 meta 会让 Search Console 验证失效。
+   主站不注入。镜像站另外还发布 Google 验证文件 `google*.html`（放在 `website/scripts/google-verification/`，
+   镜像构建时由 `GOOGLE_VERIFICATION_FILE` 复制到 `dist-mirror/` 根，主站不发布）——**这些验证 meta / 文件都不要删、不要改**；
+   换 token 时只改 Variable 再 `workflow_dispatch`；删掉会让 Search Console 验证失效。
    密钥只放 GitHub Secrets（加密），绝不入库；配置细节见 `website/AGENT_GUIDE.md`。
    维护者日常只需提供 **GitHub Token**（推送用）即可，Cloudflare 凭据已存在 Secrets，推送 `main` 会自动更新两站。
 

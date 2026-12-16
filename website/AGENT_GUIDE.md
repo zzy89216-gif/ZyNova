@@ -74,7 +74,9 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 - **Google 站点验证（仅镜像站，不要删除）**：`*.pages.dev` 的 DNS 由 Cloudflare 托管，**不能加 TXT 记录**；因此在镜像构建时把
   `<meta name="google-site-verification" content="<Google 验证 token>">` 注入到镜像站的 `index.html`（主站不注入）。
   token 存在仓库 Variables `GOOGLE_SITE_VERIFICATION`（**不写进代码/文档**）；`scripts/postbuild.mjs` 读取该环境变量，
-  workflow 的镜像构建步骤传入。改 token 时只改 Variable 再 `workflow_dispatch`。**删掉这个 meta 会让 Search Console 验证失效。**
+  workflow 的镜像构建步骤传入。另有一个 Google 验证 HTML 文件放在 `scripts/google-verification/`（镜像构建时由
+  `GOOGLE_VERIFICATION_FILE` 复制到 `dist-mirror/` 根，主站不发布）。改 token 时只改 Variable 再 `workflow_dispatch`。
+  **上面这个 meta 和验证 HTML 文件都不要删、不要改**，删掉会让 Search Console 验证失效。
 - **只从 `main` 部署**：在其它分支上手动 `workflow_dispatch` 时，Cloudflare 镜像会更新成功，但 GitHub Pages deploy
   会被环境分支策略拒绝，导致两站不一致；分支上只做本地 `npm run build` 验证。
 - **维护者日常只需要提供 GitHub Token（推送用）**；Cloudflare 的 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`

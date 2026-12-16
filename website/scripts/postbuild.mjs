@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs'
 const dir = process.argv[2] || 'dist'
 let html = readFileSync(`${dir}/index.html`, 'utf8')
 
@@ -7,6 +7,13 @@ const verify = (process.env.GOOGLE_SITE_VERIFICATION || '').trim()
 if (verify && !html.includes('google-site-verification')) {
   html = html.replace('</head>', `<meta name="google-site-verification" content="${verify}"/></head>`)
   console.log('postbuild: google-site-verification meta injected')
+}
+
+// 仅镜像站放 Google 验证 HTML 文件（如 googleXXXXXXXX.html；env 用逗号分隔多个）
+const files = (process.env.GOOGLE_VERIFICATION_FILE || '').split(',').map(s => s.trim()).filter(Boolean)
+for (const f of files) {
+  copyFileSync(`scripts/google-verification/${f}`, `${dir}/${f}`)
+  console.log(`postbuild: google verification file copied -> ${dir}/${f}`)
 }
 
 // 写回根 index.html（注入的 meta 也要在根路径生效）
