@@ -40,3 +40,4 @@ local.properties
 # website (Vite) 构建产物与依赖
 website/node_modules/
 website/dist/
+website/dist-mirror/
