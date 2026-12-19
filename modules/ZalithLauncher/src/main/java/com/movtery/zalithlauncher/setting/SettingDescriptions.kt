@@ -565,6 +565,10 @@ object SettingDescriptions {
             summary = "启动器页面全屏化（忽略刘海/挖孔安全区）",
             hint = "默认开",
         ),
+        "launcherHighRefreshRate" to SettingDescription(
+            summary = "启动器高刷新率：向系统请求当前分辨率下最高的屏幕刷新率",
+            hint = "默认开；系统省电模式或厂商刷新率策略仍可能把窗口限在 60Hz；关闭则跟随系统默认",
+        ),
         "launcherFestivalEffects" to SettingDescription(
             summary = "持续型节日彩蛋效果",
             hint = "默认开；不想要彩蛋可关",

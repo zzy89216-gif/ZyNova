@@ -42,6 +42,8 @@ import com.movtery.zalithlauncher.filemanager.FileManagerLauncher
 import com.movtery.zalithlauncher.filemanager.os.FmLog
 import com.movtery.zalithlauncher.filemanager.viewmodel.FileManagerViewModel
 import com.movtery.zalithlauncher.setting.loadAllSettings
+import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.ui.base.applyPreferredRefreshRate
 import com.movtery.zalithlauncher.ui.theme.ZalithLauncherTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.nio.file.Paths
@@ -85,6 +87,7 @@ class FileManagerActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         loadAllSettings(this, true)
+        applyRefreshRatePreference()
         initializeFromIntent()
 
         setContent {
@@ -107,6 +110,7 @@ class FileManagerActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         loadAllSettings(this, true)
+        applyRefreshRatePreference()
         initializeFromIntent()
     }
 
@@ -141,11 +145,18 @@ class FileManagerActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         loadAllSettings(this, true)
+        applyRefreshRatePreference()
         applySystemUiByOrientation()
         @Suppress("DEPRECATION")
         setTaskDescription(
             ActivityManager.TaskDescription(getString(R.string.fm_activity_name))
         )
+    }
+
+    private fun applyRefreshRatePreference() {
+        runCatching {
+            applyPreferredRefreshRate(AllSettings.launcherHighRefreshRate.getValue())
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

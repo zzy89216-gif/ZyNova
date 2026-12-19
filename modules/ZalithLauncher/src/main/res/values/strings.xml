@@ -1122,6 +1122,8 @@
     <string name="settings_launcher_language">Language</string>
     <string name="settings_launcher_full_screen_title">Fullscreen Mode</string>
     <string name="settings_launcher_full_screen_summary">Make the launcher pages fullscreen, ignoring safe areas like notches and punch-holes</string>
+    <string name="settings_launcher_high_refresh_rate_title">High Refresh Rate</string>
+    <string name="settings_launcher_high_refresh_rate_summary">Ask the system for the highest refresh rate supported at the current resolution, such as 120Hz or 144Hz. System power saving and OEM refresh-rate policies may still cap it</string>
     <string name="settings_launcher_reduce_motion_title">Reduce Motion</string>
     <string name="settings_launcher_reduce_motion_summary">Turn off page transitions, the flowing highlights of dynamic glass and other continuous effects. Recommended if you are sensitive to motion</string>
     <string name="settings_launcher_animate_speed_title">Animation Speed</string>

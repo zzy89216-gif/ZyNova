@@ -43,8 +43,24 @@ open class BaseAppCompatActivity : FullScreenAppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         applyWindowBackground()
+        applyHighRefreshRate()
         refreshContext(this)
         checkStoragePermissions()
+    }
+
+    /**
+     * 应用窗口高刷新率偏好。
+     *
+     * 只做失败也绝不能影响正常启动：在不支持多显示模式的设备上直接跳过。
+     */
+    private fun applyHighRefreshRate() {
+        runCatching {
+            applyPreferredRefreshRate(AllSettings.launcherHighRefreshRate.getValue())
+        }.onFailure {
+            com.movtery.zalithlauncher.utils.logging.Logger.warning(
+                TAG, "Failed to apply refresh rate preference: ${it.message}"
+            )
+        }
     }
 
     /**
@@ -73,6 +89,7 @@ open class BaseAppCompatActivity : FullScreenAppCompatActivity() {
     override fun onResume() {
         super.onResume()
         loadAllSettings(this, true)
+        applyHighRefreshRate()
 
         //⚠️ P0：运行中「所有文件访问」被关掉 / 重新打开时，必须重新解析一次路径。
         //以前这里只更新权限标志、不刷新 PathManager，结果是：

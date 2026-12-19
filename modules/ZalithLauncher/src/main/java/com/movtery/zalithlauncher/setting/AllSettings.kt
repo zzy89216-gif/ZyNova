@@ -647,6 +647,14 @@ object AllSettings : SettingsRegistry() {
     val launcherFullScreen = boolSetting("launcherFullScreen", true)
 
     /**
+     * 高刷新率
+     *
+     * 开启后启动器的窗口会向系统请求当前分辨率下最高的刷新率（如 90/120/144Hz），
+     * 关闭则交回系统默认。系统省电模式或 OEM 刷新率策略仍可能拒绝。
+     */
+    val launcherHighRefreshRate = boolSetting("launcherHighRefreshRate", true)
+
+    /**
      * 持续型节日彩蛋效果
      */
     val launcherFestivalEffects = boolSetting("launcherFestivalEffects", true)
