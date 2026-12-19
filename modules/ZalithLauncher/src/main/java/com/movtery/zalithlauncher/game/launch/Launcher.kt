@@ -451,7 +451,9 @@ abstract class Launcher(
             map["AWTSTUB_WIDTH"] = screenSize.width.toString()
             map["AWTSTUB_HEIGHT"] = screenSize.height.toString()
             map["MOD_ANDROID_RUNTIME"] = PathManager.DIR_RUNTIME_MOD?.absolutePath ?: ""
-            map["ALSOFT_DRIVERS"] = "opensl"
+            // 优先 Oboe（AAudio），失败回退 OpenSL；旧的强制 opensl 在部分机型上
+            // 会导致 Simple Voice Chat 的麦克风采集 / 语音播放异常
+            map["ALSOFT_DRIVERS"] = "oboe,opensl"
 
             if (AllSettings.dumpShaders.getValue()) map["LIBGL_VGPU_DUMP"] = "1"
             if (AllSettings.zinkPreferSystemDriver.getValue()) map["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = "1"

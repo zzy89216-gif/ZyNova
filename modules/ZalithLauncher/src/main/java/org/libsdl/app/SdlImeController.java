@@ -22,6 +22,7 @@ import static android.text.InputType.TYPE_CLASS_TEXT;
 import static android.text.InputType.TYPE_TEXT_VARIATION_NORMAL;
 
 import android.content.Context;
+import android.text.InputType;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
@@ -41,6 +42,8 @@ final class SdlImeController {
 
     private static final String TAG = "SDLImeController";
     private static final int HEIGHT_PADDING = 15;
+    private static final int SHOW_RETRY_INTERVAL_MS = 50;
+    private static final int MAX_SHOW_RETRY = 40;
 
     private static SDLDummyEdit mEdit;
     private static boolean mTextInputActive;
@@ -155,6 +158,12 @@ final class SdlImeController {
             // 仅显式提供区域时更新位置，避免启动器请求覆盖游戏设置的输入框
             mEdit.setLayoutParams(makeParams(x, y, w, h));
         }
+        if ((inputType & InputType.TYPE_MASK_CLASS) == InputType.TYPE_NULL) {
+            // 输入类型缺少类型位时输入法会当成 TYPE_NULL，键盘不弹、回车也不走编辑器动作
+            inputType = InputType.TYPE_CLASS_TEXT
+                    | InputType.TYPE_TEXT_VARIATION_NORMAL
+                    | (inputType & ~InputType.TYPE_MASK_CLASS);
+        }
         mEdit.setInputType(inputType);
         mEdit.setFocusable(true);
         mEdit.setFocusableInTouchMode(true);
@@ -164,22 +173,57 @@ final class SdlImeController {
             mEdit.requestFocus();
         }
 
-        if (mKeyboardShown) {
-            Log.i(TAG, "IME: already visible, show by " + source + " ignored");
-            return;
-        }
         if (!autoShow) {
             Log.i(TAG, "IME: auto show suppressed by launcher setting");
             return;
         }
 
         InputMethodManager imm = (InputMethodManager) SDLActivity.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-        imm.showSoftInput(mEdit, 0);
-        if (imm.isAcceptingText()) {
-            mKeyboardShown = true;
-            Log.i(TAG, "IME: shown by " + source);
-            SDLActivity.onNativeScreenKeyboardShown();
+        if (mKeyboardShown && !imm.isAcceptingText()) {
+            mKeyboardShown = false;
         }
+        scheduleShow(mEdit, source, 0);
+    }
+
+    /**
+     * requestFocus 之后同帧调用 showSoftInput 在部分 ROM 上会被忽略，
+     * 所以等到视图附加且窗口获得焦点后再请求，失败时短暂重试。
+     */
+    private static void scheduleShow(SDLDummyEdit edit, Source source, int attempt) {
+        if (mEdit != edit || mKeyboardShown) {
+            return;
+        }
+        if (source != Source.GAME && !mTextInputActive) {
+            return;
+        }
+        if (!edit.isAttachedToWindow() || !edit.hasWindowFocus()) {
+            retryShow(edit, source, attempt);
+            return;
+        }
+        InputMethodManager imm = (InputMethodManager) SDLActivity.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (!edit.hasFocus()) {
+            edit.requestFocus();
+        }
+        boolean shown = imm.showSoftInput(edit, 0);
+        if (shown || imm.isAcceptingText()) {
+            if (!mKeyboardShown) {
+                mKeyboardShown = true;
+                Log.i(TAG, "IME: shown by " + source);
+                SDLActivity.onNativeScreenKeyboardShown();
+            }
+        } else {
+            retryShow(edit, source, attempt);
+        }
+    }
+
+    private static void retryShow(SDLDummyEdit edit, Source source, int attempt) {
+        if (attempt >= MAX_SHOW_RETRY) {
+            return;
+        }
+        SDLActivity.commandHandler.postDelayed(
+                () -> scheduleShow(edit, source, attempt + 1),
+                SHOW_RETRY_INTERVAL_MS
+        );
     }
 
     private static FrameLayout.LayoutParams makeParams(int x, int y, int w, int h) {

@@ -59,10 +59,10 @@ fun HidableInputLayout(
                 imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN or
                         EditorInfo.IME_FLAG_NO_EXTRACT_UI or
                         EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or
-                        EditorInfo.IME_ACTION_DONE
-                inputType = InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or
-                        InputType.TYPE_TEXT_VARIATION_FILTER or
-                        InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                        EditorInfo.IME_ACTION_SEND
+                inputType = InputType.TYPE_CLASS_TEXT or
+                        InputType.TYPE_TEXT_VARIATION_NORMAL or
+                        InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
 
                 setEms(10)
 

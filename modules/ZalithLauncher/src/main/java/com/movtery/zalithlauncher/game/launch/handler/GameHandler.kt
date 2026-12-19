@@ -37,6 +37,7 @@ import com.movtery.zalithlauncher.game.launch.LaunchConfig
 import com.movtery.zalithlauncher.game.launch.MCOptions
 import com.movtery.zalithlauncher.game.launch.loadLanguage
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.game.sdl.SdlTextSender
 import com.movtery.zalithlauncher.game.sdl.handleGamepadKeyEvent
 import com.movtery.zalithlauncher.game.version.installed.AutoGraphicsApi
 import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
@@ -207,7 +208,11 @@ class GameHandler(
 
         if ((event.flags and KeyEvent.FLAG_SOFT_KEYBOARD) == KeyEvent.FLAG_SOFT_KEYBOARD) {
             if (event.keyCode == KeyEvent.KEYCODE_ENTER) {
-                LWJGLCharSender.sendEnter()
+                if (SdlBridge.sdlEnabled) {
+                    SdlTextSender.sendEnter()
+                } else {
+                    LWJGLCharSender.sendEnter()
+                }
                 return false
             }
         }

@@ -19,10 +19,12 @@
 package com.movtery.zalithlauncher.ui.activities
 
 import com.movtery.zalithlauncher.utils.security.IntegrityHooks
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.SurfaceTexture
 import android.os.Bundle
@@ -60,6 +62,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toDrawable
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -77,6 +81,7 @@ import com.movtery.zalithlauncher.coroutine.DataBridge
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.input.AWTCharSender
 import com.movtery.zalithlauncher.game.input.CharacterSenderStrategy
+import com.movtery.zalithlauncher.game.input.EfficientAndroidLWJGLKeycode
 import com.movtery.zalithlauncher.game.input.LWJGLCharSender
 import com.movtery.zalithlauncher.game.launch.GameLauncher
 import com.movtery.zalithlauncher.game.launch.GameService
@@ -92,6 +97,7 @@ import com.movtery.zalithlauncher.game.multirt.RuntimesManager
 import com.movtery.zalithlauncher.game.plugin.PluginLoader
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.game.sdl.SdlTextSender
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.terracotta.TerracottaVPNService
@@ -130,6 +136,7 @@ private const val INTENT_RUN_GAME = "BUNDLE_RUN_GAME"
 private const val INTENT_RUN_JAR = "INTENT_RUN_JAR"
 private const val INTENT_GAME_CONFIG = "INTENT_GAME_CONFIG"
 private const val INTENT_JAR_INFO = "INTENT_JAR_INFO"
+private const val REQUEST_RECORD_AUDIO = 0x4D49
 
 data class LaunchSession(
     val activityTitle: String,
@@ -277,6 +284,12 @@ class VMViewModel : ViewModel() {
      * 直接发送文本到游戏
      */
     private fun String.sendText() {
+        if (SdlBridge.sdlEnabled) {
+            forEach { char ->
+                SdlTextSender.sendChar(char)
+            }
+            return
+        }
         forEach { char ->
             sender.sendChar(char)
         }
@@ -287,10 +300,18 @@ class VMViewModel : ViewModel() {
     }
 
     fun sendBackspace() {
+        if (SdlBridge.sdlEnabled) {
+            SdlTextSender.sendKey(LwjglGlfwKeycode.GLFW_KEY_BACKSPACE.toInt())
+            return
+        }
         sender.sendBackspace()
     }
 
     fun sendEnder() {
+        if (SdlBridge.sdlEnabled) {
+            SdlTextSender.sendEnter()
+            return
+        }
         sender.sendEnter()
     }
 
@@ -298,6 +319,33 @@ class VMViewModel : ViewModel() {
      * 仅处理特殊按键
      */
     fun handleSpecialKey(keyEvent: KeyEvent) {
+        if (SdlBridge.sdlEnabled) {
+            when (keyEvent.keyCode) {
+                KeyEvent.KEYCODE_DEL, KeyEvent.KEYCODE_ENTER -> {
+                    //忽略掉删除事件，避免状态不同步
+                }
+
+                KeyEvent.KEYCODE_DPAD_LEFT -> SdlTextSender.sendKey(LwjglGlfwKeycode.GLFW_KEY_LEFT.toInt())
+                KeyEvent.KEYCODE_DPAD_RIGHT -> SdlTextSender.sendKey(LwjglGlfwKeycode.GLFW_KEY_RIGHT.toInt())
+                KeyEvent.KEYCODE_DPAD_UP -> SdlTextSender.sendKey(LwjglGlfwKeycode.GLFW_KEY_UP.toInt())
+                KeyEvent.KEYCODE_DPAD_DOWN -> SdlTextSender.sendKey(LwjglGlfwKeycode.GLFW_KEY_DOWN.toInt())
+
+                KeyEvent.KEYCODE_TAB -> SdlTextSender.sendKey(LwjglGlfwKeycode.GLFW_KEY_TAB.toInt())
+
+                else -> {
+                    val index = EfficientAndroidLWJGLKeycode.getIndexByKey(keyEvent.keyCode)
+                    if (index >= 0) {
+                        SdlTextSender.sendKey(
+                            EfficientAndroidLWJGLKeycode.getValueByIndex(index).toInt()
+                        )
+                    } else {
+                        SDLActivity.onNativeKeyDown(keyEvent.keyCode)
+                        SDLActivity.onNativeKeyUp(keyEvent.keyCode)
+                    }
+                }
+            }
+            return
+        }
         when (keyEvent.keyCode) {
             KeyEvent.KEYCODE_DEL, KeyEvent.KEYCODE_ENTER -> {
                 //忽略掉删除事件，避免状态不同步
@@ -371,6 +419,26 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
         return vmViewModel.session.launcher.block()
     }
 
+    /**
+     * 游戏内语音模组（如 Simple Voice Chat）使用 OpenAL 采集麦克风，
+     * 清单里虽然声明了 RECORD_AUDIO，但运行时权限从未在启动游戏时申请，
+     * 用户没手动点过「麦克风测试」时游戏进程拿不到麦克风。
+     */
+    private fun requestMicrophonePermissionIfNeeded() {
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        ActivityCompat.requestPermissions(
+            this,
+            arrayOf(Manifest.permission.RECORD_AUDIO),
+            REQUEST_RECORD_AUDIO
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //游戏进程也校验一次，避免绕过启动器直接拉起游戏界面
@@ -399,6 +467,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
             finish()
             return
         }
+
+        //进入游戏前申请麦克风权限，否则 Simple Voice Chat 等语音模组拿不到录音权限
+        requestMicrophonePermissionIfNeeded()
 
         //进入对局就记一笔：启动器靠它判断「返回游戏」这个入口要不要显示。
         //之后用心跳定时刷新，游戏结束 / 进程被杀后心跳停止，入口会自动消失

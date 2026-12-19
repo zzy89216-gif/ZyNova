@@ -93,6 +93,15 @@ class SDLInputConnection extends BaseInputConnection
         return true;
     }
 
+    @Override
+    public boolean performEditorAction(int editorAction) {
+        if (!SDLActivity.dispatchingKeyEvent()) {
+            SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_ENTER);
+            SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_ENTER);
+        }
+        return true;
+    }
+
     protected void updateText() {
         final Editable content = getEditable();
         if (content == null) {
@@ -101,41 +110,58 @@ class SDLInputConnection extends BaseInputConnection
 
         String text = content.toString();
         int compareLength = Math.min(text.length(), mCommittedText.length());
-        int matchLength, offset;
+        int matchLength = 0;
 
         /* Backspace over characters that are no longer in the string */
-        for (matchLength = 0; matchLength < compareLength; ) {
-            int codePoint = mCommittedText.codePointAt(matchLength);
-            if (codePoint != text.codePointAt(matchLength)) {
+        while (matchLength < compareLength) {
+            int oldCodePoint = mCommittedText.codePointAt(matchLength);
+            int newCodePoint = text.codePointAt(matchLength);
+            if (oldCodePoint != newCodePoint) {
                 break;
             }
-            matchLength += Character.charCount(codePoint);
+            matchLength += Character.charCount(newCodePoint);
         }
         /* FIXME: This doesn't handle graphemes, like '🌬️' */
-        for (offset = matchLength; offset < mCommittedText.length(); ) {
+        for (int offset = matchLength; offset < mCommittedText.length(); ) {
             int codePoint = mCommittedText.codePointAt(offset);
             nativeGenerateScancodeForUnichar('\b');
             offset += Character.charCount(codePoint);
         }
 
         if (matchLength < text.length()) {
-            String pendingText = text.subSequence(matchLength, text.length()).toString();
-            if (!SDLActivity.dispatchingKeyEvent()) {
-                for (offset = 0; offset < pendingText.length(); ) {
-                    int codePoint = pendingText.codePointAt(offset);
-                    if (codePoint == '\n') {
-                        if (SDLActivity.onNativeSoftReturnKey()) {
-                            return;
-                        }
-                    }
-                    /* Higher code points don't generate simulated scancodes */
-                    if (codePoint > 0 && codePoint < 128) {
-                        nativeGenerateScancodeForUnichar((char)codePoint);
-                    }
-                    offset += Character.charCount(codePoint);
+            String pendingText = text.substring(matchLength);
+            StringBuilder committed = new StringBuilder(pendingText.length());
+            boolean dispatching = SDLActivity.dispatchingKeyEvent();
+            for (int offset = 0; offset < pendingText.length(); ) {
+                int codePoint = pendingText.codePointAt(offset);
+                int charCount = Character.charCount(codePoint);
+                if (codePoint == '\r') {
+                    offset += charCount;
+                    continue;
                 }
+                if (codePoint == '\n') {
+                    // 输入法回车：先提交换行前的文本，再把回车作为按键事件发给游戏
+                    if (committed.length() > 0) {
+                        SDLInputConnection.nativeCommitText(committed.toString(), 0);
+                        committed.setLength(0);
+                    }
+                    if (!dispatching) {
+                        SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_ENTER);
+                        SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_ENTER);
+                    }
+                    offset += charCount;
+                    continue;
+                }
+                /* Higher code points don't generate simulated scancodes */
+                if (!dispatching && codePoint > 0 && codePoint < 128) {
+                    nativeGenerateScancodeForUnichar((char)codePoint);
+                }
+                committed.appendCodePoint(codePoint);
+                offset += charCount;
             }
-            SDLInputConnection.nativeCommitText(pendingText, 0);
+            if (committed.length() > 0) {
+                SDLInputConnection.nativeCommitText(committed.toString(), 0);
+            }
         }
         mCommittedText = text;
     }

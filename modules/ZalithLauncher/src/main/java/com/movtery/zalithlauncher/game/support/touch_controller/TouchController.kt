@@ -31,6 +31,7 @@ import android.view.inputmethod.CompletionInfo
 import android.view.inputmethod.CorrectionInfo
 import android.view.inputmethod.CursorAnchorInfo
 import android.view.inputmethod.EditorBoundsInfo
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedText
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
@@ -54,7 +55,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.util.fastForEach
 import androidx.core.content.getSystemService
 import androidx.core.view.inputmethod.EditorInfoCompat
+import com.movtery.zalithlauncher.game.input.EfficientAndroidLWJGLKeycode
 import com.movtery.zalithlauncher.game.input.LWJGLCharSender
+import com.movtery.zalithlauncher.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.game.sdl.SdlTextSender
 import com.movtery.zalithlauncher.game.support.touch_controller.ControllerProxy.proxyClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -116,6 +120,14 @@ private class TouchControllerInputConnection(
     private var extractTextToken: Int? = null
     private var hasZeroExtractToken = false
 
+    private fun sendEnterToGame() {
+        if (SdlBridge.sdlEnabled) {
+            SdlTextSender.sendEnter()
+        } else {
+            LWJGLCharSender.sendEnter()
+        }
+    }
+
     private fun TextRange.isEmpty() = length == 0
     private fun String.removeRange(range: TextRange) =
         substring(0, range.start) + substring(range.end)
@@ -171,7 +183,7 @@ private class TouchControllerInputConnection(
                                     RectF(
                                         inputAreaRect.left.toFloat(),
                                         inputAreaRect.top.toFloat(),
-                                        inputAreaRect.bottom.toFloat(),
+                                        inputAreaRect.right.toFloat(),
                                         inputAreaRect.bottom.toFloat(),
                                     )
                                 )
@@ -209,10 +221,9 @@ private class TouchControllerInputConnection(
         if (state == newState) {
             return
         }
-        if (state.text != newState.text) {
-            inputMethodManager.restartInput(view)
-        }
         state = newState
+        // 不再在每次文本变化时 restartInput：输入法每次按键都会回显状态，
+        // 反复重启输入法会话会让输入法卡死、候选词丢失。
         refreshState()
     }
 
@@ -289,12 +300,14 @@ private class TouchControllerInputConnection(
 
     override fun commitText(text: CharSequence, newCursorPosition: Int): Boolean {
         var enterCount = 0
-        val filteredText = text.filter {
-            val isNewLine = it == '\n'
-            if (isNewLine) {
-                enterCount++
+        val filteredText = buildString {
+            text.forEach { char ->
+                when (char) {
+                    '\n' -> enterCount++
+                    '\r' -> { /* CRLF 只算一次回车 */ }
+                    else -> append(char)
+                }
             }
-            !isNewLine
         }
         if (filteredText.isNotEmpty()) {
             updateState { currentState ->
@@ -302,7 +315,7 @@ private class TouchControllerInputConnection(
             }
         }
         repeat(enterCount) {
-            LWJGLCharSender.sendEnter()
+            sendEnterToGame()
         }
         return true
     }
@@ -482,7 +495,8 @@ private class TouchControllerInputConnection(
     }
 
     override fun performEditorAction(editorAction: Int): Boolean {
-        return false
+        sendEnterToGame()
+        return true
     }
 
     override fun performPrivateCommand(action: String?, data: Bundle?): Boolean {
@@ -502,11 +516,14 @@ private class TouchControllerInputConnection(
     }
 
     override fun sendKeyEvent(event: KeyEvent): Boolean {
-        if (event.keyCode == KeyEvent.KEYCODE_ENTER) {
+        if (event.keyCode == KeyEvent.KEYCODE_ENTER || event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) {
             if (event.action == KeyEvent.ACTION_UP) {
                 return true
             }
-            LWJGLCharSender.sendEnter()
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                sendEnterToGame()
+            }
+            return true
         } else if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
             if (event.action == KeyEvent.ACTION_UP) {
                 return true
@@ -535,6 +552,13 @@ private class TouchControllerInputConnection(
                 return true
             }
             updateState(TextInputState::doDelete)
+        } else if (SdlBridge.sdlEnabled) {
+            val index = EfficientAndroidLWJGLKeycode.getIndexByKey(event.keyCode)
+            if (index >= 0) {
+                SdlTextSender.sendKey(
+                    EfficientAndroidLWJGLKeycode.getValueByIndex(index).toInt()
+                )
+            }
         } else {
             LWJGLCharSender.sendOther(event)
         }
@@ -596,7 +620,7 @@ private class TouchControllerInputModifierNode(
 ) : Modifier.Node(), PlatformTextInputModifierNode {
     private val cursorRect = MutableStateFlow<IntRect?>(null)
     private val inputAreaRect = MutableStateFlow<IntRect?>(null)
-    private val inputStateChannel = Channel<TextInputState?>()
+    private val inputStateChannel = Channel<TextInputState?>(Channel.CONFLATED)
     private val inputHandler = object : LauncherProxyClient.InputHandler {
         override fun updateState(textInputState: TextInputState?) {
             inputStateChannel.trySend(textInputState)
@@ -669,8 +693,13 @@ private class TouchControllerInputModifierNode(
                                     )
                                     initialSelStart = notNullState.selection.start
                                     initialSelEnd = notNullState.selection.end
-                                    inputType =
-                                        InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_NORMAL
+                                    inputType = InputType.TYPE_CLASS_TEXT or
+                                            InputType.TYPE_TEXT_VARIATION_NORMAL or
+                                            InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                                    imeOptions = EditorInfo.IME_ACTION_SEND or
+                                            EditorInfo.IME_FLAG_NO_FULLSCREEN or
+                                            EditorInfo.IME_FLAG_NO_EXTRACT_UI or
+                                            EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
                                 }
                                 connection
                             }
