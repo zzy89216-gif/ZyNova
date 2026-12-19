@@ -2,6 +2,13 @@
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {
+    version: "28.7.0",
+    channel: "stable",
+    date: "2026-12-19",
+    notes: ["新增高刷新率开关：启动器窗口请求当前分辨率下最高刷新率（如 90 / 120 / 144Hz），覆盖主界面、文件管理器与游戏窗口。", "系统游戏模式适配：适配 vivo / iQOO 游戏魔盒、小米游戏加速、OPPO / 一加 / realme 游戏空间、华为 / 荣耀游戏助手、三星 Game Booster、红魔 / nubia 游戏空间、ROG Armoury Crate 入口。", "联机页修复：PCL / 红石教程标签栏偏移与对齐问题、红石卡片不透明问题。", "同步上游 ZalithLauncher2 issue #2447 的同名模组冲突修复；内置渲染器检查后暂无值得升级的新版本。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.0",
+  },
+  {
     version: "28.6.1",
     channel: "stable",
     date: "2026-12-12",

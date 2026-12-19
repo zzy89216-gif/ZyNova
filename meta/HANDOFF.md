@@ -75,7 +75,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.6.1**（`launcher_version_code=286100`，**正式版**，已发布）；
+- 当前版本 **28.7.0**（`launcher_version_code=287000`，**正式版**，已发布）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -87,7 +87,24 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.6.1**（`launcher_version_code=286100`，**正式版**，已发布）
+**当前版本：28.7.0**（`launcher_version_code=287000`，**正式版**，已发布）
+
+### 28.7.0 正式版（高刷新率 + 系统游戏模式适配 + 联机页修复）
+
+- 版本 `28.7.0 / 287000`，正式版（`prerelease=false`）。
+- **高刷新率**：`ui/base/RefreshRate.kt` 按当前分辨率挑最高刷新率模式，通过
+  `WindowManager.LayoutParams.preferredDisplayModeId` 请求；`AllSettings.launcherHighRefreshRate`
+  （默认开）控制，覆盖 `BaseAppCompatActivity` 所有页面与 `FileManagerActivity`。
+- **系统游戏模式与视效增强**：Manifest 声明 Android 12+ `android.game_mode_config`（性能 / 省电），
+  加 `com.vivo.game.app` 识别标记；`game/oem/OemGameMode.kt` 识别 vivo/iQOO、小米、OPPO/一加/realme、
+  华为、荣耀、三星、红魔/nubia、ROG，按厂商尝试入口 Intent 并一键跳转；设置页入口在
+  「设置 → 启动器 → 系统游戏模式与视效增强」。**超分 / 插帧 / 稳帧等视效只能由系统游戏空间开启，
+  启动器不直接控制**，UI 按检测到的厂商显示功能说明。
+- **联机页修复**：`LinkTutorialTabs` 改用 `SecondaryTabRow` + 玻璃底色并均匀铺满，修复 PCL / 红石教程偏移；
+  PCL 右侧说明改为 `BackgroundCard`；红石区块卡片由实色 `Card` 改 `BackgroundCard`，修复不透明度。
+- **上游同步**：对应 issue #2447，`LocalMod` 启用 / 禁用遇到同名文件时按 SHA-1 比对，一致合并、不同加序号另存；
+  `Version.toString()` 返回版本文件夹路径。上游 PanVK 插件与内容管理器重构未移植；渲染器二进制未升级。
+- **验证**：仅文档检查可在本机通过；Android 编译依赖 GitHub Actions Code Check / Build。
 
 ### 28.6.1 正式版（安全审计修复）
 
