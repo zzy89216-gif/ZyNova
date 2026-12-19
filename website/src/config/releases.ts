@@ -2,6 +2,13 @@
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {
+    version: "28.7.1",
+    channel: "stable",
+    date: "2026-12-19",
+    notes: ["修复游戏内输入法无法自动弹出、输入法回车无法发送消息和输入法卡死的问题；SDL 与 TouchController 输入路径同步修复。", "进入游戏前自动申请麦克风权限，Simple Voice Chat 等语音模组可正常使用；OpenAL 优先 Oboe / AAudio，失败回退 OpenSL。", "顺手修复 TouchController 输入区域边界、SDL 文本输入偏移与 SDL 模式下的文本 / 按键发送。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.1",
+  },
+  {
     version: "28.7.0",
     channel: "stable",
     date: "2026-12-19",

@@ -11,14 +11,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.7.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.7.1** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.7.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.0)
+[![Release](https://img.shields.io/badge/Release-28.7.1-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.1)
 
 Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原始碼獨立開發與發佈，不是官方版本。
 
-**28.6.1 更新**：安全性與穩定性修復：帳號資料庫與 AI 稽核日誌不再隨雲端備份離開裝置；AI 檔案工具的可寫範圍收窄，刪除改為進回收桶；稽核與 frpc 日誌脫敏；日誌上傳的 2MB 上限檢查修正；本機 authlib 服務只綁回環；網頁抓取逐跳校驗重新導向；壓縮檔解壓加入體積與項目數上限。
+**28.7.1 更新**：修復遊戲內輸入法自動彈出、回車發送訊息與卡死問題；補上麥克風權限與 OpenAL 後端，改善 Simple Voice Chat 等語音模組的麥克風與播放。
 
 ## 下載
 

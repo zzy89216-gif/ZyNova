@@ -17,11 +17,11 @@ Languages: <b>English</b> · <a href="README_ZH.md">简体中文</a> · <a href=
 </p>
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest/download/ZyNova-28.7.0.apk"><img src="docs/assets/readme/download.png" width="680" alt="Download the latest stable APK (Android 8.0+)"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest/download/ZyNova-28.7.1.apk"><img src="docs/assets/readme/download.png" width="680" alt="Download the latest stable APK (Android 8.0+)"></a>
 </p>
 
 <p align="center"><sub>
-Current release <b>28.7.0</b> · Android 8.0+ · universal APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
+Current release <b>28.7.1</b> · Android 8.0+ · universal APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
 </sub></p>
 
 <p align="center">

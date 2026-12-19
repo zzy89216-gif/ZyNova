@@ -3,3 +3,5 @@
 - External keyboards work; watch the focus when the IME opens.
 - Some versions support physical key mapping.
 - Duplicate digit input is fixed: holding a number key no longer fires it repeatedly.
+- Switching input method in game opens the soft keyboard automatically; pressing Enter from the IME sends the chat message to the game.
+- If the soft keyboard does not appear: select and enable an input method in system settings first, then tap "Switch input method" in the in-game menu again.

@@ -79,6 +79,12 @@ To add your own content: Settings → Basics → Home → Manage news cards, the
 | Change home type / import cards | Settings → Basics → Home |
 | Turn the home feed off / manage news cards | Settings → Basics → Home |
 
+## Voice chat (Simple Voice Chat)
+
+- With voice mods such as Simple Voice Chat, the launcher asks for microphone (record audio) permission before the game starts; the mod can only capture audio after it is granted.
+- If the prompt did not appear or you denied it before: open "Version settings → Check microphone" once to grant it, or enable microphone permission for ZyNova in system settings.
+- Voice chat playback / capture uses OpenAL, preferring Oboe (AAudio) and falling back to OpenSL.
+
 ## Back key and ESC in game
 
 - **The back key only toggles the launcher menu**: inside the game it opens the launcher's control menu

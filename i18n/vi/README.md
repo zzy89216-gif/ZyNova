@@ -11,14 +11,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.7.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.7.1** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.7.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.0)
+[![Release](https://img.shields.io/badge/Release-28.7.1-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.1)
 
 Trình khởi chạy **Minecraft: Java Edition** trên Android, phát triển độc lập từ mã nguồn ZalithLauncher2. Đây không phải bản dựng chính thức.
 
-**Cập nhật 28.6.1**: bản sửa lỗi an toàn và ổn định: cơ sở dữ liệu tài khoản và nhật ký kiểm toán AI không còn bị sao lưu đám mây mang ra khỏi thiết bị; phạm vi ghi của công cụ tệp AI được thu hẹp, thao tác xóa chuyển vào thùng rác; nhật ký kiểm toán và frpc được che thông tin nhạy cảm; giới hạn 2 MB khi tải nhật ký đã hoạt động; dịch vụ authlib cục bộ chỉ lắng nghe loopback; tải trang web kiểm tra lại từng lần chuyển hướng; giải nén có giới hạn dung lượng và số mục.
+**Cập nhật 28.7.1**: sửa lỗi bàn phím ảo không tự bật trong game, không gửi tin nhắn bằng phím Enter và bị treo; bổ sung quyền micro và backend OpenAL cho Simple Voice Chat.
 
 ## Tải về
 

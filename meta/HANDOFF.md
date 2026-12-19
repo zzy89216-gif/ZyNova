@@ -75,7 +75,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.7.0**（`launcher_version_code=287000`，**正式版**，已发布）；
+- 当前版本 **28.7.1**（`launcher_version_code=287100`，**正式版**，已发布）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -87,7 +87,19 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.7.0**（`launcher_version_code=287000`，**正式版**，已发布）
+**当前版本：28.7.1**（`launcher_version_code=287100`，**正式版**，已发布）
+
+### 28.7.1 正式版（输入法 / 语音聊天修复）
+
+- 版本 `28.7.1 / 287100`，正式版（`prerelease=false`）。
+- **输入法**：`TouchCharInput` 补齐 `TYPE_CLASS_TEXT` 并在窗口聚焦后请求软键盘（带重试），
+  支持输入法编辑器动作 / 回车键 / 换行提交并防抖；输入文本改按差异同步，不再在 `onTextChanged` 里同步清空；
+  `SdlImeController` / `SDLInputConnection` 同步修复显示时机与 SDL 回车送入游戏；
+  TouchController 输入连接移除每次文本变化重启输入法，补齐 `performEditorAction` 与右边界坐标。
+- **语音聊天**：`VMActivity` 进入游戏前自动申请 `RECORD_AUDIO` 运行时权限；
+  `Launcher` 的 `ALSOFT_DRIVERS` 改为 `oboe,opensl`（优先 Oboe / AAudio，回退 OpenSL）。
+- **验证**：Android 编译与单测由 GitHub Actions Code Check 验证；文档检查本地通过；发版按正式版流程执行
+  （CI 绿 → 建 Release → 等资产）。
 
 ### 28.7.0 正式版（高刷新率 + 系统游戏模式适配 + 联机页修复）
 

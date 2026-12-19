@@ -11,14 +11,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.7.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.7.1** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.7.0-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.0)
+[![Release](https://img.shields.io/badge/Release-28.7.1-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.1)
 
 Ένας launcher για **Minecraft: Java Edition** σε Android, που συντηρείται ανεξάρτητα με βάση τον κώδικα του ZalithLauncher2. Δεν είναι επίσημη έκδοση.
 
-**Ενημέρωση 28.6.1**: η εισαγωγή αρχικής σελίδας έγινε εισαγωγή καρτών: από «Ρυθμίσεις → Βασικές ρυθμίσεις → Αρχική σελίδα → Διαχείριση καρτών ειδήσεων» εισάγετε τοπικό αρχείο ή σύνδεσμο και η νέα κάρτα καρφιτσώνεται στην κορυφή της ενότητας ειδήσεων. Οι τύποι αρχικής σελίδας είναι πλέον μόνο «Κενή / Αρχική με κάρτες» και το παλιό τοπικό / διαδικτυακό περιεχόμενο μεταφέρεται αυτόματα σε μία εισαγόμενη κάρτα.
+**Ενημέρωση 28.7.1**: διορθώθηκαν το αυτόματο άνοιγμα του πληκτρολογίου στο παιχνίδι, η αποστολή μηνυμάτων με Enter και τα κολλήματα της εισαγωγής κειμένου· προστέθηκαν άδεια μικροφώνου και βελτιωμένο backend OpenAL για το Simple Voice Chat.
 
 ## Λήψη
 
