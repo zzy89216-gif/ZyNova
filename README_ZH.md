@@ -29,7 +29,7 @@
   <a href="docs/zh/README.md">安装指南</a> ·
   <a href="docs/zh/README.md">用户文档</a> ·
   <a href="meta/CHANGELOG.md">更新日志</a> ·
-  <a href="https://discord.gg/dbHTAPYNYJ">Discord</a> ·
+  <a href="https://discord.gg/dbHTApYNYJ">Discord</a> ·
   <a href="https://x.com/ZyNovaProject">X</a> ·
   <a href="https://afdian.com/a/hizzy">赞助</a> ·
   <a href="https://www.zalithlauncher.cn/">ZalithLauncher2</a>

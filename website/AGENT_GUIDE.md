@@ -137,8 +137,7 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 
 ## 已知待办
 - 文档页目前只链接到仓库内的 Markdown 文档；若未来单独建文档站，改 `links.ts` 与 `Docs` 页。
-- 站点只有中文；如需英文站点，按页面复制一份并在 `links.ts` 增加语言切换目标。
-- `public/sitemap.xml` 仅列首页；HashRouter 的多路由收录有限，如需完整 SEO 可改 BrowserRouter + 404 兜底。
+- `public/sitemap.xml` 只列主站根、`/EN/`、`/zh-CN/` 三个入口；HashRouter 的多路由收录有限，如需完整 SEO 可改 BrowserRouter + 404 兜底。
 - OG 分享图当前复用 `shots/home.jpg`，可替换为专用 1200×630 图。
 - 未做 Lighthouse 实测。
 
