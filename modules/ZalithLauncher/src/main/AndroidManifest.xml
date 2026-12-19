@@ -49,6 +49,14 @@
         android:allowNativeHeapPointerTagging="false"
         tools:targetApi="33"
         tools:ignore="DiscouragedApi">
+        <!-- Android 12+ 标准游戏模式：声明支持性能 / 省电模式，方便系统正确分类和调度 -->
+        <meta-data
+            android:name="android.game_mode_config"
+            android:resource="@xml/game_mode_config" />
+        <!-- vivo / iQOO 游戏识别辅助标记；旧系统仍需在游戏魔盒中手动加入 -->
+        <meta-data
+            android:name="com.vivo.game.app"
+            android:value="true" />
         <activity
             android:name=".ui.activities.SplashActivity"
             android:launchMode="singleTop"

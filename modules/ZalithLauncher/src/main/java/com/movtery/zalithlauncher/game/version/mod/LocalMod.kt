@@ -22,7 +22,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
+import com.movtery.zalithlauncher.utils.file.calculateFileSha1
 import com.movtery.zalithlauncher.utils.logging.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.io.IOException
 import org.apache.commons.io.FileUtils
 import java.io.File
@@ -76,24 +78,66 @@ class LocalMod(
     /**
      * 禁用模组
      */
-    fun disable() {
-        val currentPath = file.absolutePath
-        if (file.isDisabled()) return
-
-        val newFile = File("$currentPath.disabled")
-        if (!file.renameToSafely(newFile)) return
-
-        file = newFile
+    suspend fun disable(): File? {
+        if (file.isDisabled()) return null
+        val newFile = File("${file.absolutePath}.disabled")
+        return toggleTo(newFile)
     }
 
     /**
      * 启用模组
      */
-    fun enable() {
+    suspend fun enable(): File? {
         val newFile = enabledMod(file)
-        if (!file.renameToSafely(newFile)) return
+        if (newFile == file) return null
 
-        file = newFile
+        return toggleTo(newFile)
+    }
+
+    /**
+     * 将当前文件重命名到目标位置。
+     *
+     * 目标位置已有同名文件时，比对内容 SHA-1 决定合并还是加序号另存：
+     * 内容一致保留一份，内容不同两个都保留。
+     */
+    private suspend fun toggleTo(target: File): File? {
+        val current = file
+        if (!target.exists()) {
+            if (!current.renameToSafely(target)) return null
+            file = target
+            return null
+        }
+
+        val sameContent = runCatching {
+            calculateFileSha1(current) == calculateFileSha1(target)
+        }.onFailure {
+            if (it is CancellationException) throw it
+        }.getOrDefault(false)
+
+        if (sameContent) {
+            if (!current.delete()) return null
+            return current
+        }
+
+        val renamed = uniqueSiblingName(target)
+        if (!current.renameToSafely(renamed)) return null
+        file = renamed
+        return null
+    }
+
+    private fun uniqueSiblingName(target: File): File {
+        val name = target.name
+        val dot = name.lastIndexOf('.')
+        val hasExt = dot > 0 && dot != name.length - 1
+        val base = if (hasExt) name.substring(0, dot) else name
+        val ext = if (hasExt) name.substring(dot) else ""
+
+        var n = 1
+        while (true) {
+            val candidate = File(target.parentFile, "$base ($n)$ext")
+            if (!candidate.exists()) return candidate
+            n++
+        }
     }
 
     private fun File.renameToSafely(dest: File): Boolean {

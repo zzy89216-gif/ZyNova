@@ -35,7 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -64,6 +63,7 @@ import com.movtery.zalithlauncher.game.link.hongshi.HongshiNodes
 import com.movtery.zalithlauncher.game.link.hongshi.HongshiProtocol
 import com.movtery.zalithlauncher.game.link.hongshi.HongshiTunnelManager
 import com.movtery.zalithlauncher.game.link.hongshi.HongshiTunnelState
+import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import kotlinx.coroutines.launch
 
 /**
@@ -155,7 +155,7 @@ private fun HongshiLinkContent(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
@@ -180,7 +180,10 @@ private fun HongshiLinkContent(
         }
 
         // ---------------------------------------------------------- 房主
-        Card(modifier = Modifier.fillMaxWidth()) {
+        BackgroundCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge
+        ) {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -389,7 +392,10 @@ private fun HongshiLinkContent(
         }
 
         // ---------------------------------------------------------- 访客
-        Card(modifier = Modifier.fillMaxWidth()) {
+        BackgroundCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge
+        ) {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)

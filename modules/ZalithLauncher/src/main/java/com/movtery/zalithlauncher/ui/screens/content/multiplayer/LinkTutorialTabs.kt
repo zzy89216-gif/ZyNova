@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SecondaryScrollableTabRow
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +39,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.MarqueeText
+import com.movtery.zalithlauncher.ui.components.influencedByBackgroundColor
 import com.movtery.zalithlauncher.ui.theme.cardTitleColor
 
 /** 一个教程分区：标题 + 步骤字符串资源。 */
@@ -65,17 +68,18 @@ fun LinkTutorialTabs(
         shape = MaterialTheme.shapes.extraLarge
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            SecondaryScrollableTabRow(
+            SecondaryTabRow(
                 selectedTabIndex = selectedTabIndex,
-                edgePadding = 0.dp,
-                containerColor = cardTitleColor(),
-                minTabWidth = 84.dp
+                containerColor = influencedByBackgroundColor(
+                    color = cardTitleColor(),
+                    influencedAlpha = 0.5f * (AllSettings.launcherBackgroundOpacity.state.toFloat() / 100f)
+                )
             ) {
                 tabs.forEachIndexed { index, tab ->
                     Tab(
                         selected = index == selectedTabIndex,
                         onClick = { selectedTabIndex = index },
-                        text = { Text(text = stringResource(tab.title)) }
+                        text = { MarqueeText(text = stringResource(tab.title)) }
                     )
                 }
             }

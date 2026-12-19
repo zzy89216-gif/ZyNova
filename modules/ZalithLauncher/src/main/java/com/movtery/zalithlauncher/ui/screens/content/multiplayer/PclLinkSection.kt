@@ -55,6 +55,7 @@ import com.movtery.zalithlauncher.terracotta.TerracottaState
 import com.movtery.zalithlauncher.terracotta.fetchPclNodes
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
+import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
 import com.movtery.zalithlauncher.ui.screens.content.TerracottaEnableCard
 import com.movtery.zalithlauncher.ui.screens.game.multiplayer.MultiplayerMenuSurface
@@ -257,14 +258,20 @@ fun PclLinkInfo(
             modifier = Modifier
                 .weight(0.5f)
                 .fillMaxHeight()
+                .padding(end = 12.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(vertical = 12.dp)
         ) {
-            Text(
-                text = stringResource(R.string.pcl_link_launcher_hint),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            BackgroundCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge
+            ) {
+                Text(
+                    modifier = Modifier.padding(16.dp),
+                    text = stringResource(R.string.pcl_link_launcher_hint),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
     }
 }
