@@ -73,6 +73,7 @@ To add your own content: Settings → Basics → Home → Manage news cards, the
 | See why it crashed | Crash screen → "Crash analysis — what to do" |
 | Share a log | Crash screen top-right / Version overview → Run log |
 | Configure AI | Settings → AI settings |
+| High refresh rate / system game mode entry | Settings → Launcher → High refresh rate / System game mode & effects |
 | Play with friends | **Multiplayer** in the top bar / in-game menu → **Multiplayer** (Terracotta / PCL / Hongshi / SakuraFrp) |
 | Find a particular world | Home → "Recently played" → "View all" |
 | Change home type / import cards | Settings → Basics → Home |
@@ -91,3 +92,14 @@ To add your own content: Settings → Basics → Home → Manage news cards, the
 - While the game is still running in the background, tapping **Launch game** on the launcher home screen also returns
   to the running session instead of starting a new one;
 - Changing controls, checking logs or switching input methods all happen in this menu — no need to quit the game.
+
+## High refresh rate and system game mode
+
+- **High refresh rate**: Settings → Launcher → High refresh rate, on by default. The launcher asks the system for the
+  highest refresh rate supported at the current resolution (such as 90 / 120 / 144Hz); whether it takes effect still
+  depends on system power saving and OEM refresh-rate policies.
+- **System game mode**: Settings → Launcher → System game mode & effects opens the game space / game assistant for
+  the current phone (vivo / iQOO Game Cube, Xiaomi Game Turbo, OPPO / OnePlus / realme Game Space, Huawei / Honor
+  Game Assistant, Samsung Game Booster, RedMagic / nubia Game Space, ASUS ROG Armoury Crate). After adding ZyNova
+  to the game list, enable performance mode, super resolution, frame interpolation and frame stabilization in the
+  system; these visual switches are controlled by the system, and what is available depends on the phone and OS.
