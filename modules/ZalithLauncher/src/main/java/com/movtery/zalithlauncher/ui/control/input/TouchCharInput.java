@@ -3,11 +3,14 @@ package com.movtery.zalithlauncher.ui.control.input;
 import static android.content.Context.INPUT_METHOD_SERVICE;
 
 import android.content.Context;
+import android.graphics.Rect;
+import android.os.Build;
 import android.os.SystemClock;
 import android.text.Editable;
 import android.text.InputType;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
+import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputConnectionWrapper;
@@ -26,7 +29,7 @@ import org.libsdl.app.SDLActivity;
  */
 public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText {
     private static final int SHOW_RETRY_INTERVAL_MS = 50;
-    private static final int MAX_SHOW_RETRY = 40;
+    private static final int MAX_SHOW_RETRY = 80;
     private static final long ENTER_DEBOUNCE_MS = 120L;
 
     public TouchCharInput(@NonNull Context context) {
@@ -77,10 +80,30 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
         if (imm == null) {
             return;
         }
-        boolean shown = imm.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT);
-        if (!shown) {
-            scheduleShowRetry();
+        imm.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT);
+        // showSoftInput 的返回值在部分 ROM 上不可靠（返回 true 但键盘不出来），
+        // 以窗口实际的 IME 可见性为准，确认没弹出来就继续重试
+        if (isImeVisible()) {
+            return;
         }
+        if (Build.VERSION.SDK_INT < 30 && hasFocus() && imm.isAcceptingText()) {
+            return;
+        }
+        scheduleShowRetry();
+    }
+
+    private boolean isImeVisible() {
+        if (!isAttachedToWindow()) {
+            return false;
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsets insets = getRootWindowInsets();
+            return insets != null && insets.isVisible(WindowInsets.Type.ime());
+        }
+        Rect visibleFrame = new Rect();
+        getWindowVisibleDisplayFrame(visibleFrame);
+        int rootHeight = getRootView().getHeight();
+        return rootHeight > 0 && rootHeight - visibleFrame.bottom > rootHeight / 5;
     }
 
     private void scheduleShowRetry() {
