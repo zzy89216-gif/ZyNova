@@ -30,10 +30,12 @@ import com.movtery.zalithlauncher.game.versioninfo.models.VersionManifest.Versio
 import com.movtery.zalithlauncher.utils.classes.Quadruple
 import com.movtery.zalithlauncher.utils.file.ensureDirectory
 import com.movtery.zalithlauncher.utils.file.ensureParentDirectory
+import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.string.isNotEmptyOrBlank
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.io.File
+import java.util.zip.ZipFile
 
 const val DOWNLOADER_TAG = "MinecraftDownloader"
 const val MINECRAFT_RES: String = "https://resources.download.minecraft.net/"
@@ -176,7 +178,21 @@ class BaseMinecraftDownloader {
                     Quadruple(library.sha1, url, library.size, isDownloadable)
                 }
 
-                scheduleDownload(url.mapBMCLMirrorUrls(), sha1, File(targetDir, artifactPath), size, isDownloadable)
+                val targetFile = File(targetDir, artifactPath)
+                // Fabric Meta 的 profile JSON 不给 fabric-loader 提供 sha1，旧逻辑只检查“是不是一个能读的 zip”，
+                // 缺了内置 MixinExtras 的残缺 jar 也会被当成有效复用，启动后所有用到 @Local 的现代模组
+                //（Fabric API / ViaFabricPlus 等）会在 Mixin 注入阶段直接崩溃（#109）。
+                if (sha1.isNullOrBlank() && library.name.startsWith(FABRIC_LOADER_PREFIX)) {
+                    val loaderVersion = library.name.substringAfterLast(':')
+                    if (targetFile.exists() && !isFabricLoaderJarComplete(targetFile, loaderVersion)) {
+                        Logger.warning(
+                            DOWNLOADER_TAG,
+                            "Fabric Loader $loaderVersion jar is incomplete (missing bundled MixinExtras), re-downloading: ${targetFile.absolutePath}"
+                        )
+                        targetFile.delete()
+                    }
+                }
+                scheduleDownload(url.mapBMCLMirrorUrls(), sha1, targetFile, size, isDownloadable)
             }
         }
     }
@@ -192,4 +208,54 @@ class BaseMinecraftDownloader {
 //            scheduleDownload(loggingConfig.url, loggingConfig.sha1, versionLoggingTarget, loggingConfig.size)
 //        }
 //    }
+}
+
+private const val FABRIC_LOADER_PREFIX = "net.fabricmc:fabric-loader:"
+// Fabric Loader 0.15.11 起内置 MixinExtras；低于这个版本没有内置也属正常，不做检查
+private const val FABRIC_MIXINEXTRAS_MIN_LOADER_VERSION = "0.15.11"
+
+/**
+ * Fabric Loader 的 jar 是否完整可用。
+ *
+ * 0.15.11+ 的 Loader jar 必须包含内置的 MixinExtras（`META-INF/jars/mixinextras-*.jar`）。
+ * 缺失时不能只按 zip CRC 判断有效，否则会复用残缺 jar 并在启动后触发 Mixin 崩溃（#109）。
+ */
+internal fun isFabricLoaderJarComplete(file: File, loaderVersion: String): Boolean {
+    if (!file.exists()) return false
+    if (compareSemanticVersion(loaderVersion, FABRIC_MIXINEXTRAS_MIN_LOADER_VERSION) < 0) {
+        return true
+    }
+    return runCatching {
+        ZipFile(file).use { zip ->
+            if (zip.getEntry("net/fabricmc/loader/impl/launch/knot/Knot.class") == null) {
+                return@use false
+            }
+            val entries = zip.entries()
+            var hasMixinExtras = false
+            while (entries.hasMoreElements()) {
+                val name = entries.nextElement().name
+                if (name.startsWith("META-INF/jars/mixinextras") && name.endsWith(".jar")) {
+                    hasMixinExtras = true
+                    break
+                }
+            }
+            hasMixinExtras
+        }
+    }.getOrDefault(false)
+}
+
+private fun compareSemanticVersion(a: String, b: String): Int {
+    fun parse(version: String): List<Int> {
+        val core = version.substringBefore('-').substringBefore('+')
+        return core.split('.').map { it.toIntOrNull() ?: 0 }
+    }
+    val pa = parse(a)
+    val pb = parse(b)
+    val size = maxOf(pa.size, pb.size)
+    for (i in 0 until size) {
+        val ca = pa.getOrElse(i) { 0 }
+        val cb = pb.getOrElse(i) { 0 }
+        if (ca != cb) return ca.compareTo(cb)
+    }
+    return 0
 }

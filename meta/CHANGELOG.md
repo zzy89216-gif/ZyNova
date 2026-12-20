@@ -14,6 +14,10 @@
   不参与布局导致拿不到焦点；同时把「显示成功」的判断改为窗口上报的 IME 可见性，持续重试到键盘真正弹出。
 - **键盘被意外收起**：文本输入仍处于激活状态而键盘被收起时，自动恢复编辑器焦点并重新弹出（最多重试 3 次）。
 - **非 SDL 输入栏**：同样按窗口 IME 可见性重试，部分 ROM 上 `showSoftInput` 返回成功但键盘未弹出的情况也能补弹。
+- **Fabric Loader 残缺 jar 导致模组 Mixin 崩溃（#109）**：Fabric Meta 的 Loader 库条目不提供 `sha1`，
+  启动器原先只校验能否读成 zip，缺少内置 MixinExtras 的 `fabric-loader` jar 会被当成有效文件复用，
+  导致 ViaFabricPlus / Fabric API 等使用 `@Local` 的模组在 Mixin 注入阶段崩溃；现在启动前校验 Loader jar，
+  缺少内置 MixinExtras 时自动删除并重新下载。
 
 ## [28.7.1] - 2026-12-19
 

@@ -98,6 +98,9 @@
   避免 Compose AndroidView 宿主不布局额外子 View 导致拿不到焦点；显示判定改用窗口实际 IME 可见性并重试 80 次；
   键盘在文本输入仍激活时意外收起会自动恢复焦点并再弹（最多 3 次）。
 - **非 SDL 输入栏**：`TouchCharInput` 同样以窗口 IME 可见性为准重试到真正弹出。
+- **#109 模组 Mixin 崩溃**：Fabric Meta 的 Loader 库条目没有 sha1，残缺的 `fabric-loader` jar（缺少内置 MixinExtras）
+  会被旧逻辑当作有效文件复用，导致 ViaFabricPlus / Fabric API 等模组的 `@Local` 注入失败；
+  `BaseMinecraftDownloader` 现在会在启动前校验 Loader jar，缺失内置 MixinExtras 时自动重新下载，并补了单测。
 - **验证**：Android 编译与单测由 GitHub Actions Code Check 验证；发版按正式版流程执行（CI 绿 → 建 Release → 等资产）。
 
 ### 28.7.1 正式版（输入法 / 语音聊天修复）
