@@ -11,14 +11,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.7.1** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.7.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.7.1-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.1)
+[![Release](https://img.shields.io/badge/Release-28.7.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.2)
 
 Android ke liye **Minecraft: Java Edition** launcher. ZalithLauncher2 ke code se mustaqil tor par banaya aur release kiya jata hai; ye official build nahi hai.
 
-**28.7.1 update**: game mein keyboard khud kholne, Enter se message bhejne aur keyboard hang hone ke masail dur kiye gaye; Simple Voice Chat ke liye microphone permission aur OpenAL backend behtar kiya gaya.
+**28.7.2 update**: game mein keyboard switch karne aur input fields (jaise server add karna) par system keyboard ab hamesha khulta hai.
 
 ## Download
 

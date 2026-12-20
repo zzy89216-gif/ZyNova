@@ -17,11 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest/download/ZyNova-28.7.1.apk"><img src="docs/assets/readme/download.png" width="680" alt="下载最新正式版 APK（Android 8.0+）"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest/download/ZyNova-28.7.2.apk"><img src="docs/assets/readme/download.png" width="680" alt="下载最新正式版 APK（Android 8.0+）"></a>
 </p>
 
 <p align="center"><sub>
-当前版本 <b>28.7.1</b> · Android 8.0+ · 通用 APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
+当前版本 <b>28.7.2</b> · Android 8.0+ · 通用 APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
 </sub></p>
 
 <p align="center">

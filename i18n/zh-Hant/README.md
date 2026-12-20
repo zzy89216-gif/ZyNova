@@ -11,14 +11,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.7.1** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.7.2** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.7.1-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.1)
+[![Release](https://img.shields.io/badge/Release-28.7.2-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.2)
 
 Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原始碼獨立開發與發佈，不是官方版本。
 
-**28.7.1 更新**：修復遊戲內輸入法自動彈出、回車發送訊息與卡死問題；補上麥克風權限與 OpenAL 後端，改善 Simple Voice Chat 等語音模組的麥克風與播放。
+**28.7.2 更新**：修復遊戲內切換輸入法與輸入框（例如多人遊戲新增伺服器）無法喚出系統輸入法的問題，切換輸入法與點擊輸入框都會強制彈出鍵盤。
 
 ## 下載
 

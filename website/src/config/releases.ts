@@ -2,6 +2,13 @@
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {
+    version: "28.7.2",
+    channel: "stable",
+    date: "2026-12-20",
+    notes: ["修复游戏内切换输入法（侧边栏 / 游戏内按键）不弹出系统输入法的问题：现在会强制唤起系统输入法，不再要求游戏先激活文本输入。", "修复「多人游戏 → 添加服务器」等游戏内输入框调不出输入法、键盘被抢焦点后自动收起的问题：输入法编辑器改为挂到界面内容层，并持续重试到键盘真正可见。", "非 SDL 模式下的输入栏同样以系统输入法实际可见为准重试，避免部分机型返回成功但键盘没弹出的情况。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.2",
+  },
+  {
     version: "28.7.1",
     channel: "stable",
     date: "2026-12-19",
