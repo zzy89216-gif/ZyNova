@@ -3,12 +3,13 @@ import { RELEASES } from '../config/releases'
 import { Head, Reveal } from '../components/ui'
 import { useI18n } from '../i18n'
 
+/* Changelog stays quiet: plain head, readable timeline, no narrative. */
 export default function Changelog() {
   const { t } = useI18n()
   const c = t.changelog
   return (
     <>
-      <Head k={t.head.changelog.k} t={t.head.changelog.t} d={t.head.changelog.d} />
+      <Head k={t.head.changelog.k} t={t.head.changelog.t} d={t.head.changelog.d} plain />
       <section className="wrap page-body">
         {!c.showNotes && <p className="note">{c.notesHint}</p>}
         <div className="timeline">

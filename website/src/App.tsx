@@ -3,6 +3,7 @@ import { NavLink, Route, Routes, Link, useLocation } from 'react-router-dom'
 import { LINKS, downloadUrl } from './config/links'
 import { LATEST } from './config/releases'
 import { useI18n, langUrl } from './i18n'
+import { StarMark } from './components/ui'
 import Home from './pages/Home'
 import Product from './pages/Product'
 import Download from './pages/Download'
@@ -51,7 +52,7 @@ export default function App() {
     <>
       <a className="skip" href="#main">{t.nav.skip}</a>
       <nav className={`nav${scrolled ? ' scrolled' : ''}${open ? ' open' : ''}`} aria-label="Main">
-        <Link to="/" className="brand" aria-label="ZyNova"><span className="dot" aria-hidden="true" />ZyNova</Link>
+        <Link to="/" className="brand" aria-label="ZyNova"><StarMark className="brand-star" />ZyNova</Link>
         <div className="nav-links">
           {NAV.map(([p, l]) => <NavLink key={p} to={p} className={({ isActive }) => isActive ? 'active' : ''}>{l}</NavLink>)}
         </div>
@@ -78,15 +79,16 @@ export default function App() {
           <Route path="/docs" element={<Docs />} />
           <Route path="/community" element={<Community />} />
           <Route path="/about" element={<About />} />
-          <Route path="*" element={<section className="wrap page-head"><h1>404</h1><p className="lead">{t.notFound.title}</p><div className="cta"><Link className="btn primary" to="/">{t.ui.backHome}</Link></div></section>} />
+          <Route path="*" element={<section className="manifesto"><div className="hero-word outline-word" aria-hidden="true">404</div><StarMark className="manifesto-star" /><h2>{t.notFound.title}</h2><p className="lead">{t.notFound.desc}</p><div className="cta" style={{ justifyContent: 'center', position: 'relative', zIndex: 2 }}><Link className="btn primary" to="/">{t.ui.backHome}</Link></div></section>} />
         </Routes>
       </main>
 
       <footer className="foot">
+        <div className="foot-word" aria-hidden="true">ZYNOVA</div>
         <div className="wrap">
           <div className="foot-top">
             <div>
-              <Link to="/" className="brand"><span className="dot" aria-hidden="true" />ZyNova</Link>
+              <Link to="/" className="brand"><StarMark className="brand-star" />ZyNova</Link>
               <p>{t.footer.tagline}<br />{t.footer.tagline2}</p>
             </div>
             <div>

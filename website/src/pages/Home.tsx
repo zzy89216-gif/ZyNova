@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { LINKS, downloadUrl } from '../config/links'
 import { LATEST } from '../config/releases'
-import { Ext, Chip, Reveal } from '../components/ui'
+import { Ext, Chip, Reveal, StarMark } from '../components/ui'
 import { useI18n } from '../i18n'
 
 /* One-take scrollytelling (adapted from a leaf-protagonist template):
@@ -200,28 +200,29 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="wrap sec">
-        <div className="split start">
-          <Reveal><p className="eyebrow">{h.about.eyebrow}</p><h2>{h.about.h2a}<br />{h.about.h2b}</h2></Reveal>
-          <Reveal delay={90}>
-            <p className="lead">{h.about.lead}</p>
-            <div className="chips">{h.about.chips.map(c => <Chip key={c}>{c}</Chip>)}</div>
-          </Reveal>
-        </div>
+      <section className="manifesto">
+        <div className="hero-word outline-word" aria-hidden="true">ZYNOVA</div>
+        <Reveal>
+          <StarMark className="manifesto-star" />
+          <p className="eyebrow" style={{ justifyContent: 'center', marginTop: 40 }}>{h.about.eyebrow}</p>
+          <h2>{h.about.h2a}{h.about.h2b}</h2>
+          <p className="lead">{h.about.lead}</p>
+          <div className="chips" style={{ justifyContent: 'center' }}>{h.about.chips.map(c => <Chip key={c}>{c}</Chip>)}</div>
+        </Reveal>
       </section>
 
       <section className="wrap sec">
         <Reveal><div className="sec-head"><p className="eyebrow">{h.features.eyebrow}</p><h2>{h.features.title}</h2><p className="lead">{h.features.lead}</p></div></Reveal>
-        <div className="rows">
+        <div className="chapter-list">
           {h.features.items.map((f, i) => (
-            <Reveal key={f.t} delay={i * 40}>
-              <div className="row">
-                <span className="num">{String(i + 1).padStart(2, '0')}</span>
-                <div><h3>{f.t}</h3>
+            <Reveal key={f.t} delay={Math.min(i, 4) * 40}>
+              <article className="chapter-row">
+                <span className="cnum">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{f.t}</h3>
+                <div><p>{f.d}</p>
                   {f.chips && <div className="chips">{f.chips.map(c => <Chip key={c} tone={/experimental|实验性/.test(c) ? 'warn' : undefined}>{c}</Chip>)}</div>}
                 </div>
-                <p>{f.d}</p>
-              </div>
+              </article>
             </Reveal>
           ))}
         </div>
@@ -239,7 +240,7 @@ export default function Home() {
 
       <section className="wrap sec">
         <Reveal>
-          <div className="panel band">
+          <div className="panel"><StarMark className="panel-star" /><div className="band">
             <div>
               <p className="eyebrow">{h.release.eyebrow}</p>
               <div className="ver">{latest.version}</div>
@@ -253,13 +254,13 @@ export default function Home() {
               <p className="lead">{t.ui.published} {latest.date} · Android 8.0+ · {t.ui.universal}</p>
               <p className="note">{h.release.note}</p>
             </div>
-          </div>
+          </div></div>
         </Reveal>
       </section>
 
       <section className="wrap sec">
         <Reveal>
-          <div className="panel center">
+          <div className="panel center"><StarMark className="panel-star" />
             <p className="eyebrow">{h.community.eyebrow}</p>
             <h2>{h.community.title}</h2>
             <p className="lead">{h.community.lead}</p>
