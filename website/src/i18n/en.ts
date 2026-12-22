@@ -58,6 +58,15 @@ export const en: Dict = {
       { n: '5', label: 'Renderers', d: 'Picked by device capability and launch history. Just play.' },
       { n: '4', label: 'Multiplayer modes', d: 'Terracotta / PCL / Hongshi / Sakura, for different networks.' },
     ] as { n: string; label: string; d: string }[],
+    onetake: {
+      brand: 'ZyNova', brandSub: 'Minecraft Java, in your pocket.',
+      sellTitle: 'One star, three talents.',
+      productTitle: 'The star lands. The launcher takes shape.',
+      productLead: 'Home, AI assistant, multiplayer and renderers — in one app.',
+      downloadTitle: 'It lands on Download.',
+      downloadLead: 'Latest stable {v} · Android 8.0+ · Universal APK',
+      scroll: 'Scroll',
+    },
     story: {
       eyebrow: 'Product', title: 'One step less.',
       steps: [

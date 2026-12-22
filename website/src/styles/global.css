@@ -353,3 +353,56 @@ body{background:radial-gradient(1200px 700px at 80% -10%,#10234d 0%,transparent 
   .hero .cta .btn{flex:1 1 auto}
 }
 @media(prefers-reduced-motion:reduce){.chapter{opacity:1!important;transform:none!important}}
+
+/* ===== One-take: star protagonist fixed in frame, four acts =====
+   Default (no JS / reduced motion): protagonist sticky, acts stack,
+   every word visible. .onetake-on (GSAP loaded): stage pins 100svh,
+   acts overlay, scrub drives morph/transforms; reverse = rewind. */
+.onetake{position:relative;overflow:clip}
+.onetake-stage{position:relative;padding-top:52px}
+.protagonist-wrap{position:sticky;top:76px;z-index:1;width:min(62vmin,520px);margin:0 auto;pointer-events:none;filter:drop-shadow(0 0 56px rgba(59,130,246,.4))}
+.protagonist{display:block;width:100%;height:auto}
+.act{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:9vh 24px;text-align:center}
+.act .lead{margin:20px auto 0}
+.act .cta{justify-content:center}
+.act .meta{margin-top:20px;color:var(--mut);font-size:13.5px}
+.brand-name{font-size:clamp(72px,15vw,168px);font-weight:800;letter-spacing:-.04em;line-height:.95;margin-top:14px}
+.act h2{font-size:clamp(38px,6.4vw,72px);letter-spacing:-.03em}
+.scroll-hint{margin-top:36px;color:var(--mut-2);font-size:13px;letter-spacing:.22em}
+.sell-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px;text-align:left}
+.sell-card{border:1px solid var(--line-soft);border-radius:var(--r-xl);padding:30px;background:linear-gradient(160deg,rgba(59,130,246,.16),rgba(255,255,255,.02));backdrop-filter:blur(8px)}
+.sell-num{font-size:clamp(56px,7vw,92px);font-weight:800;line-height:.95;color:transparent;-webkit-text-stroke:2px #60a5fa}
+.sell-card h3{font-size:21px;margin-top:16px}
+.sell-card p{color:var(--mut);font-size:15.5px;line-height:1.6;margin-top:10px}
+.onetake-progress{display:none}
+.onetake-on .onetake-stage{height:100svh;padding-top:0;overflow:clip}
+.onetake .hero-word{display:none}
+.onetake-on .hero-word{display:block}
+.onetake-on .protagonist-wrap{position:absolute;left:50%;top:46%;width:min(74vmin,620px);margin:0}
+.onetake-on .act{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:84px 24px 56px;opacity:0;pointer-events:none}
+.onetake-on .act-1{opacity:1}
+.onetake-on .act a,.onetake-on .act button{pointer-events:auto}
+.onetake-on .act-2{justify-content:flex-end;padding-bottom:7vh}
+.onetake-on .act-2 h2{font-size:clamp(30px,4.6vw,52px)}
+.onetake-on .sell-cards{width:min(1060px,100%);margin-top:26px}
+.onetake-on .act-3{justify-content:flex-start;padding-top:13vh}
+.onetake-on .act-4{justify-content:flex-start;padding-top:15vh}
+.onetake-on .hero-word{bottom:-3vw;opacity:.7}
+.onetake-on .onetake-progress{display:block;position:absolute;left:24px;right:24px;bottom:22px;height:3px;background:var(--line-soft);border-radius:3px;overflow:hidden;z-index:3}
+.onetake-progress i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#93c5fd);transform:scaleX(0);transform-origin:0 50%}
+.land-btn{min-height:56px;padding:0 38px;font-size:17px;box-shadow:0 0 44px rgba(59,130,246,.45)}
+@media(max-width:760px){
+  .sell-cards{grid-template-columns:1fr;gap:12px}
+  .sell-card{padding:22px 24px;display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:center}
+  .sell-num{font-size:54px;grid-row:span 2}
+  .sell-card h3{margin-top:0;font-size:18px}
+  .sell-card p{margin-top:4px;font-size:14.5px}
+  .onetake-on .protagonist-wrap{width:min(92vw,480px);top:42%}
+  .onetake-on .act{padding:76px 18px 44px}
+  .onetake-on .act-2{padding-bottom:5vh}
+  .brand-name{font-size:clamp(64px,19vw,110px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .act{opacity:1!important;transform:none!important}
+  .protagonist-wrap{position:relative;top:auto}
+}

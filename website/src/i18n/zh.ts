@@ -57,6 +57,15 @@ export const zh = {
       { n: '5', label: '渲染器', d: '按设备能力与启动记录自动挑选，打开就玩。' },
       { n: '4', label: '联机方式', d: '陶瓦 / PCL / 红石 / 樱花，按网络情况选择。' },
     ] as { n: string; label: string; d: string }[],
+    onetake: {
+      brand: 'ZyNova', brandSub: 'Minecraft Java，装进口袋。',
+      sellTitle: '一颗星，三个本事。',
+      productTitle: '星芒落下，启动器成形。',
+      productLead: '主界面、AI 助手、联机与渲染，都在一个应用里。',
+      downloadTitle: '落在下载键上。',
+      downloadLead: '最新正式版 {v} · Android 8.0+ · 通用 APK',
+      scroll: '向下滚动',
+    },
     story: {
       eyebrow: '产品', title: '少一步，直达。',
       steps: [
