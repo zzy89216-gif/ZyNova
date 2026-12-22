@@ -148,7 +148,7 @@ export const en: Dict = {
     verify: { title: 'Verify the package', intro: 'Release APKs are signed by the same certificate; verify the certificate SHA-256 with the commands below (use the second line without the SDK):', label: 'Certificate fingerprint:', note: 'If the fingerprint does not match, do not install; go back to', releasesLink: 'Releases' },
   },
   changelog: {
-    notesHint: 'Release notes are published on GitHub in Chinese; the list below is the release index.', showNotes: false, releaseLink: 'GitHub Release ↗', full: 'Full CHANGELOG.md', all: 'All releases',
+    notesHint: 'Release notes are published on GitHub in Chinese; the list below is the release index.', showNotes: false, releaseLink: 'GitHub Release ↗', full: 'Full CHANGELOG.md', all: 'All releases', older: 'Show older versions',
     stable: 'Stable', pre: 'Pre-release',
   },
   docs: {

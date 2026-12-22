@@ -70,7 +70,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nav.scrolled{border-bottom-color:var(--line-soft)}
 .brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-weight:750;font-size:18px;letter-spacing:-.01em}
 .brand:hover{text-decoration:none}
-.brand-star{width:26px;height:26px;flex:0 0 auto;}
+.brand .brand-star{width:28px;height:28px;flex:0 0 auto;}
 .nav-links{display:flex;align-items:center;gap:2px;margin:0 auto}
 .nav-links a{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 15px;color:var(--ink-2);font-size:14.5px}
 .nav-links a::after{content:"";position:absolute;left:15px;right:15px;bottom:7px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease)}
@@ -329,4 +329,32 @@ a.link-row:hover .arrow{transform:translate(6px,-6px)}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .reveal,.chapter-row{opacity:1!important;transform:none!important;filter:none!important}
   .scroll-hint{animation:none}
+}
+
+/* ---------- star tour ---------- */
+.tour-stage{max-width:760px;margin:0 auto;padding:80px 20px 24px;text-align:center}
+.tour-art{display:block;width:100%;max-height:46svh;overflow:visible}
+.tour-fill{fill:#2563eb}
+.tour-line{fill:none;stroke:#7cb8ff;stroke-width:2.5;filter:drop-shadow(0 0 12px rgba(59,130,246,.8))}
+.tour-step .brand-name{margin:0;line-height:1.2}
+.tour-step .lead{margin:14px auto 0}
+.tour-step{margin:36px 0}
+.tour-step img{width:100%;border-radius:14px}
+.tour-step .cta{justify-content:center}
+.tour.on .tour-stage{height:100svh;display:flex;flex-direction:column;padding-top:72px}
+.tour.on .tour-art{flex:1;min-height:0;max-height:none}
+.tour.on .tour-steps{display:grid;min-height:250px}
+.tour.on .tour-step{grid-area:1/1;margin:0;visibility:hidden;opacity:0}
+.tour.on .tour-step:first-child{visibility:visible;opacity:1}
+.tour.on .tour-step img{display:none}
+.starmark{border-radius:22%}
+.page-hero-star,.panel-star{opacity:.22}
+
+/* ---------- site-wide polish ---------- */
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+@media (max-width:980px){.page-hero-star,.panel-star{display:none}}
+@media (max-width:620px){
+  .foot-top{grid-template-columns:1fr 1fr;gap:24px 16px}
+  .foot-top>div:first-child{grid-column:1/-1}
 }

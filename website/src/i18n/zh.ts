@@ -147,7 +147,7 @@ export const zh = {
     verify: { title: '校验安装包', intro: 'Release APK 长期由同一张证书签名，用以下命令核对证书 SHA-256（无 SDK 时用第二行）：', label: '证书指纹：', note: '指纹不符请不要安装，请回到', releasesLink: 'Releases' },
   },
   changelog: {
-    notesHint: '', showNotes: true, releaseLink: 'GitHub Release ↗', full: '完整 CHANGELOG.md', all: '全部 Releases',
+    notesHint: '', showNotes: true, releaseLink: 'GitHub Release ↗', full: '完整 CHANGELOG.md', all: '全部 Releases', older: '查看更早的版本',
     stable: '正式版', pre: '预发行',
   },
   docs: {

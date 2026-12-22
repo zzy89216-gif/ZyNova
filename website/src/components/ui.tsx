@@ -1,20 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { LINKS } from '../config/links'
-import { useI18n } from '../i18n'
+import { useI18n, asset } from '../i18n'
 
 export const Ext = ({ href, children, cls = 'btn', ariaLabel }: { href: string; children: React.ReactNode; cls?: string; ariaLabel?: string }) => (
   <a className={cls} href={href} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel}>{children}</a>
 )
 
-/* Brand star — plain, no orbit rings. */
-export const StarMark = ({ className = '' }: { className?: string }) => {
-  return (
-  <svg className={`starmark ${className}`} viewBox="0 0 600 600" aria-hidden="true">
-    <path d="M300 104c14 118 78 182 196 196-118 14-182 78-196 196-14-118-78-182-196-196 118-14 182-78 196-196Z" fill="#2563eb" stroke="#bfdbfe" strokeWidth="2" />
-    <path d="M238 224h124L238 376h124" fill="none" stroke="#eff6ff" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-  )
-}
+/* App icon (public/icon.png). Name kept so existing call sites stay unchanged. */
+export const StarMark = ({ className = '' }: { className?: string }) => (
+  <img className={`starmark ${className}`} src={asset('icon.png')} alt="" aria-hidden="true" />
+)
 
 /* Page hero: plain star, huge title.
    `plain` keeps Changelog quiet and readable — no narrative dressing. */
