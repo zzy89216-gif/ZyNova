@@ -80,7 +80,7 @@ This project's code is licensed under **GPL-3.0 with Additional Terms under Sect
 5. **Trademark reserved (§7(e))**: rights in the "ZyNova" / "zynovalauncher" / "ZNL" names and icon are reserved; no trademark rights are granted; modified versions must change the icon. See [TRADEMARK.md](TRADEMARK.md) — note several unrelated products/companies in other fields also use the name "ZyNova"; this project is not affiliated with them and claims no worldwide exclusive rights.
 6. **Indemnification (§7(f))**: if you offer your own warranty or assume liability when redistributing, you bear it yourself and indemnify the original authors.
 
-The Additional Terms apply only to this project's original material; upstream ZalithLauncher2 and third-party components remain under their own licenses.
+The Additional Terms apply only to original material the maintainer owns or is authorized to license; they do not change upstream/third-party licenses, do not revoke or reduce rights obtained under GPL-3.0 (irrevocable when its conditions are met), grant no trademark rights (copyright and name/official status are independent), and do not retroactively revoke licenses for earlier versions. Scope and attribution are as stated in the published license files and source notices.
 
 
 

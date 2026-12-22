@@ -7,9 +7,19 @@ Copyright (C) 2026 ZyNova contributors
 中文说明（非法律文本，仅供理解；如有冲突，以下方英文条款为准）
 
 本项目遵循 GNU 通用公共许可证第 3 版（GPL-3.0），并依据 GPLv3
-第七条附加以下条款。附加条款仅适用于本项目的原创材料；上游
-ZalithLauncher2 与第三方组件按各自原许可证授权，本项目无权也
-不对它们附加条款。
+第七条附加以下条款。许可证适用范围与权利说明：
+  (1) 附加条款仅适用于维护者拥有版权或已获充分授权的原创材料；
+      不改变上游 ZalithLauncher2 与第三方组件的原许可证，本项目
+      无权也不对它们附加条款。
+  (2) 本许可证不得解释为撤销或削减接收者依 GPL-3.0 已取得的
+      权利；GPL-3.0 授予的权利在满足其条件时不可撤销，附加
+      条款仅为 GPLv3 第七条明确允许的六类条款。
+  (3) 代码授权不授予商标权；版权许可与名称、标识、官方身份
+      相互独立，取得代码权利不等于取得名称或官方身份权利。
+  (4) 本许可证不追溯撤销此前版本已授予的授权；此前版本按其
+      发布时随附的许可证条款授权。
+  (5) 适用范围、源文件声明与上游归属，以实际发布的许可证文件
+      和源代码中的声明为准。
 
 附加条款（依据 GPLv3 第七条）：
   1. 免责（7(a)）：软件按「现状」提供，无任何担保；使用风险
@@ -45,14 +55,29 @@ Additional Terms below, adopted pursuant to Section 7 of GPL-3.0.
 Each Additional Term is of a kind expressly permitted by Section
 7(a)-(f) of GPL-3.0.
 
-Scope: the Additional Terms apply only to the original material of
-this project, to the fullest extent the copyright holders of that
-material may lawfully apply them. Upstream ZalithLauncher2 code and
-third-party components remain licensed under their own original
-licenses (GPL-3.0, AGPL-3.0, LGPL, Apache-2.0, MIT, etc.); this
-project does not and cannot attach additional terms to them, and
-nothing here revokes rights their authors granted under those
-licenses. See meta/THIRD_PARTY_NOTICES.md.
+Scope and rights:
+(1) The Additional Terms apply only to original material in which
+    the maintainer holds copyright or has obtained sufficient
+    authorization to apply them. They do not change the original
+    licenses of upstream ZalithLauncher2 code or third-party
+    components (GPL-3.0, AGPL-3.0, LGPL, Apache-2.0, MIT, etc.);
+    this project does not and cannot attach additional terms to
+    them. See meta/THIRD_PARTY_NOTICES.md.
+(2) Nothing in this License shall be construed to revoke or reduce
+    rights a recipient has obtained under GPL-3.0. Rights granted
+    under GPL-3.0 are irrevocable provided its conditions are met;
+    the Additional Terms are limited to the six kinds expressly
+    permitted by Section 7 of GPLv3.
+(3) The copyright license grants no trademark rights. Copyright
+    licensing is independent of names, logos and official status:
+    obtaining rights in the code does not confer any right to the
+    project name, marks or official identity.
+(4) This License does not retroactively revoke licenses granted
+    for earlier versions; earlier versions remain licensed under
+    the license terms that accompanied them when released.
+(5) Scope, source-file notices and upstream attribution are as
+    stated in the license files and source-code notices as
+    actually published.
 
 ADDITIONAL TERMS
 
