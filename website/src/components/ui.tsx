@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LINKS } from '../config/links'
 import { useI18n } from '../i18n'
 
@@ -8,22 +8,14 @@ export const Ext = ({ href, children, cls = 'btn', ariaLabel }: { href: string; 
 
 /* Brand star + orbit rings — the motif that runs through every page. */
 export const StarMark = ({ className = '' }: { className?: string }) => {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   return (
   <svg className={`starmark ${className}`} viewBox="0 0 600 600" aria-hidden="true">
-    <defs>
-      <linearGradient id={`sm-g${uid}`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#a8d4ff" /><stop offset=".55" stopColor="#3b82f6" /><stop offset="1" stopColor="#1e40af" />
-      </linearGradient>
-      <radialGradient id={`sm-c${uid}`}><stop offset="0" stopColor="#dbeafe" /><stop offset=".5" stopColor="#60a5fa" stopOpacity=".5" /><stop offset="1" stopColor="#1e3a8a" stopOpacity="0" /></radialGradient>
-    </defs>
-    <circle cx="300" cy="300" r="238" fill={`url(#sm-c${uid})`} opacity=".75" />
     <g className="sm-rings" fill="none" stroke="#60a5fa">
       <circle cx="300" cy="300" r="256" strokeWidth="1.5" strokeDasharray="3 11" opacity=".8" />
       <ellipse cx="300" cy="300" rx="282" ry="112" strokeWidth="1.5" opacity=".55" transform="rotate(-24 300 300)" />
       <ellipse cx="300" cy="300" rx="282" ry="112" stroke="#2563eb" strokeWidth="1.5" opacity=".45" transform="rotate(38 300 300)" />
     </g>
-    <path d="M300 104c14 118 78 182 196 196-118 14-182 78-196 196-14-118-78-182-196-196 118-14 182-78 196-196Z" fill={`url(#sm-g${uid})`} fillOpacity=".94" stroke="#bfdbfe" strokeWidth="2" />
+    <path d="M300 104c14 118 78 182 196 196-118 14-182 78-196 196-14-118-78-182-196-196 118-14 182-78 196-196Z" fill="#2563eb" stroke="#bfdbfe" strokeWidth="2" />
     <path d="M238 224h124L238 376h124" fill="none" stroke="#eff6ff" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
   )

@@ -79,7 +79,7 @@ export default function App() {
           <Route path="/docs" element={<Docs />} />
           <Route path="/community" element={<Community />} />
           <Route path="/about" element={<About />} />
-          <Route path="*" element={<section className="manifesto"><StarMark className="manifesto-star" /><h2>{t.notFound.title}</h2><p className="lead">{t.notFound.desc}</p><div className="cta" style={{ justifyContent: 'center', position: 'relative', zIndex: 2 }}><Link className="btn primary" to="/">{t.ui.backHome}</Link></div></section>} />
+          <Route path="*" element={<section className="manifesto"><StarMark className="manifesto-star" /><h2>{t.notFound.title}</h2><p className="lead">{t.notFound.desc}</p><div className="cta" style={{ position: 'relative', zIndex: 2 }}><Link className="btn primary" to="/">{t.ui.backHome}</Link></div></section>} />
         </Routes>
       </main>
 

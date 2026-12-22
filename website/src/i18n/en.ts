@@ -12,7 +12,7 @@ export const en: Dict = {
   },
   nav: { product: 'Product', download: 'Download', changelog: 'Changelog', docs: 'Docs', community: 'Community', about: 'About', github: 'GitHub ↗', menu: 'Menu', skip: 'Skip to content' },
   footer: {
-    tagline: 'Context First. Less Steps.', tagline2: 'Stay grounded, explore ahead.',
+    tagline: 'A Minecraft: Java Edition launcher for Android.', tagline2: 'Based on ZalithLauncher2 · Unofficial · GPLNC-1.1',
     project: 'Project', community: 'Community', resources: 'Resources',
     github: 'GitHub', releases: 'Releases', issues: 'Issues', discussions: 'Discussions', upstreamGithub: 'Upstream GitHub',
     discord: 'Discord', x: 'X', email: 'Email', sponsor: 'Sponsor',
@@ -42,15 +42,15 @@ export const en: Dict = {
     hero: {
       eyebrow: 'Android · Minecraft: Java Edition',
       h1a: 'Minecraft Java,', h1b: 'on Android.',
-      lead: 'Complex game management made simple, and launching brought back to intuition.',
+      lead: 'Download versions and modpacks, pick a renderer, play together four ways; the AI assistant has 53 tools and needs your own API key.',
       ctaDownload: 'Download {v} APK', ctaAll: 'All versions',
       meta: 'Android 8.0+ · Universal APK · GPL-3.0 + NO CLAUDE (GPLNC-1.1) · Unofficial project',
       altHome: 'ZyNova home screen: recently played worlds, Minecraft news and the Play button',
       altAi: 'The AI assistant installing Fabric and Fabric API',
     },
     about: {
-      eyebrow: 'About ZyNova', h2a: 'Stay grounded,', h2b: 'explore ahead.',
-      lead: 'ZyNova started as an exploration of launcher UI and experience, and grew into a project with its own name, app identity, repository and release pipeline. It is not a rename: the open-source base is being continuously refactored.',
+      eyebrow: 'About ZyNova', h2a: 'Based on ZalithLauncher2,', h2b: 'maintained independently.',
+      lead: 'Its own name, package, repository and release pipeline; no affiliation with upstream. Licensed GPL-3.0 + NO CLAUDE (GPLNC-1.1).',
       chips: ['Built on ZalithLauncher2', 'Independently maintained', 'GPL-3.0 + NO CLAUDE (GPLNC-1.1)', 'Unofficial'],
     },
     stats: [
@@ -59,16 +59,16 @@ export const en: Dict = {
       { n: '4', label: 'Multiplayer modes', d: 'Terracotta / PCL / Hongshi / Sakura, for different networks.' },
     ] as { n: string; label: string; d: string }[],
     onetake: {
-      brand: 'ZyNova', brandSub: 'Minecraft Java, in your pocket.',
-      sellTitle: 'One star, three talents.',
-      productTitle: 'The star lands. The launcher takes shape.',
-      productLead: 'Home, AI assistant, multiplayer and renderers — in one app.',
+      brand: 'ZyNova', brandSub: 'Minecraft: Java Edition on Android. Based on ZalithLauncher2; an unofficial project.',
+      sellTitle: 'Three numbers you can check',
+      productTitle: 'One app, holding all of this',
+      productLead: 'Version and modpack downloads, 53 AI tools, 5 renderers, Terracotta / PCL / Hongshi / Sakura multiplayer.',
       downloadTitle: 'It lands on Download.',
       downloadLead: 'Latest stable {v} · Android 8.0+ · Universal APK',
       scroll: 'Scroll',
     },
     story: {
-      eyebrow: 'Product', title: 'One step less.',
+      eyebrow: 'Product', title: 'Three steps, three jobs',
       steps: [
         { t: 'Say it once', d: 'The AI assistant installs, configures and reads logs. Bring your own API key.' },
         { t: 'Install in one tap', d: 'Games, modpacks and mods with dependencies resolved automatically.' },
@@ -77,8 +77,8 @@ export const en: Dict = {
       alt: 'ZyNova home screen',
     },
     features: {
-      eyebrow: 'Capabilities', title: 'Less work for Minecraft on a phone',
-      lead: "If it can be decided automatically, don't ask the user; if it can be done in one step, don't split it into two.",
+      eyebrow: 'Capabilities', title: 'Feature list',
+      lead: 'The seven items below match the repository README; AI needs your own API key, PCL and Hongshi multiplayer are experimental.',
       items: [
         { t: 'AI Agent', d: 'DeepSeek by default, with 53 tools: install games / modpacks / mods, change settings, read logs, launch the game and control music.', chips: ['53 tools', 'DeepSeek'] },
         { t: 'One-tap install', d: 'Resources and modpacks install in one step; required dependencies are resolved and downloaded automatically.' },
@@ -90,22 +90,22 @@ export const en: Dict = {
       ] as { t: string; d: string; chips?: string[] }[],
     },
     ai: {
-      eyebrow: 'AI Agent', h2a: 'Say it once,', h2b: 'get it done.',
-      lead: 'DeepSeek by default; 53 tools cover installation, settings, logs, launching and music. It does not just suggest — it acts.',
+      eyebrow: 'AI Agent', h2a: '53 tools,', h2b: 'called by one sentence.',
+      lead: 'DeepSeek by default, your own API key required. 53 tools cover installation, settings, logs, launching and music; writes are scoped and audit-logged.',
       chips: ['53 tools', 'DeepSeek', 'Natural language', 'Redacted audit logs'],
       note: 'AI writes are scoped and audited; deleted files go to the recycle bin first, so mistakes can be undone.',
       alt: 'The AI assistant running an install task',
     },
     renderer: {
-      eyebrow: 'Renderers', h2a: 'A renderer that fits', h2b: 'each device',
+      eyebrow: 'Renderers', h2a: '5 renderers,', h2b: 'auto or manual',
       lead: "Auto mode combines the device's GLES / Vulkan capabilities with past launch results to pick a renderer that works; a manually chosen renderer stays in use and is only swapped temporarily when it cannot run the current version.",
       chips: ['Auto', 'MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW experimental'],
       note: 'LTW is still early-stage: crashes and glitches can occur, and it is arm64-only for now.',
       alt: 'Renderer selection: Auto / MobileGlues / Ironized Zink / GL4ES / LTW',
     },
     gallery: {
-      eyebrow: 'Interface', title: 'Frosted glass, made for phones',
-      lead: 'A redesigned layout and interaction: translucency and blur across the interface, with touch and performance in mind.',
+      eyebrow: 'Interface', title: 'In-app screenshots',
+      lead: 'Downloads, multiplayer, render settings and the music player — real in-app screens.',
       items: [
         { src: 'shots/download.jpg', cap: 'Download and manage game versions' },
         { src: 'shots/multiplayer.jpg', cap: 'Multiplayer: Terracotta / PCL / Hongshi / Sakura' },
@@ -118,7 +118,7 @@ export const en: Dict = {
       note: 'Minecraft: Java Edition is required. Download only from GitHub Releases; builds from other sources are not ZyNova.',
       notesHint: 'Release notes are published on GitHub (in Chinese).',
     },
-    community: { eyebrow: 'Community', title: 'Join us', lead: 'Report problems, share ideas, or just follow the project.' },
+    community: { eyebrow: 'Community', title: 'Feedback and contact', lead: 'File an issue on GitHub, or follow releases on Discord / X.' },
   },
   product: {
     cards: [
@@ -173,7 +173,7 @@ export const en: Dict = {
     ] as { t: string; d: string; label: string; key: string }[],
   },
   about: {
-    ideal: { t: 'Philosophy', d: 'Context First. Less Steps.', d2: 'Stay grounded, explore ahead.' },
+    ideal: { t: 'Positioning', d: 'Decide automatically where possible: renderer auto-pick, dependency resolution.', d2: 'Based on ZalithLauncher2, maintained and released independently.' },
     version: { t: 'Version', d: 'Current stable is {v} ({d}), Android 8.0+, universal APK.' },
     tech: { t: 'Built with', d: 'Kotlin, Java, C, NDK, Gradle; CI on GitHub Actions.' },
     maintain: { t: 'Maintained by', d: 'Maintainer: zzy89216-gif. Repository and releases live on GitHub:', link: 'ZyNova' },

@@ -49,13 +49,6 @@ const morphD = (k: number) =>
 function Protagonist() {
   return (
     <svg className="protagonist" viewBox="0 0 600 600" aria-hidden="true">
-      <defs>
-        <linearGradient id="star-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#93c5fd" /><stop offset=".55" stopColor="#3b82f6" /><stop offset="1" stopColor="#1e40af" />
-        </linearGradient>
-        <radialGradient id="star-core"><stop offset="0" stopColor="#dbeafe" /><stop offset=".5" stopColor="#60a5fa" stopOpacity=".55" /><stop offset="1" stopColor="#1e3a8a" stopOpacity="0" /></radialGradient>
-      </defs>
-      <circle className="star-halo" cx="300" cy="300" r="230" fill="url(#star-core)" opacity=".7" />
       <g className="star-rings" fill="none" stroke="#60a5fa">
         <circle cx="300" cy="300" r="252" strokeWidth="1.5" strokeDasharray="3 10" opacity=".75" />
         <ellipse cx="300" cy="300" rx="276" ry="110" strokeWidth="1.5" opacity=".5" transform="rotate(-24 300 300)" />
@@ -69,7 +62,7 @@ function Protagonist() {
         <circle cx="300" cy="492" r="6" fill="#93c5fd" stroke="none" />
         <circle cx="504" cy="452" r="6" fill="#93c5fd" stroke="none" />
       </g>
-      <path className="morph-path" d={morphD(0)} fill="url(#star-g)" fillOpacity=".92" stroke="#bfdbfe" strokeWidth="2" />
+      <path className="morph-path" d={morphD(0)} fill="#2563eb" stroke="#bfdbfe" strokeWidth="2" />
       <path className="star-z" d="M238 224h124L238 376h124" fill="none" stroke="#eff6ff" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
       <g className="phone-ui" opacity="0">
         <rect x="206" y="112" width="188" height="34" rx="17" fill="rgba(255,255,255,.22)" />
@@ -160,7 +153,7 @@ export default function Home() {
           <div className="act act-1">
             <p className="eyebrow">{h.hero.eyebrow}</p>
             <h1 className="brand-name">{o.brand}</h1>
-            <p className="lead">{o.brandSub}<br /><em>Context First. Less Steps.</em></p>
+            <p className="lead">{o.brandSub}</p>
             <p className="meta">{h.hero.meta}</p>
             <div className="cta act-1-cta">
               <a className="btn primary" href={downloadUrl(latest.version)}>{h.hero.ctaDownload.replace('{v}', latest.version)}</a>
@@ -205,10 +198,10 @@ export default function Home() {
       <section className="manifesto">
         <Reveal>
           <StarMark className="manifesto-star" />
-          <p className="eyebrow" style={{ justifyContent: 'center', marginTop: 40 }}>{h.about.eyebrow}</p>
+          <p className="eyebrow" style={{ marginTop: 40 }}>{h.about.eyebrow}</p>
           <h2>{h.about.h2a}{h.about.h2b}</h2>
           <p className="lead">{h.about.lead}</p>
-          <div className="chips" style={{ justifyContent: 'center' }}>{h.about.chips.map(c => <Chip key={c}>{c}</Chip>)}</div>
+          <div className="chips" >{h.about.chips.map(c => <Chip key={c}>{c}</Chip>)}</div>
         </Reveal>
       </section>
 
@@ -265,7 +258,7 @@ export default function Home() {
 
       <section className="wrap sec">
         <Reveal>
-          <div className="panel center"><StarMark className="panel-star" />
+          <div className="panel"><StarMark className="panel-star" />
             <p className="eyebrow">{h.community.eyebrow}</p>
             <h2>{h.community.title}</h2>
             <p className="lead">{h.community.lead}</p>

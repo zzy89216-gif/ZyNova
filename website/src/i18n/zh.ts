@@ -11,7 +11,7 @@ export const zh = {
   },
   nav: { product: '产品', download: '下载', changelog: '更新日志', docs: '文档', community: '社区', about: '关于', github: 'GitHub ↗', menu: '菜单', skip: '跳到内容' },
   footer: {
-    tagline: 'Context First. Less Steps.', tagline2: '留住原点，探索未来。',
+    tagline: 'Android 上的 Minecraft: Java Edition 启动器。', tagline2: '基于 ZalithLauncher2 · 非官方项目 · GPLNC-1.1',
     project: '项目', community: '社区', resources: '资源',
     github: 'GitHub', releases: 'Releases', issues: 'Issues', discussions: 'Discussions', upstreamGithub: '上游 GitHub',
     discord: 'Discord', x: 'X', email: '邮箱', sponsor: '赞助',
@@ -40,34 +40,34 @@ export const zh = {
   home: {
     hero: {
       eyebrow: 'Android · Minecraft: Java Edition',
-      h1a: 'Minecraft Java', h1b: '的另一种可能',
-      lead: '让复杂的游戏管理变得简单，让启动体验回归直觉。',
+      h1a: 'Minecraft Java', h1b: '在 Android 上运行',
+      lead: '下载版本与整合包、选渲染器、四种方式联机；AI 助手有 53 个工具，需自备 API Key。',
       ctaDownload: '下载 {v} APK', ctaAll: '全部版本',
       meta: 'Android 8.0+ · 通用 APK · GPL-3.0 + NO CLAUDE (GPLNC-1.1) · 非官方项目',
       altHome: 'ZyNova 主界面截图：最近游玩、Minecraft 新闻与启动游戏按钮',
       altAi: 'AI 助手正在安装 Fabric 与 Fabric API',
     },
     about: {
-      eyebrow: '关于 ZyNova', h2a: '留住原点，', h2b: '探索未来。',
-      lead: 'ZyNova 源于对启动器界面与使用体验的探索，逐步发展为拥有独立名称、应用身份、仓库与发布流程的项目。它不是简单换名，而是在开源基础上持续重构与开发。',
+      eyebrow: '关于 ZyNova', h2a: '基于 ZalithLauncher2，', h2b: '独立维护。',
+      lead: '独立的名称、包名、仓库与发布流程；与上游无隶属关系。许可证 GPL-3.0 + NO CLAUDE（GPLNC-1.1）。',
       chips: ['基于 ZalithLauncher2', '独立维护', 'GPL-3.0 + NO CLAUDE (GPLNC-1.1)', '非官方'],
     },
     stats: [
       { n: '53', label: 'AI 工具', d: '安装、设置、日志、启动，一句话动手。需自备 API Key。' },
-      { n: '5', label: '渲染器', d: '按设备能力与启动记录自动挑选，打开就玩。' },
+      { n: '5', label: '渲染器', d: '自动 / MobileGlues / Ironized Zink / GL4ES / LTW，按设备与启动记录选。' },
       { n: '4', label: '联机方式', d: '陶瓦 / PCL / 红石 / 樱花，按网络情况选择。' },
     ] as { n: string; label: string; d: string }[],
     onetake: {
-      brand: 'ZyNova', brandSub: 'Minecraft Java，装进口袋。',
-      sellTitle: '一颗星，三个本事。',
-      productTitle: '星芒落下，启动器成形。',
-      productLead: '主界面、AI 助手、联机与渲染，都在一个应用里。',
+      brand: 'ZyNova', brandSub: '在 Android 上运行 Minecraft: Java Edition。基于 ZalithLauncher2，非官方项目。',
+      sellTitle: '三个能核对的数字',
+      productTitle: '一个应用，装下这些',
+      productLead: '版本与整合包下载、53 个 AI 工具、5 个渲染器、陶瓦 / PCL / 红石 / 樱花联机。',
       downloadTitle: '落在下载键上。',
       downloadLead: '最新正式版 {v} · Android 8.0+ · 通用 APK',
       scroll: '向下滚动',
     },
     story: {
-      eyebrow: '产品', title: '少一步，直达。',
+      eyebrow: '产品', title: '三步，各干一件事',
       steps: [
         { t: '说一句话', d: 'AI 助手动手安装、改设置、看日志。需自备 API Key。' },
         { t: '一键装完', d: '游戏、整合包与模组自动解析依赖，一步到位。' },
@@ -76,8 +76,8 @@ export const zh = {
       alt: 'ZyNova 主界面',
     },
     features: {
-      eyebrow: '核心能力', title: '为手机上的 Minecraft 做减法',
-      lead: '能自动判断的就不让用户选，能一步完成的就不拆成两步。',
+      eyebrow: '核心能力', title: '功能清单',
+      lead: '以下七项与仓库 README 一致；AI 需自备 API Key，PCL 与红石联机为实验性。',
       items: [
         { t: 'AI Agent', d: '默认接入 DeepSeek，内置 53 个工具：安装游戏 / 整合包 / 模组、修改设置、查看日志、启动游戏与控制音乐。', chips: ['53 个工具', 'DeepSeek'] },
         { t: '一键安装', d: '资源与整合包一步装完，自动解析并下载必需前置，少一步选择，多一步直达。' },
@@ -89,22 +89,22 @@ export const zh = {
       ] as { t: string; d: string; chips?: string[] }[],
     },
     ai: {
-      eyebrow: 'AI Agent', h2a: '说一句话，', h2b: '把活干完。',
-      lead: '默认 DeepSeek，53 个工具覆盖安装、设置、日志、启动与音乐。它不只是出主意，而是真的动手做。',
+      eyebrow: 'AI Agent', h2a: '53 个工具，', h2b: '一句话调用。',
+      lead: '默认 DeepSeek，需自备 API Key。53 个工具覆盖安装、设置、日志、启动与音乐，写操作有范围限制并记审计日志。',
       chips: ['53 个工具', 'DeepSeek', '自然语言执行', '审计日志脱敏'],
       note: 'AI 写操作有范围限制并记录审计日志；删除文件会先进入回收站，删错可恢复。',
       alt: 'AI 助手正在执行安装任务',
     },
     renderer: {
-      eyebrow: '渲染器', h2a: '让不同设备', h2b: '都有合适的渲染方案',
+      eyebrow: '渲染器', h2a: '5 个渲染器，', h2b: '自动或手动选',
       lead: '自动模式会结合设备 GLES / Vulkan 能力与历史启动结果，挑选能跑起来的渲染器；手动选择的渲染器会一直使用，只有跑不了当前版本时才临时切换。',
       chips: ['自动', 'MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW 实验性'],
       note: 'LTW 仍处早期开发阶段，崩溃与画面异常都可能出现，目前仅支持 arm64。',
       alt: '渲染器选择界面：自动 / MobileGlues / Ironized Zink / GL4ES / LTW',
     },
     gallery: {
-      eyebrow: '界面预览', title: '毛玻璃界面，为手机而生',
-      lead: '重新设计的布局与交互，半透明与模糊效果贯穿界面，同时照顾触控与性能。',
+      eyebrow: '界面预览', title: '应用内截图',
+      lead: '下载、联机、渲染设置与音乐播放器，均为应用内真实界面。',
       items: [
         { src: 'shots/download.jpg', cap: '下载与管理游戏版本' },
         { src: 'shots/multiplayer.jpg', cap: '多人联机：陶瓦 / PCL / 红石 / 樱花' },
@@ -117,7 +117,7 @@ export const zh = {
       note: '需要自备 Minecraft: Java Edition。请只从 GitHub Releases 下载；其他来源不是 ZyNova。',
       notesHint: '',
     },
-    community: { eyebrow: '社区', title: '加入我们', lead: '反馈问题、提出想法，或只是看看项目进展。' },
+    community: { eyebrow: '社区', title: '反馈与联系', lead: '在 GitHub 提 Issue，或到 Discord / X 看发布通知。' },
   },
   product: {
     cards: [
@@ -172,7 +172,7 @@ export const zh = {
     ] as { t: string; d: string; label: string; key: string }[],
   },
   about: {
-    ideal: { t: '理念', d: 'Context First. Less Steps.', d2: '留住原点，探索未来。' },
+    ideal: { t: '定位', d: '能自动判断的就不让用户选：渲染器自动挑选、依赖自动解析。', d2: '基于 ZalithLauncher2，独立维护与发布。' },
     version: { t: '版本', d: '当前正式版 {v}（{d}），Android 8.0+，通用 APK。' },
     tech: { t: '技术基础', d: 'Kotlin、Java、C、NDK、Gradle；CI 使用 GitHub Actions。' },
     maintain: { t: '维护与发布', d: '维护者：zzy89216-gif。仓库与发布均在 GitHub：', link: 'ZyNova' },
