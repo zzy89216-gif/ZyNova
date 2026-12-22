@@ -11,14 +11,14 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs(
-                "src/main/upstream-original/java",
-                "src/main/original/java",
-                "src/main/upstream-modified/java"
+                "../upstream-original/LayerController/java",
+                "../original/LayerController/java",
+                "../upstream-modified/LayerController/java"
             )
             kotlin.srcDirs(
-                "src/main/upstream-original/java",
-                "src/main/original/java",
-                "src/main/upstream-modified/java"
+                "../upstream-original/LayerController/java",
+                "../original/LayerController/java",
+                "../upstream-modified/LayerController/java"
             )
         }
     }

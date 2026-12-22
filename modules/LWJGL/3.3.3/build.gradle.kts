@@ -120,9 +120,9 @@ java {
 sourceSets {
     main {
         java.srcDirs(
-            "src/main/upstream-original/java",
-            "src/main/original/java",
-            "src/main/upstream-modified/java"
+            "../../upstream-original/LWJGL-3.3.3/java",
+            "../../original/LWJGL-3.3.3/java",
+            "../../upstream-modified/LWJGL-3.3.3/java"
         )
     }
 }

@@ -11,9 +11,9 @@ java {
 sourceSets {
     main {
         java.srcDirs(
-            "src/main/upstream-original/java",
-            "src/main/original/java",
-            "src/main/upstream-modified/java"
+            "../../upstream-original/LWJGL-patches/java",
+            "../../original/LWJGL-patches/java",
+            "../../upstream-modified/LWJGL-patches/java"
         )
     }
 }

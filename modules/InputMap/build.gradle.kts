@@ -7,14 +7,14 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs(
-                "src/main/upstream-original/java",
-                "src/main/original/java",
-                "src/main/upstream-modified/java"
+                "../upstream-original/InputMap/java",
+                "../original/InputMap/java",
+                "../upstream-modified/InputMap/java"
             )
             kotlin.srcDirs(
-                "src/main/upstream-original/java",
-                "src/main/original/java",
-                "src/main/upstream-modified/java"
+                "../upstream-original/InputMap/java",
+                "../original/InputMap/java",
+                "../upstream-modified/InputMap/java"
             )
         }
     }

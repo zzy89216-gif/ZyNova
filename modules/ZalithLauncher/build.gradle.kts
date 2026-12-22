@@ -61,26 +61,26 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs(
-                "src/main/upstream-original/java",
-                "src/main/original/java",
-                "src/main/upstream-modified/java"
+                "../upstream-original/ZalithLauncher/java",
+                "../original/ZalithLauncher/java",
+                "../upstream-modified/ZalithLauncher/java"
             )
             kotlin.srcDirs(
-                "src/main/upstream-original/java",
-                "src/main/original/java",
-                "src/main/upstream-modified/java"
+                "../upstream-original/ZalithLauncher/java",
+                "../original/ZalithLauncher/java",
+                "../upstream-modified/ZalithLauncher/java"
             )
         }
         getByName("test") {
             java.srcDirs(
-                "src/test/upstream-original/java",
-                "src/test/original/java",
-                "src/test/upstream-modified/java"
+                "../upstream-original/ZalithLauncher-test/java",
+                "../original/ZalithLauncher-test/java",
+                "../upstream-modified/ZalithLauncher-test/java"
             )
             kotlin.srcDirs(
-                "src/test/upstream-original/java",
-                "src/test/original/java",
-                "src/test/upstream-modified/java"
+                "../upstream-original/ZalithLauncher-test/java",
+                "../original/ZalithLauncher-test/java",
+                "../upstream-modified/ZalithLauncher-test/java"
             )
         }
     }

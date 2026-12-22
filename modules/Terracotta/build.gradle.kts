@@ -7,9 +7,9 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs(
-                "src/main/upstream-original/java",
-                "src/main/original/java",
-                "src/main/upstream-modified/java"
+                "../upstream-original/Terracotta/java",
+                "../original/Terracotta/java",
+                "../upstream-modified/Terracotta/java"
             )
         }
     }

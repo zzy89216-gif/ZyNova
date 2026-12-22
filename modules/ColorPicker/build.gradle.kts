@@ -10,14 +10,14 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs(
-                "src/main/upstream-original/kotlin",
-                "src/main/original/kotlin",
-                "src/main/upstream-modified/kotlin"
+                "../upstream-original/ColorPicker/kotlin",
+                "../original/ColorPicker/kotlin",
+                "../upstream-modified/ColorPicker/kotlin"
             )
             kotlin.srcDirs(
-                "src/main/upstream-original/kotlin",
-                "src/main/original/kotlin",
-                "src/main/upstream-modified/kotlin"
+                "../upstream-original/ColorPicker/kotlin",
+                "../original/ColorPicker/kotlin",
+                "../upstream-modified/ColorPicker/kotlin"
             )
         }
     }
