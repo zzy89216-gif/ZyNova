@@ -17,7 +17,7 @@ export const en: Dict = {
     github: 'GitHub', releases: 'Releases', issues: 'Issues', discussions: 'Discussions', upstreamGithub: 'Upstream GitHub',
     discord: 'Discord', x: 'X', email: 'Email', sponsor: 'Sponsor',
     docs: 'User docs', changelog: 'CHANGELOG', license: 'License', notices: 'Third-party notices', upstreamSite: 'Upstream site', mirror: 'Mirror',
-    bottom1: '© ZyNova · GPL-3.0 + NO CLAUDE · Unofficial project', bottom2: 'Built on ZalithLauncher2 · not affiliated with upstream',
+    bottom1: '© ZyNova · GPL-3.0 + NO CLAUDE (GPLNC-1.1) · Unofficial project', bottom2: 'Built on ZalithLauncher2 · not affiliated with upstream',
     langLabel: 'Language', otherLang: '中文',
   },
   ui: {
@@ -44,14 +44,14 @@ export const en: Dict = {
       h1a: 'Minecraft Java,', h1b: 'on Android.',
       lead: 'Complex game management made simple, and launching brought back to intuition.',
       ctaDownload: 'Download {v} APK', ctaAll: 'All versions',
-      meta: 'Android 8.0+ · Universal APK · GPL-3.0 + NO CLAUDE · Unofficial project',
+      meta: 'Android 8.0+ · Universal APK · GPL-3.0 + NO CLAUDE (GPLNC-1.1) · Unofficial project',
       altHome: 'ZyNova home screen: recently played worlds, Minecraft news and the Play button',
       altAi: 'The AI assistant installing Fabric and Fabric API',
     },
     about: {
       eyebrow: 'About ZyNova', h2a: 'Stay grounded,', h2b: 'explore ahead.',
       lead: 'ZyNova started as an exploration of launcher UI and experience, and grew into a project with its own name, app identity, repository and release pipeline. It is not a rename: the open-source base is being continuously refactored.',
-      chips: ['Built on ZalithLauncher2', 'Independently maintained', 'GPL-3.0 + NO CLAUDE', 'Unofficial'],
+      chips: ['Built on ZalithLauncher2', 'Independently maintained', 'GPL-3.0 + NO CLAUDE (GPLNC-1.1)', 'Unofficial'],
     },
     features: {
       eyebrow: 'Capabilities', title: 'Less work for Minecraft on a phone',
@@ -107,7 +107,7 @@ export const en: Dict = {
       ['Data & network', 'Game data in the public directory, logs in /ZyNova/logs; mirrors on demand, missing files fall back to official sources.'],
       ['Resources & downloads', 'Modrinth / CurseForge search, dependency resolution, checksum verification and install; import modpacks, resource packs, shaders and worlds.'],
       ['Crash analysis', 'Built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.'],
-      ['Platform & licensing', 'Android 8.0+ (minSdk 26), GPL-3.0 + NO CLAUDE; unofficial project, not affiliated with upstream.'],
+      ['Platform & licensing', 'Android 8.0+ (minSdk 26), GPL-3.0 + NO CLAUDE (GPLNC-1.1); unofficial project, not affiliated with upstream.'],
     ] as [string, string][],
     note: 'This page matches the repository README; see',
     docsLink: 'the user docs',
@@ -154,7 +154,7 @@ export const en: Dict = {
     version: { t: 'Version', d: 'Current stable is {v} ({d}), Android 8.0+, universal APK.' },
     tech: { t: 'Built with', d: 'Kotlin, Java, C, NDK, Gradle; CI on GitHub Actions.' },
     maintain: { t: 'Maintained by', d: 'Maintainer: zzy89216-gif. Repository and releases live on GitHub:', link: 'ZyNova' },
-    license: { t: 'License', d: 'GPL-3.0 + NO CLAUDE; third-party components and licenses are listed in', link: 'THIRD_PARTY_NOTICES.md' },
+    license: { t: 'License', d: 'GPL-3.0 + NO CLAUDE (GPLNC-1.1); third-party components and licenses are listed in', link: 'THIRD_PARTY_NOTICES.md' },
     unofficial: { t: 'Unofficial', d: 'No partnership, authorization or affiliation with the ZalithLauncher2 team. Upstream site:', mid: ' · ', upstream: 'Upstream GitHub' },
   },
 }
