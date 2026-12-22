@@ -88,7 +88,7 @@
 
 ## 代码物理分离
 
-modules 下源码按来源三类存放（上游原样/原创新增/上游修改），目录与分类方法见 `meta/CODE_PROVENANCE.md`；新增文件须放入对应类别目录并带来源文件头，Gradle 源集已包含三类目录。
+modules 层三类类别目录 `upstream-original/`（上游原样）/ `original/`（原创新增）/ `upstream-modified/`（上游修改），内按模块归属分子目录，目录与分类方法见 `meta/CODE_PROVENANCE.md`；新增文件须放入对应类别与模块目录并带来源文件头，Gradle 源集已指向三类目录。
 
 ## 三、这个版本实现了什么（别重复造）
 
