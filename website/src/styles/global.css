@@ -68,8 +68,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .note{color:var(--mut);font-size:14.5px;line-height:1.65;margin-top:22px}
 .note a{overflow-wrap:anywhere}
 .disclaimer{max-width:820px}
-.outline-word{position:absolute;z-index:0;font-weight:850;letter-spacing:.01em;line-height:.82;color:transparent;
-  -webkit-text-stroke:1px rgba(124,184,255,.16);pointer-events:none;user-select:none;white-space:nowrap}
+  -webkit-text-stroke:1px rgba(124,184,255,.16);pointer-events:none;user-select:none;white-space:nowrap;max-width:100%}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 30px;border-radius:980px;border:1px solid transparent;background:transparent;color:var(--accent-2);font-size:16px;font-weight:550;white-space:nowrap;cursor:pointer;transition:background .25s var(--ease),transform .18s var(--ease),border-color .25s,box-shadow .25s}
@@ -115,7 +114,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- immersive page hero (subpages) ---------- */
 .page-hero{position:relative;overflow:clip;padding:calc(56px + clamp(72px,11vw,140px)) 0 clamp(56px,8vw,104px)}
-.page-hero .hero-word{right:-1vw;bottom:-.16em;font-size:clamp(110px,19vw,290px)}
 .page-hero-star{position:absolute;width:min(66vmin,620px);right:-16vmin;top:44%;transform:translateY(-52%);opacity:.9;pointer-events:none}
 .page-hero-inner{position:relative;z-index:2}
 .page-hero h1{font-size:clamp(52px,9vw,118px);letter-spacing:-.04em;margin-top:20px;max-width:11ch}
@@ -138,9 +136,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* big split chapters with giant numeral backdrop */
 .big-chapter{position:relative;overflow:clip;padding-top:var(--sec-y);padding-bottom:var(--sec-y)}
-.big-chapter .ghost-num{position:absolute;top:.04em;font-size:clamp(220px,34vw,480px);font-weight:850;line-height:.8;letter-spacing:-.05em;
+.big-chapter .ghost-num{position:absolute;top:.04em;font-size:clamp(150px,30vw,440px);font-weight:850;line-height:.8;letter-spacing:-.05em;
   color:transparent;-webkit-text-stroke:1.5px rgba(124,184,255,.15);pointer-events:none;user-select:none}
-.big-chapter.right .ghost-num{right:-.06em}.big-chapter.left .ghost-num{left:-.06em}
+.big-chapter.right .ghost-num{right:0}.big-chapter.left .ghost-num{left:0}
 .big-chapter .split{position:relative;z-index:2}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,96px);align-items:center}
 .split.start{align-items:start}
@@ -204,7 +202,6 @@ a.link-row:hover .arrow{transform:translate(6px,-6px)}
 
 /* manifesto (about) */
 .manifesto{position:relative;overflow:clip;text-align:center;padding-top:var(--sec-y);padding-bottom:var(--sec-y)}
-.manifesto .hero-word{left:50%;transform:translateX(-50%);bottom:-.14em;font-size:clamp(100px,17vw,260px)}
 .manifesto-star{width:min(44vmin,380px);margin:0 auto}
 .manifesto h2{position:relative;z-index:2;font-size:clamp(44px,7.4vw,104px);letter-spacing:-.04em;margin-top:36px}
 .manifesto .lead{position:relative;z-index:2;margin:26px auto 0}
@@ -230,7 +227,6 @@ a.link-row:hover .arrow{transform:translate(6px,-6px)}
 
 /* ---------- footer: giant word sign-off ---------- */
 .foot{position:relative;overflow:clip;background:#030509;border-top:1px solid var(--line-soft);color:var(--mut);font-size:13.5px;padding:72px 0 calc(40px + env(safe-area-inset-bottom))}
-.foot-word{position:absolute;left:50%;transform:translateX(-50%);bottom:-.22em;font-size:clamp(110px,18.5vw,300px);font-weight:850;letter-spacing:.02em;line-height:.82;color:transparent;-webkit-text-stroke:1px rgba(124,184,255,.13);pointer-events:none;user-select:none;white-space:nowrap}
 .foot .wrap{position:relative;z-index:2}
 .foot-top{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding-bottom:44px;border-bottom:1px solid var(--line-soft)}
 .foot .brand{font-size:20px;margin-bottom:12px}
@@ -253,7 +249,6 @@ a.link-row:hover .arrow{transform:translate(6px,-6px)}
   @media (prefers-reduced-motion: no-preference){
     .media img{animation:img-drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
     @keyframes img-drift{from{transform:scale(.965)}to{transform:scale(1)}}
-    .ghost-num,.page-hero .hero-word{animation:word-drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
     @keyframes word-drift{from{translate:0 46px}to{translate:0 -46px}}
   }
 }
@@ -279,11 +274,9 @@ a.link-row:hover .arrow{transform:translate(6px,-6px)}
 .sell-card h3{font-size:21px;margin-top:18px}
 .sell-card p{color:var(--mut);font-size:15.5px;line-height:1.62;margin-top:10px}
 .onetake-progress{display:none}
-.onetake .hero-word{display:none}
 .onetake-on .onetake-stage{height:100svh;padding-top:0;overflow:clip}
-.onetake-on .hero-word{display:block;left:50%;transform:translateX(-50%);bottom:-.2em;font-size:clamp(120px,20vw,320px)}
 .onetake-on .protagonist-wrap{position:absolute;left:50%;top:45%;width:min(76vmin,640px);margin:0}
-.onetake-on .act{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:88px 28px 58px;opacity:0;pointer-events:none}
+.onetake-on .act{position:absolute;z-index:2;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:88px 28px 58px;opacity:0;pointer-events:none}
 .onetake-on .act-1{opacity:1}
 .onetake-on .act a,.onetake-on .act button{pointer-events:auto}
 .onetake-on .act-2{justify-content:flex-end;padding-bottom:7vh}
@@ -313,10 +306,32 @@ a.link-row:hover .arrow{transform:translate(6px,-6px)}
   .sell-num{font-size:56px;grid-row:span 2}
   .sell-card h3{margin-top:0;font-size:18px}
   .sell-card p{margin-top:4px;font-size:14.5px}
-  .onetake-on .protagonist-wrap{width:min(94vw,500px);top:41%}
-  .onetake-on .act{padding:80px 20px 46px}
-  .onetake-on .act-2{padding-bottom:5vh}
-  .brand-name{font-size:clamp(68px,20vw,118px)}
+  /* mobile one-take: complete first screen — star top, brand/sub/CTA below, nothing cropped */
+  .onetake-on .onetake-stage{height:100svh}
+  .onetake-on .protagonist-wrap{width:min(66vw,290px);top:33%}
+  .onetake-on .act{padding:70px 20px 34px}
+  .onetake-on .act-1{justify-content:flex-end;padding-bottom:9vh}
+  .onetake-on .act-1 .eyebrow{font-size:12px}
+  .brand-name{font-size:clamp(52px,15.5vw,68px);margin-top:8px}
+  .onetake-on .act-1 .lead{font-size:17px;margin-top:12px}
+  .onetake-on .act-1 .meta{margin-top:12px;font-size:12.5px}
+  .act-1-cta{margin-top:20px}
+  .act-1-cta .btn{min-height:54px;padding:0 34px}
+  .scroll-hint{margin-top:18px}
+  .onetake-on .act-2{justify-content:flex-end;padding-bottom:6vh}
+  .onetake-on .act-2 h2{font-size:32px}
+  .onetake-on .sell-cards{margin-top:16px}
+  .onetake-on .act-3{padding-top:11vh}
+  .onetake-on .act-4{padding-top:11vh}
+  .onetake-on .act h2{font-size:clamp(34px,9.5vw,44px)}
+  .onetake-on .act .lead{font-size:16.5px}
+  .onetake-on .cta{justify-content:center}
+  /* no-JS / reduced-motion stacked: compact so brand+CTA arrive in first screen */
+  .protagonist-wrap{width:min(52vw,240px);top:70px}
+  .act{padding:5vh 20px}
+  .page-hero-star{width:min(72vw,340px);right:-24vw;opacity:.5}
+  .big-chapter .ghost-num{font-size:clamp(120px,34vw,180px)}
+  .band .ver{font-size:clamp(58px,15vw,84px)}
   .link-row{grid-template-columns:52px 1fr auto;min-height:92px}
 }
 @media(max-width:620px){

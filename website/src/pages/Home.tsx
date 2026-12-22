@@ -118,9 +118,9 @@ export default function Home() {
         scrollTrigger: { trigger: sec, start: 'top top', end: '+=340%', pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true },
       })
       /* Act 1 — star falls in, brand appears */
-      tl.fromTo('.protagonist-wrap', { y: () => -window.innerHeight * .42, rotate: -24, scale: .62, opacity: .25 },
+      tl.fromTo('.protagonist-wrap', { y: () => -window.innerHeight * .14, rotate: -16, scale: .78, opacity: .92 },
         { y: 0, rotate: 0, scale: 1, opacity: 1, duration: 1, ease: 'power2.out' }, 0)
-      tl.fromTo('.act-1', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, .25)
+      tl.fromTo('.act-1', { opacity: 1, y: 26 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, 0)
       tl.to('.act-1', { opacity: 0, y: -60, duration: .35, ease: 'power1.in' }, 1.05)
       /* Act 2 — star grows, rings + links light up to 3 selling points */
       tl.to('.protagonist-wrap', { scale: 1.22, rotate: 10, y: () => -window.innerHeight * .07, duration: 1, ease: 'power2.inOut' }, 1)
@@ -156,13 +156,15 @@ export default function Home() {
         <div className="onetake-stage">
           <div className="hero-grid" aria-hidden="true" />
           <div className="protagonist-wrap" aria-hidden="true"><Protagonist /></div>
-          <div className="hero-word" aria-hidden="true">ZYNOVA</div>
 
           <div className="act act-1">
             <p className="eyebrow">{h.hero.eyebrow}</p>
             <h1 className="brand-name">{o.brand}</h1>
             <p className="lead">{o.brandSub}<br /><em>Context First. Less Steps.</em></p>
             <p className="meta">{h.hero.meta}</p>
+            <div className="cta act-1-cta">
+              <a className="btn primary" href={downloadUrl(latest.version)}>{h.hero.ctaDownload.replace('{v}', latest.version)}</a>
+            </div>
             <p className="scroll-hint" aria-hidden="true">{o.scroll} ↓</p>
           </div>
 
@@ -201,7 +203,6 @@ export default function Home() {
       </section>
 
       <section className="manifesto">
-        <div className="hero-word outline-word" aria-hidden="true">ZYNOVA</div>
         <Reveal>
           <StarMark className="manifesto-star" />
           <p className="eyebrow" style={{ justifyContent: 'center', marginTop: 40 }}>{h.about.eyebrow}</p>

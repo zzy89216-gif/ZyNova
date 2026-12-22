@@ -79,12 +79,11 @@ export default function App() {
           <Route path="/docs" element={<Docs />} />
           <Route path="/community" element={<Community />} />
           <Route path="/about" element={<About />} />
-          <Route path="*" element={<section className="manifesto"><div className="hero-word outline-word" aria-hidden="true">404</div><StarMark className="manifesto-star" /><h2>{t.notFound.title}</h2><p className="lead">{t.notFound.desc}</p><div className="cta" style={{ justifyContent: 'center', position: 'relative', zIndex: 2 }}><Link className="btn primary" to="/">{t.ui.backHome}</Link></div></section>} />
+          <Route path="*" element={<section className="manifesto"><StarMark className="manifesto-star" /><h2>{t.notFound.title}</h2><p className="lead">{t.notFound.desc}</p><div className="cta" style={{ justifyContent: 'center', position: 'relative', zIndex: 2 }}><Link className="btn primary" to="/">{t.ui.backHome}</Link></div></section>} />
         </Routes>
       </main>
 
       <footer className="foot">
-        <div className="foot-word" aria-hidden="true">ZYNOVA</div>
         <div className="wrap">
           <div className="foot-top">
             <div>

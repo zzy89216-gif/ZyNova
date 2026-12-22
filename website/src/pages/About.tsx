@@ -18,7 +18,6 @@ export default function About() {
     <>
       <Head k={t.head.about.k} t={t.head.about.t} d={t.head.about.d} word="ABOUT" />
       <section className="manifesto">
-        <div className="hero-word outline-word" aria-hidden="true">ZYNOVA</div>
         <Reveal>
           <StarMark className="manifesto-star" />
           <h2>{a.ideal.d}</h2>

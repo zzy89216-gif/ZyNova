@@ -29,12 +29,11 @@ export const StarMark = ({ className = '' }: { className?: string }) => {
   )
 }
 
-/* Immersive page hero: giant outline word, orbiting star, huge title.
+/* Immersive page hero: orbiting star, huge title. (Giant outline word removed per maintainer.)
    `plain` keeps Changelog quiet and readable — no narrative dressing. */
 export const Head = ({ k, t, d, word, plain }: { k: string; t: string; d?: string; word?: string; plain?: boolean }) => (
   <header className={`page-hero${plain ? ' plain' : ''}`}>
     {!plain && <div className="hero-grid" aria-hidden="true" />}
-    {!plain && word && <div className="hero-word" aria-hidden="true">{word}</div>}
     {!plain && <StarMark className="page-hero-star" />}
     <div className="wrap page-hero-inner">
       <Reveal>
