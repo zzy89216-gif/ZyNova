@@ -14,6 +14,11 @@ android {
                 "src/main/original/kotlin",
                 "src/main/upstream-modified/kotlin"
             )
+            kotlin.srcDirs(
+                "src/main/upstream-original/kotlin",
+                "src/main/original/kotlin",
+                "src/main/upstream-modified/kotlin"
+            )
         }
     }
     namespace = "com.movtery.colorpicker"
