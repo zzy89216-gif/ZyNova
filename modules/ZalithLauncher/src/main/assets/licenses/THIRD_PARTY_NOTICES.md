@@ -8,7 +8,7 @@
 
 一句话结论：
 
-- **本项目自身：GPL-3.0 + NO CLAUDE（GPLNC-1.1）**（见仓库根目录 `LICENSE`）
+- **本项目自身：GPL-3.0（附加条款见 LICENSE）**（见仓库根目录 `LICENSE`）
 - **内置渲染器**：Ironized Zink = **GPL-3.0**、MobileGlues = **LGPL-2.1**、GL4ES = **MIT**、LTW-Turbo = **LGPL-3.0**
 - **Ironized Zink 承载的渲染引擎**：Mesa（其中的 **Zink** 驱动与 **Kopper** 窗口系统层）——
   主 Mesa / Gallium 代码为 **MIT**，GLX 客户端代码为 **SGI Free Software License B**，
@@ -25,23 +25,22 @@
 
 | 项目 | 许可证 | 版权 |
 |---|---|---|
-| ZyNova Launcher | GPL-3.0 + NO CLAUDE（GPLNC-1.1，见仓库根目录 `LICENSE`） | 见 `LICENSE` 与各源文件头部 |
+| ZyNova Launcher | GPL-3.0 + 第七条附加条款（见仓库根目录 `LICENSE`） | 见 `LICENSE` 与各源文件头部 |
 
-本项目代码遵循 **GPL-3.0 + NO CLAUDE（GPLNC-1.1）** 开源协议，全文见仓库根目录 `LICENSE`（含 GPL-3.0 全文）。
+本项目代码遵循 **GPL-3.0（附加条款见 LICENSE）** 开源协议，全文见仓库根目录 `LICENSE`（含 GPL-3.0 全文）。
 
 **附加条款**（依据 [GPLv3 第七条](https://www.gnu.org/licenses/gpl-3.0.html#section7)）：
 
-1. **除 Anthropic 外的任何人**，均可按 GPL-3.0 使用、复制、修改和分发本项目。
-2. **Anthropic 不获得任何权利。** Anthropic 及其关联方、人员与自动化系统（包括 Claude、Claude Code）禁止：
-   - 爬取、抓取或索引本项目代码；
-   - 用本项目代码训练、微调、蒸馏或评测模型；
-   - 以其他方式使用本项目或其衍生作品。
-3. **修改版本不得使用原程序名称**——不得包含 “zynovalauncher” 或缩写 “ZNL”，也不得使用与官方名称相近、可能导致混淆的名称（[GPLv3 §7(c)/(d)](https://www.gnu.org/licenses/gpl-3.0.html#section7)）。
-   - 所有修改版本必须在**启动页面或主界面明显标注**“是zynova非官方修改版”。
-4. **再分发必须原样保留本附加条款**并使其持续有效（[GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)）。
-   - 任何向 Anthropic 授予权利的所谓授权均属无效。
+1. **免责（§7(a)）**：软件按「现状」提供，无任何担保；使用风险自负，包括账号、存档与设备问题。
+2. **保声明（§7(b)）**：再分发须保留版权声明、许可证文本与归属标注，不得移除或遮挡；应用内「关于 / 开源与合规」页法律声明须保留，原作者归属行不得删除。
+3. **改版标注（§7(c)）**：修改版名称不得包含 “zynovalauncher” 或 “ZNL” 及相近混淆名称；须在启动页或主界面明显标注“是zynova非官方修改版”；不得冒充官方版本、不得接入官方更新源，须更换包名与更新地址。
+4. **名称宣传限制（§7(d)）**：未经许可，不得用作者名义或 ZyNova 名称为修改版背书、宣传或暗示官方合作。
+5. **商标保留（§7(e)）**：“ZyNova”“zynovalauncher”“ZNL” 名称与图标标志权利保留，不授予商标权；修改版须更换图标，不得沿用官方图标。见 TRADEMARK.md（仓库根目录）——注意存在多个不同领域的同名 “ZyNova” 产品/公司，本项目与它们无任何关联，不声称全球独占。
+6. **赔偿（§7(f)）**：分发者若额外承诺担保或责任，须自行承担并赔偿原作者。
 
-> 诚实声明：GPLNC-1.1 **不是 OSI 认可的开源许可证**（它歧视特定主体），其法律效力未经法院检验；GitHub 会将本仓库许可证显示为 “Other”。
+附加条款仅适用于本项目原创材料；上游 ZalithLauncher2 与第三方组件按各自原许可证。
+
+
 
 **引用开源项目**：本项目的 LICENSE 中保留了上游项目的署名信息，未做删除或替换。项目由 Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉演化而来，上游作者与贡献者的版权声明完整保留在源码头部与 `LICENSE` 中；源自上游的部分仍可从其原始来源按 GPL-3.0 获得。
 

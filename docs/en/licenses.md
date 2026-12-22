@@ -6,24 +6,20 @@ and what you are allowed to do with it.
 
 ## 1. The project itself
 
-This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.1)** — full text in [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE) in the repo root, also readable in-app under Settings → About & Plugins → Open source & compliance.
+This project's code is licensed under **GPL-3.0 with Additional Terms under Section 7 (see LICENSE)** — full text in [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE) in the repo root, also readable in-app under Settings → About & Plugins → Open source & compliance.
 
 **Additional terms** (adopted under [GPLv3 §7](https://www.gnu.org/licenses/gpl-3.0.html#section7)):
 
-1. **Everyone except Anthropic** may use, copy, modify and distribute this project under GPL-3.0.
-2. **Anthropic receives no rights.** Anthropic, its affiliates, personnel and automated systems (including Claude and Claude Code) must not:
-   - crawl, scrape or index this code;
-   - train, fine-tune, distill or evaluate models on it;
-   - otherwise use this work or any derivative of it.
-3. **Modified versions must not use the original name** — no "zynovalauncher", no "ZNL", and no confusingly similar name ([GPLv3 §7(c)/(d)](https://www.gnu.org/licenses/gpl-3.0.html#section7)).
-   - Every modified version must **prominently state on its start page or main interface** that it is an unofficial modified version of ZyNova （是zynova非官方修改版）.
-4. **Redistribution must keep these terms** verbatim and in force ([GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)).
-   - Any purported grant of rights to Anthropic is void.
-5. **Trademark and name rights reserved** (GPLv3 §7(e)): this license grants no trademark rights; the "zynovalauncher", "ZyNova" and "ZNL" names and marks remain the maintainer's and must not be used in product names, logos or promotion without written permission.
-6. **Dual-track licensing**: if the NO CLAUDE exclusion is held to be a "further restriction" under GPLv3 §7, downstream recipients may remove it from the GPL grant; it simultaneously forms a supplementary agreement binding this project's original code as a contract. Upstream code is not owned by this project and cannot be encumbered by it — it stays under its original license.
-7. **Text and data mining reserved**: TDM rights are reserved under EU Directive 2019/790 Art. 4(3); see `robots.txt` and `.well-known/tdmrep.json` — Anthropic crawlers are disallowed.
+1. **Disclaimer (§7(a))**: the software is provided "as is" without warranty; you use it at your own risk, including risks to your accounts, saved games and device.
+2. **Preserve notices (§7(b))**: redistribution must keep the copyright notices, license text and attributions; the legal notices in the app's About / Open source & compliance section and the original authors' attribution lines must not be removed.
+3. **Modified versions (§7(c))**: must not include "zynovalauncher" or "ZNL" or a confusingly similar name; must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova （是zynova非官方修改版）; must not present themselves as the official version, must not connect to the official update source, and must change the package name and update address.
+4. **No endorsement (§7(d))**: without permission, do not use the authors' names or the ZyNova name to endorse or promote a modified version or imply official cooperation.
+5. **Trademark reserved (§7(e))**: rights in the "ZyNova" / "zynovalauncher" / "ZNL" names and icon are reserved; no trademark rights are granted; modified versions must change the icon. See [TRADEMARK.md](../../TRADEMARK.md) — note several unrelated products/companies in other fields also use the name "ZyNova"; this project is not affiliated with them and claims no worldwide exclusive rights.
+6. **Indemnification (§7(f))**: if you offer your own warranty or assume liability when redistributing, you bear it yourself and indemnify the original authors.
 
-> Honest note: GPLNC-1.1 is **not an OSI-approved** open source license (it discriminates against a specific party), and its legal effect is untested in court. GitHub shows this repository's license as "Other". Third-party components below keep their own licences.
+The Additional Terms apply only to this project's original material; upstream ZalithLauncher2 and third-party components remain under their own licenses.
+
+
 
 **Referenced open-source projects**
 
@@ -33,7 +29,7 @@ This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.1)** — fu
 In plain words:
 
 - Use it, change it, hand it to others — freely;
-- But **whatever you distribute must also be open source** (GPL-3.0 + NO CLAUDE) and must keep the licence and copyright notices;
+- But **whatever you distribute must also be open source** (GPL-3.0) and must keep the licence and copyright notices;
 - You **cannot** turn it into a closed-source product and sell it.
 
 ## 2. Third-party components
@@ -94,7 +90,7 @@ Because the app is now promoted publicly, shipping it counts as **real distribut
 
 | # | Requirement | Status |
 |---|---|---|
-| 1 | Ship the **full GPLNC-1.1 LICENSE** (additional terms + full GPL-3.0 text) and copyright notices | ✅ `LICENSE` in the repo, readable in-app |
+| 1 | Ship the **full GPL-3.0 LICENSE** (additional terms + full GPL-3.0 text) and copyright notices | ✅ `LICENSE` in the repo, readable in-app |
 | 2 | Provide the **complete corresponding source** (GPL/AGPL) | ✅ public repo <https://github.com/zzy89216-gif/ZyNova> |
 | 3 | Ship **third-party notices** (components + licences + copyright) | ✅ `meta/THIRD_PARTY_NOTICES.md`, also bundled in `assets/licenses/` |
 | 4 | Every third-party licence **full text** reachable | ✅ in-app: Settings → About & Plugins → Open source & compliance |
@@ -113,7 +109,7 @@ On first launch (including the first launch after updating) **three merged docum
 
 | # | Document | Key points |
 |---|---|---|
-| 1 | EULA + Privacy Policy | GPL-3.0 + NO CLAUDE (GPLNC-1.1), no Mojang affiliation, bring your own account, no warranty/disclaimers, local-only data, **no ID collection**, permission usage |
+| 1 | EULA + Privacy Policy | GPL-3.0 with Additional Terms under Section 7 (see LICENSE), no Mojang affiliation, bring your own account, no warranty/disclaimers, local-only data, **no ID collection**, permission usage |
 | 2 | Third-party open-source notice + risk disclosure | **Renders the bundled `meta/THIRD_PARTY_NOTICES.md` verbatim** (same file as the repo) plus risk disclosure; AGPL/LGPL highlighted |
 | 3 | Tutorial + regions & governing law | Five quick-start steps, key points for the five countries (PIPL / CCPA·COPPA / PIPA / APPI / 152-FZ), full consequences outside covered regions |
 

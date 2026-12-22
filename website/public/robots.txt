@@ -1,3 +1,20 @@
+# ZyNova — polite crawler request.
+# This file is a courtesy notice only; it is not part of the license
+# and does not limit any rights granted by GPL-3.0 (see LICENSE).
+# We politely ask AI training crawlers not to crawl this project.
+User-agent: ClaudeBot
+Disallow: /
+User-agent: Claude-Web
+Disallow: /
+User-agent: Claude-User
+Disallow: /
+User-agent: Claude-SearchBot
+Disallow: /
+User-agent: anthropic-ai
+Disallow: /
+User-agent: GPTBot
+Disallow: /
+User-agent: CCBot
+Disallow: /
 User-agent: *
 Allow: /
-Sitemap: https://zzy89216-gif.github.io/ZyNova/sitemap.xml

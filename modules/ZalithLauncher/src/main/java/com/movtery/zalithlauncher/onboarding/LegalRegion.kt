@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 开放地区与当地合规要素
- * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
+ * GPL-3.0 with Additional Terms under Section 7 (see LICENSE)
  */
 package com.movtery.zalithlauncher.onboarding
 

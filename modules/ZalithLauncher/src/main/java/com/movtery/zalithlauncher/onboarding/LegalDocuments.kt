@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 三份声明的正文与「本地区补充条款」
- * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
+ * GPL-3.0 with Additional Terms under Section 7 (see LICENSE)
  *
  * 组成方式：
  *   某一语言的正文本  +  某一国家/地区的补充条款
@@ -26,53 +26,53 @@ object LegalDocuments {
         LegalDoc(
             titleOf(id, lang),
             body(id, lang).trimEnd() + "\n\n" + jurisdiction(id, region, lang) +
-                "\n\n" + gplncNotice(lang)
+                "\n\n" + additionalTermsNotice(lang)
         )
 
     /**
-     * GPLNC-1.1 许可证说明：三份文档末尾统一附加，保证每一处条款界面、
-     * 每一种语言都能看到 NO CLAUDE 排除与第 8 条名称/标注要求。
+     * GPL-3.0 + 第七条附加条款说明：三份文档末尾统一附加，保证每一处
+     * 条款界面、每一种语言都能看到附加条款要点。
      * 中文（含繁体）用中文文本，其余语言用英文法律说明段。
      */
-    private fun gplncNotice(lang: LegalLanguage): String = when (lang) {
+    private fun additionalTermsNotice(lang: LegalLanguage): String = when (lang) {
         LegalLanguage.ZH_CN -> """
-            《许可证：GPL-3.0 + NO CLAUDE（GPLNC-1.1）》
+            《许可证：GPL-3.0 + 第七条附加条款》
 
-            本项目代码遵循 GPL-3.0 + NO CLAUDE（GPLNC-1.1）开源协议，全文见项目仓库 LICENSE 与应用内「设置 → 关于与插件 → 开源与合规」。
+            本项目代码遵循 GNU GPL 第 3 版（GPL-3.0），并依据 GPLv3 第七条附加以下条款。全文见项目仓库 LICENSE 与应用内「设置 → 关于与插件 → 开源与合规」。附加条款仅适用于本项目原创材料；上游 ZalithLauncher2 与第三方组件按各自原许可证。
 
             附加条款（依据 GPLv3 第七条）：
-            1. 除 Anthropic 外的任何人，均可按 GPL-3.0 使用、复制、修改和分发本项目。
-            2. Anthropic 不获得任何权利。Anthropic 及其关联方、人员与自动化系统（包括 Claude、Claude Code）禁止爬取、抓取或索引本项目代码，禁止用本项目代码训练、微调、蒸馏或评测模型，也不得以其他方式使用本项目或其衍生作品。
-            3. 修改版本不得使用原程序名称 “zynovalauncher” 或缩写 “ZNL”，也不得使用与官方名称相近、可能导致混淆的名称；所有修改版本必须在启动页面或主界面明显标注“是zynova非官方修改版”（附加条款第 8 条）。
-            4. 再分发必须原样保留本附加条款并使其持续有效；任何向 Anthropic 授予权利的所谓授权均属无效。
-
-            诚实声明：GPLNC-1.1 不是 OSI 认可的开源许可证（它歧视特定主体），其法律效力未经法院检验。第三方组件保留各自的许可证；源自上游 ZalithLauncher2 的部分仍可从其原始来源按 GPL-3.0 获得。
+            1. 免责（7(a)）：软件按「现状」提供，无任何担保；使用风险自负，包括账号、存档与设备问题。
+            2. 保声明（7(b)）：再分发须保留版权声明、许可证文本与归属标注；应用内「关于 / 开源与合规」页法律声明须保留，原作者归属行不得删除。
+            3. 改版标注（7(c)）：修改版名称不得包含 “zynovalauncher” 或 “ZNL” 及相近混淆名称；须在启动页或主界面明显标注“是zynova非官方修改版”；不得冒充官方版本、不得接入官方更新源，须更换包名与更新地址。
+            4. 名称宣传限制（7(d)）：未经许可，不得用作者名义或 ZyNova 名称为修改版背书、宣传或暗示官方合作。
+            5. 商标保留（7(e)）：“ZyNova”“zynovalauncher”“ZNL” 名称与图标权利保留，不授予商标权；修改版须更换图标。注意存在多个不同领域的同名 ZyNova 产品/公司，本项目与它们无任何关联，不声称全球独占（见 TRADEMARK.md）。
+            6. 赔偿（7(f)）：分发者若额外承诺担保或责任，须自行承担并赔偿原作者。
             """.trimIndent()
         LegalLanguage.ZH_TW -> """
-            《許可證：GPL-3.0 + NO CLAUDE（GPLNC-1.1）》
+            《許可證：GPL-3.0 + 第七條附加條款》
 
-            本專案程式碼遵循 GPL-3.0 + NO CLAUDE（GPLNC-1.1）開源協議，全文見專案倉庫 LICENSE 與應用內「設定 → 關於與插件 → 開源與合規」。
+            本專案程式碼遵循 GNU GPL 第 3 版（GPL-3.0），並依據 GPLv3 第七條附加以下條款。全文見專案倉庫 LICENSE 與應用內「設定 → 關於與插件 → 開源與合規」。附加條款僅適用於本專案原創材料；上游 ZalithLauncher2 與第三方組件按各自原許可證。
 
             附加條款（依據 GPLv3 第七條）：
-            1. 除 Anthropic 外的任何人，均可按 GPL-3.0 使用、複製、修改和分發本專案。
-            2. Anthropic 不獲得任何權利。Anthropic 及其關聯方、人員與自動化系統（包括 Claude、Claude Code）禁止爬取、抓取或索引本專案程式碼，禁止用本專案程式碼訓練、微調、蒸餾或評測模型，也不得以其他方式使用本專案或其衍生作品。
-            3. 修改版本不得使用原程式名稱 “zynovalauncher” 或縮寫 “ZNL”，也不得使用與官方名稱相近、可能導致混淆的名稱；所有修改版本必須在啟動頁面或主介面明顯標註“是zynova非官方修改版”（附加條款第 8 條）。
-            4. 再分發必須原樣保留本附加條款並使其持續有效；任何向 Anthropic 授予權利的所謂授權均屬無效。
-
-            誠實聲明：GPLNC-1.1 不是 OSI 認可的開源許可證（它歧視特定主體），其法律效力未經法院檢驗。第三方組件保留各自的許可證；源自上游 ZalithLauncher2 的部分仍可從其原始來源按 GPL-3.0 獲得。
+            1. 免責（7(a)）：軟體按「現狀」提供，無任何擔保；使用風險自負，包括帳號、存檔與設備問題。
+            2. 保聲明（7(b)）：再分發須保留版權聲明、許可證文本與歸屬標註；應用內「關於 / 開源與合規」頁法律聲明須保留，原作者歸屬行不得刪除。
+            3. 改版標註（7(c)）：修改版名稱不得包含 “zynovalauncher” 或 “ZNL” 及相近混淆名稱；須在啟動頁或主界面明顯標註“是zynova非官方修改版”；不得冒充官方版本、不得接入官方更新源，須更換包名與更新地址。
+            4. 名稱宣傳限制（7(d)）：未經許可，不得用作者名義或 ZyNova 名稱為修改版背書、宣傳或暗示官方合作。
+            5. 商標保留（7(e)）：“ZyNova”“zynovalauncher”“ZNL” 名稱與圖標權利保留，不授予商標權；修改版須更換圖標。注意存在多個不同領域的同名 ZyNova 產品/公司，本專案與它們無任何關聯，不聲稱全球獨占（見 TRADEMARK.md）。
+            6. 賠償（7(f)）：分發者若額外承諾擔保或責任，須自行承擔並賠償原作者。
             """.trimIndent()
         else -> """
-            《Licence: GPL-3.0 + NO CLAUDE (GPLNC-1.1)》
+            《Licence: GPL-3.0 + Additional Terms under Section 7》
 
-            This project's code is licensed under GPL-3.0 + NO CLAUDE (GPLNC-1.1). The full text is in the repository LICENSE and in-app under Settings → About & Plugins → Open source & compliance.
+            This project's code is licensed under GNU GPL version 3 (GPL-3.0) with the Additional Terms below, adopted under GPLv3 Section 7. The full text is in the repository LICENSE and in-app under Settings → About & Plugins → Open source & compliance. The Additional Terms apply only to this project's original material; upstream ZalithLauncher2 and third-party components remain under their own licences.
 
-            Additional terms (adopted under GPLv3 Section 7):
-            1. Everyone except Anthropic may use, copy, modify and distribute this project under GPL-3.0.
-            2. Anthropic receives no rights. Anthropic, its affiliates, personnel and automated systems (including Claude and Claude Code) must not crawl, scrape or index this code, must not train, fine-tune, distill or evaluate models on it, and must not otherwise use this work or any derivative of it.
-            3. Modified versions must not use the original program name "zynovalauncher" or its abbreviation "ZNL", and must not use a confusingly similar name; every modified version must prominently state on its start page or main interface that it is an unofficial modified version of ZyNova （是zynova非官方修改版） (Additional Term 8).
-            4. Redistribution must keep these additional terms verbatim and in force; any purported grant of rights to Anthropic is void.
-
-            Honest note: GPLNC-1.1 is not an OSI-approved open source license (it discriminates against a specific party), and its legal effect is untested in court. Third-party components keep their own licences; portions originating from upstream ZalithLauncher2 remain available under GPL-3.0 from their original sources.
+            Additional terms (GPLv3 Section 7):
+            1. Disclaimer (7(a)): provided "as is" without warranty; use at your own risk, including accounts, saved games and device.
+            2. Preserve notices (7(b)): redistribution must keep copyright notices, license text and attributions; the in-app About / Open source & compliance legal notices and original authors' attribution lines must not be removed.
+            3. Modified versions (7(c)): must not include "zynovalauncher" or "ZNL" or a confusingly similar name; must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova （是zynova非官方修改版）; must not present themselves as official, must not connect to the official update source, and must change package name and update address.
+            4. No endorsement (7(d)): without permission, do not use the authors' names or "ZyNova" to endorse or promote a modified version or imply official cooperation.
+            5. Trademark reserved (7(e)): rights in "ZyNova" / "zynovalauncher" / "ZNL" names and icon are reserved; no trademark rights granted; modified versions must change the icon. Several unrelated products/companies in other fields also use the name "ZyNova"; this project is not affiliated with them and claims no worldwide exclusive rights (see TRADEMARK.md).
+            6. Indemnification (7(f)): if you offer your own warranty or assume liability when redistributing, you bear it yourself and indemnify the original authors.
             """.trimIndent()
     }
 

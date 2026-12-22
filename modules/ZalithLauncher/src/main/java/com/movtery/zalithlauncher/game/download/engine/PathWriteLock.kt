@@ -2,7 +2,7 @@
  * ZyNova Launcher
  * Copyright (C) 2025-2026 ZyNova Contributors
  *
- * ZyNova is licensed under GPL-3.0 + NO CLAUDE (GPLNC-1.1): the
+ * ZyNova is licensed under GPL-3.0 with Additional Terms under Section 7 (see LICENSE): the
  * GPL-3.0 terms below apply together with the Additional Terms in the
  * LICENSE file (Anthropic excluded; modified-version name/attribution
  * rules in Additional Term 8).

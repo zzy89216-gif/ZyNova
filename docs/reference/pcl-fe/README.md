@@ -21,7 +21,7 @@ PCL-FE 是 Windows 桌面端（VB.NET + WPF），与 ZyNova（Android / Kotlin /
 - 上游是 PCL2（作者：龙腾猫跃），PCL-FE 是第三方修改版，继续沿用
   [《PCL 存储库合理使用指南》](https://github.com/Meloong-Git/PCL/blob/main/LICENCE)；
 - `source/` 里的文件**只作参考、不参与编译**，因此统一加了 `.txt` 后缀；
-- ZyNova 自身是 GPL-3.0 + NO CLAUDE（GPLNC-1.1）；这里不复制、也不重新分发 PCL 的任何二进制。
+- ZyNova 自身是 GPL-3.0（附加条款见 LICENSE）；这里不复制、也不重新分发 PCL 的任何二进制。
 
 ## 使用方式
 

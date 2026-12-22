@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-22 更新至 28.7.4）。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-22 更新至 28.7.5）。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.7.5",
+    channel: "stable",
+    date: "2026-12-22",
+    notes: ["许可证改为 GPL-3.0 + GPLv3 第七条附加条款，删除 NO CLAUDE / GPLNC：新条款六类为免责、保声明、改版标注、名称宣传限制、商标保留、赔偿，仅适用于本项目原创材料，上游与第三方按各自原许可证。", "新增 TRADEMARK.md 商标使用政策，说明多个不同领域的同名 ZyNova 产品/公司与本项目无关联，商标主张限于 Minecraft 启动器语境。", "老用户升级后需重新确认初始三份条款；年龄验证不重走，保留原年龄段。新用户流程不变。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.5",
+  },
   {
     version: "28.7.4",
     channel: "stable",

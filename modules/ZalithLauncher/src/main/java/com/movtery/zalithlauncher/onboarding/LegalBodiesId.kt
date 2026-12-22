@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 三份声明的正文（印度尼西亚语）
- * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
+ * GPL-3.0 with Additional Terms under Section 7 (see LICENSE)
  */
 package com.movtery.zalithlauncher.onboarding
 
@@ -11,7 +11,7 @@ internal val TERMS_ID = """
 Dengan memasang, menyalin, atau menggunakan ZyNova Launcher («Perangkat Lunak»), Anda menyatakan telah membaca, memahami, dan menyetujui seluruh perjanjian ini. Jika tidak setuju, hentikan penggunaan dan hapus pemasangannya.
 
 2. Lisensi dan sumber terbuka
-Perangkat Lunak didistribusikan di bawah GPL-3.0 + NO CLAUDE (GPLNC-1.1) dan kode sumbernya terbuka. Anda dapat menggunakan, mengubah, dan mendistribusikan ulang sesuai GPL-3.0; saat mendistribusikan ulang wajib menyertakan lisensi dan pemberitahuan hak cipta, menerbitkan kode sumber terkait, dan tidak menambahkan batasan lain. Perangkat Lunak adalah peluncur pihak ketiga **tidak resmi**, tanpa hubungan afiliasi, perwakilan, sponsor, atau dukungan dari Mojang Studios, Microsoft, NetEase, atau afiliasinya. «Minecraft» adalah merek dagang Mojang Synergies AB.
+Perangkat Lunak didistribusikan di bawah GPL-3.0 with Additional Terms under Section 7 (see LICENSE) dan kode sumbernya terbuka. Anda dapat menggunakan, mengubah, dan mendistribusikan ulang sesuai GPL-3.0; saat mendistribusikan ulang wajib menyertakan lisensi dan pemberitahuan hak cipta, menerbitkan kode sumber terkait, dan tidak menambahkan batasan lain. Perangkat Lunak adalah peluncur pihak ketiga **tidak resmi**, tanpa hubungan afiliasi, perwakilan, sponsor, atau dukungan dari Mojang Studios, Microsoft, NetEase, atau afiliasinya. «Minecraft» adalah merek dagang Mojang Synergies AB.
 
 3. Akun dan berkas permainan
 Perangkat Lunak tidak menyediakan, menjual, atau membagikan akun Minecraft. Anda perlu memiliki akun sah sendiri, atau memakai mode offline hanya untuk berkas permainan yang Anda miliki secara sah. Hak cipta atas permainan, mod, modpack, paket sumber daya, dan shader milik pemegang hak masing-masing.
@@ -43,7 +43,7 @@ internal val LICENSES_ID = """
 《Pemberitahuan Komponen Sumber Terbuka + Pemberitahuan Risiko Tambahan》
 
 1. Perangkat Lunak itu sendiri
-GPL-3.0 + NO CLAUDE (GPLNC-1.1); teks lengkap ada di berkas LICENSE repositori. Pemberitahuan hak cipta proyek hulu ZalithLauncher2 / Fold Craft Launcher / PojavLauncher dipertahankan sepenuhnya.
+GPL-3.0 with Additional Terms under Section 7 (see LICENSE); teks lengkap ada di berkas LICENSE repositori. Pemberitahuan hak cipta proyek hulu ZalithLauncher2 / Fold Craft Launcher / PojavLauncher dipertahankan sepenuhnya.
 
 2. Komponen dengan kewajiban terberat
 Terracotta (multipemain) = AGPL-3.0, didistribusikan tanpa perubahan biner. AGPL lebih ketat daripada GPL: bila Anda mengubah lalu mendistribusikan ulang, atau menyediakan fungsinya sebagai layanan jaringan, Anda wajib menerbitkan kode sumber terkait.

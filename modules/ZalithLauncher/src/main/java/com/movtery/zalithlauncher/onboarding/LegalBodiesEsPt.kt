@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 三份声明的正文（西班牙语 / 巴西葡萄牙语）
- * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
+ * GPL-3.0 with Additional Terms under Section 7 (see LICENSE)
  *
  * 西语：正式体（usted）；法律名称按当地官方写法，不翻译专有名词。
  * 葡语（巴西）：正式体（você）；术语按巴西软件惯例（save = partida salva、modpack = modpack）。
@@ -18,7 +18,7 @@ internal val TERMS_ES = """
 Al instalar, copiar o usar ZyNova Launcher («el Software») usted confirma que ha leído, comprendido y aceptado íntegramente este contrato. Si no está de acuerdo, deje de usarlo y desinstálelo.
 
 2. Licencia y código abierto
-El Software se distribuye bajo GPL-3.0 + NO CLAUDE (GPLNC-1.1) y su código es público. Puede usarlo, modificarlo y redistribuirlo conforme a la GPL-3.0; al redistribuir debe incluir la licencia y los avisos de copyright, publicar el código correspondiente y no añadir restricciones adicionales. El Software es un lanzador de terceros **no oficial**, sin relación de afiliación, representación, patrocinio ni respaldo con Mojang Studios, Microsoft, NetEase ni sus filiales. «Minecraft» es una marca de Mojang Synergies AB.
+El Software se distribuye bajo GPL-3.0 with Additional Terms under Section 7 (see LICENSE) y su código es público. Puede usarlo, modificarlo y redistribuirlo conforme a la GPL-3.0; al redistribuir debe incluir la licencia y los avisos de copyright, publicar el código correspondiente y no añadir restricciones adicionales. El Software es un lanzador de terceros **no oficial**, sin relación de afiliación, representación, patrocinio ni respaldo con Mojang Studios, Microsoft, NetEase ni sus filiales. «Minecraft» es una marca de Mojang Synergies AB.
 
 3. Cuentas y archivos de juego
 El Software no proporciona, vende ni comparte cuentas de Minecraft. Debe disponer de una cuenta legítima propia, o usar el modo sin conexión únicamente para archivos de juego que posea legalmente. Los derechos sobre el juego, los mods, los modpacks, los paquetes de recursos y los shaders pertenecen a sus respectivos titulares.
@@ -50,7 +50,7 @@ internal val LICENSES_ES = """
 《Avisos de componentes de código abierto + Avisos de riesgo adicionales》
 
 1. El propio Software
-GPL-3.0 + NO CLAUDE (GPLNC-1.1); el texto completo está en el archivo LICENSE del repositorio. Se conservan íntegramente los avisos de copyright de los proyectos de origen ZalithLauncher2 / Fold Craft Launcher / PojavLauncher.
+GPL-3.0 with Additional Terms under Section 7 (see LICENSE); el texto completo está en el archivo LICENSE del repositorio. Se conservan íntegramente los avisos de copyright de los proyectos de origen ZalithLauncher2 / Fold Craft Launcher / PojavLauncher.
 
 2. Componente con las obligaciones más estrictas
 Terracotta (multijugador) = AGPL-3.0, redistribuido sin modificaciones. La AGPL es más estricta que la GPL: si lo modifica y redistribuye, o expone su funcionalidad como servicio de red, debe publicar el código fuente correspondiente.
@@ -109,7 +109,7 @@ internal val TERMS_PT_BR = """
 Ao instalar, copiar ou usar o ZyNova Launcher («o Software») você confirma que leu, entendeu e aceitou integralmente este contrato. Se não concordar, interrompa o uso e desinstale o Software.
 
 2. Licença e código aberto
-O Software é distribuído sob a GPL-3.0 + NO CLAUDE (GPLNC-1.1) e seu código é público. Você pode usá-lo, modificá-lo e redistribuí-lo conforme a GPL-3.0; ao redistribuir, é preciso incluir a licença e os avisos de copyright, publicar o código correspondente e não impor restrições adicionais. O Software é um launcher de terceiros **não oficial**, sem vínculo de afiliação, representação, patrocínio ou endosso com a Mojang Studios, a Microsoft, a NetEase ou suas subsidiárias. «Minecraft» é marca da Mojang Synergies AB.
+O Software é distribuído sob a GPL-3.0 with Additional Terms under Section 7 (see LICENSE) e seu código é público. Você pode usá-lo, modificá-lo e redistribuí-lo conforme a GPL-3.0; ao redistribuir, é preciso incluir a licença e os avisos de copyright, publicar o código correspondente e não impor restrições adicionais. O Software é um launcher de terceiros **não oficial**, sem vínculo de afiliação, representação, patrocínio ou endosso com a Mojang Studios, a Microsoft, a NetEase ou suas subsidiárias. «Minecraft» é marca da Mojang Synergies AB.
 
 3. Contas e arquivos de jogo
 O Software não fornece, vende nem compartilha contas do Minecraft. Você precisa de uma conta legítima própria ou usar o modo offline apenas para arquivos de jogo que possui legalmente. Os direitos sobre o jogo, mods, modpacks, pacotes de recursos e shaders pertencem aos respectivos titulares.
@@ -141,7 +141,7 @@ internal val LICENSES_PT_BR = """
 《Avisos de componentes de código aberto + Avisos de risco adicionais》
 
 1. O próprio Software
-GPL-3.0 + NO CLAUDE (GPLNC-1.1); o texto completo está no arquivo LICENSE do repositório. Os avisos de copyright dos projetos de origem ZalithLauncher2 / Fold Craft Launcher / PojavLauncher são integralmente preservados.
+GPL-3.0 with Additional Terms under Section 7 (see LICENSE); o texto completo está no arquivo LICENSE do repositório. Os avisos de copyright dos projetos de origem ZalithLauncher2 / Fold Craft Launcher / PojavLauncher são integralmente preservados.
 
 2. Componente com as obrigações mais rígidas
 Terracotta (multijogador) = AGPL-3.0, redistribuído sem modificações. A AGPL é mais rígida que a GPL: se você o modificar e redistribuir, ou oferecer sua funcionalidade como serviço de rede, deve publicar o código-fonte correspondente.

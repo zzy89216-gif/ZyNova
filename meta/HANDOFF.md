@@ -20,7 +20,7 @@
 
 - **项目名**：ZyNova（全名 ZyNova Launcher）
 - **性质**：基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) 开源代码开发的 **非官方修改版** Minecraft: Java Edition Android 启动器
-- **许可证**：GPL-3.0 + NO CLAUDE（GPLNC-1.1，自创附加条款，含第 8 条名称与标注要求；上游 ZalithLauncher2 为 GPL-3.0）
+- **许可证**：GPL-3.0 + GPLv3 第七条附加条款（2026-12-22 删除 NO CLAUDE/GPLNC；六类：免责/保声明/改版标注/名称宣传限制/商标保留/赔偿；附加条款仅适用于原创材料，上游 ZalithLauncher2 为 GPL-3.0；商标政策见根目录 TRADEMARK.md，含同名 ZyNova 说明）
 - **GitHub 仓库**：<https://github.com/zzy89216-gif/ZyNova>（分支 `main`）
 - **Discord**：<https://discord.gg/dbHTApYNYJ>（**永久邀请**，Discord API 校验 `expires_at = null`）
 - **官方 X（主账号）**：<https://x.com/ZyNovaProject>
@@ -77,7 +77,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.7.4**（`launcher_version_code=287400`，**正式版**，已发布）；
+- 当前版本 **28.7.5**（`launcher_version_code=287500`，**正式版**）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -89,7 +89,15 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.7.4**（`launcher_version_code=287400`，**正式版**，已发布）
+**当前版本：28.7.5**（`launcher_version_code=287500`，**正式版**）
+
+### 28.7.5 正式版（许可证改为 GPL-3.0 + 第七条附加条款）
+
+- 删除 NO CLAUDE / GPLNC-1.1 与双轨授权、TDM 保留（删除 `.well-known/tdmrep.json`）；`robots.txt` 保留为礼貌爬虫声明，不属许可证效力。
+- 新附加条款六类（GPLv3 §7(a)–(f)）：免责、保声明、改版标注（不得用 zynovalauncher/ZNL、标注「是zynova非官方修改版」、不得冒充官方/接入官方更新源、换包名与更新地址）、名称宣传限制、商标保留（修改版换图标）、赔偿。仅适用于原创材料，上游与第三方按各自原许可证。
+- 新增根目录 `TRADEMARK.md`：多个不同领域同名 ZyNova 产品/公司与本项目无关联，商标主张限于 Minecraft 启动器语境，不声称全球独占。
+- 条款版本 `CURRENT_LEGAL_VERSION=GPL-3.0-AT-2026-12-22`：老用户重走初始三页，年龄不重走。应用内许可证全文改 `res/raw/zynova_license.txt`（与 LICENSE 一致）。
+- 以下 28.7.4 及更早条目为历史记录，保留当时口径。
 
 ### 28.7.4 正式版（许可证 GPLNC-1.1）
 
@@ -3198,16 +3206,16 @@ curl -sL -H "Authorization: Bearer $TOKEN" \
    - 推送前做一次隐私扫描（见第十节）
 3. **不要加阿里云镜像到 `settings.gradle.kts`**（会导致 GitHub 海外服务器编译失败，必须使用官方源）。
 4. **不要改 namespace**（`com.movtery.zalithlauncher`），只改 `applicationId`（`com.zynova.launcher`）。
-5. **GPLNC-1.1 合规**（GPL-3.0 + NO CLAUDE，2026-12-22 起）：
+5. **GPL-3.0 + 第七条附加条款合规**（2026-12-22 起，取代 GPLNC-1.1）：
    - 保持开源；除 Anthropic 外任何人按 GPL-3.0 使用，Anthropic 及其关联方/人员/自动化系统（含 Claude、Claude Code）无任何权利，禁爬取/训练/微调/蒸馏/评测
    - 修改版本不得用 “zynovalauncher”/“ZNL” 及相近名称，须在启动页或主界面标注“是zynova非官方修改版”（附加条款第 8 条）
-   - 保留上游版权声明（文件头的 `Copyright (C) 2025 MovTery`）；上游源文件头保留 GPL-3.0 原声明并附加 ZyNova 修改的 GPLNC-1.1 说明行，ZyNova 原创文件头用 GPLNC-1.1
-   - 新增文件使用 ZyNova 版权头（GPLNC-1.1）
-   - 分发时附 GPLNC-1.1 全文（仓库 `LICENSE`；应用内 `res/raw/gplnc_1_license.txt`，与 `LICENSE` 一致；`res/raw/gpl_3_license.txt` 为第三方 GPL-3.0 组件文本，保留）
-   - 条款版本 `OnboardingState.CURRENT_LEGAL_VERSION = "GPLNC-1.1"`：老用户升级重确认三份条款，年龄验证不重走
+   - 保留上游版权声明（文件头的 `Copyright (C) 2025 MovTery`）；上游源文件头保留 GPL-3.0 原声明并附加 ZyNova 修改说明行，ZyNova 原创文件头用 GPL-3.0 + 第七条附加条款
+   - 新增文件使用 ZyNova 版权头（GPL-3.0 + 第七条附加条款）
+   - 分发时附 LICENSE 全文（仓库 `LICENSE`；应用内 `res/raw/zynova_license.txt`，与 `LICENSE` 一致；`res/raw/gpl_3_license.txt` 为第三方 GPL-3.0 组件文本，保留）
+   - 条款版本 `OnboardingState.CURRENT_LEGAL_VERSION = "GPL-3.0-AT-2026-12-22"`：老用户升级重确认三份条款，年龄验证不重走
 5.1 **第三方组件许可证合规（26.3.0 起加严）**：
    - **每个组件以其上游仓库里的实际 LICENSE 为准**，不要凭印象，也不要「因为某个依赖是 MIT 就认为整个项目是 MIT」：
-     - 本项目自身 = **GPL-3.0 + NO CLAUDE（GPLNC-1.1）**
+     - 本项目自身 = **GPL-3.0 + 第七条附加条款**
      - MobileGlues = **LGPL-2.1**
      - GL4ES（gl4es_extra_extra）= **MIT**
      - LTW-Turbo = **LGPL-3.0**（仅 arm64；二进制未修改）

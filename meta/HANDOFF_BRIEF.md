@@ -14,12 +14,13 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 ## 当前状态
 
-- 当前版本 **28.7.4**（`launcher_version_code=287400`，正式版，已发布）。
-- 许可证 **GPL-3.0 + NO CLAUDE（GPLNC-1.1）**：GPL 原文不变，附加条款 1–11；
-  第 8 条修改版不得用 zynovalauncher / ZNL 及相近名称、须标注「是zynova非官方修改版」；
-  第 9 条商标保留、第 10 条双轨授权、第 11 条 robots / TDM 保留。
-  上游 ZalithLauncher2 部分仍为 GPL-3.0。非 OSI 认可，SPDX 标识 `LicenseRef-GPLNC-1.1`。
-- 条款版本 `CURRENT_LEGAL_VERSION=GPLNC-1.1`：老用户升级重新走初始三页，年龄验证不重走；
+- 当前版本 **28.7.5**（`launcher_version_code=287500`，正式版）。
+- 许可证 **GPL-3.0 + GPLv3 第七条附加条款**（2026-12-22 删除 NO CLAUDE/GPLNC）：
+  六类条款为免责 7(a)、保声明 7(b)、改版标注 7(c)（不得用 zynovalauncher/ZNL、
+  标注「是zynova非官方修改版」、不得冒充官方/接入官方更新源、换包名与更新地址）、
+  名称宣传限制 7(d)、商标保留 7(e)（修改版换图标；同名 ZyNova 说明见 TRADEMARK.md）、
+  赔偿 7(f)。附加条款仅适用于原创材料，上游与第三方按各自原许可证。
+- 条款版本 `CURRENT_LEGAL_VERSION=GPL-3.0-AT-2026-12-22`：老用户升级重新走初始三页，年龄验证不重走；
   新用户三页 + 年龄验证；已确认用户不弹窗。
 - 只发一个通用版 APK：`ZyNova-<版本>.apk` + `mapping.universal.zip`；预发行版保留不删。
 
@@ -66,7 +67,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 ## 待验证事项
 
-- 28.7.4 真机验收：老用户初始三页重走、年龄状态保留、已确认用户不弹窗。
+- 28.7.5 真机验收：老用户初始三页重走、年龄状态保留、已确认用户不弹窗。
 - 联机 PCL / 红石双端真机互通未验证。
 
-*最后更新：2026-12-22（版本 28.7.4 / GPLNC-1.1）。*
+*最后更新：2026-12-22（版本 28.7.5 / GPL-3.0 + 第七条附加条款）。*
