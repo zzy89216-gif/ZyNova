@@ -30,6 +30,7 @@
 | [`HANDOFF_BRIEF.md`](HANDOFF_BRIEF.md) | 交接简要：现状速览；与主交接文档一起更新，不许只改一份 |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | 第三方开源声明（另有 APK 内副本，两处必须同步） |
 | [`REPO_MAP.md`](REPO_MAP.md) | 本文件：仓库结构与放置约定 |
+| [`CODE_PROVENANCE.md`](CODE_PROVENANCE.md) | 代码来源分类清单：上游原样/原创新增/上游修改，物理分离布局 |
 | [`official-signature.json`](official-signature.json) | 官方签名证书 SHA-256（启动时防盗版校验用，勿改） |
 | [`research/`](research/) | 维护用研究记录：上游同步清单、依赖审计、PCL-CE / 红石联机协议评估 |
 

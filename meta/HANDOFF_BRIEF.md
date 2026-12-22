@@ -24,6 +24,12 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
   新用户三页 + 年龄验证；已确认用户不弹窗。
 - 只发一个通用版 APK：`ZyNova-<版本>.apk` + `mapping.universal.zip`；预发行版保留不删。
 
+- **代码物理分离（2026-12-22）**：modules 下 1123 个 .kt/.java 按与上游 ZalithLauncher2
+  对应文件比对分三类存放于 `src/<sourceSet>/<类别>/java|kotlin/<包路径>`：
+  上游原样 82、原创新增 301、上游修改 740（清单与方法见 `meta/CODE_PROVENANCE.md`）。
+  每文件头标注来源类别/版权/许可证范围；Gradle 源集包含三类目录，包名不变。
+  资源/原生库/jar 不移动。比对基准为上游当前 HEAD，含仅文件头差异者。
+
 ## 主要差异化功能
 
 - 内置 AI 助手（需用户自备 API Key），含多类工具调用。
