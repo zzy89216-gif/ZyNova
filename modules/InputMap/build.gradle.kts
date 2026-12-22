@@ -11,6 +11,11 @@ android {
                 "src/main/original/java",
                 "src/main/upstream-modified/java"
             )
+            kotlin.srcDirs(
+                "src/main/upstream-original/java",
+                "src/main/original/java",
+                "src/main/upstream-modified/java"
+            )
         }
     }
     namespace = "com.movtery.inputmap"
