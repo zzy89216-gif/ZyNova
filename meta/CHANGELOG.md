@@ -2991,6 +2991,6 @@ Ironized Zink 完整集成其原生配置与 4 个官方预设；同时修复主
 
 ## 说明
 
-- 本项目基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2)，遵循 **GPL-3.0 + NO CLAUDE（GPLNC-1.1）** 许可证（上游 ZalithLauncher2 为 GPL-3.0）
+- 本项目基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2)，遵循 **GPL-3.0 + GPLv3 第七条附加条款** 许可证（上游 ZalithLauncher2 为 GPL-3.0；附加条款仅适用于本项目原创材料）
 - ZyNova 是 ZalithLauncher2 的非官方修改版本，并非官方发布
 - 关于 26.1.0 之后的发展方向与待办，统一在 [GitHub Issues](https://github.com/zzy89216-gif/ZyNova/issues) 里跟踪
