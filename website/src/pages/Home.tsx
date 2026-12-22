@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { LINKS, downloadUrl } from '../config/links'
 import { LATEST } from '../config/releases'
 import { Ext, Chip, Reveal, StarMark } from '../components/ui'
-import { useI18n } from '../i18n'
+import { useI18n, asset } from '../i18n'
 
 /* One-take scrollytelling (adapted from a leaf-protagonist template):
    the ZyNova star stays fixed in frame for four acts — falls in with
@@ -230,10 +230,14 @@ export default function Home() {
       </section>
 
       <section className="wrap sec">
+        <Reveal><div className="sec-head"><p className="eyebrow">{h.gallery.eyebrow}</p><h2>{h.gallery.title}</h2><p className="lead">{h.gallery.lead}</p></div></Reveal>
         <div className="stat-tiles">
           {h.gallery.items.map((s, i) => (
             <Reveal key={s.cap} delay={i * 50}>
-              <div className="stat-tile"><span className="num">{String(i + 1).padStart(2, '0')}</span><h3>{s.cap}</h3></div>
+              <figure className="stat-tile" style={{ margin: 0 }}>
+                <img loading="lazy" src={asset(s.src)} alt={s.cap} />
+                <figcaption className="tile-body"><span className="num">{String(i + 1).padStart(2, '0')}</span><h3>{s.cap}</h3></figcaption>
+              </figure>
             </Reveal>
           ))}
         </div>
