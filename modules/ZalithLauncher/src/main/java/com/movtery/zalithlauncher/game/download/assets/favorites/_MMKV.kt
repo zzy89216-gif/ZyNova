@@ -1,4 +1,11 @@
 /*
+ * Provenance: original （原创新增）
+ * Source: original ZyNova material, no upstream counterpart.
+ * Copyright: ZyNova contributors.
+ * License: GPL-3.0 with Additional Terms 1-6 under GPLv3 Section 7
+ * (see LICENSE and NOTICE; trademark reserved, see TRADEMARK.md).
+ */
+/*
  * Zalith Launcher 2
  * Copyright (C) 2025-2026 MovTery <movtery228@qq.com> and contributors
  *

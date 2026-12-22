@@ -1,3 +1,10 @@
+/*
+ * Provenance: original （原创新增）
+ * Source: original ZyNova material, no upstream counterpart.
+ * Copyright: ZyNova contributors.
+ * License: GPL-3.0 with Additional Terms 1-6 under GPLv3 Section 7
+ * (see LICENSE and NOTICE; trademark reserved, see TRADEMARK.md).
+ */
 package com.movtery.zalithlauncher.ui.base
 
 import org.junit.Assert.assertEquals

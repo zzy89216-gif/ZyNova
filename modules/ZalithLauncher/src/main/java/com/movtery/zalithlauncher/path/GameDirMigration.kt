@@ -1,4 +1,11 @@
 /*
+ * Provenance: original （原创新增）
+ * Source: original ZyNova material, no upstream counterpart.
+ * Copyright: ZyNova contributors.
+ * License: GPL-3.0 with Additional Terms 1-6 under GPLv3 Section 7
+ * (see LICENSE and NOTICE; trademark reserved, see TRADEMARK.md).
+ */
+/*
  * ZyNova Launcher — 游戏数据目录迁移（私有 → 公共）
  * GPL-3.0 with Additional Terms under Section 7 (see LICENSE)
  *
