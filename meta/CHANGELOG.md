@@ -3,7 +3,7 @@
 本项目所有值得注意的变更都会记录在此文件中。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/)。
 
 
-## [未发布] - 许可证升级 GPLNC-1.1 严谨版
+## [未发布] - 许可证升级 GPLNC-1.1
 
 ### 变更
 
