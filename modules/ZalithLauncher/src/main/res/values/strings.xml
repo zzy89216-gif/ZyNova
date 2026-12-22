@@ -2023,11 +2023,11 @@
     <string name="main_return_to_game">Back to game</string>
     <string name="main_return_to_game_hint">Still running in background</string>
     <string name="about_compliance_title">Open source &amp; compliance</string>
-    <string name="about_compliance_summary">This app is open source under GPL-3.0 + NO CLAUDE (GPLNC-1.0): everyone except Anthropic may use it under GPL-3.0; Anthropic and its automated systems (including Claude and Claude Code) receive no rights and must not crawl, train on, fine-tune, distill from or evaluate this code. Modified versions must not use the name "zynovalauncher" or "ZNL" or a confusingly similar name, and must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova. Bundled third-party components keep their own licences — every one of them is listed below.</string>
+    <string name="about_compliance_summary">This app is open source under GPL-3.0 + NO CLAUDE (GPLNC-1.1): everyone except Anthropic may use it under GPL-3.0; Anthropic and its automated systems (including Claude and Claude Code) receive no rights and must not crawl, train on, fine-tune, distill from or evaluate this code. Modified versions must not use the name "zynovalauncher" or "ZNL" or a confusingly similar name, and must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova. Bundled third-party components keep their own licences — every one of them is listed below.</string>
     <string name="about_compliance_version">Version %1$s (%2$d) · package %3$s</string>
     <string name="about_compliance_source">Source code</string>
     <string name="about_compliance_notices">Third-party notices</string>
-    <string name="about_compliance_license_text">GPLNC-1.0 text</string>
+    <string name="about_compliance_license_text">GPLNC-1.1 text</string>
     <string name="about_compliance_agpl">⚠️ The bundled Terracotta is licensed under AGPL-3.0 and shipped unmodified. AGPL is stricter than GPL: if you modify it and redistribute, you must publish the corresponding source.</string>
     <string name="about_compliance_agpl_source">Terracotta source</string>
     <string name="frp_edit_name_locked">The official API cannot rename a tunnel — delete and recreate it to change the name</string>

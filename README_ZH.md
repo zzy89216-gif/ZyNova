@@ -69,7 +69,7 @@ Release APK 长期由同一张证书签名，用 `apksigner verify --print-certs
 
 ## 📜 License
 
-本项目代码遵循 **GPL-3.0 + NO CLAUDE（GPLNC-1.0）** 开源协议，全文见 [LICENSE](LICENSE)。
+本项目代码遵循 **GPL-3.0 + NO CLAUDE（GPLNC-1.1）** 开源协议，全文见 [LICENSE](LICENSE)。
 
 **附加条款**（依据 [GPLv3 第七条](https://www.gnu.org/licenses/gpl-3.0.html#section7)）：
 
@@ -83,7 +83,7 @@ Release APK 长期由同一张证书签名，用 `apksigner verify --print-certs
 4. **再分发必须原样保留本附加条款**并使其持续有效（[GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)）。
    - 任何向 Anthropic 授予权利的所谓授权均属无效。
 
-> 诚实声明：GPLNC-1.0 **不是 OSI 认可的开源许可证**（它歧视特定主体），其法律效力未经法院检验；GitHub 会将本仓库许可证显示为 “Other”。
+> 诚实声明：GPLNC-1.1 **不是 OSI 认可的开源许可证**（它歧视特定主体），其法律效力未经法院检验；GitHub 会将本仓库许可证显示为 “Other”。
 
 **引用开源项目**
 

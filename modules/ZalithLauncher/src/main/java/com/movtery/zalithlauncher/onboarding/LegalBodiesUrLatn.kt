@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 三份声明的正文（罗马字母乌尔都语）
- * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
  */
 package com.movtery.zalithlauncher.onboarding
 
@@ -11,7 +11,7 @@ internal val TERMS_UR_LATN = """
 ZyNova Launcher («Software») install, copy ya istemal karne se aap tasdeeq karte hain ke aap ne yeh muahida mukammal tor par parha, samjha aur qubool kiya hai. Agar aap muttafiq nahin hain to istemal band karein aur Software uninstall kar dein.
 
 2. License aur open source
-Software GPL-3.0 + NO CLAUDE (GPLNC-1.0) ke tehat distribute hota hai aur source code aam hai. Aap GPL-3.0 ke mutabiq ise istemal, tabdeel aur dobara distribute kar sakte hain; dobara distribute karte waqt license aur copyright notices shamil karna, mutabiq source code publish karna aur koi izafi pabandiyaan na lagana zaroori hai. Yeh Software ek **ghair sarkari** third-party launcher hai; Mojang Studios, Microsoft, NetEase ya unki affiliated companies se koi taluq nahin. «Minecraft» Mojang Synergies AB ka trademark hai.
+Software GPL-3.0 + NO CLAUDE (GPLNC-1.1) ke tehat distribute hota hai aur source code aam hai. Aap GPL-3.0 ke mutabiq ise istemal, tabdeel aur dobara distribute kar sakte hain; dobara distribute karte waqt license aur copyright notices shamil karna, mutabiq source code publish karna aur koi izafi pabandiyaan na lagana zaroori hai. Yeh Software ek **ghair sarkari** third-party launcher hai; Mojang Studios, Microsoft, NetEase ya unki affiliated companies se koi taluq nahin. «Minecraft» Mojang Synergies AB ka trademark hai.
 
 3. Account aur game files
 Software Minecraft accounts faraham nahin karta, bechta nahin aur share nahin karta. Aap ko apna jaiz account chahiye, ya offline mode sirf un game files ke liye istemal karein jo aap ki jaiz milkiyat hain. Game, mods, modpacks, resource packs aur shaders ke huqooq un ke mutabiq malikon ke paas hain.
@@ -43,7 +43,7 @@ internal val LICENSES_UR_LATN = """
 《Open-source Components Notice + Izafi Risk Disclosure》
 
 1. Software khud
-GPL-3.0 + NO CLAUDE (GPLNC-1.0); mukammal matn repository ke LICENSE file mein hai. ZalithLauncher2 / Fold Craft Launcher / PojavLauncher ke copyright notices poori tarah mehfooz hain.
+GPL-3.0 + NO CLAUDE (GPLNC-1.1); mukammal matn repository ke LICENSE file mein hai. ZalithLauncher2 / Fold Craft Launcher / PojavLauncher ke copyright notices poori tarah mehfooz hain.
 
 2. Sab se sakht zimmedari wala component
 Terracotta (multiplayer) = AGPL-3.0, binary tabdeel kiye baghair distribute hota hai. AGPL GPL se sakht hai: agar aap ise tabdeel kar ke dobara distribute karein, ya iski functionality network service ke tor par dein, to mutabiq source code publish karna hoga.
@@ -108,7 +108,7 @@ internal val JURIS_LICENSES_UR_LATN = """
 Muntaqi izafa — {region}
 
 1. License zimmedariyon ka asar
-GPL-3.0 + NO CLAUDE (GPLNC-1.0) / AGPL-3.0 / LGPL ki zimmedariyan muqami qanoon ke mutabiq tafseer aur nafiz hoti hain; AGPL-3.0 ka §13 (software ko network service ke tor par dene par source code ka inkishaaf) un zyada tar jurisdictions mein nafiz ul amal hai jo copyright ko tesleem karte hain.
+GPL-3.0 + NO CLAUDE (GPLNC-1.1) / AGPL-3.0 / LGPL ki zimmedariyan muqami qanoon ke mutabiq tafseer aur nafiz hoti hain; AGPL-3.0 ka §13 (software ko network service ke tor par dene par source code ka inkishaaf) un zyada tar jurisdictions mein nafiz ul amal hai jo copyright ko tesleem karte hain.
 
 2. Export control aur pabandiyaan
 Is product ko pabandion wale mulkon ya ilaqon mein, pabandion wale afrad ya idaron ki taraf se, ya export control aur pabandion ke qawaid ki khilaf warzi ke liye istemal nahin kiya ja sakta.

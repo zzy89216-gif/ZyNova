@@ -6,7 +6,7 @@ and what you are allowed to do with it.
 
 ## 1. The project itself
 
-This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.0)** — full text in [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE) in the repo root, also readable in-app under Settings → About & Plugins → Open source & compliance.
+This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.1)** — full text in [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE) in the repo root, also readable in-app under Settings → About & Plugins → Open source & compliance.
 
 **Additional terms** (adopted under [GPLv3 §7](https://www.gnu.org/licenses/gpl-3.0.html#section7)):
 
@@ -20,7 +20,7 @@ This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.0)** — fu
 4. **Redistribution must keep these terms** verbatim and in force ([GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)).
    - Any purported grant of rights to Anthropic is void.
 
-> Honest note: GPLNC-1.0 is **not an OSI-approved** open source license (it discriminates against a specific party), and its legal effect is untested in court. GitHub shows this repository's license as "Other". Third-party components below keep their own licences.
+> Honest note: GPLNC-1.1 is **not an OSI-approved** open source license (it discriminates against a specific party), and its legal effect is untested in court. GitHub shows this repository's license as "Other". Third-party components below keep their own licences.
 
 **Referenced open-source projects**
 
@@ -91,7 +91,7 @@ Because the app is now promoted publicly, shipping it counts as **real distribut
 
 | # | Requirement | Status |
 |---|---|---|
-| 1 | Ship the **full GPLNC-1.0 LICENSE** (additional terms + full GPL-3.0 text) and copyright notices | ✅ `LICENSE` in the repo, readable in-app |
+| 1 | Ship the **full GPLNC-1.1 LICENSE** (additional terms + full GPL-3.0 text) and copyright notices | ✅ `LICENSE` in the repo, readable in-app |
 | 2 | Provide the **complete corresponding source** (GPL/AGPL) | ✅ public repo <https://github.com/zzy89216-gif/ZyNova> |
 | 3 | Ship **third-party notices** (components + licences + copyright) | ✅ `meta/THIRD_PARTY_NOTICES.md`, also bundled in `assets/licenses/` |
 | 4 | Every third-party licence **full text** reachable | ✅ in-app: Settings → About & Plugins → Open source & compliance |
@@ -110,7 +110,7 @@ On first launch (including the first launch after updating) **three merged docum
 
 | # | Document | Key points |
 |---|---|---|
-| 1 | EULA + Privacy Policy | GPL-3.0 + NO CLAUDE (GPLNC-1.0), no Mojang affiliation, bring your own account, no warranty/disclaimers, local-only data, **no ID collection**, permission usage |
+| 1 | EULA + Privacy Policy | GPL-3.0 + NO CLAUDE (GPLNC-1.1), no Mojang affiliation, bring your own account, no warranty/disclaimers, local-only data, **no ID collection**, permission usage |
 | 2 | Third-party open-source notice + risk disclosure | **Renders the bundled `meta/THIRD_PARTY_NOTICES.md` verbatim** (same file as the repo) plus risk disclosure; AGPL/LGPL highlighted |
 | 3 | Tutorial + regions & governing law | Five quick-start steps, key points for the five countries (PIPL / CCPA·COPPA / PIPA / APPI / 152-FZ), full consequences outside covered regions |
 

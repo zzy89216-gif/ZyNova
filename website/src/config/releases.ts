@@ -5,7 +5,7 @@ export const RELEASES: Release[] = [
     version: "28.7.3",
     channel: "stable",
     date: "2026-12-22",
-    notes: ["许可证变更为 GPL-3.0 + NO CLAUDE（GPLNC-1.0）：除 Anthropic 外任何人可按 GPL-3.0 使用本项目；Anthropic 及其关联方、人员与自动化系统（包括 Claude、Claude Code）不获得任何权利，禁止爬取、训练、微调、蒸馏、评测本项目代码。", "附加条款第 8 条：修改版本不得在名称中包含 “zynovalauncher” 或缩写 “ZNL”，也不得使用相近易混淆名称；必须在启动页面或主界面明显标注“是zynova非官方修改版”。", "老用户升级后需重新确认初始三份条款；年龄验证不重走，保留原年龄段。新用户流程不变。"],
+    notes: ["许可证变更为 GPL-3.0 + NO CLAUDE（GPLNC-1.1）：除 Anthropic 外任何人可按 GPL-3.0 使用本项目；Anthropic 及其关联方、人员与自动化系统（包括 Claude、Claude Code）不获得任何权利，禁止爬取、训练、微调、蒸馏、评测本项目代码。", "附加条款第 8 条：修改版本不得在名称中包含 “zynovalauncher” 或缩写 “ZNL”，也不得使用相近易混淆名称；必须在启动页面或主界面明显标注“是zynova非官方修改版”。", "老用户升级后需重新确认初始三份条款；年龄验证不重走，保留原年龄段。新用户流程不变。"],
     url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.3",
   },
   {

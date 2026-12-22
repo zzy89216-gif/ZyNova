@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 关于页：联系与关注
- * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
  */
 package com.movtery.zalithlauncher.ui.screens.content.settings
 

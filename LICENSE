@@ -1,12 +1,12 @@
 GNU GENERAL PUBLIC LICENSE VERSION 3 + NO CLAUDE
-GPLNC-1.0 — GPL-3.0 with Additional Terms (NO CLAUDE; Name and Attribution)
+GPLNC-1.1 — GPL-3.0 with Additional Terms (NO CLAUDE; Name and Attribution)
 
 Copyright (C) 2026 ZyNova contributors
 
 ======================================================================
 中文说明（非法律文本，仅供理解；如有冲突，以下方英文条款为准）
 
-本项目代码遵循 GPL-3.0 + NO CLAUDE（GPLNC-1.0）开源协议。
+本项目代码遵循 GPL-3.0 + NO CLAUDE（GPLNC-1.1）开源协议。
 
 附加条款（依据 GPLv3 第七条）：
 
@@ -30,6 +30,22 @@ Copyright (C) 2026 ZyNova contributors
 诚实声明：本许可证不是 OSI 认可的开源许可证（它歧视特定主体）；
 其法律效力未经法院检验；GitHub 会将本仓库许可证显示为 "Other"。
 
+9. 商标与名称权利保留（GPLv3 7(e)）：本许可证不授予任何商标权。
+   “zynovalauncher”“ZyNova”“ZNL” 名称与标识的权利归项目维护者
+   所有；除如实说明来源外，未经书面许可不得用于产品名称、标识
+   或宣传。此条与第 8 条并列适用。
+10. 双轨授权与原创范围：作者承认，NO CLAUDE 排除条款（第 2-5 条）
+    若被认定为 GPLv3 第七条所称“进一步限制”，下游接收者可依
+    GPLv3 将其自 GPL 授权中剥离；为此，第 2-5 条同时构成一份
+    独立的附加协议（Supplementary Agreement），以合同形式约束
+    本项目原创代码（见 CONTRIBUTING.md 的范围界定）。上游
+    ZalithLauncher2 等第三方代码版权不归本项目所有，本项目无权
+    对其附加 NO CLAUDE 限制，该部分仍按其原许可证（GPL-3.0 等）
+    授权；附加协议仅及于原创代码及整包分发行为。
+11. 文本与数据挖掘保留：依欧盟指令 2019/790 第 4(3) 条，明确保留
+    文本与数据挖掘权利；机器可读声明见仓库 robots.txt 与
+    .well-known/tdmrep.json，Anthropic 爬虫（ClaudeBot 等）被拒绝。
+
 引用开源项目：本项目基于 ZalithLauncher2（GPL-3.0）开发；源自
 上游的部分仍可从其原始来源按 GPL-3.0 获得。第三方组件与各自
 的许可证见 meta/THIRD_PARTY_NOTICES.md。
@@ -39,10 +55,10 @@ Copyright (C) 2026 ZyNova contributors
 
 This License consists of (a) the GNU General Public License version 3
 ("GPL-3.0"), reproduced in full and unmodified below, and (b) the
-Additional Terms in clauses 1 through 8 of this notice, adopted
+Additional Terms in clauses 1 through 11 of this notice, adopted
 pursuant to Section 7 of GPL-3.0.
 
-Except as provided in clauses 1 through 8, every person receives the
+Except as provided in clauses 1 through 11, every person receives the
 rights granted by GPL-3.0 on the terms of GPL-3.0. Nothing in this
 notice removes any right that GPL-3.0 grants to a person who is not
 an Excluded Party (as defined in clause 2), other than the name and
@@ -59,7 +75,7 @@ portions that their authors granted under GPL-3.0.
 
 ADDITIONAL TERMS
 
-1. GRANT. Subject to clauses 2 through 8, this work is licensed under
+1. GRANT. Subject to clauses 2 through 11, this work is licensed under
    GPL-3.0. The full, unmodified text of GPL-3.0 follows this notice.
 
 2. EXCLUDED PARTIES. "Excluded Party" means each of the following:
@@ -123,7 +139,7 @@ ADDITIONAL TERMS
    conditions on the copyright holders' own grant of rights in their
    original contributions. This License is not an OSI-approved open
    source license, because it discriminates against a specific party.
-   Its SPDX-style identifier is LicenseRef-GPLNC-1.0.
+   Its SPDX-style identifier is LicenseRef-GPLNC-1.1.
 
 8. NAME AND ATTRIBUTION OF MODIFIED VERSIONS.
 
@@ -138,6 +154,33 @@ ADDITIONAL TERMS
    likely to cause confusion. Every modified version must prominently
    state, on its program start page or main interface, that it is an
    unofficial modified version of ZyNova （是zynova非官方修改版）.
+
+9. TRADEMARKS AND NAMES RESERVED (GPL-3.0 Section 7(e)). This License
+   grants no trademark rights. Rights in the names and marks
+   "zynovalauncher", "ZyNova", and "ZNL" are reserved to the project
+   maintainers; except for truthful statements of origin, they may not
+   be used in product names, logos, or publicity without prior written
+   permission. This clause applies alongside clause 8.
+
+10. DUAL-TRACK GRANT; ORIGINAL CONTRIBUTIONS. The authors acknowledge
+    that if clauses 2 through 5 are held to be "further restrictions"
+    within the meaning of GPL-3.0 Section 7, a recipient may remove
+    them from the GPL-3.0 grant as GPL-3.0 permits. Accordingly,
+    clauses 2 through 5 also constitute a separate Supplementary
+    Agreement binding, as a matter of contract, the project's original
+    contributions (as delimited in CONTRIBUTING.md). Copyright in
+    upstream code (including ZalithLauncher2) and third-party
+    components does not belong to this project, which has no authority
+    to subject that code to the NO CLAUDE exclusion; such code remains
+    licensed under its original license (GPL-3.0 or as stated). The
+    Supplementary Agreement reaches only the original contributions
+    and the act of distributing the work as a whole.
+
+11. TEXT AND DATA MINING RESERVATION. Text and data mining rights are
+    expressly reserved under Article 4(3) of EU Directive 2019/790.
+    Machine-readable reservations are published in robots.txt and
+    .well-known/tdmrep.json in this repository; Anthropic crawlers
+    (including ClaudeBot) are disallowed.
 
 ======================================================================
 FULL TEXT OF THE GNU GENERAL PUBLIC LICENSE VERSION 3 FOLLOWS,

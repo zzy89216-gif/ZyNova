@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 未成年人游玩时段限制
- * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
  */
 package com.movtery.zalithlauncher.onboarding
 

@@ -3,6 +3,16 @@
 本项目所有值得注意的变更都会记录在此文件中。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/)。
 
 
+## [未发布] - 许可证升级 GPLNC-1.1 严谨版
+
+### 变更
+
+- **双轨授权**：承认 NO CLAUDE 排除条款若属 GPLv3 第七条“进一步限制”可被下游自 GPL 授权剥离；该条款同时构成独立附加协议，以合同形式约束本项目原创代码。上游 ZalithLauncher2 等第三方代码版权不归本项目所有、无权附加 NO CLAUDE 限制，仍按原许可证授权（LICENSE 第 10 条）。
+- **商标与名称保护**：“zynovalauncher”“ZyNova”“ZNL” 名称与标识权利保留，不授予商标权（GPLv3 7(e)，LICENSE 第 9 条），与第 8 条改名标注并列。
+- **robots.txt + TDM 保留**：仓库与网站新增 robots.txt 拒绝 Anthropic 爬虫（ClaudeBot 等），`.well-known/tdmrep.json` 发布 EU DSM Art. 4(3) 机器可读保留声明（LICENSE 第 11 条）。
+- **贡献者协议**：新增 CONTRIBUTING.md，界定原创代码与上游 GPL 代码范围，贡献即同意原创部分受 GPLNC-1.1 约束。
+- 条款版本升为 GPLNC-1.1：老用户升级重走初始三页，年龄验证不重走；LICENSE/README 各语言/docs/website/APK 内条款全量同步。未发版，待确认。
+
 ## [28.7.3] - 2026-12-22
 
 **正式版。** 许可证变更为 GPL-3.0 + NO CLAUDE（GPLNC-1.0），应用内条款与文档全量同步。

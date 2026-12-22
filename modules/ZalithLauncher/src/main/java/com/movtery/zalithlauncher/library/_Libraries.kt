@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
  *
  * As distributed in ZyNova, ZyNova's contributions to this file are
- * licensed under GPL-3.0 + NO CLAUDE (GPLNC-1.0) — see the LICENSE
+ * licensed under GPL-3.0 + NO CLAUDE (GPLNC-1.1) — see the LICENSE
  * file for the Additional Terms (Anthropic excluded; modified-version
  * name/attribution rules). Upstream portions remain available under
  * GPL-3.0 from their original sources.
@@ -46,8 +46,8 @@ private const val LICENSE_BSD_3_CLAUSE = "BSD 3-Clause License"
 private const val URL_KTOR = "https://ktor.io"
 
 val libraryData = listOf(
-    //本项目自身：GPL-3.0 + NO CLAUDE（GPLNC-1.0），全文与仓库 LICENSE 一致
-    LibraryInfo("ZyNova Launcher", "Copyright © 2026 ZyNova contributors", License("GPL-3.0 + NO CLAUDE (GPLNC-1.0)", R.raw.gplnc_1_license), "https://github.com/zzy89216-gif/ZyNova"),
+    //本项目自身：GPL-3.0 + NO CLAUDE（GPLNC-1.1），全文与仓库 LICENSE 一致
+    LibraryInfo("ZyNova Launcher", "Copyright © 2026 ZyNova contributors", License("GPL-3.0 + NO CLAUDE (GPLNC-1.1)", R.raw.gplnc_1_license), "https://github.com/zzy89216-gif/ZyNova"),
     LibraryInfo("androidx-appcompat", COPYRIGHT_AOSP, LICENSE_APACHE_2, "https://developer.android.com/jetpack/androidx/releases/appcompat"),
     LibraryInfo("androidx-constraintlayout-compose", COPYRIGHT_AOSP, LICENSE_APACHE_2, "https://developer.android.com/develop/ui/compose/layouts/constraintlayout"),
     LibraryInfo("androidx-webkit", COPYRIGHT_AOSP, LICENSE_APACHE_2, "https://developer.android.com/jetpack/androidx/releases/webkit"),

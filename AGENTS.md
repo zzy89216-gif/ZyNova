@@ -55,7 +55,7 @@
 |---|---|
 | 名称 | ZyNova（ZyNova Launcher） |
 | 性质 | 基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2)（上游官网 <https://www.zalithlauncher.cn/>）的**非官方** Minecraft: Java Edition Android 启动器 |
-| 许可证 | GPL-3.0 + NO CLAUDE（GPLNC-1.0，自创附加条款；上游 ZalithLauncher2 为 GPL-3.0） |
+| 许可证 | GPL-3.0 + NO CLAUDE（GPLNC-1.1，自创附加条款；上游 ZalithLauncher2 为 GPL-3.0） |
 | 仓库 | <https://github.com/zzy89216-gif/ZyNova>，分支 `main` |
 | 包名 | `com.zynova.launcher`（namespace 仍是 `com.movtery.zalithlauncher`，**不要改**） |
 | 最低系统 | Android 8.0（`minSdk 26`），`targetSdk 34`，`compileSdk 37` |
@@ -81,13 +81,13 @@
 > ⚠️ **条款版本与应用版本已解耦**（2026-11 起）：`OnboardingState.CURRENT_LEGAL_VERSION` 是独立常量，
 > 不再取 `BuildConfig.VERSION_NAME`。应用升级、系统语言/时区变化**都不再**要求重新同意；
 > 只有法律文本**实质变更**时才提升该常量，届时所有用户会被强制重读一次三份条款；
-> **年龄验证不重走**（老用户保留原年龄段，只有新用户才选年龄）。当前条款版本 `GPLNC-1.0`（2026-12-22 许可证变更）。
+> **年龄验证不重走**（老用户保留原年龄段，只有新用户才选年龄）。当前条款版本 `GPLNC-1.1`（2026-12-22 许可证变更）。
 > 别改回「跟随版本号」——那会让每次发版都变成一次强制弹窗，用户已经明确反对。
 
 ## 三、这个版本实现了什么（别重复造）
 
 ### 首次启动合规流程（`modules/ZalithLauncher/.../onboarding/`）
-- **3 份合并文档**，每份**必须滑到底部**（`derivedStateOf` 判断 scrollState 到底）+ **逐份勾选**才能下一步；换页重置勾选**并把滚动位置复位到顶部**；最后选年龄（**仅新用户**；条款更新时老用户重走三份条款但跳过年龄步，保留原年龄段）。三份文档末尾统一附加 GPLNC-1.0 说明段（`LegalDocuments.gplncNotice`）。
+- **3 份合并文档**，每份**必须滑到底部**（`derivedStateOf` 判断 scrollState 到底）+ **逐份勾选**才能下一步；换页重置勾选**并把滚动位置复位到顶部**；最后选年龄（**仅新用户**；条款更新时老用户重走三份条款但跳过年龄步，保留原年龄段）。三份文档末尾统一附加 GPLNC-1.1 说明段（`LegalDocuments.gplncNotice`）。
 - 正文由 `LegalDocuments` 组装：**该语言正文 + 该国家/地区的补充条款**（数据法、监管机构、未成年年龄、争议管辖），
   所以同一份声明在不同国家内容不同、在不同系统语言下文字不同。
   1. 《最终用户许可协议 + 隐私政策》

@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 首次启动引导状态
- * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
  */
 package com.movtery.zalithlauncher.onboarding
 
@@ -38,10 +38,10 @@ object OnboardingState {
      * - 提升后所有用户会被强制重新阅读并同意三份文档（这是预期行为），
      *   但已确认过年龄段的老用户**不**再走年龄验证。
      *
-     * `GPLNC-1.0` 是 2026-12-22 许可证变更为 GPL-3.0 + NO CLAUDE 时的条款版本：
+     * `GPLNC-1.1` 是 2026-12-22 许可证变更为 GPL-3.0 + NO CLAUDE 时的条款版本：
      * 老用户（存量版本 `28.1.0`）升级后重新确认三份条款，年龄段保留。
      */
-    const val CURRENT_LEGAL_VERSION: String = "GPLNC-1.0"
+    const val CURRENT_LEGAL_VERSION: String = "GPLNC-1.1"
 
     /**
      * 是否需要展示引导（纯逻辑，便于单测）：

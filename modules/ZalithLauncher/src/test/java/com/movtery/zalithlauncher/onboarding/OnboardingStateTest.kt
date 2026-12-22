@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 条款版本与年龄验证路径：纯 JVM 单测
- * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
  */
 package com.movtery.zalithlauncher.onboarding
 
@@ -13,7 +13,7 @@ class OnboardingStateTest {
 
     @Test
     fun legalVersionIsGplnc() {
-        assertEquals("GPLNC-1.0", OnboardingState.CURRENT_LEGAL_VERSION)
+        assertEquals("GPLNC-1.1", OnboardingState.CURRENT_LEGAL_VERSION)
     }
 
     /** 老用户升级：已同意旧条款（28.1.0）且已确认年龄 → 重新走三份条款，但不重走年龄验证 */

@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 三份声明的正文（越南语）
- * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
  */
 package com.movtery.zalithlauncher.onboarding
 
@@ -11,7 +11,7 @@ internal val TERMS_VI = """
 Khi cài đặt, sao chép hoặc sử dụng ZyNova Launcher («Phần mềm»), bạn xác nhận đã đọc, hiểu và chấp nhận toàn bộ thỏa thuận này. Nếu không đồng ý, hãy ngừng sử dụng và gỡ cài đặt.
 
 2. Giấy phép và mã nguồn mở
-Phần mềm được phát hành theo GPL-3.0 + NO CLAUDE (GPLNC-1.0), mã nguồn công khai. Bạn có thể sử dụng, sửa đổi và phân phối lại theo GPL-3.0; khi phân phối lại phải kèm giấy phép và thông báo bản quyền, công bố mã nguồn tương ứng và không được áp thêm hạn chế. Phần mềm là trình khởi chạy bên thứ ba **không chính thức**, không có quan hệ liên kết, đại diện, tài trợ hay chứng thực với Mojang Studios, Microsoft, NetEase hoặc các công ty liên kết. «Minecraft» là nhãn hiệu của Mojang Synergies AB.
+Phần mềm được phát hành theo GPL-3.0 + NO CLAUDE (GPLNC-1.1), mã nguồn công khai. Bạn có thể sử dụng, sửa đổi và phân phối lại theo GPL-3.0; khi phân phối lại phải kèm giấy phép và thông báo bản quyền, công bố mã nguồn tương ứng và không được áp thêm hạn chế. Phần mềm là trình khởi chạy bên thứ ba **không chính thức**, không có quan hệ liên kết, đại diện, tài trợ hay chứng thực với Mojang Studios, Microsoft, NetEase hoặc các công ty liên kết. «Minecraft» là nhãn hiệu của Mojang Synergies AB.
 
 3. Tài khoản và tệp trò chơi
 Phần mềm không cung cấp, không bán và không chia sẻ tài khoản Minecraft. Bạn cần có tài khoản hợp pháp của riêng mình, hoặc chỉ dùng chế độ ngoại tuyến cho những tệp trò chơi mà bạn sở hữu hợp pháp. Bản quyền trò chơi, mod, modpack, gói tài nguyên và shader thuộc về các chủ sở hữu tương ứng.
@@ -43,7 +43,7 @@ internal val LICENSES_VI = """
 《Thông báo thành phần mã nguồn mở + Cảnh báo rủi ro bổ sung》
 
 1. Bản thân Phần mềm
-GPL-3.0 + NO CLAUDE (GPLNC-1.0); toàn văn trong tệp LICENSE của kho mã. Thông báo bản quyền của các dự án gốc ZalithLauncher2 / Fold Craft Launcher / PojavLauncher được giữ nguyên.
+GPL-3.0 + NO CLAUDE (GPLNC-1.1); toàn văn trong tệp LICENSE của kho mã. Thông báo bản quyền của các dự án gốc ZalithLauncher2 / Fold Craft Launcher / PojavLauncher được giữ nguyên.
 
 2. Thành phần có nghĩa vụ nặng nhất
 Terracotta (nhiều người chơi) = AGPL-3.0, phân phối nguyên bản, không sửa đổi. AGPL nghiêm ngặt hơn GPL: nếu sửa rồi phân phối lại, hoặc cung cấp chức năng dưới dạng dịch vụ mạng, bạn phải công bố mã nguồn tương ứng.

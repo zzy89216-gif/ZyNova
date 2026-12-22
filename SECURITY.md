@@ -1,6 +1,6 @@
 # 安全说明与漏洞披露
 
-ZyNova Launcher 是个人维护的开源项目（GPL-3.0 + NO CLAUDE / GPLNC-1.0，非官方）。本文说明漏洞报告渠道、
+ZyNova Launcher 是个人维护的开源项目（GPL-3.0 + NO CLAUDE / GPLNC-1.1，非官方）。本文说明漏洞报告渠道、
 处理原则，以及已公开的安全事件记录。
 
 ## 报告漏洞

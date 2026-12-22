@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 三份声明的正文与「本地区补充条款」
- * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
  *
  * 组成方式：
  *   某一语言的正文本  +  某一国家/地区的补充条款
@@ -30,15 +30,15 @@ object LegalDocuments {
         )
 
     /**
-     * GPLNC-1.0 许可证说明：三份文档末尾统一附加，保证每一处条款界面、
+     * GPLNC-1.1 许可证说明：三份文档末尾统一附加，保证每一处条款界面、
      * 每一种语言都能看到 NO CLAUDE 排除与第 8 条名称/标注要求。
      * 中文（含繁体）用中文文本，其余语言用英文法律说明段。
      */
     private fun gplncNotice(lang: LegalLanguage): String = when (lang) {
         LegalLanguage.ZH_CN -> """
-            《许可证：GPL-3.0 + NO CLAUDE（GPLNC-1.0）》
+            《许可证：GPL-3.0 + NO CLAUDE（GPLNC-1.1）》
 
-            本项目代码遵循 GPL-3.0 + NO CLAUDE（GPLNC-1.0）开源协议，全文见项目仓库 LICENSE 与应用内「设置 → 关于与插件 → 开源与合规」。
+            本项目代码遵循 GPL-3.0 + NO CLAUDE（GPLNC-1.1）开源协议，全文见项目仓库 LICENSE 与应用内「设置 → 关于与插件 → 开源与合规」。
 
             附加条款（依据 GPLv3 第七条）：
             1. 除 Anthropic 外的任何人，均可按 GPL-3.0 使用、复制、修改和分发本项目。
@@ -46,12 +46,12 @@ object LegalDocuments {
             3. 修改版本不得使用原程序名称 “zynovalauncher” 或缩写 “ZNL”，也不得使用与官方名称相近、可能导致混淆的名称；所有修改版本必须在启动页面或主界面明显标注“是zynova非官方修改版”（附加条款第 8 条）。
             4. 再分发必须原样保留本附加条款并使其持续有效；任何向 Anthropic 授予权利的所谓授权均属无效。
 
-            诚实声明：GPLNC-1.0 不是 OSI 认可的开源许可证（它歧视特定主体），其法律效力未经法院检验。第三方组件保留各自的许可证；源自上游 ZalithLauncher2 的部分仍可从其原始来源按 GPL-3.0 获得。
+            诚实声明：GPLNC-1.1 不是 OSI 认可的开源许可证（它歧视特定主体），其法律效力未经法院检验。第三方组件保留各自的许可证；源自上游 ZalithLauncher2 的部分仍可从其原始来源按 GPL-3.0 获得。
             """.trimIndent()
         LegalLanguage.ZH_TW -> """
-            《許可證：GPL-3.0 + NO CLAUDE（GPLNC-1.0）》
+            《許可證：GPL-3.0 + NO CLAUDE（GPLNC-1.1）》
 
-            本專案程式碼遵循 GPL-3.0 + NO CLAUDE（GPLNC-1.0）開源協議，全文見專案倉庫 LICENSE 與應用內「設定 → 關於與插件 → 開源與合規」。
+            本專案程式碼遵循 GPL-3.0 + NO CLAUDE（GPLNC-1.1）開源協議，全文見專案倉庫 LICENSE 與應用內「設定 → 關於與插件 → 開源與合規」。
 
             附加條款（依據 GPLv3 第七條）：
             1. 除 Anthropic 外的任何人，均可按 GPL-3.0 使用、複製、修改和分發本專案。
@@ -59,12 +59,12 @@ object LegalDocuments {
             3. 修改版本不得使用原程式名稱 “zynovalauncher” 或縮寫 “ZNL”，也不得使用與官方名稱相近、可能導致混淆的名稱；所有修改版本必須在啟動頁面或主介面明顯標註“是zynova非官方修改版”（附加條款第 8 條）。
             4. 再分發必須原樣保留本附加條款並使其持續有效；任何向 Anthropic 授予權利的所謂授權均屬無效。
 
-            誠實聲明：GPLNC-1.0 不是 OSI 認可的開源許可證（它歧視特定主體），其法律效力未經法院檢驗。第三方組件保留各自的許可證；源自上游 ZalithLauncher2 的部分仍可從其原始來源按 GPL-3.0 獲得。
+            誠實聲明：GPLNC-1.1 不是 OSI 認可的開源許可證（它歧視特定主體），其法律效力未經法院檢驗。第三方組件保留各自的許可證；源自上游 ZalithLauncher2 的部分仍可從其原始來源按 GPL-3.0 獲得。
             """.trimIndent()
         else -> """
-            《Licence: GPL-3.0 + NO CLAUDE (GPLNC-1.0)》
+            《Licence: GPL-3.0 + NO CLAUDE (GPLNC-1.1)》
 
-            This project's code is licensed under GPL-3.0 + NO CLAUDE (GPLNC-1.0). The full text is in the repository LICENSE and in-app under Settings → About & Plugins → Open source & compliance.
+            This project's code is licensed under GPL-3.0 + NO CLAUDE (GPLNC-1.1). The full text is in the repository LICENSE and in-app under Settings → About & Plugins → Open source & compliance.
 
             Additional terms (adopted under GPLv3 Section 7):
             1. Everyone except Anthropic may use, copy, modify and distribute this project under GPL-3.0.
@@ -72,7 +72,7 @@ object LegalDocuments {
             3. Modified versions must not use the original program name "zynovalauncher" or its abbreviation "ZNL", and must not use a confusingly similar name; every modified version must prominently state on its start page or main interface that it is an unofficial modified version of ZyNova （是zynova非官方修改版） (Additional Term 8).
             4. Redistribution must keep these additional terms verbatim and in force; any purported grant of rights to Anthropic is void.
 
-            Honest note: GPLNC-1.0 is not an OSI-approved open source license (it discriminates against a specific party), and its legal effect is untested in court. Third-party components keep their own licences; portions originating from upstream ZalithLauncher2 remain available under GPL-3.0 from their original sources.
+            Honest note: GPLNC-1.1 is not an OSI-approved open source license (it discriminates against a specific party), and its legal effect is untested in court. Third-party components keep their own licences; portions originating from upstream ZalithLauncher2 remain available under GPL-3.0 from their original sources.
             """.trimIndent()
     }
 

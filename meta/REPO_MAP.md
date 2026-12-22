@@ -12,7 +12,7 @@
 | [`website/`](../website/README.md) | 官方网站源码（React + Vite，推送后自动发布到 GitHub Pages） |
 | `build.gradle.kts` / `settings.gradle.kts` | 根构建脚本与子项目声明 |
 | `gradle.properties` / `gradle/` / `gradlew` / `gradlew.bat` | 根工程属性与 Gradle Wrapper |
-| `LICENSE` | GPL-3.0 + NO CLAUDE（GPLNC-1.0）许可证全文（附加条款 + GPL-3.0 原文） |
+| `LICENSE` | GPL-3.0 + NO CLAUDE（GPLNC-1.1）许可证全文（附加条款 + GPL-3.0 原文） |
 | `.github/` | CI 工作流与 Issue 模板（`.gitignore` 为忽略规则） |
 | `docs/` | 用户文档、文档中心与图片资源（见下） |
 | `i18n/` | 25 种语言的项目介绍页（见下） |

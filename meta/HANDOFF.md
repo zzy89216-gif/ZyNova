@@ -18,7 +18,7 @@
 
 - **项目名**：ZyNova（全名 ZyNova Launcher）
 - **性质**：基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) 开源代码开发的 **非官方修改版** Minecraft: Java Edition Android 启动器
-- **许可证**：GPL-3.0 + NO CLAUDE（GPLNC-1.0，自创附加条款，含第 8 条名称与标注要求；上游 ZalithLauncher2 为 GPL-3.0）
+- **许可证**：GPL-3.0 + NO CLAUDE（GPLNC-1.1，自创附加条款，含第 8 条名称与标注要求；上游 ZalithLauncher2 为 GPL-3.0）
 - **GitHub 仓库**：<https://github.com/zzy89216-gif/ZyNova>（分支 `main`）
 - **Discord**：<https://discord.gg/dbHTApYNYJ>（**永久邀请**，Discord API 校验 `expires_at = null`）
 - **官方 X（主账号）**：<https://x.com/ZyNovaProject>
@@ -89,12 +89,12 @@
 
 **当前版本：28.7.3**（`launcher_version_code=287300`，**正式版**，已发布）
 
-### 28.7.3 正式版（许可证 GPLNC-1.0）
+### 28.7.3 正式版（许可证 GPLNC-1.1）
 
 - 版本 `28.7.3 / 287300`，正式版（`prerelease=false`）。
-- 许可证由 GPL-3.0 变更为自创 GPL-3.0 + NO CLAUDE（GPLNC-1.0）：除 Anthropic 外任何人可按 GPL-3.0 使用；
+- 许可证由 GPL-3.0 变更为自创 GPL-3.0 + NO CLAUDE（GPLNC-1.1）：除 Anthropic 外任何人可按 GPL-3.0 使用；
   Anthropic 及其关联方、人员与自动化系统不获得任何权利。附加条款第 8 条约束修改版名称与非官方标注。
-- 条款版本提升至 `GPLNC-1.0`：老用户升级后重新确认初始三份条款，年龄验证不重走；新用户流程不变。
+- 条款版本提升至 `GPLNC-1.1`：老用户升级后重新确认初始三份条款，年龄验证不重走；新用户流程不变。
 - APK 内关于页、许可证页、首次启动三份条款与源码头、README 各语言、官网全量同步。
 
 ### 28.7.2 正式版（输入法强制弹出修复）
@@ -3189,16 +3189,16 @@ curl -sL -H "Authorization: Bearer $TOKEN" \
    - 推送前做一次隐私扫描（见第十节）
 3. **不要加阿里云镜像到 `settings.gradle.kts`**（会导致 GitHub 海外服务器编译失败，必须使用官方源）。
 4. **不要改 namespace**（`com.movtery.zalithlauncher`），只改 `applicationId`（`com.zynova.launcher`）。
-5. **GPLNC-1.0 合规**（GPL-3.0 + NO CLAUDE，2026-12-22 起）：
+5. **GPLNC-1.1 合规**（GPL-3.0 + NO CLAUDE，2026-12-22 起）：
    - 保持开源；除 Anthropic 外任何人按 GPL-3.0 使用，Anthropic 及其关联方/人员/自动化系统（含 Claude、Claude Code）无任何权利，禁爬取/训练/微调/蒸馏/评测
    - 修改版本不得用 “zynovalauncher”/“ZNL” 及相近名称，须在启动页或主界面标注“是zynova非官方修改版”（附加条款第 8 条）
-   - 保留上游版权声明（文件头的 `Copyright (C) 2025 MovTery`）；上游源文件头保留 GPL-3.0 原声明并附加 ZyNova 修改的 GPLNC-1.0 说明行，ZyNova 原创文件头用 GPLNC-1.0
-   - 新增文件使用 ZyNova 版权头（GPLNC-1.0）
-   - 分发时附 GPLNC-1.0 全文（仓库 `LICENSE`；应用内 `res/raw/gplnc_1_license.txt`，与 `LICENSE` 一致；`res/raw/gpl_3_license.txt` 为第三方 GPL-3.0 组件文本，保留）
-   - 条款版本 `OnboardingState.CURRENT_LEGAL_VERSION = "GPLNC-1.0"`：老用户升级重确认三份条款，年龄验证不重走
+   - 保留上游版权声明（文件头的 `Copyright (C) 2025 MovTery`）；上游源文件头保留 GPL-3.0 原声明并附加 ZyNova 修改的 GPLNC-1.1 说明行，ZyNova 原创文件头用 GPLNC-1.1
+   - 新增文件使用 ZyNova 版权头（GPLNC-1.1）
+   - 分发时附 GPLNC-1.1 全文（仓库 `LICENSE`；应用内 `res/raw/gplnc_1_license.txt`，与 `LICENSE` 一致；`res/raw/gpl_3_license.txt` 为第三方 GPL-3.0 组件文本，保留）
+   - 条款版本 `OnboardingState.CURRENT_LEGAL_VERSION = "GPLNC-1.1"`：老用户升级重确认三份条款，年龄验证不重走
 5.1 **第三方组件许可证合规（26.3.0 起加严）**：
    - **每个组件以其上游仓库里的实际 LICENSE 为准**，不要凭印象，也不要「因为某个依赖是 MIT 就认为整个项目是 MIT」：
-     - 本项目自身 = **GPL-3.0 + NO CLAUDE（GPLNC-1.0）**
+     - 本项目自身 = **GPL-3.0 + NO CLAUDE（GPLNC-1.1）**
      - MobileGlues = **LGPL-2.1**
      - GL4ES（gl4es_extra_extra）= **MIT**
      - LTW-Turbo = **LGPL-3.0**（仅 arm64；二进制未修改）

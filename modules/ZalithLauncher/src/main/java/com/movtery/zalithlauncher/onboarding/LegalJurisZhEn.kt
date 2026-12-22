@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 本地区补充条款（中文 / 英文）
- * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
  *
  * 占位符：{region} 地区名、{law} 数据法、{regulator} 监管机构、{age} 未成年年龄、{timeWindow} 时段限制句
  */
@@ -23,7 +23,7 @@ internal val JURIS_LICENSES_ZH = """
 《本地区补充条款 · {region}》
 
 一、许可证义务的效力
-GPL-3.0 + NO CLAUDE (GPLNC-1.0) / AGPL-3.0 / LGPL 的义务按本地区法律解释与执行；AGPL-3.0 §13「以网络服务形式提供须公开对应源码」在承认著作权的大多数司法辖区可执行。
+GPL-3.0 + NO CLAUDE (GPLNC-1.1) / AGPL-3.0 / LGPL 的义务按本地区法律解释与执行；AGPL-3.0 §13「以网络服务形式提供须公开对应源码」在承认著作权的大多数司法辖区可执行。
 
 二、出口管制与制裁
 不得将本产品用于受制裁国家/地区、受制裁个人或实体，或用于违反出口管制与制裁规定的用途。
@@ -65,7 +65,7 @@ internal val JURIS_LICENSES_EN = """
 Regional Supplement — {region}
 
 1. Effect of licence obligations
-GPL-3.0 + NO CLAUDE (GPLNC-1.0) / AGPL-3.0 / LGPL obligations are interpreted and enforced under local law; AGPL-3.0 §13 (source disclosure when offering the software as a network service) is enforceable in most jurisdictions that recognise copyright.
+GPL-3.0 + NO CLAUDE (GPLNC-1.1) / AGPL-3.0 / LGPL obligations are interpreted and enforced under local law; AGPL-3.0 §13 (source disclosure when offering the software as a network service) is enforceable in most jurisdictions that recognise copyright.
 
 2. Export control and sanctions
 You may not use this product in sanctioned countries/regions, or by sanctioned persons or entities, or for any purpose that violates export-control or sanctions rules.

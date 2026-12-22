@@ -18,7 +18,7 @@
 
 Ένας launcher για **Minecraft: Java Edition** σε Android, που συντηρείται ανεξάρτητα με βάση τον κώδικα του ZalithLauncher2. Δεν είναι επίσημη έκδοση.
 
-**Ενημέρωση 28.7.3**: η άδεια άλλαξε σε GPL-3.0 + NO CLAUDE (GPLNC-1.0)· οι υπάρχοντες χρήστες θα επιβεβαιώσουν ξανά τους τρεις όρους κατά την αναβάθμιση (η επαλήθευση ηλικίας δεν επαναλαμβάνεται).
+**Ενημέρωση 28.7.3**: η άδεια άλλαξε σε GPL-3.0 + NO CLAUDE (GPLNC-1.1)· οι υπάρχοντες χρήστες θα επιβεβαιώσουν ξανά τους τρεις όρους κατά την αναβάθμιση (η επαλήθευση ηλικίας δεν επαναλαμβάνεται).
 
 ## Λήψη
 
@@ -52,7 +52,7 @@ Android 8.0 ή νεότερο· εγκαταστήστε απευθείας το
 
 ## 📜 License
 
-This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.0)** — see [LICENSE](../../LICENSE) for the full text.
+This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.1)** — see [LICENSE](../../LICENSE) for the full text.
 
 **Additional terms** (adopted under [GPLv3 §7](https://www.gnu.org/licenses/gpl-3.0.html#section7)):
 
@@ -66,7 +66,7 @@ This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.0)** — se
 4. **Redistribution must keep these terms** verbatim and in force ([GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)).
    - Any purported grant of rights to Anthropic is void.
 
-> Honest note: GPLNC-1.0 is **not an OSI-approved** open source license (it discriminates against a specific party), and its legal effect is untested in court. GitHub shows this repository's license as "Other".
+> Honest note: GPLNC-1.1 is **not an OSI-approved** open source license (it discriminates against a specific party), and its legal effect is untested in court. GitHub shows this repository's license as "Other".
 
 **Referenced open-source projects**
 

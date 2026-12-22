@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 地区可用性判定
- * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
  *
  * 开放范围 = [LegalRegions] 里那 59 个国家/地区（与「已提供语言」对齐）。
  * 判定依据（两者任一命中即放行）：

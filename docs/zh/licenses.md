@@ -5,7 +5,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 
 ## 一、本项目自身
 
-本项目代码遵循 **GPL-3.0 + NO CLAUDE（GPLNC-1.0）** 开源协议，全文见仓库根目录 [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE)，应用内「设置 → 关于与插件 → 开源与合规」也可看。
+本项目代码遵循 **GPL-3.0 + NO CLAUDE（GPLNC-1.1）** 开源协议，全文见仓库根目录 [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE)，应用内「设置 → 关于与插件 → 开源与合规」也可看。
 
 **附加条款**（依据 [GPLv3 第七条](https://www.gnu.org/licenses/gpl-3.0.html#section7)）：
 
@@ -19,7 +19,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 4. **再分发必须原样保留本附加条款**并使其持续有效（[GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)）。
    - 任何向 Anthropic 授予权利的所谓授权均属无效。
 
-> 诚实声明：GPLNC-1.0 **不是 OSI 认可的开源许可证**（它歧视特定主体），其法律效力未经法院检验；GitHub 会将本仓库许可证显示为 “Other”。下方第三方组件保留各自许可证。
+> 诚实声明：GPLNC-1.1 **不是 OSI 认可的开源许可证**（它歧视特定主体），其法律效力未经法院检验；GitHub 会将本仓库许可证显示为 “Other”。下方第三方组件保留各自许可证。
 
 **引用开源项目**
 
@@ -89,7 +89,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 
 | # | 事项 | 现状 |
 |---|---|---|
-| 1 | 附 **GPLNC-1.0 LICENSE 全文**（附加条款 + GPL-3.0 全文）与版权声明 | ✅ 仓库 `LICENSE`，应用内可读 |
+| 1 | 附 **GPLNC-1.1 LICENSE 全文**（附加条款 + GPL-3.0 全文）与版权声明 | ✅ 仓库 `LICENSE`，应用内可读 |
 | 2 | 提供**完整对应源码**（GPL/AGPL 要求） | ✅ 公开仓库 <https://github.com/zzy89216-gif/ZyNova> |
 | 3 | 附**第三方声明**（组件清单 + 许可证 + 版权） | ✅ `meta/THIRD_PARTY_NOTICES.md`，并打进 APK `assets/licenses/` |
 | 4 | 每个第三方组件的**许可证原文**可查 | ✅ 应用内「设置 → 关于与插件 → 开源与合规」逐项可点开 |
@@ -107,7 +107,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 
 | # | 文档 | 关键内容 |
 |---|---|---|
-| 1 | 《最终用户许可协议 + 隐私政策》 | GPL-3.0 + NO CLAUDE（GPLNC-1.0）、非 Mojang 官方、需自备账号、无担保与免责、数据本地存储、**不收集身份证**、权限用途 |
+| 1 | 《最终用户许可协议 + 隐私政策》 | GPL-3.0 + NO CLAUDE（GPLNC-1.1）、非 Mojang 官方、需自备账号、无担保与免责、数据本地存储、**不收集身份证**、权限用途 |
 | 2 | 《第三方开源合规声明 + 补充免责与风险告知》 | **直接渲染 APK 内 `meta/THIRD_PARTY_NOTICES.md`**（与仓库一字不差）+ 风险告知；AGPL/LGPL 标红 |
 | 3 | 《使用教程 + 适用地区与法律管辖》 | 5 条上手 + 五国法律要点（PIPL / CCPA·COPPA / PIPA / APPI / 152-FZ）+ 未覆盖地区使用的完整后果 |
 

@@ -18,7 +18,7 @@
 
 Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原始碼獨立開發與發佈，不是官方版本。
 
-**28.7.3 更新**：授權變更為 GPL-3.0 + NO CLAUDE（GPLNC-1.0）；老用戶升級後重新確認三份條款（年齡驗證不重走）。
+**28.7.3 更新**：授權變更為 GPL-3.0 + NO CLAUDE（GPLNC-1.1）；老用戶升級後重新確認三份條款（年齡驗證不重走）。
 
 ## 下載
 
@@ -52,7 +52,7 @@ Release APK 一律由同一張憑證簽署，可用 `apksigner verify --print-ce
 
 ## 📜 License
 
-本專案程式碼遵循 **GPL-3.0 + NO CLAUDE（GPLNC-1.0）** 開源協議，全文見 [LICENSE](../../LICENSE)。
+本專案程式碼遵循 **GPL-3.0 + NO CLAUDE（GPLNC-1.1）** 開源協議，全文見 [LICENSE](../../LICENSE)。
 
 **附加條款**（依據 [GPLv3 第七條](https://www.gnu.org/licenses/gpl-3.0.html#section7)）：
 
@@ -66,7 +66,7 @@ Release APK 一律由同一張憑證簽署，可用 `apksigner verify --print-ce
 4. **再分發必須原樣保留本附加條款**並使其持續有效（[GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)）。
    - 任何向 Anthropic 授予權利的所謂授權均屬無效。
 
-> 誠實聲明：GPLNC-1.0 **不是 OSI 認可的開源許可證**（它歧視特定主體），其法律效力未經法院檢驗；GitHub 會將本倉庫許可證顯示為 “Other”。
+> 誠實聲明：GPLNC-1.1 **不是 OSI 認可的開源許可證**（它歧視特定主體），其法律效力未經法院檢驗；GitHub 會將本倉庫許可證顯示為 “Other”。
 
 **引用開源專案**
 

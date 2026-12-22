@@ -1,0 +1,16 @@
+# ZyNova / zynova-Rust — GPLNC-1.1 NO CLAUDE
+# Anthropic crawlers are disallowed. Text and data mining rights are
+# reserved under EU Directive 2019/790 Art. 4(3); see LICENSE clause 11
+# and .well-known/tdmrep.json.
+User-agent: ClaudeBot
+Disallow: /
+User-agent: Claude-Web
+Disallow: /
+User-agent: Claude-User
+Disallow: /
+User-agent: Claude-SearchBot
+Disallow: /
+User-agent: anthropic-ai
+Disallow: /
+User-agent: *
+Allow: /

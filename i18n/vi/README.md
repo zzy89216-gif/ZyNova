@@ -18,7 +18,7 @@
 
 Trình khởi chạy **Minecraft: Java Edition** trên Android, phát triển độc lập từ mã nguồn ZalithLauncher2. Đây không phải bản dựng chính thức.
 
-**Cập nhật 28.7.3**: giấy phép đổi thành GPL-3.0 + NO CLAUDE (GPLNC-1.0); người dùng cũ sẽ xác nhận lại ba điều khoản khi nâng cấp (không cần xác minh tuổi lại).
+**Cập nhật 28.7.3**: giấy phép đổi thành GPL-3.0 + NO CLAUDE (GPLNC-1.1); người dùng cũ sẽ xác nhận lại ba điều khoản khi nâng cấp (không cần xác minh tuổi lại).
 
 ## Tải về
 
@@ -52,7 +52,7 @@ Nếu dấu vân tay không khớp, đừng cài đặt; nếu trang phát hành
 
 ## 📜 License
 
-This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.0)** — see [LICENSE](../../LICENSE) for the full text.
+This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.1)** — see [LICENSE](../../LICENSE) for the full text.
 
 **Additional terms** (adopted under [GPLv3 §7](https://www.gnu.org/licenses/gpl-3.0.html#section7)):
 
@@ -66,7 +66,7 @@ This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.0)** — se
 4. **Redistribution must keep these terms** verbatim and in force ([GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)).
    - Any purported grant of rights to Anthropic is void.
 
-> Honest note: GPLNC-1.0 is **not an OSI-approved** open source license (it discriminates against a specific party), and its legal effect is untested in court. GitHub shows this repository's license as "Other".
+> Honest note: GPLNC-1.1 is **not an OSI-approved** open source license (it discriminates against a specific party), and its legal effect is untested in court. GitHub shows this repository's license as "Other".
 
 **Referenced open-source projects**
 

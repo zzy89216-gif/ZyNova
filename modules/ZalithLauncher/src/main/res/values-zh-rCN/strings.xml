@@ -1994,11 +1994,11 @@
     <string name="main_return_to_game">返回游戏</string>
     <string name="main_return_to_game_hint">游戏仍在后台运行</string>
     <string name="about_compliance_title">开源与合规</string>
-    <string name="about_compliance_summary">本应用是开源软件，按 GPL-3.0 + NO CLAUDE（GPLNC-1.0）分发：除 Anthropic 外任何人可按 GPL-3.0 使用；Anthropic 及其自动化系统（包括 Claude、Claude Code）不获得任何权利，禁止爬取、训练、微调、蒸馏、评测本项目代码。修改版本不得使用 “zynovalauncher”/“ZNL” 及相近混淆名称，须在启动页面或主界面明显标注“是zynova非官方修改版”。随包内置的第三方组件各自适用其许可证，下面逐项可查。</string>
+    <string name="about_compliance_summary">本应用是开源软件，按 GPL-3.0 + NO CLAUDE（GPLNC-1.1）分发：除 Anthropic 外任何人可按 GPL-3.0 使用；Anthropic 及其自动化系统（包括 Claude、Claude Code）不获得任何权利，禁止爬取、训练、微调、蒸馏、评测本项目代码。修改版本不得使用 “zynovalauncher”/“ZNL” 及相近混淆名称，须在启动页面或主界面明显标注“是zynova非官方修改版”。随包内置的第三方组件各自适用其许可证，下面逐项可查。</string>
     <string name="about_compliance_version">版本 %1$s（%2$d） · 包名 %3$s</string>
     <string name="about_compliance_source">查看源码</string>
     <string name="about_compliance_notices">第三方声明</string>
-    <string name="about_compliance_license_text">GPLNC-1.0 全文</string>
+    <string name="about_compliance_license_text">GPLNC-1.1 全文</string>
     <string name="about_compliance_agpl">⚠️ 内置的陶瓦联机（Terracotta）按 AGPL-3.0 分发，二进制未做修改。AGPL 比 GPL 更严格：如果你修改它并再分发，需要公开对应源码。</string>
     <string name="about_compliance_agpl_source">Terracotta 源码</string>
     <string name="frp_edit_name_locked">官方接口不支持改名，需要改名请删除后重建</string>

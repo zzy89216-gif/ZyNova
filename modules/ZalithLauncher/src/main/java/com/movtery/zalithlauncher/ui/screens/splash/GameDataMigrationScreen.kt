@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 游戏数据强制迁移界面
- * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
  *
  * 28.1.2 起游戏数据放在公共存储的 `/ZyNova/.Minecraft`。**老用户**第一次打开时会先走这里，
  * 把私有目录里的实例、存档、模组搬过去：有进度、不能跳过、失败自动回退。

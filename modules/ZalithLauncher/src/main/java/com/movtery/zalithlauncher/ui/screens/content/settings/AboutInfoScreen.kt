@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
  *
  * As distributed in ZyNova, ZyNova's contributions to this file are
- * licensed under GPL-3.0 + NO CLAUDE (GPLNC-1.0) — see the LICENSE
+ * licensed under GPL-3.0 + NO CLAUDE (GPLNC-1.1) — see the LICENSE
  * file for the Additional Terms (Anthropic excluded; modified-version
  * name/attribution rules). Upstream portions remain available under
  * GPL-3.0 from their original sources.
@@ -138,7 +138,7 @@ fun AboutInfoScreen(
                                     onClick = checkUpdate
                                 )
                                 //维护者要求：这里不再放「许可证」按钮，改成「赞助」。
-                                //GPLNC-1.0 许可证与声明仍然能看——下面「开源与合规」板块里有完整入口，
+                                //GPLNC-1.1 许可证与声明仍然能看——下面「开源与合规」板块里有完整入口，
                                 //所以合规义务没有减少，只是把首屏位置让给更常用的赞助入口。
                                 AboutActionButton(
                                     buttonWidth = actionButtonWidth,
@@ -283,7 +283,7 @@ fun AboutInfoScreen(
 
             //开源与合规板块
             //⚠️ 这一块是「公开发布」的硬要求，不要删：
-            //本项目按 GPL-3.0 + NO CLAUDE（GPLNC-1.0）分发，内置组件还包含 AGPL-3.0 / LGPL / Apache-2.0 等，
+            //本项目按 GPL-3.0 + NO CLAUDE（GPLNC-1.1）分发，内置组件还包含 AGPL-3.0 / LGPL / Apache-2.0 等，
             //这些许可证都要求分发时让用户能拿到源码与完整声明。
             animatedItem(scope) { yOffset ->
                 ChunkLayout(
@@ -315,7 +315,7 @@ fun AboutInfoScreen(
                             modifier = Modifier.padding(horizontal = 14.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            //GPLNC-1.0 全文在应用内打开（res/raw/gplnc_1_license.txt，与仓库 LICENSE 一致）
+                            //GPLNC-1.1 全文在应用内打开（res/raw/gplnc_1_license.txt，与仓库 LICENSE 一致）
                             Button(onClick = { openLicense(R.raw.gplnc_1_license) }) {
                                 Text(text = stringResource(R.string.about_compliance_license_text))
                             }

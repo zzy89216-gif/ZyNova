@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 公共存储权限门禁
- * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.1)
  *
  * 28.1.2 起游戏数据放在 `/storage/emulated/0/ZyNova`，没有「所有文件访问」就没法读写。
  * 所以进主界面之前必须过这一关：
