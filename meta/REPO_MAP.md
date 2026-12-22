@@ -24,7 +24,8 @@
 | 文件 | 用途 |
 |---|---|
 | [`CHANGELOG.md`](CHANGELOG.md) | 更新日志（按版本、分新增 / 变更 / 修复 / 说明） |
-| [`HANDOFF.md`](HANDOFF.md) | 架构与历史：模块说明、每个版本做了什么 |
+| [`HANDOFF.md`](HANDOFF.md) | 主交接文档：架构与历史，模块说明、每个版本做了什么 |
+| [`HANDOFF_BRIEF.md`](HANDOFF_BRIEF.md) | 交接简要：现状速览；与主交接文档一起更新，不许只改一份 |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | 第三方开源声明（另有 APK 内副本，两处必须同步） |
 | [`REPO_MAP.md`](REPO_MAP.md) | 本文件：仓库结构与放置约定 |
 | [`official-signature.json`](official-signature.json) | 官方签名证书 SHA-256（启动时防盗版校验用，勿改） |
