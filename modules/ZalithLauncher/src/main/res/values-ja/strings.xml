@@ -1318,6 +1318,7 @@
     <string name="onboarding_next">次へ</string>
     <string name="onboarding_prev">前へ</string>
     <string name="onboarding_finish_docs">すべて読了 — 年齢層を選択</string>
+    <string name="onboarding_finish_docs_reconfirm">すべて読了 — 同意して続ける</string>
     <string name="onboarding_age_under18">18 歳未満</string>
     <string name="onboarding_age_adult">18 歳以上</string>
     <string name="onboarding_age_note">正確に答えてください。法令のある地域では年齢によってプレイ可能時間が変わります。</string>

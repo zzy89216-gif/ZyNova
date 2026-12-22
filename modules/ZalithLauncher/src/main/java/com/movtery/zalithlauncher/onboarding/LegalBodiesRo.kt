@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 三份声明的正文（罗马尼亚语）
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  */
 package com.movtery.zalithlauncher.onboarding
 
@@ -11,7 +11,7 @@ internal val TERMS_RO = """
 Instalând, copiind sau utilizând ZyNova Launcher («Software-ul»), confirmați că ați citit, înțeles și acceptat integral prezentul acord. Dacă nu sunteți de acord, opriți utilizarea și dezinstalați Software-ul.
 
 2. Licență și open source
-Software-ul este distribuit sub GNU GPL-3.0, iar codul sursă este public. Îl puteți utiliza, modifica și redistribui conform GPL-3.0; la redistribuire trebuie să includeți licența și notificările de copyright, să publicați codul sursă corespunzător și să nu impuneți restricții suplimentare. Software-ul este un launcher terț **neoficial**, fără relație de afiliere, reprezentare, sponsorizare sau aprobare cu Mojang Studios, Microsoft, NetEase sau afiliații lor. «Minecraft» este marcă comercială a Mojang Synergies AB.
+Software-ul este distribuit sub GPL-3.0 + NO CLAUDE (GPLNC-1.0), iar codul sursă este public. Îl puteți utiliza, modifica și redistribui conform GPL-3.0; la redistribuire trebuie să includeți licența și notificările de copyright, să publicați codul sursă corespunzător și să nu impuneți restricții suplimentare. Software-ul este un launcher terț **neoficial**, fără relație de afiliere, reprezentare, sponsorizare sau aprobare cu Mojang Studios, Microsoft, NetEase sau afiliații lor. «Minecraft» este marcă comercială a Mojang Synergies AB.
 
 3. Conturi și fișiere de joc
 Software-ul nu oferă, nu vinde și nu partajează conturi Minecraft. Aveți nevoie de un cont legitim propriu sau de modul offline exclusiv pentru fișierele de joc pe care le dețineți legal. Drepturile asupra jocului, modurilor, modpack-urilor, pachetelor de resurse și shader-elor aparțin titularilor respectivi.
@@ -43,7 +43,7 @@ internal val LICENSES_RO = """
 《Notificări privind componentele open source + Avertismente suplimentare de risc》
 
 1. Software-ul propriu-zis
-GPL-3.0; textul complet este în fișierul LICENSE al depozitului. Notificările de copyright ale proiectelor sursă ZalithLauncher2 / Fold Craft Launcher / PojavLauncher sunt păstrate integral.
+GPL-3.0 + NO CLAUDE (GPLNC-1.0); textul complet este în fișierul LICENSE al depozitului. Notificările de copyright ale proiectelor sursă ZalithLauncher2 / Fold Craft Launcher / PojavLauncher sunt păstrate integral.
 
 2. Componenta cu cele mai stricte obligații
 Terracotta (multiplayer) = AGPL-3.0, redistribuită fără modificarea binarului. AGPL este mai strictă decât GPL: dacă o modificați și redistribuiți, sau oferiți funcționalitatea ca serviciu de rețea, trebuie să publicați codul sursă corespunzător.

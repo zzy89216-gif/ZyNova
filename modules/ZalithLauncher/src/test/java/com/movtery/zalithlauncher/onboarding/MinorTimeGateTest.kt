@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 未成年人游玩时段限制：纯 JVM 单测
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  *
  * 只用 java.util.Calendar，不碰 Android API（不需要 Robolectric）。
  */

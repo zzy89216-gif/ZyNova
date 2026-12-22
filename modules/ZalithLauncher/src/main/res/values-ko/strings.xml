@@ -1093,6 +1093,7 @@
     <string name="onboarding_next">다음</string>
     <string name="onboarding_prev">이전</string>
     <string name="onboarding_finish_docs">모두 읽음 — 연령대 선택</string>
+    <string name="onboarding_finish_docs_reconfirm">모두 읽음 — 동의하고 계속</string>
     <string name="onboarding_age_under18">만 18세 미만</string>
     <string name="onboarding_age_adult">만 18세 이상</string>
     <string name="onboarding_age_note">정확히 답해 주세요. 법이 요구하는 지역에서는 연령에 따라 플레이 가능 시간이 달라집니다.</string>

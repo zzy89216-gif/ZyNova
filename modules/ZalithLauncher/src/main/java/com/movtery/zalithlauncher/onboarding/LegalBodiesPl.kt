@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 三份声明的正文（波兰语）
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  */
 package com.movtery.zalithlauncher.onboarding
 
@@ -11,7 +11,7 @@ internal val TERMS_PL = """
 Instalując, kopiując lub używając ZyNova Launcher („Oprogramowanie"), potwierdzasz, że przeczytałeś, zrozumiałeś i akceptujesz całą niniejszą umowę. Jeśli nie wyrażasz zgody, zaprzestań korzystania i odinstaluj Oprogramowanie.
 
 2. Licencja i open source
-Oprogramowanie jest rozpowszechniane na licencji GNU GPL-3.0, a kod źródłowy jest jawny. Możesz go używać, modyfikować i redystrybuować zgodnie z GPL-3.0; przy redystrybucji musisz dołączyć licencję i informacje o prawach autorskich, opublikować odpowiedni kod źródłowy i nie nakładać dodatkowych ograniczeń. Oprogramowanie jest **nieoficjalnym** launcherem firmy trzeciej, niezwiązanym stosunkiem afiliacji, przedstawicielstwa, sponsorowania ani poparcia z Mojang Studios, Microsoft, NetEase ani ich podmiotami powiązanymi. „Minecraft" jest znakiem towarowym Mojang Synergies AB.
+Oprogramowanie jest rozpowszechniane na licencji GPL-3.0 + NO CLAUDE (GPLNC-1.0), a kod źródłowy jest jawny. Możesz go używać, modyfikować i redystrybuować zgodnie z GPL-3.0; przy redystrybucji musisz dołączyć licencję i informacje o prawach autorskich, opublikować odpowiedni kod źródłowy i nie nakładać dodatkowych ograniczeń. Oprogramowanie jest **nieoficjalnym** launcherem firmy trzeciej, niezwiązanym stosunkiem afiliacji, przedstawicielstwa, sponsorowania ani poparcia z Mojang Studios, Microsoft, NetEase ani ich podmiotami powiązanymi. „Minecraft" jest znakiem towarowym Mojang Synergies AB.
 
 3. Konta i pliki gry
 Oprogramowanie nie udostępnia, nie sprzedaje i nie współdzieli kont Minecraft. Potrzebujesz własnego legalnego konta lub trybu offline wyłącznie dla plików gry, które posiadasz legalnie. Prawa do gry, modów, modpacków, paczek zasobów i shaderów należą do ich właścicieli.
@@ -43,7 +43,7 @@ internal val LICENSES_PL = """
 《Informacje o komponentach open source + Dodatkowe ostrzeżenia o ryzyku》
 
 1. Samo Oprogramowanie
-GPL-3.0; pełny tekst w pliku LICENSE repozytorium. Informacje o prawach autorskich projektów źródłowych ZalithLauncher2 / Fold Craft Launcher / PojavLauncher są w całości zachowane.
+GPL-3.0 + NO CLAUDE (GPLNC-1.0); pełny tekst w pliku LICENSE repozytorium. Informacje o prawach autorskich projektów źródłowych ZalithLauncher2 / Fold Craft Launcher / PojavLauncher są w całości zachowane.
 
 2. Komponent o najsurowszych obowiązkach
 Terracotta (tryb wieloosobowy) = AGPL-3.0, rozpowszechniana bez modyfikacji binariów. AGPL jest surowsza niż GPL: po modyfikacji i redystrybucji albo udostępnieniu jej funkcji jako usługi sieciowej trzeba opublikować odpowiedni kod źródłowy.

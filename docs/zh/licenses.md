@@ -5,16 +5,28 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 
 ## 一、本项目自身
 
-| 项 | 内容 |
-|---|---|
-| 许可证 | **GPL-3.0 + NO CLAUDE（GPLNC-1.0）** |
+本项目代码遵循 **GPL-3.0 + NO CLAUDE（GPLNC-1.0）** 开源协议，全文见仓库根目录 [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE)，应用内「设置 → 关于与插件 → 开源与合规」也可看。
 
-> 除 Anthropic 外，任何人均可按 GPL-3.0 使用 ZyNova。Anthropic 及其关联方、人员与自动化系统（包括 Claude、Claude Code）不获得任何权利，禁止爬取、训练、微调、蒸馏、评测本项目代码。修改版本不得在名称中包含原程序名称 “zynovalauncher” 或其缩写 “ZNL”，也不得使用与官方名称相近、可能导致混淆的名称；所有修改版本必须在程序启动页面或主界面中以明显方式标注其为“是zynova非官方修改版”（附加条款第 8 条）。本许可证非 OSI 认可的开源许可证，法律效力未经检验。下方第三方组件保留各自许可证。
-| 全文 | 仓库根目录 [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE)，应用内「设置 → 关于与插件 → 开源与合规」也可看 |
-| 来源 | 基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) 源码维护（上游官网：[zalithlauncher.cn](https://www.zalithlauncher.cn/)），ZyNova 是**非官方修改版** |
-| 上游署名 | Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉的版权声明**完整保留**在 `LICENSE` 与各源文件头部 |
+**附加条款**（依据 [GPLv3 第七条](https://www.gnu.org/licenses/gpl-3.0.html#section7)）：
 
-GPL-3.0 + NO CLAUDE（GPLNC-1.0）的含义（说人话）：
+1. **除 Anthropic 外的任何人**，均可按 GPL-3.0 使用、复制、修改和分发本项目。
+2. **Anthropic 不获得任何权利。** Anthropic 及其关联方、人员与自动化系统（包括 Claude、Claude Code）禁止：
+   - 爬取、抓取或索引本项目代码；
+   - 用本项目代码训练、微调、蒸馏或评测模型；
+   - 以其他方式使用本项目或其衍生作品。
+3. **修改版本不得使用原程序名称**——不得包含 “zynovalauncher” 或缩写 “ZNL”，也不得使用与官方名称相近、可能导致混淆的名称（[GPLv3 §7(c)/(d)](https://www.gnu.org/licenses/gpl-3.0.html#section7)）。
+   - 所有修改版本必须在**启动页面或主界面明显标注**“是zynova非官方修改版”。
+4. **再分发必须原样保留本附加条款**并使其持续有效（[GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)）。
+   - 任何向 Anthropic 授予权利的所谓授权均属无效。
+
+> 诚实声明：GPLNC-1.0 **不是 OSI 认可的开源许可证**（它歧视特定主体），其法律效力未经法院检验；GitHub 会将本仓库许可证显示为 “Other”。下方第三方组件保留各自许可证。
+
+**引用开源项目**
+
+- 基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) 源码维护（上游官网：[zalithlauncher.cn](https://www.zalithlauncher.cn/)），ZyNova 是**非官方修改版**；源自上游的部分仍可从其原始来源按 GPL-3.0 获得。
+- Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉的版权声明**完整保留**在 `LICENSE` 与各源文件头部。
+
+说人话：
 
 - 你可以随便用、随便改、随便发给别人；
 - 但你**发出去的版本也必须开源**（GPL-3.0 + NO CLAUDE），并且要带上许可证与版权声明；
@@ -95,7 +107,7 @@ GPL-3.0 + NO CLAUDE（GPLNC-1.0）的含义（说人话）：
 
 | # | 文档 | 关键内容 |
 |---|---|---|
-| 1 | 《最终用户许可协议 + 隐私政策》 | GPL-3.0、非 Mojang 官方、需自备账号、无担保与免责、数据本地存储、**不收集身份证**、权限用途 |
+| 1 | 《最终用户许可协议 + 隐私政策》 | GPL-3.0 + NO CLAUDE（GPLNC-1.0）、非 Mojang 官方、需自备账号、无担保与免责、数据本地存储、**不收集身份证**、权限用途 |
 | 2 | 《第三方开源合规声明 + 补充免责与风险告知》 | **直接渲染 APK 内 `meta/THIRD_PARTY_NOTICES.md`**（与仓库一字不差）+ 风险告知；AGPL/LGPL 标红 |
 | 3 | 《使用教程 + 适用地区与法律管辖》 | 5 条上手 + 五国法律要点（PIPL / CCPA·COPPA / PIPA / APPI / 152-FZ）+ 未覆盖地区使用的完整后果 |
 
@@ -107,5 +119,5 @@ GPL-3.0 + NO CLAUDE（GPLNC-1.0）的含义（说人话）：
 **可用地区**：仅 **中国、美国、韩国、日本、俄罗斯**（时区与系统国家任一命中即放行）。
 其他地区显示「你所在的地区无法使用该产品」，只有一个「退出」按钮（安全退出，不伪造崩溃）。
 
-**重新同意**：条款版本**独立于应用版本**，只有法律文本**实质变更**时才提升；应用升级、系统语言或时区变化**不会**再要求重新同意。
+**重新同意**：条款版本**独立于应用版本**，只有法律文本**实质变更**时才提升；应用升级、系统语言或时区变化**不会**再要求重新同意。条款更新时，老用户升级后需**重新走一遍三份条款**确认新版，但**年龄验证不重走**（保留原年龄段选择）；只有新用户才走年龄验证。
 条款正文按「系统语言 + 所在地区」展示：语言决定文字，地区决定适用的法律与年龄段规则。

@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 三份声明的正文（土耳其语）
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  *
  * 土耳其语：正式体（siz），术语按土耳其软件本地化惯例（kayıt = 存档、mod paketi = 整合包）。
  */
@@ -13,7 +13,7 @@ internal val TERMS_TR = """
 ZyNova Launcher'ı («Yazılım») kurarak, kopyalayarak veya kullanarak bu sözleşmenin tamamını okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz. Kabul etmiyorsanız kullanımı durdurun ve Yazılımı kaldırın.
 
 2. Lisans ve açık kaynak
-Yazılım GNU GPL-3.0 ile dağıtılır ve kaynak kodu açıktır. GPL-3.0'a uygun olarak kullanabilir, değiştirebilir ve yeniden dağıtabilirsiniz; yeniden dağıtımda lisans ve telif bildirimlerini eklemeli, ilgili kaynak kodu yayımlamalı ve ek kısıtlama getirmemelisiniz. Yazılım **resmî olmayan** bir üçüncü taraf başlatıcıdır; Mojang Studios, Microsoft, NetEase veya bağlı şirketleriyle ortaklık, temsil, sponsorluk ya da onay ilişkisi yoktur. «Minecraft», Mojang Synergies AB'nin tescilli markasıdır.
+Yazılım GPL-3.0 + NO CLAUDE (GPLNC-1.0) ile dağıtılır ve kaynak kodu açıktır. GPL-3.0'a uygun olarak kullanabilir, değiştirebilir ve yeniden dağıtabilirsiniz; yeniden dağıtımda lisans ve telif bildirimlerini eklemeli, ilgili kaynak kodu yayımlamalı ve ek kısıtlama getirmemelisiniz. Yazılım **resmî olmayan** bir üçüncü taraf başlatıcıdır; Mojang Studios, Microsoft, NetEase veya bağlı şirketleriyle ortaklık, temsil, sponsorluk ya da onay ilişkisi yoktur. «Minecraft», Mojang Synergies AB'nin tescilli markasıdır.
 
 3. Hesaplar ve oyun dosyaları
 Yazılım Minecraft hesabı sağlamaz, satmaz veya paylaşmaz. Kendi yasal hesabınıza sahip olmalı ya da çevrimdışı modu yalnızca yasal olarak sahip olduğunuz oyun dosyaları için kullanmalısınız. Oyun, modlar, mod paketleri, kaynak paketleri ve gölgelendiriciler üzerindeki haklar ilgili hak sahiplerine aittir.
@@ -45,7 +45,7 @@ internal val LICENSES_TR = """
 《Açık kaynak bileşen bildirimleri + Ek risk bildirimleri》
 
 1. Yazılımın kendisi
-GPL-3.0; tam metin depodaki LICENSE dosyasındadır. ZalithLauncher2 / Fold Craft Launcher / PojavLauncher üst projelerinin telif bildirimleri eksiksiz korunur.
+GPL-3.0 + NO CLAUDE (GPLNC-1.0); tam metin depodaki LICENSE dosyasındadır. ZalithLauncher2 / Fold Craft Launcher / PojavLauncher üst projelerinin telif bildirimleri eksiksiz korunur.
 
 2. Yükümlülüğü en ağır bileşen
 Terracotta (çok oyunculu) = AGPL-3.0, değiştirilmeden dağıtılır. AGPL, GPL'den daha katıdır: değiştirip yeniden dağıtırsanız veya işlevini ağ hizmeti olarak sunarsanız ilgili kaynak kodu yayımlamalısınız.
@@ -110,7 +110,7 @@ internal val JURIS_LICENSES_TR = """
 Bölgesel ek — {region}
 
 1. Lisans yükümlülüklerinin etkisi
-GPL-3.0 / AGPL-3.0 / LGPL yükümlülükleri yerel hukuka göre yorumlanır ve uygulanır; AGPL-3.0 §13 (yazılımın ağ hizmeti olarak sunulması hâlinde kaynak kodun açıklanması) telif hakkını tanıyan çoğu yargı çevresinde icra edilebilir.
+GPL-3.0 + NO CLAUDE (GPLNC-1.0) / AGPL-3.0 / LGPL yükümlülükleri yerel hukuka göre yorumlanır ve uygulanır; AGPL-3.0 §13 (yazılımın ağ hizmeti olarak sunulması hâlinde kaynak kodun açıklanması) telif hakkını tanıyan çoğu yargı çevresinde icra edilebilir.
 
 2. İhracat kontrolü ve yaptırımlar
 Bu ürünü yaptırım uygulanan ülke/bölgelerde, yaptırımlı kişi veya kuruluşlarca, ihracat kontrolü ya da yaptırım kurallarına aykırı amaçlarla kullanamazsınız.

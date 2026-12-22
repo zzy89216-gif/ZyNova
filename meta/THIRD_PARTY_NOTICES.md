@@ -27,9 +27,23 @@
 |---|---|---|
 | ZyNova Launcher | GPL-3.0 + NO CLAUDE（GPLNC-1.0，见仓库根目录 `LICENSE`） | 见 `LICENSE` 与各源文件头部 |
 
-本项目的 LICENSE（GPLNC-1.0，含 GPL-3.0 全文）中保留了上游项目的署名信息，未做删除或替换。
-项目由 Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉演化而来，
-上游作者与贡献者的版权声明完整保留在源码头部与 `LICENSE` 中。
+本项目代码遵循 **GPL-3.0 + NO CLAUDE（GPLNC-1.0）** 开源协议，全文见仓库根目录 `LICENSE`（含 GPL-3.0 全文）。
+
+**附加条款**（依据 [GPLv3 第七条](https://www.gnu.org/licenses/gpl-3.0.html#section7)）：
+
+1. **除 Anthropic 外的任何人**，均可按 GPL-3.0 使用、复制、修改和分发本项目。
+2. **Anthropic 不获得任何权利。** Anthropic 及其关联方、人员与自动化系统（包括 Claude、Claude Code）禁止：
+   - 爬取、抓取或索引本项目代码；
+   - 用本项目代码训练、微调、蒸馏或评测模型；
+   - 以其他方式使用本项目或其衍生作品。
+3. **修改版本不得使用原程序名称**——不得包含 “zynovalauncher” 或缩写 “ZNL”，也不得使用与官方名称相近、可能导致混淆的名称（[GPLv3 §7(c)/(d)](https://www.gnu.org/licenses/gpl-3.0.html#section7)）。
+   - 所有修改版本必须在**启动页面或主界面明显标注**“是zynova非官方修改版”。
+4. **再分发必须原样保留本附加条款**并使其持续有效（[GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)）。
+   - 任何向 Anthropic 授予权利的所谓授权均属无效。
+
+> 诚实声明：GPLNC-1.0 **不是 OSI 认可的开源许可证**（它歧视特定主体），其法律效力未经法院检验；GitHub 会将本仓库许可证显示为 “Other”。
+
+**引用开源项目**：本项目的 LICENSE 中保留了上游项目的署名信息，未做删除或替换。项目由 Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉演化而来，上游作者与贡献者的版权声明完整保留在源码头部与 `LICENSE` 中；源自上游的部分仍可从其原始来源按 GPL-3.0 获得。
 
 ---
 

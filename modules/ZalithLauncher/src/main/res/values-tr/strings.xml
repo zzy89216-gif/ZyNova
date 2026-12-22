@@ -1299,6 +1299,7 @@ Bunları elle kurun, aksi hâlde oyun açılırken çökebilir.</string>
     <string name="onboarding_next">İleri</string>
     <string name="onboarding_prev">Geri</string>
     <string name="onboarding_finish_docs">Hepsi okundu — yaş grubunu seç</string>
+    <string name="onboarding_finish_docs_reconfirm">Hepsi okundu — kabul et ve devam et</string>
     <string name="onboarding_age_under18">18 yaş altı</string>
     <string name="onboarding_age_adult">18 yaş ve üzeri</string>
     <string name="onboarding_age_note">Doğru yanıtlayın. Yasanın gerektirdiği yerlerde yaş, oynayabileceğiniz süreyi etkiler.</string>

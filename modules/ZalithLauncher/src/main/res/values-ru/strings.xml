@@ -1317,6 +1317,7 @@
     <string name="onboarding_next">Далее</string>
     <string name="onboarding_prev">Назад</string>
     <string name="onboarding_finish_docs">Всё прочитано — выберите возраст</string>
+    <string name="onboarding_finish_docs_reconfirm">Всё прочитано — согласен, продолжить</string>
     <string name="onboarding_age_under18">Младше 18</string>
     <string name="onboarding_age_adult">18 или старше</string>
     <string name="onboarding_age_note">Отвечайте честно. Там, где это требует закон, возраст влияет на доступное время игры.</string>

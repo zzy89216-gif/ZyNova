@@ -14,6 +14,12 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
+ *
+ * As distributed in ZyNova, ZyNova's contributions to this file are
+ * licensed under GPL-3.0 + NO CLAUDE (GPLNC-1.0) — see the LICENSE
+ * file for the Additional Terms (Anthropic excluded; modified-version
+ * name/attribution rules). Upstream portions remain available under
+ * GPL-3.0 from their original sources.
  */
 
 package com.movtery.zalithlauncher.game.download.assets.platform

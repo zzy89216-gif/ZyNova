@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 首次启动引导（条款 → 年龄）
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  */
 package com.movtery.zalithlauncher.onboarding
 
@@ -43,6 +43,8 @@ import com.movtery.zalithlauncher.R
  * 所以同一个用户在何地、用什么语言，看到的是不同的一份。
  *
  * ⚠️ 老用户升级后**不再**重走（只有当 [OnboardingState.CURRENT_LEGAL_VERSION] 变化时才重走）。
+ * 条款更新重走时只重走三份条款，**年龄验证不重走**（保留原年龄段）；
+ * 只有新用户（从未确认过年龄段）才走年龄选择步。
  */
 @Composable
 fun OnboardingScreen(onDone: () -> Unit) {
@@ -71,9 +73,13 @@ fun OnboardingScreen(onDone: () -> Unit) {
         )
     }
 
-    var step by remember { mutableStateOf(0) }        // 0..2 文档（3 份），3 选年龄
+    //年龄验证只对新用户：已确认过年龄段的老用户（条款更新重确认）跳过年龄步，
+    //原年龄段保留、不重置（维护者 2026-12-22 明确要求）
+    val needsAge = remember { OnboardingState.needsAgeConfirmation() }
+
+    var step by remember { mutableStateOf(0) }        // 0..2 文档（3 份），3 选年龄（仅新用户）
     var agreed by remember { mutableStateOf(false) }  // 每页都要重新勾选
-    var minor by remember { mutableStateOf(true) }
+    var minor by remember { mutableStateOf(OnboardingState.isMinor()) }
 
     val scrollState = rememberScrollState()
     //切换文档时把阅读位置重置回顶部。
@@ -184,12 +190,23 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     Button(
                         modifier = Modifier.weight(2f),
                         enabled = agreed && atBottom,
-                        onClick = { step++; agreed = false }
+                        onClick = {
+                            if (step == docs.size - 1 && !needsAge) {
+                                //老用户条款重确认完成：年龄段原样保留，直接进入
+                                OnboardingState.recordAcceptance(minor)
+                                onDone()
+                            } else {
+                                step++; agreed = false
+                            }
+                        }
                     ) {
                         Text(
                             stringResource(
-                                if (step == docs.size - 1) R.string.onboarding_finish_docs
-                                else R.string.onboarding_next
+                                when {
+                                    step < docs.size - 1 -> R.string.onboarding_next
+                                    needsAge -> R.string.onboarding_finish_docs
+                                    else -> R.string.onboarding_finish_docs_reconfirm
+                                }
                             )
                         )
                     }

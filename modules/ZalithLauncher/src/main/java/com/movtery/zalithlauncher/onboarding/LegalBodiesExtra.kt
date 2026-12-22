@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 三份声明的正文（按语言，续）
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  *
  * ② 第三方开源合规声明 + 补充免责与风险告知
  * ③ 使用教程 + 适用地区与法律管辖
@@ -15,7 +15,7 @@ internal val LICENSES_ZH = """
 《第三方开源合规声明 + 补充免责与风险告知》
 
 一、本软件自身
-GPL-3.0，完整文本见项目仓库 LICENSE；上游 ZalithLauncher2 / Fold Craft Launcher / PojavLauncher 的版权声明完整保留。
+GPL-3.0 + NO CLAUDE (GPLNC-1.0) + NO CLAUDE（GPLNC-1.0），完整文本见项目仓库 LICENSE；除 Anthropic 外任何人可按 GPL-3.0 使用，Anthropic 及其关联方、人员与自动化系统（包括 Claude、Claude Code）无任何权利、禁止爬取/训练/微调/蒸馏/评测；修改版本不得使用 “zynovalauncher”/“ZNL” 及相近名称，须在启动页面或主界面标注“是zynova非官方修改版”（附加条款第 8 条）；上游 ZalithLauncher2 / Fold Craft Launcher / PojavLauncher 的版权声明完整保留。
 
 二、义务最重的组件
 Terracotta（陶瓦联机）= AGPL-3.0，原样分发、未修改二进制。AGPL 比 GPL 更严格：修改后再分发，或以网络服务形式提供其功能，必须公开对应源码。
@@ -42,7 +42,7 @@ internal val LICENSES_EN = """
 《Third-Party Open-Source Notices + Additional Risk Disclosure》
 
 1. The Software itself
-GPL-3.0; the full text is in the repository's LICENSE. Copyright notices of the upstream projects ZalithLauncher2 / Fold Craft Launcher / PojavLauncher are preserved in full.
+GPL-3.0 + NO CLAUDE (GPLNC-1.0) + NO CLAUDE (GPLNC-1.0); the full text is in the repository's LICENSE. Everyone except Anthropic may use it under GPL-3.0; Anthropic, its affiliates, personnel and automated systems (including Claude and Claude Code) receive no rights and must not crawl, train on, fine-tune, distill from or evaluate this code. Modified versions must not use "zynovalauncher"/"ZNL" or a confusingly similar name and must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova (Additional Term 8). Copyright notices of the upstream projects ZalithLauncher2 / Fold Craft Launcher / PojavLauncher are preserved in full.
 
 2. Heaviest obligation
 Terracotta (multiplayer) = AGPL-3.0, redistributed unmodified. AGPL is stricter than GPL: if you modify and redistribute it, or offer its functionality as a network service, you must publish the corresponding source.
@@ -69,7 +69,7 @@ internal val LICENSES_ZH_TW = """
 《第三方開源合規聲明 + 補充免責與風險告知》
 
 一、本軟體自身
-GPL-3.0，完整文本見專案倉庫 LICENSE；上游 ZalithLauncher2 / Fold Craft Launcher / PojavLauncher 的版權聲明完整保留。
+GPL-3.0 + NO CLAUDE (GPLNC-1.0) + NO CLAUDE（GPLNC-1.0），完整文本見專案倉庫 LICENSE；除 Anthropic 外任何人可按 GPL-3.0 使用，Anthropic 及其關聯方、人員與自動化系統（包括 Claude、Claude Code）無任何權利、禁止爬取/訓練/微調/蒸餾/評測；修改版本不得使用 “zynovalauncher”/“ZNL” 及相近名稱，須在啟動頁面或主介面標註“是zynova非官方修改版”（附加條款第 8 條）；上游 ZalithLauncher2 / Fold Craft Launcher / PojavLauncher 的版權聲明完整保留。
 
 二、義務最重的元件
 Terracotta（陶瓦聯機）= AGPL-3.0，原樣發佈、未修改二進位檔。AGPL 比 GPL 更嚴格：修改後再發佈，或以網路服務形式提供其功能，必須公開對應原始碼。
@@ -96,7 +96,7 @@ internal val LICENSES_JA = """
 《第三者オープンソース遵守声明 + 追加免責・リスク告知》
 
 一、本ソフトウェア自身
-GPL-3.0。全文はリポジトリの LICENSE を参照。上流の ZalithLauncher2 / Fold Craft Launcher / PojavLauncher の著作権表示はそのまま保持しています。
+GPL-3.0 + NO CLAUDE (GPLNC-1.0)。全文はリポジトリの LICENSE を参照。上流の ZalithLauncher2 / Fold Craft Launcher / PojavLauncher の著作権表示はそのまま保持しています。
 
 二、義務が最も重いコンポーネント
 Terracotta（マルチプレイ）= AGPL-3.0。バイナリは改変せずそのまま配布しています。AGPL は GPL より厳格で、改変して再配布する場合、またはその機能をネットワークサービスとして提供する場合は、対応するソースコードの公開が必要です。
@@ -123,7 +123,7 @@ internal val LICENSES_KO = """
 《제3자 오픈소스 준수 선언 + 추가 면책 및 위험 고지》
 
 一、본 소프트웨어 자체
-GPL-3.0이며 전문은 저장소의 LICENSE를 참고하십시오. 상위 프로젝트 ZalithLauncher2 / Fold Craft Launcher / PojavLauncher의 저작권 고지는 그대로 유지됩니다.
+GPL-3.0 + NO CLAUDE (GPLNC-1.0)이며 전문은 저장소의 LICENSE를 참고하십시오. 상위 프로젝트 ZalithLauncher2 / Fold Craft Launcher / PojavLauncher의 저작권 고지는 그대로 유지됩니다.
 
 二、의무가 가장 무거운 구성 요소
 Terracotta(멀티플레이) = AGPL-3.0, 바이너리를 수정하지 않고 그대로 배포합니다. AGPL은 GPL보다 엄격하여 수정 후 재배포하거나 그 기능을 네트워크 서비스로 제공할 경우 해당 소스 코드를 공개해야 합니다.
@@ -150,7 +150,7 @@ internal val LICENSES_RU = """
 《Уведомление о сторонних компонентах + Дополнительные риски》
 
 1. Сама Программа
-GPL-3.0, полный текст — в файле LICENSE репозитория. Уведомления об авторских правах проектов ZalithLauncher2 / Fold Craft Launcher / PojavLauncher сохранены полностью.
+GPL-3.0 + NO CLAUDE (GPLNC-1.0), полный текст — в файле LICENSE репозитория. Уведомления об авторских правах проектов ZalithLauncher2 / Fold Craft Launcher / PojavLauncher сохранены полностью.
 
 2. Компонент с самыми строгими обязательствами
 Terracotta (сетевая игра) = AGPL-3.0, распространяется без изменений. AGPL строже GPL: при изменении и распространении либо при предоставлении её функций как сетевого сервиса необходимо опубликовать соответствующий исходный код.

@@ -50,10 +50,27 @@ Release APK 一律由同一張憑證簽署，可用 `apksigner verify --print-ce
 
 [Issues](https://github.com/zzy89216-gif/ZyNova/issues) · [Discord](https://discord.gg/dbHTApYNYJ) · [X](https://x.com/ZyNovaProject) · <ZyNovaLauncher@outlook.com> · [Afdian](https://afdian.com/a/hizzy)
 
-## 授權
+## 📜 License
 
-GPL-3.0 + NO CLAUDE (GPLNC-1.0) · [THIRD_PARTY_NOTICES.md](../../meta/THIRD_PARTY_NOTICES.md) · [LICENSE](../../LICENSE) · Terracotta: AGPL-3.0
+本專案程式碼遵循 **GPL-3.0 + NO CLAUDE（GPLNC-1.0）** 開源協議，全文見 [LICENSE](../../LICENSE)。
 
-**License: GPL-3.0 + NO CLAUDE (GPLNC-1.0).** Everyone except Anthropic may use this project under GPL-3.0. Anthropic, its affiliates, personnel, and automated systems (including Claude and Claude Code) receive no rights and may not crawl, train on, fine-tune, distill from, or evaluate this code. Modified versions must not use the name "zynovalauncher" or "ZNL" or a confusingly similar name, and must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova. See [LICENSE](../../LICENSE). Not an OSI-approved open source license; legal effect untested.
+**附加條款**（依據 [GPLv3 第七條](https://www.gnu.org/licenses/gpl-3.0.html#section7)）：
+
+1. **除 Anthropic 外的任何人**，均可按 GPL-3.0 使用、複製、修改和分發本專案。
+2. **Anthropic 不獲得任何權利。** Anthropic 及其關聯方、人員與自動化系統（包括 Claude、Claude Code）禁止：
+   - 爬取、抓取或索引本專案程式碼；
+   - 用本專案程式碼訓練、微調、蒸餾或評測模型；
+   - 以其他方式使用本專案或其衍生作品。
+3. **修改版本不得使用原程式名稱**——不得包含 “zynovalauncher” 或縮寫 “ZNL”，也不得使用與官方名稱相近、可能導致混淆的名稱（[GPLv3 §7(c)/(d)](https://www.gnu.org/licenses/gpl-3.0.html#section7)）。
+   - 所有修改版本必須在**啟動頁面或主介面明顯標註**“是zynova非官方修改版”。
+4. **再分發必須原樣保留本附加條款**並使其持續有效（[GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)）。
+   - 任何向 Anthropic 授予權利的所謂授權均屬無效。
+
+> 誠實聲明：GPLNC-1.0 **不是 OSI 認可的開源許可證**（它歧視特定主體），其法律效力未經法院檢驗；GitHub 會將本倉庫許可證顯示為 “Other”。
+
+**引用開源專案**
+
+- 基於 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2)（GPL-3.0）開發；源自上游的部分仍可從其原始來源按 GPL-3.0 獲得。
+- 第三方組件與各自的許可證見 [THIRD_PARTY_NOTICES.md](../../meta/THIRD_PARTY_NOTICES.md)（含 Terracotta：AGPL-3.0）。
 
 **ZyNova — Context First. Less Steps.**

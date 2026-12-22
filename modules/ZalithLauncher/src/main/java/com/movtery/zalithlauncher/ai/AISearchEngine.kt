@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — AI 联网搜索使用的引擎
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  */
 package com.movtery.zalithlauncher.ai
 

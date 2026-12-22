@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 未成年人游玩时段：法定节假日 / 调休上班日数据
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  */
 package com.movtery.zalithlauncher.onboarding
 

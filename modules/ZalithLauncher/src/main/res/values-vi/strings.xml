@@ -1312,6 +1312,7 @@ Hãy cài thủ công, nếu không trò chơi có thể bị treo khi khởi ch
     <string name="onboarding_next">Tiếp</string>
     <string name="onboarding_prev">Trước</string>
     <string name="onboarding_finish_docs">Đã đọc hết — chọn nhóm tuổi</string>
+    <string name="onboarding_finish_docs_reconfirm">Đã đọc hết — đồng ý và tiếp tục</string>
     <string name="onboarding_age_under18">Dưới 18</string>
     <string name="onboarding_age_adult">Từ 18 trở lên</string>
     <string name="onboarding_age_note">Hãy trả lời trung thực. Ở nơi luật yêu cầu, độ tuổi ảnh hưởng tới thời gian chơi.</string>

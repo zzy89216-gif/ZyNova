@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 游戏数据目录迁移（私有 → 公共）
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  *
  * 28.2.0 起游戏数据默认放公共存储 `/storage/emulated/0/ZyNova`，文件管理器直接可见。
  * 老用户的数据还在应用私有目录里，所以升级后**问一次**要不要搬：

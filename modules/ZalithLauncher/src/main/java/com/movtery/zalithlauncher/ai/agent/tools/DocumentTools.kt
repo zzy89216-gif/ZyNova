@@ -1,7 +1,7 @@
 /*
  * ZyNova Launcher
  * Copyright (C) 2026 zzy89216-gif and contributors
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  */
 
 package com.movtery.zalithlauncher.ai.agent.tools

@@ -14,7 +14,7 @@
 |---|---|---|
 | 红石协议本身 | 同时存在**两代**：<br>① **core21**（Axolotl 在用，TCP 9768，bore 风格，NUL 分隔 JSON + UUID 首包）<br>② **hongshi2 / "Redstone Online2"**（官方当前主页与 Android APK 内核，TCP 8080 控制 + 8000 数据） | 高（源码级） |
 | 有没有官方 Android 客户端 | **有 APK**（1.6 MB，`hongshi-android-arm64.apk`，内含 `lib/arm64-v8a/libhongshic.so`，680 KB），但**没有独立 Android 内核下载**（`/api/download/client?platform=android&arch=arm64` → 404） | 高（实测） |
-| 能不能直接复用 | **不能直接复用**：官方仓库 `hongshi2` / `HongshiAndroid` **没有 license 文件**，官方 API 页明说「license 未定，视为 all rights reserved，集成前先问」；APK 内的内核也不能随 ZyNova（GPL-3.0）分发 | 高 |
+| 能不能直接复用 | **不能直接复用**：官方仓库 `hongshi2` / `HongshiAndroid` **没有 license 文件**，官方 API 页明说「license 未定，视为 all rights reserved，集成前先问」；APK 内的内核也不能随 ZyNova（GPLNC-1.0）分发 | 高 |
 | `redstonenode-cli` 是什么 | npm 上的**第三方** Minecraft 开服 CLI（作者 GopikChenth，MIT），隧道用 **playit.gg / bore**，**与红石 relay 无关** | 高 |
 | Kotlin 重实现量级 | **可行**。协议核心（帧/握手/认领/双向转发）约 **500–700 行**（本次实际 692 行含注释）；UI 才是大头（约 450 行） | 中高（已实现，未真机验证） |
 | 今天这次 28.5.4 能不能带上 | 作为「**可用功能**」：**不能**。作为「**实验性、明确标注未验证的入口**」：维护者已决定带上（见 §4）。评估意见：UI + 节点列表可上，隧道必须在真机双端互通验证前保持实验标记 | 高 |
@@ -269,7 +269,7 @@ README 里明确列了「Android/Termux 推荐 Bore」。
 
 **作为「可用功能」：不能带。** 原因三条：
 1. 端到端不可验证（本环境连不上 relay，官方 1.0.0 内核同样失败）；
-2. 复用官方内核/APK 的 license 未定，GPL-3.0 仓库不能直接分发；
+2. 复用官方内核/APK 的 license 未定，GPLNC-1.0 仓库不能直接分发；
 3. 今天窗口内只够写代码 + 过一轮云端编译，不够「真机双端联机」验证。
 
 **作为「实验性、明确标注未验证的入口」：可以带，且已在 28.5.4 落地**（维护者决定）。

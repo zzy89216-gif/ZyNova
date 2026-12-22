@@ -16,7 +16,7 @@ On first launch you get three documents in order. **Each one must be scrolled to
 3. Getting Started + Regions and Governing Law
 
 - **The language follows your system language; the terms follow your region.** The same document reads differently for a user in China and a user in the United States (data-protection law, regulator, age of majority, dispute venue).
-- **Upgrading does not show them again.** Re-acceptance is required only when the terms change substantively; changing the system language or time zone no longer triggers it.
+- **Upgrading does not show them again.** Re-acceptance of the three documents is required only when the terms change substantively (age verification is not repeated; the previous age group is kept); changing the system language or time zone no longer triggers it. New users complete the three documents plus age verification.
 - If your region is not supported yet, a block screen appears with an exit button and shows the detection basis (country / time zone / language).
 
 ## 2. Upgrading: data migration

@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 三份声明的正文（按语言）
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  *
  * ⚠️ 这是**用户可见的正式告知**。改正文时必须：
  *   1. 六种语言同步改（少一种就会有一部分用户看到旧条款）；
@@ -20,7 +20,7 @@ internal val TERMS_ZH = """
 你安装、复制或使用 ZyNova Launcher（下称「本软件」），即表示已阅读、理解并同意本协议全部内容；不同意请立即停止使用并卸载。
 
 二、许可与开源
-本软件以 GNU GPL-3.0 分发，源码公开。你可以在遵守 GPL-3.0 的前提下使用、修改与再分发；再分发须附带许可证与版权声明、公开相应源码，不得附加额外限制。本软件是**非官方**第三方启动器，与 Mojang Studios、Microsoft、网易及其关联公司无隶属、代理、赞助或背书关系；「Minecraft」是 Mojang Synergies AB 的商标。
+本软件以 GPL-3.0 + NO CLAUDE（GPLNC-1.0）分发，源码公开。除 Anthropic 外的任何人均可按 GPL-3.0 使用、修改与再分发；Anthropic 及其关联方、人员与自动化系统（包括 Claude、Claude Code）不获得任何权利，禁止爬取、训练、微调、蒸馏、评测本项目代码。修改版本不得在名称中包含 “zynovalauncher” 或 “ZNL” 及相近混淆名称，并须在启动页面或主界面明显标注“是zynova非官方修改版”（附加条款第 8 条）。再分发须附带许可证与版权声明、公开相应源码，并原样保留附加条款。本软件是**非官方**第三方启动器，与 Mojang Studios、Microsoft、网易及其关联公司无隶属、代理、赞助或背书关系；「Minecraft」是 Mojang Synergies AB 的商标。
 
 三、账号与游戏文件
 本软件不提供、不出售、不共享 Minecraft 账号。你需自备合法账号，或使用仅针对你自己合法持有游戏文件的离线模式。游戏本体、模组、整合包、资源包、光影的版权归各自权利人所有。
@@ -55,7 +55,7 @@ internal val TERMS_ZH_TW = """
 你安裝、複製或使用 ZyNova Launcher（下稱「本軟體」），即表示已閱讀、理解並同意本協議全部內容；不同意請立即停止使用並卸載。
 
 二、授權與開源
-本軟體以 GNU GPL-3.0 發佈，原始碼公開。你可以在遵守 GPL-3.0 的前提下使用、修改與再發佈；再發佈須附上授權條款與版權聲明、公開相應原始碼，不得附加額外限制。本軟體是**非官方**第三方啟動器，與 Mojang Studios、Microsoft、網易及其關聯公司無隸屬、代理、贊助或背書關係；「Minecraft」是 Mojang Synergies AB 的商標。
+本軟體以 GPL-3.0 + NO CLAUDE（GPLNC-1.0）發佈，原始碼公開。除 Anthropic 外的任何人均可按 GPL-3.0 使用、修改與再發佈；Anthropic 及其關聯方、人員與自動化系統（包括 Claude、Claude Code）不獲得任何權利，禁止爬取、訓練、微調、蒸餾、評測本專案程式碼。修改版本不得在名稱中包含 “zynovalauncher” 或 “ZNL” 及相近混淆名稱，並須在啟動頁面或主介面明顯標註“是zynova非官方修改版”（附加條款第 8 條）。再發佈須附上授權條款與版權聲明、公開相應原始碼，並原樣保留附加條款。本軟體是**非官方**第三方啟動器，與 Mojang Studios、Microsoft、網易及其關聯公司無隸屬、代理、贊助或背書關係；「Minecraft」是 Mojang Synergies AB 的商標。
 
 三、帳號與遊戲檔案
 本軟體不提供、不出售、不共享 Minecraft 帳號。你需自備合法帳號，或使用僅針對你自己合法持有遊戲檔案的離線模式。遊戲本體、模組、整合包、資源包、光影的版權歸各自權利人所有。
@@ -90,7 +90,7 @@ internal val TERMS_JA = """
 本ソフトウェア（ZyNova Launcher）をインストール、複製、または使用した時点で、本契約のすべてを読み、理解し、同意したものとみなします。同意できない場合は直ちに使用を中止し、アンインストールしてください。
 
 二、ライセンスとオープンソース
-本ソフトウェアは GNU GPL-3.0 で配布され、ソースコードは公開されています。GPL-3.0 を守る限り、使用・改変・再配布は自由です。再配布時はライセンスと著作権表示を添付し、対応するソースコードを公開してください。追加の制限は認められません。本ソフトウェアは**非公式**のサードパーティ製ランチャーであり、Mojang Studios、Microsoft、NetEase およびその関連会社とは提携・代理・スポンサー・推奨の関係にありません。「Minecraft」は Mojang Synergies AB の商標です。
+本ソフトウェアは GPL-3.0 + NO CLAUDE (GPLNC-1.0) で配布され、ソースコードは公開されています。GPL-3.0 を守る限り、使用・改変・再配布は自由です。再配布時はライセンスと著作権表示を添付し、対応するソースコードを公開してください。追加の制限は認められません。本ソフトウェアは**非公式**のサードパーティ製ランチャーであり、Mojang Studios、Microsoft、NetEase およびその関連会社とは提携・代理・スポンサー・推奨の関係にありません。「Minecraft」は Mojang Synergies AB の商標です。
 
 三、アカウントとゲームファイル
 本ソフトウェアは Minecraft アカウントを提供・販売・共有しません。正規のアカウントを自身で用意するか、自身が合法的に保有するゲームファイルに対するオフラインモードを使用してください。ゲーム本体、Mod、Modpack、リソースパック、シェーダーの著作権は各権利者に帰属します。
@@ -125,7 +125,7 @@ internal val TERMS_KO = """
 ZyNova Launcher(이하 "본 소프트웨어")를 설치, 복제 또는 사용하는 경우 본 계약의 모든 내용을 읽고 이해하고 동의한 것으로 간주합니다. 동의하지 않으시면 즉시 사용을 중단하고 삭제하십시오.
 
 二、라이선스와 오픈소스
-본 소프트웨어는 GNU GPL-3.0으로 배포되며 소스 코드는 공개되어 있습니다. GPL-3.0을 준수하는 범위에서 자유롭게 사용, 수정, 재배포할 수 있습니다. 재배포 시에는 라이선스와 저작권 고지를 포함하고 해당 소스 코드를 공개해야 하며, 추가 제한을 붙일 수 없습니다. 본 소프트웨어는 **비공식** 서드파티 런처로, Mojang Studios, Microsoft, NetEase 및 그 계열사와 제휴, 대리, 후원, 보증 관계가 없습니다. "Minecraft"는 Mojang Synergies AB의 상표입니다.
+본 소프트웨어는 GPL-3.0 + NO CLAUDE (GPLNC-1.0)으로 배포되며 소스 코드는 공개되어 있습니다. GPL-3.0을 준수하는 범위에서 자유롭게 사용, 수정, 재배포할 수 있습니다. 재배포 시에는 라이선스와 저작권 고지를 포함하고 해당 소스 코드를 공개해야 하며, 추가 제한을 붙일 수 없습니다. 본 소프트웨어는 **비공식** 서드파티 런처로, Mojang Studios, Microsoft, NetEase 및 그 계열사와 제휴, 대리, 후원, 보증 관계가 없습니다. "Minecraft"는 Mojang Synergies AB의 상표입니다.
 
 三、계정과 게임 파일
 본 소프트웨어는 Minecraft 계정을 제공, 판매, 공유하지 않습니다. 정당한 계정을 직접 준비하거나, 본인이 합법적으로 보유한 게임 파일에 한해 오프라인 모드를 사용해야 합니다. 게임 본체, 모드, 모드팩, 리소스팩, 셰이더의 저작권은 각 권리자에게 있습니다.
@@ -160,7 +160,7 @@ internal val TERMS_RU = """
 Устанавливая, копируя или используя ZyNova Launcher («Программа»), вы подтверждаете, что прочитали, поняли и принимаете настоящее соглашение. Если вы не согласны — прекратите использование и удалите Программу.
 
 2. Лицензия и открытый исходный код
-Программа распространяется по GNU GPL-3.0, исходный код открыт. Вы можете использовать, изменять и распространять её при соблюдении GPL-3.0; при распространении необходимо приложить лицензию и уведомления об авторских правах, опубликовать соответствующий исходный код и не добавлять дополнительных ограничений. Программа является **неофициальным** сторонним лаунчером и не связана с Mojang Studios, Microsoft, NetEase и их аффилированными лицами отношениями подчинения, представительства, спонсорства или одобрения. «Minecraft» — товарный знак Mojang Synergies AB.
+Программа распространяется по GPL-3.0 + NO CLAUDE (GPLNC-1.0), исходный код открыт. Вы можете использовать, изменять и распространять её при соблюдении GPL-3.0; при распространении необходимо приложить лицензию и уведомления об авторских правах, опубликовать соответствующий исходный код и не добавлять дополнительных ограничений. Программа является **неофициальным** сторонним лаунчером и не связана с Mojang Studios, Microsoft, NetEase и их аффилированными лицами отношениями подчинения, представительства, спонсорства или одобрения. «Minecraft» — товарный знак Mojang Synergies AB.
 
 3. Аккаунты и игровые файлы
 Программа не предоставляет, не продаёт и не передаёт аккаунты Minecraft. Вам нужен собственный законный аккаунт либо офлайн-режим исключительно для игровых файлов, которыми вы законно владеете. Права на игру, моды, сборки, ресурспаки и шейдеры принадлежат их правообладателям.
@@ -195,7 +195,7 @@ internal val TERMS_EN = """
 By installing, copying or using ZyNova Launcher ("the Software") you confirm that you have read, understood and accepted this agreement in full. If you do not agree, stop using it and uninstall it immediately.
 
 2. Licence and open source
-The Software is distributed under GNU GPL-3.0 and its source is public. You may use, modify and redistribute it under GPL-3.0; redistribution must include the licence and copyright notices, publish the corresponding source, and add no further restrictions. The Software is an **unofficial** third-party launcher and is not affiliated with, authorised, sponsored or endorsed by Mojang Studios, Microsoft, NetEase or their affiliates. "Minecraft" is a trademark of Mojang Synergies AB.
+The Software is distributed under GPL-3.0 + NO CLAUDE (GPLNC-1.0) and its source is public. Everyone except Anthropic may use, modify and redistribute it under GPL-3.0; Anthropic, its affiliates, personnel and automated systems (including Claude and Claude Code) receive no rights and must not crawl, train on, fine-tune, distill from or evaluate this code. Modified versions must not include "zynovalauncher" or "ZNL" or a confusingly similar name, and must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova (Additional Term 8). Redistribution must include the licence and copyright notices, publish the corresponding source, and keep the additional terms verbatim. The Software is an **unofficial** third-party launcher and is not affiliated with, authorised, sponsored or endorsed by Mojang Studios, Microsoft, NetEase or their affiliates. "Minecraft" is a trademark of Mojang Synergies AB.
 
 3. Accounts and game files
 The Software does not provide, sell or share Minecraft accounts. You must own a legitimate account, or use offline mode solely for game files you lawfully own. Copyright in the game, mods, modpacks, resource packs and shaders belongs to their respective owners.

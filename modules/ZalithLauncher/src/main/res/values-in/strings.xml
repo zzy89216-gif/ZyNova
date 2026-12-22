@@ -1317,6 +1317,7 @@ Pasang manual, jika tidak game bisa gagal saat dijalankan.</string>
     <string name="onboarding_next">Berikutnya</string>
     <string name="onboarding_prev">Sebelumnya</string>
     <string name="onboarding_finish_docs">Semua dibaca — pilih kelompok usia</string>
+    <string name="onboarding_finish_docs_reconfirm">Semua dibaca — setuju dan lanjutkan</string>
     <string name="onboarding_age_under18">Di bawah 18</string>
     <string name="onboarding_age_adult">18 atau lebih</string>
     <string name="onboarding_age_note">Jawab dengan jujur. Di tempat hukum mewajibkan, usia memengaruhi waktu bermain.</string>

@@ -14,6 +14,12 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
+ *
+ * As distributed in ZyNova, ZyNova's contributions to this file are
+ * licensed under GPL-3.0 + NO CLAUDE (GPLNC-1.0) — see the LICENSE
+ * file for the Additional Terms (Anthropic excluded; modified-version
+ * name/attribution rules). Upstream portions remain available under
+ * GPL-3.0 from their original sources.
  */
 
 @file:Suppress("unused")
@@ -22,7 +28,7 @@
  * 部分实现思路参考自 [G-Mapper for Android](https://github.com/Mathias-Boulay/android_gamepad_remapper/)，
  * 该项目采用 GNU Lesser General Public License v3.0（LGPL-3.0）授权。
  *
- * 本项目基于 GNU General Public License v3.0（GPL-3.0）发布。
+ * 本项目基于 GPL-3.0 + NO CLAUDE（GPLNC-1.0）发布（GPL-3.0 加附加条款，见仓库 LICENSE）。
  *
  * 说明：
  * - 启动器使用 Jetpack Compose 构建 UI，无法直接集成原库，

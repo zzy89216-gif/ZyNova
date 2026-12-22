@@ -1286,6 +1286,7 @@
     <string name="onboarding_next">Seguinte</string>
     <string name="onboarding_prev">Anterior</string>
     <string name="onboarding_finish_docs">Tudo lido — escolher grupo de idade</string>
+    <string name="onboarding_finish_docs_reconfirm">Tudo lido — concordar e continuar</string>
     <string name="onboarding_age_under18">Menos de 18</string>
     <string name="onboarding_age_adult">18 ou mais</string>
     <string name="onboarding_age_note">Responda com sinceridade. Onde a lei o exige, a idade afeta o tempo de jogo disponível.</string>

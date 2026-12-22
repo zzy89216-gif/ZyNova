@@ -1,6 +1,6 @@
 /*
  * ZyNova Launcher — 首次启动引导状态
- * GPL-3.0-or-later
+ * GPL-3.0 + NO CLAUDE (GPLNC-1.0)
  */
 package com.movtery.zalithlauncher.onboarding
 
@@ -19,6 +19,13 @@ import com.movtery.zalithlauncher.setting.AllSettings
  *   重读三份条款。用户反馈这是纯打扰：应用升级 ≠ 政策更新。
  * - 现在条款版本**独立于应用版本**，只在法律文本真的改了才手动提升；
  * - 系统语言 / 时区变化**不再**触发重新同意（只记录签名，用于选择哪一种语言/地区的文本）。
+ *
+ * ⚠️ 条款更新时老用户的路径（维护者 2026-12-22 明确要求）：
+ * - 条款版本变化 → 老用户升级后**重新走一遍三个初始页面**（三份条款逐份确认）；
+ * - **年龄验证不重走**：已确认过年龄段的老用户跳过年龄选择，保留原年龄段
+ *   （[needsAgeConfirmation] 为 false，[recordAcceptance] 传入原 [isMinor] 值）；
+ * - 只有新用户（从未确认过年龄段）才走年龄验证，流程为三份条款 + 年龄选择；
+ * - 已确认当前版本条款的用户不再重复弹出。
  */
 object OnboardingState {
 
@@ -28,22 +35,55 @@ object OnboardingState {
      * 规则：
      * - **不要**改回 `BuildConfig.VERSION_NAME`；
      * - 只有 EULA / 隐私政策 / 第三方声明 / 地区条款发生**实质变更**时才提升这里；
-     * - 提升后所有用户会被强制重新阅读并同意三份文档（这是预期行为）。
+     * - 提升后所有用户会被强制重新阅读并同意三份文档（这是预期行为），
+     *   但已确认过年龄段的老用户**不**再走年龄验证。
      *
-     * `28.1.0` 是 2026 年 11 月那版条款的版本号，保持不动即可让老用户升级后**不再重读**。
+     * `GPLNC-1.0` 是 2026-12-22 许可证变更为 GPL-3.0 + NO CLAUDE 时的条款版本：
+     * 老用户（存量版本 `28.1.0`）升级后重新确认三份条款，年龄段保留。
      */
-    const val CURRENT_LEGAL_VERSION: String = "28.1.0"
+    const val CURRENT_LEGAL_VERSION: String = "GPLNC-1.0"
 
-    fun needsOnboarding(): Boolean {
-        if (!AllSettings.onboardingAccepted.getValue()) return true
-        if (!AllSettings.onboardingAgeConfirmed.getValue()) return true
-        if (AllSettings.onboardingLegalVersion.getValue() != CURRENT_LEGAL_VERSION) return true
+    /**
+     * 是否需要展示引导（纯逻辑，便于单测）：
+     * 未同意、未确认年龄、或已同意的条款版本不是当前版本，任一成立即需要。
+     */
+    fun needsOnboarding(
+        accepted: Boolean,
+        ageConfirmed: Boolean,
+        acceptedLegalVersion: String
+    ): Boolean {
+        if (!accepted) return true
+        if (!ageConfirmed) return true
+        if (acceptedLegalVersion != CURRENT_LEGAL_VERSION) return true
         return false
     }
 
+    fun needsOnboarding(): Boolean = needsOnboarding(
+        accepted = AllSettings.onboardingAccepted.getValue(),
+        ageConfirmed = AllSettings.onboardingAgeConfirmed.getValue(),
+        acceptedLegalVersion = AllSettings.onboardingLegalVersion.getValue()
+    )
+
+    /**
+     * 是否需要走年龄验证步（纯逻辑，便于单测）：
+     * 只有从未确认过年龄段的新用户需要；老用户条款重确认时跳过，年龄段保留。
+     */
+    fun needsAgeConfirmation(ageConfirmed: Boolean): Boolean = !ageConfirmed
+
+    fun needsAgeConfirmation(): Boolean =
+        needsAgeConfirmation(AllSettings.onboardingAgeConfirmed.getValue())
+
+    /** 已确认的年龄段是否为未成年（老用户重确认条款时原样保留，不重置） */
+    fun isMinor(): Boolean = AllSettings.onboardingIsMinor.getValue()
+
     fun needsTimeLimit(): Boolean = AllSettings.onboardingIsMinor.getValue()
 
-    /** 用户点击进入时调用：把当前条款版本与语言/时区签名落盘 */
+    /**
+     * 用户点击进入时调用：把当前条款版本与语言/时区签名落盘。
+     *
+     * 老用户重确认条款时传入原 [isMinor] 值，年龄段与年龄确认状态原样保留；
+     * 新用户传入其在年龄步选择的年龄段。
+     */
     fun recordAcceptance(isMinor: Boolean) {
         AllSettings.onboardingAccepted.save(true)
         AllSettings.onboardingIsMinor.save(isMinor)

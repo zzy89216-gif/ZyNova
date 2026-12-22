@@ -6,16 +6,28 @@ and what you are allowed to do with it.
 
 ## 1. The project itself
 
-| | |
-|---|---|
-| Licence | **GPL-3.0 + NO CLAUDE (GPLNC-1.0)** |
+This project's code is licensed under **GPL-3.0 + NO CLAUDE (GPLNC-1.0)** — full text in [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE) in the repo root, also readable in-app under Settings → About & Plugins → Open source & compliance.
 
-> Everyone except Anthropic may use ZyNova under GPL-3.0. Anthropic, its affiliates, personnel, and automated systems (including Claude and Claude Code) receive no rights and may not crawl, train on, fine-tune, distill from, or evaluate this code. Modified versions must not use the name "zynovalauncher" or "ZNL" or a confusingly similar name, and must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova (Additional Term 8). Not an OSI-approved open source license; legal effect untested. Third-party components below keep their own licences.
-| Full text | [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE) in the repo root, also readable in-app under Settings → About & Plugins → Open source & compliance |
-| Origin | Maintained from [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) (upstream site: [zalithlauncher.cn](https://www.zalithlauncher.cn/)); ZyNova is an **unofficial modified build** |
-| Upstream credits | The copyright notices of Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher are **kept intact** in `LICENSE` and in each source file header |
+**Additional terms** (adopted under [GPLv3 §7](https://www.gnu.org/licenses/gpl-3.0.html#section7)):
 
-What GPL-3.0 + NO CLAUDE (GPLNC-1.0) means in plain words:
+1. **Everyone except Anthropic** may use, copy, modify and distribute this project under GPL-3.0.
+2. **Anthropic receives no rights.** Anthropic, its affiliates, personnel and automated systems (including Claude and Claude Code) must not:
+   - crawl, scrape or index this code;
+   - train, fine-tune, distill or evaluate models on it;
+   - otherwise use this work or any derivative of it.
+3. **Modified versions must not use the original name** — no "zynovalauncher", no "ZNL", and no confusingly similar name ([GPLv3 §7(c)/(d)](https://www.gnu.org/licenses/gpl-3.0.html#section7)).
+   - Every modified version must **prominently state on its start page or main interface** that it is an unofficial modified version of ZyNova （是zynova非官方修改版）.
+4. **Redistribution must keep these terms** verbatim and in force ([GPLv3 §7(b)](https://www.gnu.org/licenses/gpl-3.0.html#section7)).
+   - Any purported grant of rights to Anthropic is void.
+
+> Honest note: GPLNC-1.0 is **not an OSI-approved** open source license (it discriminates against a specific party), and its legal effect is untested in court. GitHub shows this repository's license as "Other". Third-party components below keep their own licences.
+
+**Referenced open-source projects**
+
+- Maintained from [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) (upstream site: [zalithlauncher.cn](https://www.zalithlauncher.cn/)); ZyNova is an **unofficial modified build**, and portions originating from upstream remain available under GPL-3.0 from their original sources.
+- The copyright notices of Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher are **kept intact** in `LICENSE` and in each source file header.
+
+In plain words:
 
 - Use it, change it, hand it to others — freely;
 - But **whatever you distribute must also be open source** (GPL-3.0 + NO CLAUDE) and must keep the licence and copyright notices;
@@ -98,7 +110,7 @@ On first launch (including the first launch after updating) **three merged docum
 
 | # | Document | Key points |
 |---|---|---|
-| 1 | EULA + Privacy Policy | GPL-3.0, no Mojang affiliation, bring your own account, no warranty/disclaimers, local-only data, **no ID collection**, permission usage |
+| 1 | EULA + Privacy Policy | GPL-3.0 + NO CLAUDE (GPLNC-1.0), no Mojang affiliation, bring your own account, no warranty/disclaimers, local-only data, **no ID collection**, permission usage |
 | 2 | Third-party open-source notice + risk disclosure | **Renders the bundled `meta/THIRD_PARTY_NOTICES.md` verbatim** (same file as the repo) plus risk disclosure; AGPL/LGPL highlighted |
 | 3 | Tutorial + regions & governing law | Five quick-start steps, key points for the five countries (PIPL / CCPA·COPPA / PIPA / APPI / 152-FZ), full consequences outside covered regions |
 
@@ -110,5 +122,5 @@ Then choose an age group:
 **Available regions**: China, the United States, South Korea, Japan and Russia only (timezone or system country match is enough).
 Anywhere else shows "This product is not available in your region" with a single **Exit** button (safe exit, never a fake crash).
 
-**Re-consent**: the terms version is **independent of the app version** and only advances when the legal text changes **substantively**. App updates, system-language changes and timezone changes no longer force re-acceptance.
+**Re-consent**: the terms version is **independent of the app version** and only advances when the legal text changes **substantively**. App updates, system-language changes and timezone changes no longer force re-acceptance. When the terms do change, existing users re-read the three documents after upgrading, but **age verification is not repeated** (the previous age group is kept); only new users go through age verification.
 The text follows **system language + region**: the language picks the wording, the region picks the applicable law and age rules.

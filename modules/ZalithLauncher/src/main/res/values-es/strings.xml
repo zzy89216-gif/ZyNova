@@ -1109,6 +1109,7 @@
     <string name="onboarding_next">Siguiente</string>
     <string name="onboarding_prev">Anterior</string>
     <string name="onboarding_finish_docs">Todo leído: elige grupo de edad</string>
+    <string name="onboarding_finish_docs_reconfirm">Todo leído: acepto y continuar</string>
     <string name="onboarding_age_under18">Menos de 18</string>
     <string name="onboarding_age_adult">18 o más</string>
     <string name="onboarding_age_note">Responde con sinceridad. Donde la ley lo exige, la edad afecta al tiempo de juego disponible.</string>
