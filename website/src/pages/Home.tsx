@@ -182,6 +182,23 @@ function Story({ h }: { h: ReturnType<typeof useI18n>['t']['home'] }) {
         tl.to('.story-visual', { scale: 0.97, y: -16, ease: 'none', duration: 0.12 }, 0.88)
         return () => root.classList.remove('story-on')
       })
+      /* mobile/tablet: lightweight scroll polish, no pin.
+         Chapters and images rise/fade as they enter; scrub-free. */
+      mm.add('(max-width: 980px)', () => {
+        const items = gsap.utils.toArray<HTMLElement>('.story-copy > .eyebrow, .story-copy > h2, .story-step', root)
+        items.forEach((el) => {
+          gsap.fromTo(el, { opacity: 0, y: 48 }, {
+            opacity: 1, y: 0, duration: 1, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+          })
+        })
+        gsap.utils.toArray<HTMLElement>('.step-img, .story-visual', root).forEach((el) => {
+          gsap.fromTo(el, { scale: 0.94, y: 36 }, {
+            scale: 1, y: 0, ease: 'none',
+            scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 45%', scrub: 0.5 },
+          })
+        })
+      })
     }).catch(() => { /* progressive enhancement: keep static layout */ })
     return () => { cancelled = true; ctx?.revert() }
   }, [])
