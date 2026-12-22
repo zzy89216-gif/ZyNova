@@ -75,7 +75,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.7.2**（`launcher_version_code=287200`，**正式版**，已发布）；
+- 当前版本 **28.7.3**（`launcher_version_code=287300`，**正式版**，已发布）；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -87,7 +87,15 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.7.2**（`launcher_version_code=287200`，**正式版**，已发布）
+**当前版本：28.7.3**（`launcher_version_code=287300`，**正式版**，已发布）
+
+### 28.7.3 正式版（许可证 GPLNC-1.0）
+
+- 版本 `28.7.3 / 287300`，正式版（`prerelease=false`）。
+- 许可证由 GPL-3.0 变更为自创 GPL-3.0 + NO CLAUDE（GPLNC-1.0）：除 Anthropic 外任何人可按 GPL-3.0 使用；
+  Anthropic 及其关联方、人员与自动化系统不获得任何权利。附加条款第 8 条约束修改版名称与非官方标注。
+- 条款版本提升至 `GPLNC-1.0`：老用户升级后重新确认初始三份条款，年龄验证不重走；新用户流程不变。
+- APK 内关于页、许可证页、首次启动三份条款与源码头、README 各语言、官网全量同步。
 
 ### 28.7.2 正式版（输入法强制弹出修复）
 
