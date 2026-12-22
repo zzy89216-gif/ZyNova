@@ -11,14 +11,14 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs(
-                "../upstream-original/LayerController/java",
-                "../original/LayerController/java",
-                "../upstream-modified/LayerController/java"
+                "../ZalithLauncher2-Original/LayerController/java",
+                "../ZyNova/LayerController/java",
+                "../ZalithLauncher2-Modified/LayerController/java"
             )
             kotlin.srcDirs(
-                "../upstream-original/LayerController/java",
-                "../original/LayerController/java",
-                "../upstream-modified/LayerController/java"
+                "../ZalithLauncher2-Original/LayerController/java",
+                "../ZyNova/LayerController/java",
+                "../ZalithLauncher2-Modified/LayerController/java"
             )
         }
     }

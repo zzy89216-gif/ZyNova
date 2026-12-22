@@ -129,9 +129,9 @@ java {
 sourceSets {
     main {
         java.srcDirs(
-            "../../upstream-original/LWJGL-3.4.1/java",
-            "../../original/LWJGL-3.4.1/java",
-            "../../upstream-modified/LWJGL-3.4.1/java"
+            "../../ZalithLauncher2-Original/LWJGL-3.4.1/java",
+            "../../ZyNova/LWJGL-3.4.1/java",
+            "../../ZalithLauncher2-Modified/LWJGL-3.4.1/java"
         )
     }
 }

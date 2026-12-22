@@ -7,9 +7,9 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs(
-                "../upstream-original/Terracotta/java",
-                "../original/Terracotta/java",
-                "../upstream-modified/Terracotta/java"
+                "../ZalithLauncher2-Original/Terracotta/java",
+                "../ZyNova/Terracotta/java",
+                "../ZalithLauncher2-Modified/Terracotta/java"
             )
         }
     }

@@ -10,14 +10,14 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs(
-                "../upstream-original/ColorPicker/kotlin",
-                "../original/ColorPicker/kotlin",
-                "../upstream-modified/ColorPicker/kotlin"
+                "../ZalithLauncher2-Original/ColorPicker/kotlin",
+                "../ZyNova/ColorPicker/kotlin",
+                "../ZalithLauncher2-Modified/ColorPicker/kotlin"
             )
             kotlin.srcDirs(
-                "../upstream-original/ColorPicker/kotlin",
-                "../original/ColorPicker/kotlin",
-                "../upstream-modified/ColorPicker/kotlin"
+                "../ZalithLauncher2-Original/ColorPicker/kotlin",
+                "../ZyNova/ColorPicker/kotlin",
+                "../ZalithLauncher2-Modified/ColorPicker/kotlin"
             )
         }
     }

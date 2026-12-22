@@ -61,26 +61,26 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs(
-                "../upstream-original/ZalithLauncher/java",
-                "../original/ZalithLauncher/java",
-                "../upstream-modified/ZalithLauncher/java"
+                "../ZalithLauncher2-Original/ZalithLauncher/java",
+                "../ZyNova/ZalithLauncher/java",
+                "../ZalithLauncher2-Modified/ZalithLauncher/java"
             )
             kotlin.srcDirs(
-                "../upstream-original/ZalithLauncher/java",
-                "../original/ZalithLauncher/java",
-                "../upstream-modified/ZalithLauncher/java"
+                "../ZalithLauncher2-Original/ZalithLauncher/java",
+                "../ZyNova/ZalithLauncher/java",
+                "../ZalithLauncher2-Modified/ZalithLauncher/java"
             )
         }
         getByName("test") {
             java.srcDirs(
-                "../upstream-original/ZalithLauncher-test/java",
-                "../original/ZalithLauncher-test/java",
-                "../upstream-modified/ZalithLauncher-test/java"
+                "../ZalithLauncher2-Original/ZalithLauncher-test/java",
+                "../ZyNova/ZalithLauncher-test/java",
+                "../ZalithLauncher2-Modified/ZalithLauncher-test/java"
             )
             kotlin.srcDirs(
-                "../upstream-original/ZalithLauncher-test/java",
-                "../original/ZalithLauncher-test/java",
-                "../upstream-modified/ZalithLauncher-test/java"
+                "../ZalithLauncher2-Original/ZalithLauncher-test/java",
+                "../ZyNova/ZalithLauncher-test/java",
+                "../ZalithLauncher2-Modified/ZalithLauncher-test/java"
             )
         }
     }

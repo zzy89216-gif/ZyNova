@@ -11,9 +11,9 @@ java {
 sourceSets {
     main {
         java.srcDirs(
-            "../../upstream-original/LWJGL-patches/java",
-            "../../original/LWJGL-patches/java",
-            "../../upstream-modified/LWJGL-patches/java"
+            "../../ZalithLauncher2-Original/LWJGL-patches/java",
+            "../../ZyNova/LWJGL-patches/java",
+            "../../ZalithLauncher2-Modified/LWJGL-patches/java"
         )
     }
 }

@@ -7,14 +7,14 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDirs(
-                "../upstream-original/InputMap/java",
-                "../original/InputMap/java",
-                "../upstream-modified/InputMap/java"
+                "../ZalithLauncher2-Original/InputMap/java",
+                "../ZyNova/InputMap/java",
+                "../ZalithLauncher2-Modified/InputMap/java"
             )
             kotlin.srcDirs(
-                "../upstream-original/InputMap/java",
-                "../original/InputMap/java",
-                "../upstream-modified/InputMap/java"
+                "../ZalithLauncher2-Original/InputMap/java",
+                "../ZyNova/InputMap/java",
+                "../ZalithLauncher2-Modified/InputMap/java"
             )
         }
     }
