@@ -30,7 +30,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - 五种渲染器、分辨率缩放、多人联机（陶瓦 / PCL / 红石 / 樱花，后两者未经双端真机互通验证，
   文档与文案不得写成「已验证可用」）。
 - 液态玻璃 UI、自定义主题、23+ 语言介绍页、中英双语用户文档（`docs/zh` + `docs/en` 成对）。
-- 官网（2026-12-22 改版为高级简约风，Apple 式滚动叙事 GSAP ScrollTrigger，下载常驻）：主站 <https://zzy89216-gif.github.io/ZyNova/>，国内镜像 <https://zynova-launcher.pages.dev/>，
+- 官网（2026-12-22 改版为高级简约风深色沉浸，星星巡游一镜到底 + 手机框 4 张真实截图，纯色无渐变毛玻璃，下载常驻）：主站 <https://zzy89216-gif.github.io/ZyNova/>，国内镜像 <https://zynova-launcher.pages.dev/>，
   同一份 `website/` 源码由 `website.yml` 双站部署；APK 下载统一指向 GitHub Releases。
 
 ## 硬规矩（摘要，细节见 AGENTS.md）
