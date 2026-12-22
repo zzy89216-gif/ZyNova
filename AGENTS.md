@@ -2,7 +2,9 @@
 
 > **这份文件是入口。** 下一个接手的人或 AI，只看这一份就能知道：项目是什么、现在什么状态、发版怎么做、哪些坑不能踩、文档怎么维护。
 >
-> 读完后请按顺序读：**本文件 → [`HANDOFF.md`](meta/HANDOFF.md)（架构与历史）→ [`CHANGELOG.md`](meta/CHANGELOG.md)（改了什么）→ [`docs/zh/README.md`](docs/zh/README.md)（用户文档总索引）**。
+> 读完后请按顺序读：**本文件 → [`HANDOFF_BRIEF.md`](meta/HANDOFF_BRIEF.md)（交接简要）→ [`HANDOFF.md`](meta/HANDOFF.md)（架构与历史）→ [`CHANGELOG.md`](meta/CHANGELOG.md)（改了什么）→ [`docs/zh/README.md`](docs/zh/README.md)（用户文档总索引）**。
+>
+> **交接文档双份维护（维护者 2026-12-22 要求）**：主交接文档 `meta/HANDOFF.md` 与简要 `meta/HANDOFF_BRIEF.md` 以后每次更新**必须一起更新**，不许只改一份；口径冲突以主交接文档为准，并立即修正简要。
 >
 > 维护者通常只说一句「了解一下这个项目，看文档，然后做」——所以**所有约定都必须写在这里或 HANDOFF 里，不要依赖聊天记录**。
 
@@ -34,7 +36,7 @@
 - 主站：`website/` 源码（releases.ts → `i18n/zh.ts` + `en.ts` → `public/shots/` 截图 → `links.ts`）；
 - 镜像站：同一份源码，推送后由 `website.yml` 自动更新（不需要手动操作）；
 - 介绍页：`README.md` / `README_ZH.md` / `i18n/*/README.md` 的版本、下载、链接入口（中文介绍页指镜像站，其它语言指主站）；
-- 文档：`docs/zh` + `docs/en`（成对）、`docs/*/README.md` 索引、`meta/CHANGELOG.md`、`meta/HANDOFF.md`；
+- 文档：`docs/zh` + `docs/en`（成对）、`docs/*/README.md` 索引、`meta/CHANGELOG.md`、`meta/HANDOFF.md` 与 `meta/HANDOFF_BRIEF.md`（两份交接文档一起更新）；
 - APK：`gradle.properties` 版本号 → Release 资产 → 官网下载直链版本号一致。
 
 **发布前逐项确认**：主站 <https://zzy89216-gif.github.io/ZyNova/>、中文 <https://zzy89216-gif.github.io/ZyNova/zh-CN/>、
@@ -353,7 +355,7 @@ PY
   `cache_cleanup.yml`（每天清理 2 天前的 Actions 编译缓存，手动触发可改天数）。
   这几个工作流**不要删**、不要合并成一个大工作流；脚本在 `.github/scripts/`，本地也能直接跑。
 - 维护者要「正常维护、正常修 Bug、正常发版」，**不要**在标题、版本名、文档里加「LTS / 长期支持」这类标签。
-- **所有文档一律严肃写实**（`README.md` / `README_ZH.md` / `i18n` 各语言介绍页 / `docs/` / `meta/CHANGELOG.md` / `meta/HANDOFF.md` / `meta/THIRD_PARTY_NOTICES.md` / GitHub Release 说明）：不玩梗、不用颜文字 / 亚文化用语 / 段子；只写事实，不写预期；不能写不存在的功能，也不能把没修的写成修好了。
+- **所有文档一律严肃写实**（`README.md` / `README_ZH.md` / `i18n` 各语言介绍页 / `docs/` / `meta/CHANGELOG.md` / `meta/HANDOFF.md` / `meta/HANDOFF_BRIEF.md` / `meta/THIRD_PARTY_NOTICES.md` / GitHub Release 说明）：不玩梗、不用颜文字 / 亚文化用语 / 段子；只写事实，不写预期；不能写不存在的功能，也不能把没修的写成修好了。
 - **发版待办不再写进文档**，统一放在 Issue 里跟踪。<br>
   原先在仓库根目录另存过一份《下一次的更新内容》，维护者已要求**删除**：待办只在 Issue 里，别再加回仓库。
 - **28.1.1 起只发一个通用版 APK**：取消 `-arm64-v8a` 体积优化版（功能完全相同，只是省体积），
@@ -400,7 +402,7 @@ PY
 
 ## 八、给你的建议顺序
 
-1. 读本文件 → `meta/HANDOFF.md` 对应章节 → `meta/CHANGELOG.md` 首条 → `docs/zh/README.md`；文件分类见 `meta/REPO_MAP.md`。
+1. 读本文件 → `meta/HANDOFF_BRIEF.md` → `meta/HANDOFF.md` 对应章节 → `meta/CHANGELOG.md` 首条 → `docs/zh/README.md`；文件分类见 `meta/REPO_MAP.md`。
 2. `git log --oneline -20` 看最近做了什么。
 3. 要改功能：先 `grep` 相关 `docs/` 与代码，**改完同步中英文档**。
 4. 要发版：严格按第四节，别跳步。

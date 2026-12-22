@@ -1,0 +1,72 @@
+# ZyNova 交接简要（Handoff Brief）
+
+> 本文件是 [`HANDOFF.md`](HANDOFF.md)（主交接文档）的简要版，供接手者快速掌握现状。
+> **维护规则（维护者 2026-12-22 要求）**：以后每次更新交接文档，主交接文档 `meta/HANDOFF.md`
+> 与本简要 `meta/HANDOFF_BRIEF.md` **必须一起更新**，不许只改一份；两份口径冲突时以主交接文档为准，
+> 并立即修正本简要。入口规则见 [`AGENTS.md`](../AGENTS.md)。
+
+## 项目一句话
+
+ZyNova 是基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) 的**非官方修改版**
+Minecraft: Java Edition Android 启动器，个人项目、一人维护，核心原则 **Context First. Less Steps.**
+仓库：<https://github.com/zzy89216-gif/ZyNova>（分支 `main`），包名 `com.zynova.launcher`，
+namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
+
+## 当前状态
+
+- 当前版本 **28.7.4**（`launcher_version_code=287400`，正式版，已发布）。
+- 许可证 **GPL-3.0 + NO CLAUDE（GPLNC-1.1）**：GPL 原文不变，附加条款 1–11；
+  第 8 条修改版不得用 zynovalauncher / ZNL 及相近名称、须标注「是zynova非官方修改版」；
+  第 9 条商标保留、第 10 条双轨授权、第 11 条 robots / TDM 保留。
+  上游 ZalithLauncher2 部分仍为 GPL-3.0。非 OSI 认可，SPDX 标识 `LicenseRef-GPLNC-1.1`。
+- 条款版本 `CURRENT_LEGAL_VERSION=GPLNC-1.1`：老用户升级重新走初始三页，年龄验证不重走；
+  新用户三页 + 年龄验证；已确认用户不弹窗。
+- 只发一个通用版 APK：`ZyNova-<版本>.apk` + `mapping.universal.zip`；预发行版保留不删。
+
+## 主要差异化功能
+
+- 内置 AI 助手（需用户自备 API Key），含多类工具调用。
+- 一键安装与依赖解析：游戏、模组、整合包、资源包、光影，CurseForge / Modrinth。
+- 五种渲染器、分辨率缩放、多人联机（陶瓦 / PCL / 红石 / 樱花，后两者未经双端真机互通验证，
+  文档与文案不得写成「已验证可用」）。
+- 液态玻璃 UI、自定义主题、23+ 语言介绍页、中英双语用户文档（`docs/zh` + `docs/en` 成对）。
+- 官网：主站 <https://zzy89216-gif.github.io/ZyNova/>，国内镜像 <https://zynova-launcher.pages.dev/>，
+  同一份 `website/` 源码由 `website.yml` 双站部署；APK 下载统一指向 GitHub Releases。
+
+## 硬规矩（摘要，细节见 AGENTS.md）
+
+1. **同步全量，禁止半头子**：发版 / 功能 / 界面变更时，官网、镜像、README 与各语言介绍页、
+   `docs/zh` + `docs/en`、`meta/CHANGELOG.md`、`meta/HANDOFF.md`、**`meta/HANDOFF_BRIEF.md`**、
+   APK 版本号与 Release 资产必须一起更新，CI 全绿才算完成。
+2. **密钥只给 GitHub Token**：Cloudflare 等密钥只在 Actions Secrets，仓库无明文，不向维护者索要。
+3. **分支规则**：小改动直接 `main`；成规模工作先开分支，云端构建绿、维护者确认后合并。
+4. **文档严肃写实**：不玩梗、只写事实、不写不存在或未修好的功能；发版待办放 Issue，不写进文档。
+5. **签名不更换**：Release 与 Debug 共用上游公开的 `zalith_launcher_debug.jks`
+   （口令为上游公开默认值，仓库内出现该文件属上游原样公开，**不是泄漏，不要当安全事件处理**）；
+   换密钥会让老用户无法覆盖安装。官方证书指纹见 README 校验一节。
+6. **启动完整性校验**：只对官方包名硬拦截，换包名 fork / 自编译不拦；指纹与 URL 编码存放，
+   不要改回明文；`meta/official-signature.json` 必须与签名证书一致。
+7. **游戏目录**固定公共存储 `ZyNova/.Minecraft`；老数据强制迁移，先复制校验再删旧目录，失败不回退私有目录。
+8. **CurseForge API Key** 构建期经 CI Secret 注入，值绝不入库；缺失时走 MCIM 镜像兜底。
+
+## CI 与检查
+
+`docs_check.yml`（文档成对 / 索引 / 坏链 / i18n）、`code_check.yml`（编译 + 单测）、
+`commit_check.yml`（密钥 / 超大文件 / 提交信息）、`build_apk.yml`、`release_ci.yml` + `build.yml`、
+`website.yml`（双站部署）、`cache_cleanup.yml`。不要删除或合并这些工作流。
+
+## 接手顺序
+
+1. 读 [`AGENTS.md`](../AGENTS.md) → 本简要 → [`HANDOFF.md`](HANDOFF.md) 对应章节 →
+   [`CHANGELOG.md`](CHANGELOG.md) 首条 → `docs/zh/README.md`。
+2. `git log --oneline -20` 看最近改动。
+3. 改功能先查对应 `docs/` 与代码，改完同步中英文档与两份交接文档。
+4. 发版严格按 AGENTS.md 第四节，不跳步。
+5. 拿不准先问维护者，不要猜着改历史 / 改 tag。
+
+## 待验证事项
+
+- 28.7.4 真机验收：老用户初始三页重走、年龄状态保留、已确认用户不弹窗。
+- 联机 PCL / 红石双端真机互通未验证。
+
+*最后更新：2026-12-22（版本 28.7.4 / GPLNC-1.1）。*
