@@ -18,6 +18,8 @@
 
 Peluncur **Minecraft: Java Edition** untuk Android, dikelola sendiri dari kode ZalithLauncher2. Bukan build resmi.
 
+**Pembaruan 28.7.4**: lisensi berubah menjadi GPL-3.0 + NO CLAUDE (GPLNC-1.1); pengguna lama akan mengonfirmasi ulang tiga ketentuan saat memperbarui (verifikasi usia tidak diulang).
+
 ## Unduhan
 
 - <https://github.com/zzy89216-gif/ZyNova/releases> (selalu versi terbaru)

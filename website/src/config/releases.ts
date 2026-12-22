@@ -1,4 +1,4 @@
-// 数据来源：GitHub Releases（2026-12-13 抓取）。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-22 更新至 28.7.4）。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {

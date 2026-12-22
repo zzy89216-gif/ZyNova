@@ -18,6 +18,8 @@
 
 Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 のソースから独立して開発・配布しています（公式ビルドではありません）。
 
+**28.7.4 アップデート**：ライセンスが GPL-3.0 + NO CLAUDE (GPLNC-1.1) に変更されました。既存ユーザーはアップグレード時に3つの規約を再確認します（年齢確認は繰り返されません）。
+
 ## ダウンロード
 
 - <https://github.com/zzy89216-gif/ZyNova/releases>（常に最新版を）

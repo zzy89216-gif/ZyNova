@@ -18,6 +18,8 @@
 
 Un launcher per **Minecraft: Java Edition** su Android, mantenuto in modo indipendente dai sorgenti di ZalithLauncher2. Non è una build ufficiale.
 
+**Aggiornamento 28.7.4**: la licenza è cambiata in GPL-3.0 + NO CLAUDE (GPLNC-1.1); gli utenti esistenti riconfermeranno i tre termini durante l’aggiornamento (la verifica dell’età non viene ripetuta).
+
 ## Download
 
 - <https://github.com/zzy89216-gif/ZyNova/releases> (sempre l'ultima versione)

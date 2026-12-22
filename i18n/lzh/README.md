@@ -18,6 +18,8 @@
 
 夫 ZyNova 者，Android 之上 **Minecraft: Java Edition** 之啟動器也。本 ZalithLauncher2 之源，別加修治而自布之，非官物也。
 
+**28.7.4 更新**：許可證已改為 GPL-3.0 + NO CLAUDE（GPLNC-1.1）；舊用戶升級時須再確認三條款（年齡驗證不重走）。
+
 ## 下載
 
 - <https://github.com/zzy89216-gif/ZyNova/releases>（認其最新者）
