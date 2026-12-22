@@ -18,7 +18,7 @@
 
 - **项目名**：ZyNova（全名 ZyNova Launcher）
 - **性质**：基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) 开源代码开发的 **非官方修改版** Minecraft: Java Edition Android 启动器
-- **许可证**：GPL-3.0（上游也是 GPL-3.0，ZyNova 必须保持开源）
+- **许可证**：GPL-3.0 + NO CLAUDE（GPLNC-1.0，自创附加条款，含第 8 条名称与标注要求；上游 ZalithLauncher2 为 GPL-3.0）
 - **GitHub 仓库**：<https://github.com/zzy89216-gif/ZyNova>（分支 `main`）
 - **Discord**：<https://discord.gg/dbHTApYNYJ>（**永久邀请**，Discord API 校验 `expires_at = null`）
 - **官方 X（主账号）**：<https://x.com/ZyNovaProject>
@@ -3188,7 +3188,7 @@ curl -sL -H "Authorization: Bearer $TOKEN" \
    - 分发时附 GPL-3.0 文本（`res/raw/gpl_3_license.txt`）
 5.1 **第三方组件许可证合规（26.3.0 起加严）**：
    - **每个组件以其上游仓库里的实际 LICENSE 为准**，不要凭印象，也不要「因为某个依赖是 MIT 就认为整个项目是 MIT」：
-     - 本项目自身 = **GPL-3.0**
+     - 本项目自身 = **GPL-3.0 + NO CLAUDE（GPLNC-1.0）**
      - MobileGlues = **LGPL-2.1**
      - GL4ES（gl4es_extra_extra）= **MIT**
      - LTW-Turbo = **LGPL-3.0**（仅 arm64；二进制未修改）

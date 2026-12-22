@@ -8,15 +8,17 @@ and what you are allowed to do with it.
 
 | | |
 |---|---|
-| Licence | **GNU GPL-3.0** |
+| Licence | **GPL-3.0 + NO CLAUDE (GPLNC-1.0)** |
+
+> Everyone except Anthropic may use ZyNova under GPL-3.0. Anthropic, its affiliates, personnel, and automated systems (including Claude and Claude Code) receive no rights and may not crawl, train on, fine-tune, distill from, or evaluate this code. Modified versions must not use the name "zynovalauncher" or "ZNL" or a confusingly similar name, and must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova (Additional Term 8). Not an OSI-approved open source license; legal effect untested. Third-party components below keep their own licences.
 | Full text | [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE) in the repo root, also readable in-app under Settings → About & Plugins → Open source & compliance |
 | Origin | Maintained from [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) (upstream site: [zalithlauncher.cn](https://www.zalithlauncher.cn/)); ZyNova is an **unofficial modified build** |
 | Upstream credits | The copyright notices of Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher are **kept intact** in `LICENSE` and in each source file header |
 
-What GPL-3.0 means in plain words:
+What GPL-3.0 + NO CLAUDE (GPLNC-1.0) means in plain words:
 
 - Use it, change it, hand it to others — freely;
-- But **whatever you distribute must also be open source** (GPL-3.0) and must keep the licence and copyright notices;
+- But **whatever you distribute must also be open source** (GPL-3.0 + NO CLAUDE) and must keep the licence and copyright notices;
 - You **cannot** turn it into a closed-source product and sell it.
 
 ## 2. Third-party components
@@ -77,7 +79,7 @@ Because the app is now promoted publicly, shipping it counts as **real distribut
 
 | # | Requirement | Status |
 |---|---|---|
-| 1 | Ship the **full GPL-3.0 text** and copyright notices | ✅ `LICENSE` in the repo, readable in-app |
+| 1 | Ship the **full GPLNC-1.0 LICENSE** (additional terms + full GPL-3.0 text) and copyright notices | ✅ `LICENSE` in the repo, readable in-app |
 | 2 | Provide the **complete corresponding source** (GPL/AGPL) | ✅ public repo <https://github.com/zzy89216-gif/ZyNova> |
 | 3 | Ship **third-party notices** (components + licences + copyright) | ✅ `meta/THIRD_PARTY_NOTICES.md`, also bundled in `assets/licenses/` |
 | 4 | Every third-party licence **full text** reachable | ✅ in-app: Settings → About & Plugins → Open source & compliance |

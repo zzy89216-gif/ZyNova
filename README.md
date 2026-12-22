@@ -13,7 +13,7 @@ Languages: <b>English</b> · <a href="README_ZH.md">简体中文</a> · <a href=
 
 <p align="center">
   <b>A Minecraft: Java Edition launcher for Android</b><br>
-  <sub>Built on ZalithLauncher2 · Unofficial · GPL-3.0</sub>
+  <sub>Built on ZalithLauncher2 · Unofficial · GPL-3.0 + NO CLAUDE</sub>
 </p>
 
 <p align="center">
@@ -69,7 +69,9 @@ If the fingerprint does not match, do not install it; download again from [Relea
 
 ## License
 
-GPL-3.0; third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](meta/THIRD_PARTY_NOTICES.md).
+GPL-3.0 + NO CLAUDE (GPLNC-1.0); third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](meta/THIRD_PARTY_NOTICES.md).
+
+**GPL-3.0 + NO CLAUDE (GPLNC-1.0):** everyone except Anthropic may use this project under GPL-3.0. Anthropic, its affiliates, personnel, and automated systems (including Claude and Claude Code) receive no rights and may not crawl, train on, fine-tune, distill from, or evaluate this code. Modified versions must not use the name "zynovalauncher" or "ZNL" or a confusingly similar name, and must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova. See [LICENSE](LICENSE). This is not an OSI-approved open source license; its legal effect is untested.
 
 ---
 

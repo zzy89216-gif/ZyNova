@@ -8,7 +8,7 @@
 
 一句话结论：
 
-- **本项目自身：GPL-3.0**（见仓库根目录 `LICENSE`）
+- **本项目自身：GPL-3.0 + NO CLAUDE（GPLNC-1.0）**（见仓库根目录 `LICENSE`）
 - **内置渲染器**：Ironized Zink = **GPL-3.0**、MobileGlues = **LGPL-2.1**、GL4ES = **MIT**、LTW-Turbo = **LGPL-3.0**
 - **Ironized Zink 承载的渲染引擎**：Mesa（其中的 **Zink** 驱动与 **Kopper** 窗口系统层）——
   主 Mesa / Gallium 代码为 **MIT**，GLX 客户端代码为 **SGI Free Software License B**，
@@ -25,9 +25,9 @@
 
 | 项目 | 许可证 | 版权 |
 |---|---|---|
-| ZyNova Launcher | GNU GPL-3.0（见仓库根目录 `LICENSE`） | 见 `LICENSE` 与各源文件头部 |
+| ZyNova Launcher | GPL-3.0 + NO CLAUDE（GPLNC-1.0，见仓库根目录 `LICENSE`） | 见 `LICENSE` 与各源文件头部 |
 
-本项目的 GPL-3.0 文本中保留了上游项目的署名信息，未做删除或替换。
+本项目的 LICENSE（GPLNC-1.0，含 GPL-3.0 全文）中保留了上游项目的署名信息，未做删除或替换。
 项目由 Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉演化而来，
 上游作者与贡献者的版权声明完整保留在源码头部与 `LICENSE` 中。
 

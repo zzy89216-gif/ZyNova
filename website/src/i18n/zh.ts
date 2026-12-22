@@ -16,7 +16,7 @@ export const zh = {
     github: 'GitHub', releases: 'Releases', issues: 'Issues', discussions: 'Discussions', upstreamGithub: '上游 GitHub',
     discord: 'Discord', x: 'X', email: '邮箱', sponsor: '赞助',
     docs: '用户文档', changelog: 'CHANGELOG', license: '许可证', notices: '第三方声明', upstreamSite: '上游官网', mirror: '镜像站',
-    bottom1: '© ZyNova · GPL-3.0 · 非官方项目', bottom2: '基于 ZalithLauncher2 开发 · 与上游无隶属关系',
+    bottom1: '© ZyNova · GPL-3.0 + NO CLAUDE · 非官方项目', bottom2: '基于 ZalithLauncher2 开发 · 与上游无隶属关系',
     langLabel: '语言 / Language', otherLang: 'English',
   },
   ui: {
@@ -43,14 +43,14 @@ export const zh = {
       h1a: 'Minecraft Java', h1b: '的另一种可能',
       lead: '让复杂的游戏管理变得简单，让启动体验回归直觉。',
       ctaDownload: '下载 {v} APK', ctaAll: '全部版本',
-      meta: 'Android 8.0+ · 通用 APK · GPL-3.0 · 非官方项目',
+      meta: 'Android 8.0+ · 通用 APK · GPL-3.0 + NO CLAUDE · 非官方项目',
       altHome: 'ZyNova 主界面截图：最近游玩、Minecraft 新闻与启动游戏按钮',
       altAi: 'AI 助手正在安装 Fabric 与 Fabric API',
     },
     about: {
       eyebrow: '关于 ZyNova', h2a: '留住原点，', h2b: '探索未来。',
       lead: 'ZyNova 源于对启动器界面与使用体验的探索，逐步发展为拥有独立名称、应用身份、仓库与发布流程的项目。它不是简单换名，而是在开源基础上持续重构与开发。',
-      chips: ['基于 ZalithLauncher2', '独立维护', 'GPL-3.0', '非官方'],
+      chips: ['基于 ZalithLauncher2', '独立维护', 'GPL-3.0 + NO CLAUDE', '非官方'],
     },
     features: {
       eyebrow: '核心能力', title: '为手机上的 Minecraft 做减法',
@@ -106,7 +106,7 @@ export const zh = {
       ['数据与网络', '游戏数据在公共目录、日志在 /ZyNova/logs；国内网络按需走镜像，缺文件自动回退官方。'],
       ['资源与下载', 'Modrinth / CurseForge 搜索、依赖解析、下载校验与安装；支持导入整合包、资源包、光影与世界。'],
       ['崩溃分析', '内置崩溃分析器与日志查看，帮助定位模组、Java、渲染器与内存问题。'],
-      ['平台与合规', 'Android 8.0+（minSdk 26），GPL-3.0；非官方项目，与上游无隶属关系。'],
+      ['平台与合规', 'Android 8.0+（minSdk 26），GPL-3.0 + NO CLAUDE；非官方项目，与上游无隶属关系。'],
     ] as [string, string][],
     note: '以上内容与仓库 README 一致；更完整的说明见',
     docsLink: '用户文档',
@@ -153,7 +153,7 @@ export const zh = {
     version: { t: '版本', d: '当前正式版 {v}（{d}），Android 8.0+，通用 APK。' },
     tech: { t: '技术基础', d: 'Kotlin、Java、C、NDK、Gradle；CI 使用 GitHub Actions。' },
     maintain: { t: '维护与发布', d: '维护者：zzy89216-gif。仓库与发布均在 GitHub：', link: 'ZyNova' },
-    license: { t: '许可证', d: 'GPL-3.0；第三方组件与许可证见', link: 'THIRD_PARTY_NOTICES.md' },
+    license: { t: '许可证', d: 'GPL-3.0 + NO CLAUDE；第三方组件与许可证见', link: 'THIRD_PARTY_NOTICES.md' },
     unofficial: { t: '非官方', d: '与 ZalithLauncher2 官方不存在合作、授权或隶属关系。上游官网：', mid: ' · ', upstream: '上游 GitHub' },
   },
 }

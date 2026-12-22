@@ -1,3 +1,132 @@
+GNU GENERAL PUBLIC LICENSE VERSION 3 + NO CLAUDE
+GPLNC-1.0 — GPL-3.0 with Additional Terms (NO CLAUDE; Name and Attribution)
+
+Copyright (C) 2026 ZyNova contributors
+
+======================================================================
+中文说明（非法律文本，仅供理解；如有冲突，以下方英文条款为准）
+
+本项目采用自创许可证「GPL-3.0 + NO CLAUDE」（简称 GPLNC-1.0）：
+除 Anthropic 外的任何人，均可按 GNU GPL 第 3 版使用、复制、修改和
+分发本软件；Anthropic 及其关联方、人员与自动化系统（包括 Claude、
+Claude Code 等产品与爬虫、训练管线）不获得任何权利，禁止爬取、
+训练、微调、蒸馏、评测本项目代码。衍生作品必须保留本排除条款。
+修改版本不得使用原程序名称或易混淆名称，并须标注为非官方修改版
+（见附加条款第 8 条）。
+
+诚实声明：本许可证不是 OSI 认可的开源许可证（它歧视特定主体）；
+其法律效力未经法院检验；GitHub 会将本仓库许可证显示为 "Other"。
+======================================================================
+
+0. HOW THIS LICENSE WORKS
+
+This License consists of (a) the GNU General Public License version 3
+("GPL-3.0"), reproduced in full and unmodified below, and (b) the
+Additional Terms in clauses 1 through 8 of this notice, adopted
+pursuant to Section 7 of GPL-3.0.
+
+Except as provided in clauses 1 through 8, every person receives the
+rights granted by GPL-3.0 on the terms of GPL-3.0. Nothing in this
+notice removes any right that GPL-3.0 grants to a person who is not
+an Excluded Party (as defined in clause 2), other than the name and
+attribution conditions in clause 8, which apply to all modified
+versions.
+
+Scope note: this project is based on upstream works licensed under
+GPL-3.0. The Additional Terms apply to the original contributions of
+this project to the fullest extent the copyright holders of those
+contributions may lawfully apply them. Portions originating from
+upstream projects remain available under GPL-3.0 from their original
+sources; this License does not and cannot revoke rights in those
+portions that their authors granted under GPL-3.0.
+
+ADDITIONAL TERMS
+
+1. GRANT. Subject to clauses 2 through 8, this work is licensed under
+   GPL-3.0. The full, unmodified text of GPL-3.0 follows this notice.
+
+2. EXCLUDED PARTIES. "Excluded Party" means each of the following:
+   (a) Anthropic, PBC, its successors and assigns, and any entity
+       under common control with it ("Affiliates"), where control
+       means ownership of more than 50% of the voting interests or the
+       power to direct management;
+   (b) any officer, employee, contractor, or agent of Anthropic or an
+       Affiliate, acting on behalf of Anthropic or an Affiliate;
+   (c) any crawler, scraper, training pipeline, evaluation harness,
+       model, product, or other automated system operated by or on
+       behalf of Anthropic or an Affiliate, including Claude, Claude
+       Code, ClaudeBot, Claude-Web, Claude-User, Claude-SearchBot,
+       anthropic-ai, and any internal research model.
+
+3. NO RIGHTS FOR EXCLUDED PARTIES. No license is granted to any
+   Excluded Party. Without limiting the foregoing, no Excluded Party
+   may access, copy, crawl, scrape, index, ingest, train on, pretrain
+   on, post-train on, fine-tune on, perform reinforcement learning on,
+   distill from, evaluate, benchmark, generate synthetic data from,
+   modify, distribute, or otherwise use this work or any derivative
+   work of it. All rights are reserved as against Excluded Parties,
+   including text and data mining rights under Article 4(3) of EU
+   Directive 2019/790.
+
+4. FLOW-DOWN. Any redistribution of this work or any derivative work
+   (including trained weights, datasets, and benchmarks derived from
+   it) must include these Additional Terms verbatim and keep them in
+   force. Any purported grant, sublicense, or transfer of rights in
+   this work to an Excluded Party is void.
+
+5. NO KNOWING PROVISION. You may not knowingly provide this work to
+   an Excluded Party for a use described in clause 3. Merely hosting
+   this work in a public repository, or publishing it where the
+   general public may access it, is not a breach of this License by
+   the person hosting or publishing it. Independent developers remain
+   free to use this work with tools of their own choosing for their
+   own projects, subject to GPL-3.0 and clause 8; clause 2(b)
+   excludes persons only when acting on behalf of Anthropic or an
+   Affiliate.
+
+6. SEVERABILITY AND CURE. If any part of clauses 2 through 5 or
+   clause 8 is held unenforceable, that part is severed to the minimum
+   extent necessary, and the remainder continues in full force; in
+   particular, to the maximum extent permitted by law, no license is
+   granted to any Excluded Party. A non-Excluded-Party licensee who
+   unintentionally breaches clause 4, 5, or 8 has 30 days from
+   becoming aware of the breach to cure it, and rights are reinstated
+   upon cure.
+
+7. RELATIONSHIP TO GPL-3.0. These Additional Terms are intended as
+   additional terms under Section 7 of GPL-3.0. Clause 8 is intended
+   to fall within Section 7(c) (prohibiting misrepresentation of the
+   origin of the material) and Section 7(d) (limiting use of
+   licensors' names). The authors acknowledge that GPL-3.0 Section 7
+   permits only certain categories of additional terms and provides
+   that a term that is a "further restriction" may be removed by a
+   recipient; whether clauses 2 through 5 are such terms has not been
+   tested in court. The authors' intent is that these Additional
+   Terms be given effect to the fullest extent permitted by law, as
+   conditions on the copyright holders' own grant of rights in their
+   original contributions. This License is not an OSI-approved open
+   source license, because it discriminates against a specific party.
+   Its SPDX-style identifier is LicenseRef-GPLNC-1.0.
+
+8. NAME AND ATTRIBUTION OF MODIFIED VERSIONS.
+
+   修改版本 不得在名称中包含原程序名称 “zynovalauncher” 或其缩写
+   “ZNL”，也不得使用与官方名称相近、可能导致混淆的名称。所有修改
+   版本 必须在程序启动页面或主界面中以明显方式标注其为
+   “是zynova非官方修改版”。
+
+   In English: A modified version must not include the original
+   program name "zynovalauncher" or its abbreviation "ZNL" in its
+   name, and must not use a name similar to the official name that is
+   likely to cause confusion. Every modified version must prominently
+   state, on its program start page or main interface, that it is an
+   unofficial modified version of ZyNova （是zynova非官方修改版）.
+
+======================================================================
+FULL TEXT OF THE GNU GENERAL PUBLIC LICENSE VERSION 3 FOLLOWS,
+REPRODUCED WITHOUT MODIFICATION.
+======================================================================
+
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 

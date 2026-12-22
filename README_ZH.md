@@ -13,7 +13,7 @@
 
 <p align="center">
   <b>为 Android 打造的 Minecraft: Java Edition 启动器</b><br>
-  <sub>基于 ZalithLauncher2 · 非官方 · GPL-3.0</sub>
+  <sub>基于 ZalithLauncher2 · 非官方 · GPL-3.0 + NO CLAUDE</sub>
 </p>
 
 <p align="center">
@@ -69,7 +69,9 @@ Release APK 长期由同一张证书签名，用 `apksigner verify --print-certs
 
 ## 许可证
 
-GPL-3.0；第三方组件与各自的许可证见 [THIRD_PARTY_NOTICES.md](meta/THIRD_PARTY_NOTICES.md)。
+GPL-3.0 + NO CLAUDE (GPLNC-1.0)；第三方组件与各自的许可证见 [THIRD_PARTY_NOTICES.md](meta/THIRD_PARTY_NOTICES.md)。
+
+**GPL-3.0 + NO CLAUDE（GPLNC-1.0）**：除 Anthropic 外，任何人均可按 GPL-3.0 使用本项目。Anthropic 及其关联方、人员与自动化系统（包括 Claude、Claude Code）不获得任何权利，禁止爬取、训练、微调、蒸馏、评测本项目代码。修改版本不得在名称中包含原程序名称 “zynovalauncher” 或其缩写 “ZNL”，也不得使用与官方名称相近、可能导致混淆的名称；所有修改版本必须在程序启动页面或主界面中以明显方式标注其为“是zynova非官方修改版”。详见 [LICENSE](LICENSE)。本许可证非 OSI 认可的开源许可证，法律效力未经检验。
 
 ---
 

@@ -7,15 +7,17 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 
 | 项 | 内容 |
 |---|---|
-| 许可证 | **GNU GPL-3.0** |
+| 许可证 | **GPL-3.0 + NO CLAUDE（GPLNC-1.0）** |
+
+> 除 Anthropic 外，任何人均可按 GPL-3.0 使用 ZyNova。Anthropic 及其关联方、人员与自动化系统（包括 Claude、Claude Code）不获得任何权利，禁止爬取、训练、微调、蒸馏、评测本项目代码。修改版本不得在名称中包含原程序名称 “zynovalauncher” 或其缩写 “ZNL”，也不得使用与官方名称相近、可能导致混淆的名称；所有修改版本必须在程序启动页面或主界面中以明显方式标注其为“是zynova非官方修改版”（附加条款第 8 条）。本许可证非 OSI 认可的开源许可证，法律效力未经检验。下方第三方组件保留各自许可证。
 | 全文 | 仓库根目录 [`LICENSE`](https://github.com/zzy89216-gif/ZyNova/blob/main/LICENSE)，应用内「设置 → 关于与插件 → 开源与合规」也可看 |
 | 来源 | 基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) 源码维护（上游官网：[zalithlauncher.cn](https://www.zalithlauncher.cn/)），ZyNova 是**非官方修改版** |
 | 上游署名 | Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉的版权声明**完整保留**在 `LICENSE` 与各源文件头部 |
 
-GPL-3.0 的含义（说人话）：
+GPL-3.0 + NO CLAUDE（GPLNC-1.0）的含义（说人话）：
 
 - 你可以随便用、随便改、随便发给别人；
-- 但你**发出去的版本也必须开源**（GPL-3.0），并且要带上许可证与版权声明；
+- 但你**发出去的版本也必须开源**（GPL-3.0 + NO CLAUDE），并且要带上许可证与版权声明；
 - 你**不能**把它改成闭源再卖。
 
 ## 二、第三方组件：谁、什么许可
@@ -75,7 +77,7 @@ GPL-3.0 的含义（说人话）：
 
 | # | 事项 | 现状 |
 |---|---|---|
-| 1 | 附 **GPL-3.0 全文**与版权声明 | ✅ 仓库 `LICENSE`，应用内可读 |
+| 1 | 附 **GPLNC-1.0 LICENSE 全文**（附加条款 + GPL-3.0 全文）与版权声明 | ✅ 仓库 `LICENSE`，应用内可读 |
 | 2 | 提供**完整对应源码**（GPL/AGPL 要求） | ✅ 公开仓库 <https://github.com/zzy89216-gif/ZyNova> |
 | 3 | 附**第三方声明**（组件清单 + 许可证 + 版权） | ✅ `meta/THIRD_PARTY_NOTICES.md`，并打进 APK `assets/licenses/` |
 | 4 | 每个第三方组件的**许可证原文**可查 | ✅ 应用内「设置 → 关于与插件 → 开源与合规」逐项可点开 |
