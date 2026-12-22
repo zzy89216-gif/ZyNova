@@ -13,7 +13,7 @@ Languages: <b>English</b> · <a href="README_ZH.md">简体中文</a> · <a href=
 
 <p align="center">
   <b>A Minecraft: Java Edition launcher for Android</b><br>
-  <sub>Built on ZalithLauncher2 · Unofficial · GPL-3.0</sub>
+  <sub>Built on ZalithLauncher2 · Unofficial · GPL-3.0 + Section 7 Additional Terms</sub>
 </p>
 
 <p align="center">
