@@ -57,6 +57,23 @@ fun getKeyFromLocal(envKey: String, fileName: String? = null, default: String? =
 }
 
 android {
+    // 代码物理分离：三类来源目录同属一个源集，包名不变（见 meta/CODE_PROVENANCE.md）
+    sourceSets {
+        getByName("main") {
+            java.srcDirs(
+                "src/main/upstream-original/java",
+                "src/main/original/java",
+                "src/main/upstream-modified/java"
+            )
+        }
+        getByName("test") {
+            java.srcDirs(
+                "src/test/upstream-original/java",
+                "src/test/original/java",
+                "src/test/upstream-modified/java"
+            )
+        }
+    }
     namespace = zalithPackageName
     compileSdk = 37
 
