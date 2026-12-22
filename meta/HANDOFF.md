@@ -58,7 +58,7 @@
 
 ### 官网与国内镜像（2026-12 起）
 
-- 官网源码在 `website/`（React + TypeScript + Vite，HashRouter，`base='/ZyNova/'`），不在 APK 里，**不进 APK 构建**。
+- 官网 2026-12-22 改版为高级简约风（Apple 式滚动叙事，GSAP ScrollTrigger pin 产品屏，渐进增强，下载常驻）。官网源码在 `website/`（React + TypeScript + Vite，HashRouter，`base='/ZyNova/'`），不在 APK 里，**不进 APK 构建**。
 - 线上：
   - 主站 **<https://zzy89216-gif.github.io/ZyNova/>**：根路径默认英文，`/EN/` 英文、`/zh-CN` 中文；
   - 国内镜像 **<https://zynova-launcher.pages.dev/>**（Cloudflare Pages）：根路径默认中文，`/EN/` 英文。

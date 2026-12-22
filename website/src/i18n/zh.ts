@@ -52,6 +52,15 @@ export const zh = {
       lead: 'ZyNova 源于对启动器界面与使用体验的探索，逐步发展为拥有独立名称、应用身份、仓库与发布流程的项目。它不是简单换名，而是在开源基础上持续重构与开发。',
       chips: ['基于 ZalithLauncher2', '独立维护', 'GPL-3.0 + NO CLAUDE (GPLNC-1.1)', '非官方'],
     },
+    story: {
+      eyebrow: '产品', title: '少一步，直达。',
+      steps: [
+        { t: '说一句话', d: 'AI 助手动手安装、改设置、看日志。需自备 API Key。' },
+        { t: '一键装完', d: '游戏、整合包与模组自动解析依赖，一步到位。' },
+        { t: '打开就玩', d: '渲染器按设备自动挑选，联机与内容都在手边。' },
+      ] as { t: string; d: string }[],
+      alt: 'ZyNova 主界面',
+    },
     features: {
       eyebrow: '核心能力', title: '为手机上的 Minecraft 做减法',
       lead: '能自动判断的就不让用户选，能一步完成的就不拆成两步。',

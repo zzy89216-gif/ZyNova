@@ -53,6 +53,15 @@ export const en: Dict = {
       lead: 'ZyNova started as an exploration of launcher UI and experience, and grew into a project with its own name, app identity, repository and release pipeline. It is not a rename: the open-source base is being continuously refactored.',
       chips: ['Built on ZalithLauncher2', 'Independently maintained', 'GPL-3.0 + NO CLAUDE (GPLNC-1.1)', 'Unofficial'],
     },
+    story: {
+      eyebrow: 'Product', title: 'One step less.',
+      steps: [
+        { t: 'Say it once', d: 'The AI assistant installs, configures and reads logs. Bring your own API key.' },
+        { t: 'Install in one tap', d: 'Games, modpacks and mods with dependencies resolved automatically.' },
+        { t: 'Just play', d: 'Renderers picked for your device; multiplayer and content within reach.' },
+      ] as { t: string; d: string }[],
+      alt: 'ZyNova home screen',
+    },
     features: {
       eyebrow: 'Capabilities', title: 'Less work for Minecraft on a phone',
       lead: "If it can be decided automatically, don't ask the user; if it can be done in one step, don't split it into two.",

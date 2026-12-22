@@ -16,7 +16,7 @@ export default function Docs() {
               <article className="card">
                 <h3>{g.t}</h3>
                 <p>{g.d}</p>
-                <div style={{ marginTop: 16, display: 'grid', gap: 8 }}>
+                <div className="card-links">
                   {g.links.map(([label, file]) => (
                     <a key={label} href={url(file)} target="_blank" rel="noopener noreferrer">{label} ↗</a>
                   ))}

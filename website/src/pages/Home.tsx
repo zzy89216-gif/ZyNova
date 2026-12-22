@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { LINKS, downloadUrl } from '../config/links'
 import { LATEST } from '../config/releases'
@@ -13,7 +14,7 @@ export default function Home() {
       <section className="hero wrap">
         <div className="hero-copy">
           <p className="eyebrow">{h.hero.eyebrow}</p>
-          <h1><span className="grad">{h.hero.h1a}<br />{h.hero.h1b}</span></h1>
+          <h1><span className="line">{h.hero.h1a}</span><span className="line">{h.hero.h1b}</span></h1>
           <p className="lead">{h.hero.lead}<br /><em>Context First. Less Steps.</em></p>
           <div className="cta">
             <a className="btn primary" href={downloadUrl(latest.version)}>{h.hero.ctaDownload.replace('{v}', latest.version)}</a>
@@ -23,15 +24,15 @@ export default function Home() {
           <p className="meta">{h.hero.meta}</p>
         </div>
         <div className="hero-visual">
-          <div className="hero-glow" aria-hidden="true" />
-          <div className="hero-main frame"><img src={asset('shots/home.jpg')} alt={h.hero.altHome} /></div>
-          <div className="hero-float frame"><img src={asset('shots/ai-install.jpg')} alt={h.hero.altAi} /></div>
+          <div className="frame"><img src={asset('shots/home.jpg')} alt={h.hero.altHome} fetchPriority="high" decoding="async" /></div>
         </div>
       </section>
 
+
+      <Story h={h} />
       <section className="wrap sec">
         <div className="split start">
-          <Reveal><p className="eyebrow">{h.about.eyebrow}</p><h2 style={{ marginTop: 18 }}>{h.about.h2a}<br />{h.about.h2b}</h2></Reveal>
+          <Reveal><p className="eyebrow">{h.about.eyebrow}</p><h2>{h.about.h2a}<br />{h.about.h2b}</h2></Reveal>
           <Reveal delay={90}>
             <p className="lead">{h.about.lead}</p>
             <div className="chips">{h.about.chips.map((c, i) => <Chip key={c} tone={i === 2 ? 'ok' : i === 3 ? 'warn' : undefined}>{c}</Chip>)}</div>
@@ -42,7 +43,7 @@ export default function Home() {
       <div className="wrap"><div className="divider" /></div>
 
       <section className="wrap sec">
-        <Reveal><div className="sec-head center"><p className="eyebrow" style={{ justifyContent: 'center' }}>{h.features.eyebrow}</p><h2>{h.features.title}</h2><p className="lead">{h.features.lead}</p></div></Reveal>
+        <Reveal><div className="sec-head center"><p className="eyebrow">{h.features.eyebrow}</p><h2>{h.features.title}</h2><p className="lead">{h.features.lead}</p></div></Reveal>
         <div className="rows">
           {h.features.items.map((f, i) => (
             <Reveal key={f.t} delay={i * 40}>
@@ -64,8 +65,8 @@ export default function Home() {
           <Reveal><div className="media"><img loading="lazy" src={asset('shots/ai-install.jpg')} alt={h.ai.alt} /></div></Reveal>
           <Reveal delay={90}>
             <p className="eyebrow">{h.ai.eyebrow}</p>
-            <h2 style={{ marginTop: 18 }}>{h.ai.h2a}<br />{h.ai.h2b}</h2>
-            <p className="lead" style={{ marginTop: 18 }}>{h.ai.lead}</p>
+            <h2>{h.ai.h2a}<br />{h.ai.h2b}</h2>
+            <p className="lead">{h.ai.lead}</p>
             <div className="chips">{h.ai.chips.map(c => <Chip key={c}>{c}</Chip>)}</div>
             <p className="note">{h.ai.note}</p>
           </Reveal>
@@ -76,8 +77,8 @@ export default function Home() {
         <div className="split">
           <Reveal>
             <p className="eyebrow">{h.renderer.eyebrow}</p>
-            <h2 style={{ marginTop: 18 }}>{h.renderer.h2a}<br />{h.renderer.h2b}</h2>
-            <p className="lead" style={{ marginTop: 18 }}>{h.renderer.lead}</p>
+            <h2>{h.renderer.h2a}<br />{h.renderer.h2b}</h2>
+            <p className="lead">{h.renderer.lead}</p>
             <div className="chips">{h.renderer.chips.map(c => <Chip key={c} tone={/experimental|实验性/.test(c) ? 'warn' : undefined}>{c}</Chip>)}</div>
             <p className="note">{h.renderer.note}</p>
           </Reveal>
@@ -104,7 +105,7 @@ export default function Home() {
           <div className="panel band">
             <div>
               <p className="eyebrow">{h.release.eyebrow}</p>
-              <div className="ver" style={{ marginTop: 16 }}>{latest.version}</div>
+              <div className="ver">{latest.version}</div>
               <p className="desc">{h.release.notesHint || latest.notes[0]}</p>
               <div className="cta">
                 <a className="btn primary" href={downloadUrl(latest.version)}>{h.release.ctaDownload}</a>
@@ -121,11 +122,11 @@ export default function Home() {
 
       <section className="wrap sec">
         <Reveal>
-          <div className="panel" style={{ textAlign: 'center' }}>
-            <p className="eyebrow" style={{ justifyContent: 'center' }}>{h.community.eyebrow}</p>
-            <h2 style={{ marginTop: 18 }}>{h.community.title}</h2>
-            <p className="lead" style={{ margin: '18px auto 0' }}>{h.community.lead}</p>
-            <div className="cta" style={{ justifyContent: 'center' }}>
+          <div className="panel center">
+            <p className="eyebrow">{h.community.eyebrow}</p>
+            <h2>{h.community.title}</h2>
+            <p className="lead">{h.community.lead}</p>
+            <div className="cta">
               <Ext href={LINKS.discord}>Discord</Ext>
               <Ext href={LINKS.x}>X</Ext>
               <Ext href={LINKS.repo}>GitHub</Ext>
@@ -135,5 +136,76 @@ export default function Home() {
         </Reveal>
       </section>
     </>
+  )
+}
+
+/* Apple-style scrollytelling: the product screen pins while chapters
+   crossfade beside it, driven by scroll progress (scrub, no hijack).
+   Content is visible by default; GSAP only enhances on wide screens.
+   Reduced-motion / small screens / GSAP failure keep the stacked layout,
+   where each chapter carries its own image. */
+const STORY_SHOTS = ['shots/ai-install.jpg', 'shots/download.jpg', 'shots/home.jpg']
+function Story({ h }: { h: ReturnType<typeof useI18n>['t']['home'] }) {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const root = ref.current
+    if (!root) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (new URLSearchParams(window.location.search).has('static')) return
+    let ctx: { revert: () => void } | undefined
+    let cancelled = false
+    import('gsap').then(async ({ default: gsap }) => {
+      const { ScrollTrigger } = await import('gsap/ScrollTrigger')
+      if (cancelled || !ref.current) return
+      gsap.registerPlugin(ScrollTrigger)
+      const mm = gsap.matchMedia()
+      ctx = mm
+      mm.add('(min-width: 981px)', () => {
+        root.classList.add('story-on')
+        const steps = gsap.utils.toArray<HTMLElement>('.story-step', root)
+        const imgs = gsap.utils.toArray<HTMLElement>('.story-visual img', root)
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: root, start: 'top top', end: '+=220%', pin: true, scrub: 0.6, anticipatePin: 1 },
+        })
+        tl.fromTo('.story-progress i', { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 1 }, 0)
+        tl.fromTo('.story-visual', { scale: 0.94, rotate: -1.5, y: 30 }, { scale: 1, rotate: 0, y: 0, ease: 'none', duration: 0.25 }, 0)
+        steps.forEach((step, i) => {
+          const at = i / steps.length
+          const span = 1 / steps.length
+          if (i > 0 && imgs[i]) {
+            tl.to(imgs[i - 1], { opacity: 0, scale: 1.06, duration: span * 0.35, ease: 'power1.inOut' }, at)
+            tl.fromTo(imgs[i], { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: span * 0.35, ease: 'power1.inOut' }, at)
+          }
+          tl.fromTo(step, { opacity: 0.15, y: 44 }, { opacity: 1, y: 0, duration: span * 0.4, ease: 'power2.out' }, at)
+          if (i < steps.length - 1) tl.to(step, { opacity: 0.15, y: -24, duration: span * 0.3, ease: 'power1.in' }, at + span * 0.7)
+        })
+        tl.to('.story-visual', { scale: 0.97, y: -16, ease: 'none', duration: 0.12 }, 0.88)
+        return () => root.classList.remove('story-on')
+      })
+    }).catch(() => { /* progressive enhancement: keep static layout */ })
+    return () => { cancelled = true; ctx?.revert() }
+  }, [])
+  return (
+    <section ref={ref} className="story" aria-label={h.story.title}>
+      <div className="wrap story-inner">
+        <div className="story-copy">
+          <p className="eyebrow">{h.story.eyebrow}</p>
+          <h2>{h.story.title}</h2>
+          <div className="story-steps">
+            {h.story.steps.map((s, i) => (
+              <div className="story-step" key={s.t}>
+                <span className="num">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{s.t}</h3><p>{s.d}</p>
+                <div className="step-img"><img loading="lazy" decoding="async" src={asset(STORY_SHOTS[i])} alt={s.t} /></div>
+              </div>
+            ))}
+          </div>
+          <div className="story-progress" aria-hidden="true"><i /></div>
+        </div>
+        <div className="story-visual" aria-hidden="true">
+          {STORY_SHOTS.map(src => <img key={src} loading="lazy" decoding="async" src={asset(src)} alt="" />)}
+        </div>
+      </div>
+    </section>
   )
 }

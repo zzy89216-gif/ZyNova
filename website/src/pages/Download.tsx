@@ -16,7 +16,7 @@ export default function Download() {
             <div className="band">
               <div>
                 <p className="eyebrow">{d.latest.eyebrow}</p>
-                <div className="ver" style={{ marginTop: 16 }}>{LATEST.version}</div>
+                <div className="ver">{LATEST.version}</div>
                 <p className="desc">{t.ui.published} {LATEST.date} · Android 8.0+ · {t.ui.universal}</p>
                 <div className="cta">
                   <a className="btn primary" href={downloadUrl(LATEST.version)}>{t.ui.downloadApk}</a>
@@ -31,7 +31,7 @@ export default function Download() {
           </div>
         </Reveal>
 
-        <div className="grid" style={{ marginTop: 22 }}>
+        <div className="grid">
           <Reveal>
             <article className="card">
               <h3>{d.pre.title}</h3>
@@ -53,12 +53,12 @@ export default function Download() {
           </Reveal>
         </div>
 
-        <h2 className="sec" style={{ fontSize: 'clamp(28px,4vw,42px)' }}>{d.verify.title}</h2>
+        <h2 className="sec">{d.verify.title}</h2>
         <Reveal>
           <div className="card">
             <p>{d.verify.intro}</p>
             <pre className="code">{`apksigner verify --print-certs ZyNova-${LATEST.version}.apk\nkeytool -printcert -jarfile ZyNova-${LATEST.version}.apk`}</pre>
-            <p style={{ marginTop: 14 }}>{d.verify.label}</p>
+            <p>{d.verify.label}</p>
             <div className="fp"><code>{FINGERPRINT}</code><CopyBtn text={FINGERPRINT} /></div>
             <p className="note">{d.verify.note} <a href={LINKS.releases}>{d.verify.releasesLink}</a>{lang === 'zh-CN' ? '。' : '.'}</p>
           </div>

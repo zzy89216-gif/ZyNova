@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes, Link, useLocation } from 'react-router-dom'
-import { LINKS } from './config/links'
+import { LINKS, downloadUrl } from './config/links'
+import { LATEST } from './config/releases'
 import { useI18n, langUrl } from './i18n'
 import Home from './pages/Home'
 import Product from './pages/Product'
@@ -55,7 +56,7 @@ export default function App() {
           {NAV.map(([p, l]) => <NavLink key={p} to={p} className={({ isActive }) => isActive ? 'active' : ''}>{l}</NavLink>)}
         </div>
         <div className="nav-side">
-          <a className="btn small" href={LINKS.repo} target="_blank" rel="noopener noreferrer">{t.nav.github}</a>
+          <a className="btn small primary nav-dl" href={downloadUrl(LATEST.version)}>{t.ui.downloadApk}</a>
           <button className="burger" aria-expanded={open} aria-controls="mobile-menu" aria-label={t.nav.menu} onClick={() => setOpen(v => !v)}>
             <i aria-hidden="true" /><i aria-hidden="true" />
           </button>
@@ -63,7 +64,7 @@ export default function App() {
         {open && (
           <div className="mobile-menu" id="mobile-menu">
             {NAV.map(([p, l]) => <NavLink key={p} to={p} className={({ isActive }) => isActive ? 'active' : ''}>{l}</NavLink>)}
-            <a className="btn primary" href={LINKS.repo} target="_blank" rel="noopener noreferrer">{t.nav.github}</a>
+            <a className="btn primary" href={downloadUrl(LATEST.version)}>{t.ui.downloadApk} {LATEST.version}</a>
           </div>
         )}
       </nav>

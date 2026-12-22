@@ -8,6 +8,7 @@ import './styles/global.css'
 const lang = detectLang()
 document.documentElement.lang = lang === 'zh-CN' ? 'zh-CN' : 'en'
 document.documentElement.dataset.lang = lang
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js')
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
