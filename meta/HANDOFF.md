@@ -37,7 +37,7 @@
 
 - **代码物理分离（2026-12-22）**：modules 下 1123 个 .kt/.java 按与上游 ZalithLauncher2
   对应文件比对分三类存放于 modules 层 `modules/<类别>/<模块>/java|kotlin/<包路径>`
-  （类别为 upstream-original/original/upstream-modified，单测为 ZalithLauncher-test）：
+  （类别为 ZalithLauncher2-Original/ZyNova/ZalithLauncher2-Modified，单测为 ZalithLauncher-test）：
   上游原样 82、原创新增 301、上游修改 740（清单与方法见 `meta/CODE_PROVENANCE.md`）。
   每文件头标注来源类别/版权/许可证范围；Gradle 源集包含三类目录，包名不变。
   资源/原生库/jar 不移动。比对基准为上游当前 HEAD，含仅文件头差异者。

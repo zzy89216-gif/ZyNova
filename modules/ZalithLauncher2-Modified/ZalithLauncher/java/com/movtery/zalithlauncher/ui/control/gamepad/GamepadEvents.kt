@@ -1,5 +1,5 @@
 /*
- * Provenance: upstream-modified （上游修改）
+ * Provenance: ZalithLauncher2-Modified （上游修改）
  * Source: based on the corresponding ZalithLauncher2 upstream file,
  * modified by ZyNova. Changes: see diff against the upstream
  * counterpart and this repository's git history (per-file summary
