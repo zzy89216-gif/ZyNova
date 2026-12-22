@@ -3,7 +3,9 @@
 本项目所有值得注意的变更都会记录在此文件中。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/)。
 
 
-## [未发布] - 许可证升级 GPLNC-1.1
+## [28.7.4] - 2026-12-22
+
+**正式版。** 许可证升级为 GPL-3.0 + NO CLAUDE（GPLNC-1.1），双轨授权、商标保留、robots/TDM、贡献者协议，应用内条款与文档全量同步。
 
 ### 变更
 
@@ -11,7 +13,7 @@
 - **商标与名称保护**：“zynovalauncher”“ZyNova”“ZNL” 名称与标识权利保留，不授予商标权（GPLv3 7(e)，LICENSE 第 9 条），与第 8 条改名标注并列。
 - **robots.txt + TDM 保留**：仓库与网站新增 robots.txt 拒绝 Anthropic 爬虫（ClaudeBot 等），`.well-known/tdmrep.json` 发布 EU DSM Art. 4(3) 机器可读保留声明（LICENSE 第 11 条）。
 - **贡献者协议**：新增 CONTRIBUTING.md，界定原创代码与上游 GPL 代码范围，贡献即同意原创部分受 GPLNC-1.1 约束。
-- 条款版本升为 GPLNC-1.1：老用户升级重走初始三页，年龄验证不重走；LICENSE/README 各语言/docs/website/APK 内条款全量同步。未发版，待确认。
+- 条款版本升为 GPLNC-1.1：老用户升级重走初始三页，年龄验证不重走；LICENSE/README 各语言/docs/website/APK 内条款全量同步，随本版发布。
 
 ## [28.7.3] - 2026-12-22
 

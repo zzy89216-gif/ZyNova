@@ -2,6 +2,13 @@
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {
+    version: "28.7.4",
+    channel: "stable",
+    date: "2026-12-22",
+    notes: ["许可证升级为 GPL-3.0 + NO CLAUDE（GPLNC-1.1）：双轨授权——承认 NO CLAUDE 排除条款若属 GPLv3 第七条进一步限制可被下游自 GPL 授权剥离，该条款同时构成独立附加协议以合同约束本项目原创代码；上游代码版权不归本项目、无权附加。", "商标与名称保护（zynovalauncher/ZyNova/ZNL 权利保留）、robots.txt 拒绝 Anthropic 爬虫与 EU TDM 保留声明、贡献者协议界定原创与上游代码范围。", "老用户升级后需重新确认初始三份条款；年龄验证不重走，保留原年龄段。新用户流程不变。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.4",
+  },
+  {
     version: "28.7.3",
     channel: "stable",
     date: "2026-12-22",
