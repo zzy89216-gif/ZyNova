@@ -12,7 +12,7 @@ import org.junit.Test
 class OnboardingStateTest {
 
     @Test
-    fun legalVersionIsGplnc() {
+    fun legalVersionIsCurrent() {
         assertEquals("GPL-3.0-AT-2026-12-22", OnboardingState.CURRENT_LEGAL_VERSION)
     }
 
@@ -66,5 +66,17 @@ class OnboardingStateTest {
             )
         )
         assertFalse(OnboardingState.needsAgeConfirmation(ageConfirmed = true))
+    }
+
+    /** 兜底：已确认版本等于当前标记时永不重弹；小改文案不提升标记即不折磨老用户 */
+    @Test
+    fun confirmedCurrentMarkerNeverReprompts() {
+        assertFalse(
+            OnboardingState.needsOnboarding(
+                accepted = true,
+                ageConfirmed = true,
+                acceptedLegalVersion = OnboardingState.CURRENT_LEGAL_VERSION
+            )
+        )
     }
 }

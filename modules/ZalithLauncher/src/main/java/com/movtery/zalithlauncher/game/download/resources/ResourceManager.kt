@@ -4,8 +4,8 @@
  *
  * ZyNova is licensed under GPL-3.0 with Additional Terms under Section 7 (see LICENSE): the
  * GPL-3.0 terms below apply together with the Additional Terms in the
- * LICENSE file (Anthropic excluded; modified-version name/attribution
- * rules in Additional Term 8).
+ * LICENSE file and NOTICE (Additional Terms 1-6 under GPLv3
+ * Section 7; trademark reserved, see TRADEMARK.md).
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -29,8 +29,10 @@ Copyright (C) 2026 ZyNova contributors
      法律声明须保留，原作者归属行不得删除。
   3. 改版标注（7(c)）：修改版本名称不得包含 "zynovalauncher"
      或 "ZNL" 及相近混淆名称；须在启动页或主界面明显标注
-     「是zynova非官方修改版」；不得冒充官方版本、不得接入
-     官方更新源，须更换包名与更新地址。
+     「是zynova非官方修改版」；不得冒充官方版本，须更换包名与
+     更新地址，不得让修改版接入官方更新通道/API（以免魔改包
+     误连官方通道造成统计污染或鉴权问题）；本条不禁止下游自建
+     更新机制，也不限制从源码编译。
   4. 名称宣传限制（7(d)）：未经许可，不得用作者名义或 ZyNova
      名称为修改版背书、宣传或暗示官方合作。
   5. 商标保留（7(e)）："ZyNova""zynovalauncher""ZNL" 名称与
@@ -39,8 +41,9 @@ Copyright (C) 2026 ZyNova contributors
      注意存在多个不同领域的同名 "ZyNova" 产品/公司，本项目
      与它们无任何关联，商标主张限于 Minecraft 启动器语境，
      不声称全球独占。
-  6. 赔偿（7(f)）：分发者若向接收者额外承诺担保或责任，须
-     自行承担并赔偿原作者因此产生的责任。
+  6. 赔偿（7(f)）：仅当分发者向接收者额外承诺担保或承担合同
+     责任、且该承诺直接使原作者承担责任时，分发者须就该直接
+     责任赔偿原作者。合法修改与再分发本身不产生赔偿义务。
 
 引用开源项目：本项目基于 ZalithLauncher2（GPL-3.0）开发；源自
 上游的部分仍可从其原始来源按 GPL-3.0 获得。第三方组件与各自
@@ -79,7 +82,9 @@ Scope and rights:
     stated in the license files and source-code notices as
     actually published.
 
-ADDITIONAL TERMS
+ADDITIONAL TERMS (index: Term 1 §7(a) disclaimer; Term 2 §7(b)
+notices; Term 3 §7(c) marking; Term 4 §7(d) names/publicity;
+Term 5 §7(e) trademark; Term 6 §7(f) indemnification. See NOTICE.)
 
 1. DISCLAIMER OF WARRANTY (GPLv3 Section 7(a)).
    The Program is provided "as is", without warranty of any kind,
@@ -106,10 +111,13 @@ ADDITIONAL TERMS
        page or main interface that it is an unofficial modified
        version of ZyNova: 「是zynova非官方修改版」.
    (c) A modified version must not present itself as the official
-       version, must not connect to the official update source,
-       and must change its package name (application ID) and its
-       update address so that its users do not receive, or mistake
-       it for, official builds.
+       version, and must change its package name (application ID)
+       and its update address. It must not connect to the official
+       update channel/API, so that modified builds do not pollute
+       official statistics or cause authentication problems. This
+       does not prohibit downstream builds from providing their
+       own update mechanism, and does not restrict building from
+       source.
 
 4. LIMITS ON USE OF NAMES FOR PUBLICITY (GPLv3 Section 7(d)).
    Without prior written permission, you must not use the authors'
@@ -131,11 +139,12 @@ ADDITIONAL TERMS
    rights in the name.
 
 6. INDEMNIFICATION (GPLv3 Section 7(f)).
-   If you convey the Program or a modified version with contractual
-   assumptions of liability or warranty to the recipient, you must
-   indemnify the licensors and authors of this project for any
-   liability that those assumptions directly impose on them, and
-   you bear such obligations yourself.
+   Only where you convey the Program or a modified version with
+   contractual assumptions of liability or warranty to the
+   recipient, and those assumptions directly impose liability on
+   the licensors or authors of this project, must you indemnify
+   them for that directly imposed liability. Lawful modification
+   and redistribution by themselves create no indemnity duty.
 
 ======================================================================
 FULL TEXT OF THE GNU GENERAL PUBLIC LICENSE VERSION 3 FOLLOWS,

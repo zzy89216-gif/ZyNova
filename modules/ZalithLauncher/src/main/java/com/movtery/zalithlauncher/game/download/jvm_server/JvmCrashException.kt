@@ -17,8 +17,9 @@
  *
  * As distributed in ZyNova, ZyNova's contributions to this file are
  * licensed under GPL-3.0 with Additional Terms under Section 7 (see LICENSE) — see the LICENSE
- * file for the Additional Terms (Anthropic excluded; modified-version
- * name/attribution rules). Upstream portions remain available under
+ * file and NOTICE for the Additional Terms (Terms 1-6 under
+ * GPLv3 Section 7; trademark reserved). Upstream portions remain
+ * available under
  * GPL-3.0 from their original sources.
  */
 

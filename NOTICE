@@ -1,0 +1,46 @@
+ZyNova Launcher — NOTICE
+Copyright (C) 2026 ZyNova contributors
+
+This file indexes the license structure. The binding texts are
+LICENSE (GPL-3.0 full text + Additional Terms) and TRADEMARK.md.
+
+1. Base license
+   GNU General Public License version 3 (GPL-3.0), reproduced
+   unmodified in LICENSE. Rights under GPL-3.0 are unchanged and,
+   provided its conditions are met, irrevocable.
+
+2. Additional Terms index (GPLv3 Section 7, in LICENSE)
+   Term 1  Disclaimer of warranty                    Section 7(a)
+   Term 2  Preservation of notices                   Section 7(b)
+   Term 3  Marking of modified versions              Section 7(c)
+   Term 4  Limits on use of names for publicity      Section 7(d)
+   Term 5  No trademark license                      Section 7(e)
+   Term 6  Indemnification                           Section 7(f)
+
+3. Original-material boundary
+   - Files headed "ZyNova Launcher / Copyright (C) 2026
+     zzy89216-gif and contributors" are this project's original
+     material: GPL-3.0 + Additional Terms 1-6.
+   - Files retaining upstream headers (e.g. "Zalith Launcher 2 /
+     Copyright (C) 2025 MovTery and contributors") are upstream
+     material under GPL-3.0; only ZyNova's contributions to such
+     files are under the Additional Terms, as stated in each file
+     header. Upstream portions remain available under GPL-3.0
+     from their original sources.
+   - Third-party components keep their own licenses; see
+     meta/THIRD_PARTY_NOTICES.md. Subdirectories with their own
+     license files/notices are governed by those files for that
+     material.
+
+4. Trademark
+   "ZyNova", "zynovalauncher", "ZNL" and the project icon are
+   reserved; the copyright license grants no trademark rights.
+   Copyright licensing is independent of name, icon, package name,
+   official update channel and distribution identity. Several
+   unrelated products/companies in other fields also use the name
+   "ZyNova"; this project is not affiliated with them and claims
+   no worldwide exclusive rights. See TRADEMARK.md.
+
+5. Earlier versions
+   This license does not retroactively revoke licenses granted
+   for earlier versions.

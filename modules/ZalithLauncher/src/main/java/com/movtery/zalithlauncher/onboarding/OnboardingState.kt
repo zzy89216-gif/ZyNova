@@ -85,6 +85,10 @@ object OnboardingState {
      * 新用户传入其在年龄步选择的年龄段。
      */
     fun recordAcceptance(isMinor: Boolean) {
+        // 只写下面 5 个引导状态字段：重走三页不清除、不重置任何用户配置，
+        // 账号、实例、按键映射及其余设置原样保留（老用户迁移兜底）。
+        // 触发条件只看已确认条款版本标记：等于当前版本永不重弹，
+        // 仅当 CURRENT_LEGAL_VERSION 实质提升（已确认版本低于当前）才重走。
         AllSettings.onboardingAccepted.save(true)
         AllSettings.onboardingIsMinor.save(isMinor)
         AllSettings.onboardingAgeConfirmed.save(true)
