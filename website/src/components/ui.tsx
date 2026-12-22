@@ -6,26 +6,20 @@ export const Ext = ({ href, children, cls = 'btn', ariaLabel }: { href: string; 
   <a className={cls} href={href} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel}>{children}</a>
 )
 
-/* Brand star + orbit rings — the motif that runs through every page. */
+/* Brand star — plain, no orbit rings. */
 export const StarMark = ({ className = '' }: { className?: string }) => {
   return (
   <svg className={`starmark ${className}`} viewBox="0 0 600 600" aria-hidden="true">
-    <g className="sm-rings" fill="none" stroke="#60a5fa">
-      <circle cx="300" cy="300" r="256" strokeWidth="1.5" strokeDasharray="3 11" opacity=".8" />
-      <ellipse cx="300" cy="300" rx="282" ry="112" strokeWidth="1.5" opacity=".55" transform="rotate(-24 300 300)" />
-      <ellipse cx="300" cy="300" rx="282" ry="112" stroke="#2563eb" strokeWidth="1.5" opacity=".45" transform="rotate(38 300 300)" />
-    </g>
     <path d="M300 104c14 118 78 182 196 196-118 14-182 78-196 196-14-118-78-182-196-196 118-14 182-78 196-196Z" fill="#2563eb" stroke="#bfdbfe" strokeWidth="2" />
     <path d="M238 224h124L238 376h124" fill="none" stroke="#eff6ff" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
   )
 }
 
-/* Immersive page hero: orbiting star, huge title. (Giant outline word removed per maintainer.)
+/* Page hero: plain star, huge title.
    `plain` keeps Changelog quiet and readable — no narrative dressing. */
 export const Head = ({ k, t, d, word, plain }: { k: string; t: string; d?: string; word?: string; plain?: boolean }) => (
   <header className={`page-hero${plain ? ' plain' : ''}`}>
-    {!plain && <div className="hero-grid" aria-hidden="true" />}
     {!plain && <StarMark className="page-hero-star" />}
     <div className="wrap page-hero-inner">
       <Reveal>

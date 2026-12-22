@@ -58,14 +58,15 @@ export const en: Dict = {
       { n: '5', label: 'Renderers', d: 'Picked by device capability and launch history. Just play.' },
       { n: '4', label: 'Multiplayer modes', d: 'Terracotta / PCL / Hongshi / Sakura, for different networks.' },
     ] as { n: string; label: string; d: string }[],
-    onetake: {
+    showcase: {
       brand: 'ZyNova', brandSub: 'Minecraft: Java Edition on Android. Based on ZalithLauncher2; an unofficial project.',
-      sellTitle: 'Three numbers you can check',
-      productTitle: 'One app, holding all of this',
-      productLead: 'Version and modpack downloads, 53 AI tools, 5 renderers, Terracotta / PCL / Hongshi / Sakura multiplayer.',
-      downloadTitle: 'It lands on Download.',
-      downloadLead: 'Latest stable {v} · Android 8.0+ · Universal APK',
-      scroll: 'Scroll',
+      scroll: 'Scroll to see the interface',
+      shots: [
+        { src: 'shots/home.jpg', cap: 'Home screen: recent worlds, news and the launch entry on one screen.', alt: 'ZyNova home screen' },
+        { src: 'shots/ai-install.jpg', cap: 'The AI assistant installs for you: 53 tools, bring your own API key.', alt: 'AI assistant installing Fabric and Fabric API' },
+        { src: 'shots/download.jpg', cap: 'Download and manage versions: dependencies resolved, installed in one step.', alt: 'Download and version management screen' },
+        { src: 'shots/multiplayer.jpg', cap: 'Four multiplayer modes: Terracotta / PCL / Hongshi / Sakura, picked by network.', alt: 'Multiplayer screen' },
+      ] as { src: string; cap: string; alt: string }[],
     },
     story: {
       eyebrow: 'Product', title: 'Three steps, three jobs',

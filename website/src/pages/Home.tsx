@@ -5,81 +5,16 @@ import { LATEST } from '../config/releases'
 import { Ext, Chip, Reveal, StarMark } from '../components/ui'
 import { useI18n, asset } from '../i18n'
 
-/* One-take scrollytelling (adapted from a leaf-protagonist template):
-   the ZyNova star stays fixed in frame for four acts — falls in with
-   the brand, lights its rings toward three selling points, morphs
-   into a phone/launcher silhouette, then morphs back and lands on
-   the Download button. ScrollTrigger pin + scrub, so scrolling back
-   replays it in reverse. MorphSVG is a paid GSAP Club plugin, so the
-   morph is hand-written point interpolation (star <-> superellipse
-   phone outline, same point count, Catmull-Rom smoothing).
-   No JS / reduced-motion / GSAP failure: acts stack, all copy visible. */
-const N = 72
-function starPoints(): [number, number][] {
-  return Array.from({ length: N }, (_, i) => {
-    const a = (i / N) * Math.PI * 2 - Math.PI / 2
-    const r = 196 / (1 + 2.6 * Math.pow(Math.abs(Math.sin(2 * a)), 1.6))
-    return [300 + Math.cos(a) * r, 300 + Math.sin(a) * r]
-  })
-}
-function phonePoints(): [number, number][] {
-  const a = 128, b = 238, n = 4.2
-  return Array.from({ length: N }, (_, i) => {
-    const t = (i / N) * Math.PI * 2 - Math.PI / 2
-    const c = Math.cos(t), s = Math.sin(t)
-    return [300 + a * Math.sign(c) * Math.pow(Math.abs(c), 2 / n),
-            300 + b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n)]
-  })
-}
-function smoothPath(pts: [number, number][]): string {
-  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`
-  for (let i = 0; i < pts.length; i++) {
-    const p0 = pts[(i - 1 + pts.length) % pts.length], p1 = pts[i]
-    const p2 = pts[(i + 1) % pts.length], p3 = pts[(i + 2) % pts.length]
-    d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)},` +
-         `${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)},` +
-         `${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`
-  }
-  return d + 'Z'
-}
-const STAR = starPoints(), PHONE = phonePoints()
-const morphD = (k: number) =>
-  smoothPath(STAR.map(([x, y], i) => [x + (PHONE[i][0] - x) * k, y + (PHONE[i][1] - y) * k]))
-
-function Protagonist() {
-  return (
-    <svg className="protagonist" viewBox="0 0 600 600" aria-hidden="true">
-      <g className="star-rings" fill="none" stroke="#60a5fa">
-        <circle cx="300" cy="300" r="252" strokeWidth="1.5" strokeDasharray="3 10" opacity=".75" />
-        <ellipse cx="300" cy="300" rx="276" ry="110" strokeWidth="1.5" opacity=".5" transform="rotate(-24 300 300)" />
-        <ellipse cx="300" cy="300" rx="276" ry="110" stroke="#2563eb" strokeWidth="1.5" opacity=".4" transform="rotate(38 300 300)" />
-      </g>
-      <g className="star-links" stroke="#7cb8ff" strokeWidth="1.5" fill="none">
-        <path className="star-link" d="M300 300 L96 452" />
-        <path className="star-link" d="M300 300 L300 492" />
-        <path className="star-link" d="M300 300 L504 452" />
-        <circle cx="96" cy="452" r="6" fill="#93c5fd" stroke="none" />
-        <circle cx="300" cy="492" r="6" fill="#93c5fd" stroke="none" />
-        <circle cx="504" cy="452" r="6" fill="#93c5fd" stroke="none" />
-      </g>
-      <path className="morph-path" d={morphD(0)} fill="#2563eb" stroke="#bfdbfe" strokeWidth="2" />
-      <path className="star-z" d="M238 224h124L238 376h124" fill="none" stroke="#eff6ff" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
-      <g className="phone-ui" opacity="0">
-        <rect x="206" y="112" width="188" height="34" rx="17" fill="rgba(255,255,255,.22)" />
-        <circle cx="232" cy="129" r="6" fill="#eff6ff" /><circle cx="262" cy="129" r="6" fill="#bfdbfe" /><circle cx="292" cy="129" r="6" fill="#93c5fd" />
-        <rect x="206" y="176" width="188" height="14" rx="7" fill="rgba(255,255,255,.35)" />
-        <rect x="206" y="204" width="132" height="14" rx="7" fill="rgba(255,255,255,.22)" />
-        <rect x="206" y="404" width="188" height="52" rx="26" fill="#eff6ff" />
-        <path d="M288 418l26 12-26 12z" fill="#1d4ed8" />
-      </g>
-    </svg>
-  )
-}
-
+/* Short pinned showcase (~1.8 screens of scroll):
+   the hero star shrinks into the nav logo position, then a fixed
+   landscape phone frame crossfades through 4 real screenshots, one
+   caption each. Animated layers sit below text/buttons and never
+   receive pointer events. No JS / reduced-motion / GSAP failure:
+   star, phone frame with all 4 shots and all captions stack. */
 export default function Home() {
   const { t } = useI18n()
   const h = t.home
-  const o = h.onetake
+  const o = h.showcase
   const latest = LATEST
   const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -93,105 +28,91 @@ export default function Home() {
       const { ScrollTrigger } = await import('gsap/ScrollTrigger')
       if (cancelled || !rootRef.current) return
       gsap.registerPlugin(ScrollTrigger)
-      const sec = root.querySelector<HTMLElement>('.onetake')
-      const path = root.querySelector<SVGPathElement>('.morph-path')
-      if (!sec || !path) return
-      sec.classList.add('onetake-on')
-      gsap.set('.protagonist-wrap', { xPercent: -50, yPercent: -50 })
-      const morph = { k: 0 }
-      /* land the star exactly on the download button, wherever it sits */
-      const landY = () => {
-        const btn = root.querySelector<HTMLElement>('.land-btn')
-        if (!btn) return window.innerHeight * .2
-        const r = btn.getBoundingClientRect()
-        return r.top + r.height / 2 - window.innerHeight * .46
+      const sec = root.querySelector<HTMLElement>('.showcase')
+      const star = root.querySelector<HTMLElement>('.show-star')
+      if (!sec || !star) return
+      sec.classList.add('showcase-on')
+      /* delta from star centre to nav logo centre, from layout offsets
+         (transform-independent, so refresh mid-scroll stays correct).
+         The star is centred in .show-visual via left/top 50% + translate. */
+      const visual = root.querySelector<HTMLElement>('.show-visual')
+      const toLogo = () => {
+        const logo = document.querySelector<HTMLElement>('.nav .brand-star')
+        const l = logo?.getBoundingClientRect()
+        if (!l || !visual) return { x: 0, y: 0, s: 0.08 }
+        const stage = sec.getBoundingClientRect()
+        const cx = stage.left + visual.offsetLeft + visual.offsetWidth / 2
+        const cy = visual.offsetTop + visual.offsetHeight / 2
+        return { x: l.left + l.width / 2 - cx, y: l.top + l.height / 2 - cy,
+                 s: l.width / star.offsetWidth }
       }
-      const applyMorph = () => path.setAttribute('d', morphD(morph.k))
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: sec, start: 'top top', end: '+=340%', pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: sec, start: 'top top', end: '+=180%', pin: true, scrub: 0.5, anticipatePin: 1, invalidateOnRefresh: true },
       })
-      /* Act 1 — star falls in, brand appears */
-      tl.fromTo('.protagonist-wrap', { y: () => -window.innerHeight * .14, rotate: -16, scale: .78, opacity: .92 },
-        { y: 0, rotate: 0, scale: 1, opacity: 1, duration: 1, ease: 'power2.out' }, 0)
-      tl.fromTo('.act-1', { opacity: 1, y: 26 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, 0)
-      tl.to('.act-1', { opacity: 0, y: -60, duration: .35, ease: 'power1.in' }, 1.05)
-      /* Act 2 — star grows, rings + links light up to 3 selling points */
-      tl.to('.protagonist-wrap', { scale: 1.22, rotate: 10, y: () => -window.innerHeight * .07, duration: 1, ease: 'power2.inOut' }, 1)
-      tl.fromTo('.star-rings', { opacity: .15, scale: .82, transformOrigin: '300px 300px' },
-        { opacity: 1, scale: 1, duration: .8 }, 1.1)
-      tl.fromTo('.star-link', { strokeDasharray: 320, strokeDashoffset: 320, opacity: 0 },
-        { strokeDashoffset: 0, opacity: .9, duration: .7, stagger: .12 }, 1.25)
-      tl.fromTo('.act-2', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out' }, 1.2)
-      tl.fromTo('.sell-card', { opacity: 0, y: 54 }, { opacity: 1, y: 0, duration: .5, stagger: .14, ease: 'power2.out' }, 1.35)
-      tl.to('.act-2', { opacity: 0, y: -60, duration: .35, ease: 'power1.in' }, 2.05)
-      /* Act 3 — star morphs into the launcher phone */
-      tl.to(morph, { k: 1, duration: 1, ease: 'power2.inOut', onUpdate: applyMorph }, 2)
-      tl.to('.protagonist-wrap', { scale: 1.02, rotate: 0, y: 0, duration: 1, ease: 'power2.inOut' }, 2)
-      tl.to('.star-rings, .star-links, .star-z', { opacity: 0, duration: .45 }, 2.15)
-      tl.to('.phone-ui', { opacity: 1, duration: .5 }, 2.55)
-      tl.fromTo('.act-3', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out' }, 2.3)
-      tl.to('.act-3', { opacity: 0, y: -60, duration: .35, ease: 'power1.in' }, 3.05)
-      /* Act 4 — morphs back, lands on the Download button */
-      tl.to(morph, { k: 0, duration: .8, ease: 'power2.inOut', onUpdate: applyMorph }, 3)
-      tl.to('.phone-ui', { opacity: 0, duration: .3 }, 3)
-      tl.to('.star-z', { opacity: 1, duration: .4 }, 3.35)
-      tl.to('.protagonist-wrap', { scale: .2, y: landY, rotate: 14, duration: .95, ease: 'power2.inOut' }, 3.05)
-      tl.fromTo('.act-4', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out' }, 3.25)
-      tl.fromTo('.land-btn', { scale: 1 }, { scale: 1.05, duration: .22, yoyo: true, repeat: 1, ease: 'power2.out' }, 3.92)
-      tl.fromTo('.onetake-progress i', { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 4 }, 0)
-      ctx = { revert: () => { tl.scrollTrigger?.kill(); tl.kill(); sec.classList.remove('onetake-on') } }
+      /* star shrinks into the logo spot, small bounce on landing, hands over to the real logo */
+      tl.to(star, { x: () => toLogo().x, y: () => toLogo().y, scale: () => toLogo().s,
+        rotate: 90, duration: 1, ease: 'power2.inOut' }, 0)
+      tl.to(star, { scale: () => toLogo().s * 1.35, duration: .14, ease: 'power2.out' }, 1)
+      tl.to(star, { scale: () => toLogo().s, opacity: 0, duration: .2, ease: 'back.out(2)' }, 1.14)
+      tl.to('.scroll-hint', { opacity: 0, duration: .3 }, 0)
+      /* phone frame takes the visual column */
+      tl.fromTo('.phone-frame', { opacity: 0, y: 36, scale: .97 },
+        { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'power2.out' }, .75)
+      tl.fromTo('.show-cap', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .45 }, 1)
+      /* 4 real screenshots, one caption each */
+      const shots = gsap.utils.toArray<HTMLElement>('.phone-shot', root)
+      const caps = gsap.utils.toArray<HTMLElement>('.cap-item', root)
+      shots.forEach((el, i) => {
+        if (i === 0) return
+        const at = 1.55 + (i - 1) * .75
+        tl.to(shots[i - 1], { opacity: 0, duration: .4, ease: 'power1.inOut' }, at)
+        tl.fromTo(el, { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: .45, ease: 'power1.out' }, at)
+        tl.to(caps[i - 1], { opacity: 0, y: -10, duration: .3 }, at)
+        tl.fromTo(caps[i], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .4 }, at + .1)
+      })
+      tl.fromTo('.show-progress i', { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 3.9 }, 0)
+      tl.to({}, { duration: .35 }, 3.55) /* hold the last shot */
+      ctx = { revert: () => { tl.scrollTrigger?.kill(); tl.kill(); sec.classList.remove('showcase-on') } }
     }).catch(() => { /* stacked layout stays complete */ })
     return () => { cancelled = true; ctx?.revert() }
   }, [])
   return (
     <div ref={rootRef} className="home-dark">
-      <section className="onetake" aria-label={o.brand}>
-        <div className="onetake-stage">
-          <div className="hero-grid" aria-hidden="true" />
-          <div className="protagonist-wrap" aria-hidden="true"><Protagonist /></div>
-
-          <div className="act act-1">
+      <section className="showcase" aria-label={o.brand}>
+        <div className="showcase-stage">
+          <div className="show-text">
             <p className="eyebrow">{h.hero.eyebrow}</p>
             <h1 className="brand-name">{o.brand}</h1>
             <p className="lead">{o.brandSub}</p>
-            <p className="meta">{h.hero.meta}</p>
-            <div className="cta act-1-cta">
+            <div className="cta">
               <a className="btn primary" href={downloadUrl(latest.version)}>{h.hero.ctaDownload.replace('{v}', latest.version)}</a>
+              <Link className="btn" to="/download">{h.hero.ctaAll}</Link>
             </div>
+            <p className="meta">{h.hero.meta}</p>
             <p className="scroll-hint" aria-hidden="true">{o.scroll} ↓</p>
           </div>
 
-          <div className="act act-2">
-            <h2>{o.sellTitle}</h2>
-            <div className="sell-cards">
-              {h.stats.map((s, i) => (
-                <article className="sell-card" key={s.label}>
-                  <div className="sell-num">{s.n}</div>
-                  <h3>{h.story.steps[i]?.t} · {s.label}</h3>
-                  <p>{s.d}</p>
-                </article>
+          <div className="show-visual" aria-hidden="true">
+            <div className="show-star"><StarMark /></div>
+            <div className="phone-frame">
+              <span className="phone-cam" />
+              {o.shots.map((s, i) => (
+                <img key={s.src} className={`phone-shot${i === 0 ? ' first' : ''}`}
+                  src={asset(s.src)} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
               ))}
             </div>
           </div>
 
-          <div className="act act-3">
-            <p className="eyebrow">{h.story.eyebrow}</p>
-            <h2>{o.productTitle}</h2>
-            <p className="lead">{o.productLead}</p>
+          <div className="show-cap">
+            {o.shots.map((s, i) => (
+              <p className="cap-item" key={s.src}>
+                <span className="cap-num">{String(i + 1).padStart(2, '0')} / 04</span>
+                <span>{s.cap}</span>
+              </p>
+            ))}
           </div>
 
-          <div className="act act-4">
-            <h2>{o.downloadTitle}</h2>
-            <p className="lead">{o.downloadLead.replace('{v}', latest.version)}</p>
-            <div className="cta">
-              <a className="btn primary land-btn" href={downloadUrl(latest.version)}>{h.hero.ctaDownload.replace('{v}', latest.version)}</a>
-              <Link className="btn" to="/download">{h.hero.ctaAll}</Link>
-              <a className="btn ghost" href={LINKS.repo} target="_blank" rel="noopener noreferrer">{t.ui.github}</a>
-            </div>
-            <p className="meta">{h.release.note}</p>
-          </div>
-
-          <div className="onetake-progress" aria-hidden="true"><i /></div>
+          <div className="show-progress" aria-hidden="true"><i /></div>
         </div>
       </section>
 
@@ -217,20 +138,6 @@ export default function Home() {
                   {f.chips && <div className="chips">{f.chips.map(c => <Chip key={c} tone={/experimental|实验性/.test(c) ? 'warn' : undefined}>{c}</Chip>)}</div>}
                 </div>
               </article>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <section className="wrap sec">
-        <Reveal><div className="sec-head"><p className="eyebrow">{h.gallery.eyebrow}</p><h2>{h.gallery.title}</h2><p className="lead">{h.gallery.lead}</p></div></Reveal>
-        <div className="stat-tiles">
-          {h.gallery.items.map((s, i) => (
-            <Reveal key={s.cap} delay={i * 50}>
-              <figure className="stat-tile" style={{ margin: 0 }}>
-                <img loading="lazy" src={asset(s.src)} alt={s.cap} />
-                <figcaption className="tile-body"><span className="num">{String(i + 1).padStart(2, '0')}</span><h3>{s.cap}</h3></figcaption>
-              </figure>
             </Reveal>
           ))}
         </div>

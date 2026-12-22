@@ -57,14 +57,15 @@ export const zh = {
       { n: '5', label: '渲染器', d: '自动 / MobileGlues / Ironized Zink / GL4ES / LTW，按设备与启动记录选。' },
       { n: '4', label: '联机方式', d: '陶瓦 / PCL / 红石 / 樱花，按网络情况选择。' },
     ] as { n: string; label: string; d: string }[],
-    onetake: {
+    showcase: {
       brand: 'ZyNova', brandSub: '在 Android 上运行 Minecraft: Java Edition。基于 ZalithLauncher2，非官方项目。',
-      sellTitle: '三个能核对的数字',
-      productTitle: '一个应用，装下这些',
-      productLead: '版本与整合包下载、53 个 AI 工具、5 个渲染器、陶瓦 / PCL / 红石 / 樱花联机。',
-      downloadTitle: '落在下载键上。',
-      downloadLead: '最新正式版 {v} · Android 8.0+ · 通用 APK',
-      scroll: '向下滚动',
+      scroll: '向下滚动看界面',
+      shots: [
+        { src: 'shots/home.jpg', cap: '主界面：最近游玩、新闻与启动入口在一屏内。', alt: 'ZyNova 主界面截图' },
+        { src: 'shots/ai-install.jpg', cap: 'AI 助手动手安装：53 个工具，需自备 API Key。', alt: 'AI 助手正在安装 Fabric 与 Fabric API' },
+        { src: 'shots/download.jpg', cap: '下载与管理版本：依赖自动解析，一步装完。', alt: '下载与管理游戏版本界面' },
+        { src: 'shots/multiplayer.jpg', cap: '四种联机：陶瓦 / PCL / 红石 / 樱花，按网络选。', alt: '多人联机界面' },
+      ] as { src: string; cap: string; alt: string }[],
     },
     story: {
       eyebrow: '产品', title: '三步，各干一件事',
