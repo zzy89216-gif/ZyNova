@@ -52,6 +52,11 @@ export const zh = {
       lead: 'ZyNova 源于对启动器界面与使用体验的探索，逐步发展为拥有独立名称、应用身份、仓库与发布流程的项目。它不是简单换名，而是在开源基础上持续重构与开发。',
       chips: ['基于 ZalithLauncher2', '独立维护', 'GPL-3.0 + NO CLAUDE (GPLNC-1.1)', '非官方'],
     },
+    stats: [
+      { n: '53', label: 'AI 工具', d: '安装、设置、日志、启动，一句话动手。需自备 API Key。' },
+      { n: '5', label: '渲染器', d: '按设备能力与启动记录自动挑选，打开就玩。' },
+      { n: '4', label: '联机方式', d: '陶瓦 / PCL / 红石 / 樱花，按网络情况选择。' },
+    ] as { n: string; label: string; d: string }[],
     story: {
       eyebrow: '产品', title: '少一步，直达。',
       steps: [

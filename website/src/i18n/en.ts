@@ -53,6 +53,11 @@ export const en: Dict = {
       lead: 'ZyNova started as an exploration of launcher UI and experience, and grew into a project with its own name, app identity, repository and release pipeline. It is not a rename: the open-source base is being continuously refactored.',
       chips: ['Built on ZalithLauncher2', 'Independently maintained', 'GPL-3.0 + NO CLAUDE (GPLNC-1.1)', 'Unofficial'],
     },
+    stats: [
+      { n: '53', label: 'AI tools', d: 'Install, configure, read logs, launch — by saying it once. Bring your own API key.' },
+      { n: '5', label: 'Renderers', d: 'Picked by device capability and launch history. Just play.' },
+      { n: '4', label: 'Multiplayer modes', d: 'Terracotta / PCL / Hongshi / Sakura, for different networks.' },
+    ] as { n: string; label: string; d: string }[],
     story: {
       eyebrow: 'Product', title: 'One step less.',
       steps: [
