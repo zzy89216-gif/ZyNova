@@ -79,6 +79,16 @@ class PluginTrustStore(context: Context) {
             .apply()
     }
 
+    /** 有批准 / 启用记录的全部包名（卸载清理时核对用）。 */
+    fun knownPackages(): Set<String> =
+        prefs.all.keys.mapNotNull { key ->
+            when {
+                key.startsWith("approved:") -> key.removePrefix("approved:")
+                key.startsWith("enabled:") -> key.removePrefix("enabled:")
+                else -> null
+            }
+        }.toSet()
+
     fun setDisabled(packageName: String) {
         prefs.edit().remove(enabledKey(packageName)).apply()
     }

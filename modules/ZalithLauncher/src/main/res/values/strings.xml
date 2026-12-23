@@ -1724,7 +1724,7 @@
     <string name="settings_tab_plugins">Plugins</string>
     <string name="plugin_manage_title">Plugin Manager</string>
     <string name="plugin_manage_summary">Plugins are separately installed extension apps. They run in their own process and can add home cards, change theme colors, open their own page and receive launcher events, but they can never access your account tokens, API keys or other secrets. Enabling a plugin requires a warning confirmation and your lock-screen credential.</string>
-    <string name="plugin_none">No plugins found. Install an extension app that declares the ZyNova plugin interface and it will appear here.</string>
+    <string name="plugin_none">No plugins found. Tap the Plugin Workshop card at the top left to download one, or install an extension app that declares the ZyNova plugin interface and it will appear here.</string>
     <string name="plugin_enabled">Enabled</string>
     <string name="plugin_disabled">Disabled</string>
     <string name="plugin_connecting">Connecting</string>
@@ -2233,8 +2233,11 @@
     <string name="plugin_no_lock_message">Enabling a plugin requires lock-screen verification, but this device has no lock-screen password, PIN or pattern. Set one in system settings first, then come back. The plugin was not enabled.</string>
     <string name="plugin_approved">Approved</string>
     <string name="plugin_not_approved">Not approved yet</string>
-    <string name="plugin_tab_installed">Installed</string>
-    <string name="plugin_tab_workshop">Workshop</string>
+    <string name="plugin_uninstall">Uninstall</string>
+    <string name="plugin_uninstall_failed">Could not open the system uninstaller. Uninstall this plugin from system settings instead.</string>
+    <string name="plugin_workshop_entry_summary">Browse and download listed plugins</string>
+    <string name="plugin_workshop_entry_count">%1$d plugins listed — tap to browse and download</string>
+    <string name="plugin_workshop_back">← Back to installed</string>
     <string name="plugin_workshop_title">Plugin Workshop</string>
     <string name="plugin_workshop_summary">Plugins listed here are submitted by their authors via pull request. Downloads are verified against the listed package name and signing certificate before the system installer opens. After installing, enabling a plugin still requires the warning confirmation and lock-screen verification.</string>
     <string name="plugin_workshop_refresh">Refresh</string>

@@ -1695,7 +1695,7 @@
     <string name="settings_tab_plugins">插件</string>
     <string name="plugin_manage_title">插件管理</string>
     <string name="plugin_manage_summary">插件是独立安装的扩展 APP，在自己的进程里运行：可以加主页卡片、改主题颜色、打开自己的页面、接收启动器事件，但永远碰不到你的账号令牌、API 密钥等敏感数据。启用插件需要先确认警告，再通过锁屏密码验证。</string>
-    <string name="plugin_none">还没有发现插件。安装一个声明了 ZyNova 插件接口的扩展 APP，它就会出现在这里。</string>
+    <string name="plugin_none">还没有发现插件。点左上角「插件工坊」卡片下载一个，或安装一个声明了 ZyNova 插件接口的扩展 APP，它就会出现在这里。</string>
     <string name="plugin_enabled">已启用</string>
     <string name="plugin_disabled">已禁用</string>
     <string name="plugin_connecting">连接中</string>
@@ -2204,8 +2204,11 @@
     <string name="plugin_no_lock_message">启用插件需要锁屏验证，但这台设备没有设置锁屏密码、PIN 或图案。请先到系统设置里设置锁屏密码，再回来启用。插件未启用。</string>
     <string name="plugin_approved">已批准</string>
     <string name="plugin_not_approved">尚未批准</string>
-    <string name="plugin_tab_installed">已安装</string>
-    <string name="plugin_tab_workshop">插件工坊</string>
+    <string name="plugin_uninstall">卸载</string>
+    <string name="plugin_uninstall_failed">无法打开系统卸载，请到系统设置里卸载这个插件。</string>
+    <string name="plugin_workshop_entry_summary">浏览并下载已上架插件</string>
+    <string name="plugin_workshop_entry_count">已上架 %1$d 个插件，点此浏览下载</string>
+    <string name="plugin_workshop_back">← 返回已安装</string>
     <string name="plugin_workshop_title">插件工坊</string>
     <string name="plugin_workshop_summary">这里的插件由作者通过 PR 上架。下载后会先校验包名与签名证书指纹与索引一致，才调起系统安装器。安装完成后，启用插件仍需警告确认与锁屏验证。</string>
     <string name="plugin_workshop_refresh">刷新</string>

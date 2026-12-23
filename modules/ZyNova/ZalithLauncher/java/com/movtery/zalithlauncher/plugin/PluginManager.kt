@@ -152,6 +152,18 @@ object PluginManager {
             unbindPlugin(appContext, pkg)
         }
         errors.keys.retainAll(discoveredPackages)
+        //宿主不在时被卸载的插件：包已不存在，批准与启用记录一并清掉，
+        //重装同签名也不能跳过警告 + 验密（与管理页卸载同一口径）
+        trust.knownPackages()
+            .filter { it !in discoveredPackages }
+            .filter { pkg ->
+                runCatching { appContext.packageManager.getPackageInfo(pkg, 0) }
+                    .isFailure
+            }
+            .forEach { pkg ->
+                trust.revoke(pkg)
+                PluginRegistry.removePlugin(pkg)
+            }
         for (plugin in discovered) {
             val existing = connections[plugin.packageName]
             if (!trust.isEnabled(plugin)) {
@@ -234,6 +246,20 @@ object PluginManager {
         PluginTrustStore(appContext).revoke(plugin.packageName)
         unbindPlugin(appContext, plugin.packageName)
         errors.remove(plugin.packageName)
+        publishStatuses(PluginDiscovery.discover(appContext))
+    }
+
+    /**
+     * 插件被卸载（包广播 ACTION_PACKAGE_REMOVED 且非更新替换时调用）：
+     * 撤销批准与启用记录、断开连接、撤销卡片与主题，并刷新列表，
+     * 管理页靠状态流实时消失，不用退出重进。
+     */
+    @Synchronized
+    fun onPluginUninstalled(context: Context, packageName: String) {
+        val appContext = context.applicationContext
+        PluginTrustStore(appContext).revoke(packageName)
+        unbindPlugin(appContext, packageName)
+        errors.remove(packageName)
         publishStatuses(PluginDiscovery.discover(appContext))
     }
 
