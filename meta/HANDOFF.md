@@ -3932,16 +3932,17 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   包装层）、download_finished（游戏 / 整合包安装成功回调）均已接。
 - 未验证：真机绑定 / 验密 / 卡片点击 / 主题覆盖 / 事件分发。
 - 连接稳定性（2026-12-24 真机反馈修复）：插件进程后台被杀断开时不改启用意愿、开关保持开、状态「重连中」，退避 2/5/15/30s 自动重连（回前台/刷新立即重试，宿主进程重启按持久化启用意愿恢复），断开期间保留卡片/主题防闪烁、重连 HELLO 后插件重注册覆盖；绑定 BIND_AUTO_CREATE|BIND_IMPORTANT，不做前台服务保活。管理页卡片不再展示能力/签名指纹，改展示 meta-data `com.zynova.plugin.DESCRIPTION` 一句话简介（未声明显示「暂无简介」）。
+- 插件页实时同步与布局（2026-12-24 真机反馈，随 28.7.7 预发行）：包安装/卸载/更新广播（PACKAGE_ADDED/REMOVED/REPLACED/FULLY_REMOVED）+ 回前台 ON_RESUME 自动刷新已安装列表、工坊索引与已安装/可更新状态，不用退出重进；真卸载（非更新替换）连批准/启用记录、连接、卡片与主题一并清理，宿主不在时被卸载的也在 initialize 时按包不存在清记录。布局改版：删大页签栏，默认已安装列表，左上角「插件工坊」小玻璃卡片（带已上架数量）点进工坊子页面（带返回与系统返回拦截），空状态引导点工坊卡片。已安装卡片加「卸载」错误色文字按钮，直接调系统卸载（ACTION_DELETE，系统确认框），不自制二次弹窗。玻璃卡全局统一：插件页卡片/工坊入口与全局同为 BackgroundCard，樱花联机 NoticeCard 由整块不透明 secondaryContainer 改 BackgroundCard；保留例外：下载小标签 secondaryContainer、红石公网地址 primaryContainer 强调块、文件管理器自有调色板、错误页 surfaceContainer（可读性），均为小面积/强调/独立场景。未真机验证：广播实时刷新、系统卸载全流程、工坊子页面返回、玻璃卡观感。
 - 插件工坊（2026-12-24，随 28.7.6 测试版发布）：仓库 `plugins/index.json` 为索引
   （初始空），作者 PR 加一条记录上架（APK 放作者自己 Release）；
   `.github/workflows/plugin_index_check.yml` + `check_plugin_index.py`
   自动校验字段/包名不重复/直链 https 可达/下载 APK 核对包名与签名
   指纹，结果评论 PR；PR 模板 `.github/PULL_REQUEST_TEMPLATE/`，
-  CODEOWNERS 指定维护者评审 `plugins/`。启动器内设置→插件「插件
-  工坊」页签拉索引（raw + jsDelivr 回退），下载校验包名+指纹一致
+  CODEOWNERS 指定维护者评审 `plugins/`。启动器内设置→插件左上角「插件
+  工坊」小卡片进子页面拉索引（raw + jsDelivr 回退），下载校验包名+指纹一致
   才调系统安装器（REQUEST_INSTALL_PACKAGES + FileProvider），
   已安装/可更新按 versionCode 比对；启用仍走警告+锁屏验密。
-  代码 `plugin/PluginWorkshop.kt` + 管理页工坊页签。未验证：真机
+  代码 `plugin/PluginWorkshop.kt` + 管理页工坊子页面。未验证：真机
   拉索引/下载/校验/安装全链路（索引当前为空，无真实条目可测）。
 - 联机文档补齐（2026-12-24）：新增 `docs/zh|en/pcl.md` 与 `docs/zh|en/hongshi.md`（实验性、未双端真机验证），四种联机（陶瓦/PCL/红石/樱花）文档齐全，索引与篇数计数同步为各 81 篇。
 

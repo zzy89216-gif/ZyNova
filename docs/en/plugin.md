@@ -7,13 +7,13 @@ A ZyNova plugin is a **separately installed extension app**. Once enabled in Set
 ## For users
 
 1. **Install the plugin** APK like any other app.
-2. **Enable it**: open ZyNova → Settings → Plugins, find it and turn it on.
+2. **Enable it**: open ZyNova → Settings → Plugins (the installed list is shown by default), find it and turn it on. The list stays in sync in real time: installing, uninstalling or updating a plugin refreshes it automatically when you return to the page or the system installer finishes — no need to leave and re-enter.
 3. **Warning + password**: the first enable shows a warning explaining what the plugin can and cannot do. After continuing, you must verify with your **lock-screen password, PIN, pattern or biometrics**. This confirms that you personally agreed to enable this third-party extension.
    - If the device has no lock-screen credential, the plugin cannot be enabled. Set one in system settings first.
    - The same plugin does not need verification again later, but if its **signature changes** (for example it was repackaged by someone else), the warning and verification are required again.
 4. **Use it**: registered cards appear in the home "Plugin Cards" section and theme colors apply immediately. Plugins with their own page can be opened from the plugin manager.
 5. **Automatic reconnect**: if the system or OEM kills the plugin process in the background, the switch stays on and the state shows "Reconnecting"; the launcher retries with backoff (immediately when it returns to the foreground) and keeps the last registered cards and theme to avoid flicker. Only turning the switch off yourself disables the plugin.
-6. **Disable / revoke / uninstall**: turning the switch off disables it and immediately removes its cards and theme. "Revoke approval" makes the next enable require verification again. Uninstalling the plugin app removes it from the list automatically.
+6. **Disable / revoke / uninstall**: turning the switch off disables it and immediately removes its cards and theme. "Revoke approval" makes the next enable require verification again. "Uninstall" on the card opens the system uninstaller directly (the system shows the confirmation); once uninstalled it disappears from the list in real time, its approval record, cards and theme are cleaned up, and reinstalling requires the warning and verification again.
 
 ## Security boundary
 
@@ -62,20 +62,22 @@ A minimal sample project lives in `examples/plugin-sample/` in the repository. K
 
 ## FAQ
 
-- **Installed but not listed**: the host already declares both plugin intents in its manifest `<queries>`, so Android 11+ package visibility needs nothing from developers; just make sure the Service is `exported=true` and the action is spelled correctly — check those two first. Reopening the plugin manager refreshes the list.
+- **Installed but not listed**: the host already declares both plugin intents in its manifest `<queries>`, so Android 11+ package visibility needs nothing from developers; just make sure the Service is `exported=true` and the action is spelled correctly — check those two first. The plugin manager syncs installs, uninstalls and updates in real time; no need to leave and re-enter.
 - **Two plugins both set a theme — which wins**: the last plugin to register its theme; disabling it falls back to the previous plugin's theme.
 - **"No lock-screen password set" when enabling**: set a lock-screen password, PIN or pattern first; it is a hard requirement.
 - **Asked to verify again after an update**: the new build has a different signature. Continue only if you trust the source.
 
 ## Plugin Workshop
 
-Settings → Plugins → the "Workshop" tab lists published plugins. Tapping
-"Download" downloads the plugin APK, verifies its package name and signing
-certificate fingerprint against the workshop index, and only then opens the
-system installer; a mismatch is refused. Installed plugins show "Installed",
-and newer versions show "Update". After installing, enable the plugin from
-the "Installed" tab — the warning confirmation and lock-screen verification
-still apply; the workshop does not bypass them. On first download, Android
+Settings → Plugins, then tap the small "Plugin Workshop" card at the top
+left to browse published plugins. Tapping "Download" downloads the plugin
+APK, verifies its package name and signing certificate fingerprint against
+the workshop index, and only then opens the system installer; a mismatch
+is refused. Installed plugins show "Installed" and newer versions show
+"Update", kept in sync in real time as plugins are installed or removed.
+After installing, go back to the installed list to enable it — the warning
+confirmation and lock-screen verification still apply; the workshop does
+not bypass them. On first download, Android
 may ask you to allow ZyNova to install unknown apps in system settings.
 
 Authors: publish the plugin APK in your own repository's Release, fork the
