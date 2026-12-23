@@ -49,7 +49,7 @@
 | 文件 | 内容 |
 |---|---|
 | `docs/README.md` | **中英双语文档入口**（跳转到 `docs/zh/` 或 `docs/en/`） |
-| `docs/zh/README.md` / `docs/en/README.md` | 中文 / 英文总索引，各列 78 篇，文件名一一对应 |
+| `docs/zh/README.md` / `docs/en/README.md` | 中文 / 英文总索引，各列 81 篇，文件名一一对应 |
 | `docs/{zh,en}/install.md` / `first-launch.md` / `choose-apk.md` | 安装、首次启动、安装包说明（只有一个通用版） |
 | `docs/{zh,en}/usage.md` / `install-*.md` / `export-modpack.md` | 日常使用、游戏/模组/整合包/资源/光影/存档、导出 |
 | `docs/{zh,en}/music-player.md` | 内置音乐播放器（#77，28.2.3 起） |
@@ -81,10 +81,11 @@
   验证值只存在 Actions Secrets（`GOOGLE_SITE_VERIFICATION` / `GOOGLE_VERIFICATION_FILE` 镜像，`*_MAIN` 主站），
   不写进代码/文档；验证文件在 `website/scripts/google-verification/`。**清理时绝对不要删除这些验证文件、meta 与构建逻辑。**
 - 每次发版同步清单见 `AGENTS.md` 第四节第 7 步（releases.ts → i18n → 截图 → 推送 → 两站自动发布 → 验证）。
+- 官网视觉改版预览（2026-12-24，克制容器/单蓝/留白方向）已由维护者否决并撤回，**保持 2026-12-22 定版不动**；不要未经维护者重新拍板再推视觉改版。
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.7.5**（`launcher_version_code=287500`，**正式版**）；
+- 当前版本 **28.7.6**（`launcher_version_code=287600`，**测试版 / 预发布**，`prerelease=true`）；最新正式版仍为 **28.7.5**（`287500`），官网与 README 主下载入口指向正式版，28.7.6 只在版本列表/预发布条目出现；
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -96,7 +97,15 @@
 
 ## 二、当前版本与进度
 
-**当前版本：28.7.5**（`launcher_version_code=287500`，**正式版**）
+**当前版本：28.7.6**（`launcher_version_code=287600`，**测试版 / 预发布**）；最新正式版 **28.7.5**（`287500`）
+
+### 28.7.6 测试版（预发布，插件系统与工坊首次发布）
+
+- 2026-12-24 发布，Release 勾选预发布（`prerelease=true`），tag `v28.7.6`；正式版仍为 28.7.5，官网 `LATEST` 取 stable、主下载不切测试版。
+- 新增插件系统（独立进程扩展 APP、设置里一个启用开关、配置在插件自己页面、警告+锁屏验密、密钥永不进协议）与插件工坊（`plugins/index.json` 索引初始为空，PR 上架+CI 校验指纹，启动器内下载校验安装）。
+- 项目主语言改为中文（README 中文主版、官网默认中文）；联机文档补齐 PCL/红石（中英各 81 篇）；插件安全审计五项已修；AGENTS.md 新增 AI 编码代理须知；main 已开分支保护。
+- **未验证**：插件真机全链路（绑定/验密/卡片/主题/事件/工坊下载安装）未全量验证，工坊索引为空无真实条目可测；23 语言介绍页未同步插件功能（中英 README 已加）。
+- 官网视觉改版预览同日撤回，保持定版（见官网小节）。
 
 ### 28.7.5 正式版（许可证改为 GPL-3.0 + 第七条附加条款）
 
@@ -3896,7 +3905,7 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   「Default + 3.3」仍显示命中 Default，而不是「已自定义」
 - UI 摘要明确写出「预设只改其它开关，GL 版本不会被预设改写」
 
-## 插件系统（2026-12-24，未发布）
+## 插件系统（2026-12-24，28.7.6 测试版已发布）
 
 - 形态：独立安装的扩展 APP，**自己进程运行**；宿主绑定插件 Service
   （intent-filter `com.zynova.plugin.EXTENSION`），Messenger + Bundle 通信，
@@ -3922,7 +3931,7 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   （PluginManager 监听 VersionsManager）、game_exited（GameLauncher.onExit
   包装层）、download_finished（游戏 / 整合包安装成功回调）均已接。
 - 未验证：真机绑定 / 验密 / 卡片点击 / 主题覆盖 / 事件分发。
-- 插件工坊（2026-12-24，未发布）：仓库 `plugins/index.json` 为索引
+- 插件工坊（2026-12-24，随 28.7.6 测试版发布）：仓库 `plugins/index.json` 为索引
   （初始空），作者 PR 加一条记录上架（APK 放作者自己 Release）；
   `.github/workflows/plugin_index_check.yml` + `check_plugin_index.py`
   自动校验字段/包名不重复/直链 https 可达/下载 APK 核对包名与签名
