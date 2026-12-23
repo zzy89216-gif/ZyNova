@@ -58,14 +58,8 @@ object PluginAuth {
             onResult(Result.NO_LOCK_CREDENTIAL)
             return
         }
-        val canAuthenticate = BiometricManager.from(activity).canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        )
-        if (canAuthenticate == BiometricManager.BIOMETRIC_ERROR_NO_DEVICE_CREDENTIAL) {
-            onResult(Result.NO_LOCK_CREDENTIAL)
-            return
-        }
+        //未设锁屏凭据已由上面的 isDeviceSecure 拦截（当前 biometric
+        //版本没有 BIOMETRIC_ERROR_NO_DEVICE_CREDENTIAL 常量，不要引用）。
         //无生物识别硬件 / 未录入时 DEVICE_CREDENTIAL 仍应可用；
         //canAuthenticate 对组合鉴权在部分机型会误报，其余情况不拦截，
         //交给 BiometricPrompt 本身判定，失败走 FAILED。
