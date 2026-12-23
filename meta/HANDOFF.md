@@ -3934,6 +3934,21 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   + 主页卡片区 `CardHomePage.PluginCardsSection` + 主题接入 `Theme.kt`。
 - 文档 `docs/zh|en/plugin.md`（中英成对，现各 81 篇），示例 `examples/plugin-sample/`
   （不纳入主构建）。README 中英已加一行，23 语言介绍页未同步。
+- 文档口径对齐（2026-12-24 全面审查低危·文档一致性）：能力按
+  `CAPABILITIES` 声明门控（home_card/theme/page/events，未声明拒绝或
+  丢弃）；game_launched 只覆盖主界面正常启动入口与插件代办
+  launch_instance、提交启动请求后即发（不代表启动成功），快速加入
+  服务器 / 存档与主页卡片 launch_game 不发；协议文档补 2002 注销
+  卡片、Bundle 类型与字段上限截断、open_settings target 清单
+  （basic/game/renderer/network/ai/advanced/plugins/about）、2005
+  订阅全量替换语义；限流超限静默丢弃无回执、只有代办 2007 回
+  1005 说明原因；1006 禁用通知只在已连接时送达、重连中不送达；
+  FAQ 补 API_VERSION 必填。工坊：基线按 packageName 比对（非同名
+  文件）、维护者不只看绿灯（截图/测试证据必填）、下架只移目录
+  不停用已安装且 CDN 缓存有延迟、PR 模板需 ?template=plugin_listing.md
+  直达、字段硬限制（name≤40/description≤120/author≤40/APK≤200MB 等）
+  已写进 plugins/README。模组与启动器同信任域已写进
+  docs/zh|en/data-and-privacy.md 与 install-mod.md。插件实验性标注保留。
 - 事件钩子：game_launched（MainActivity 两处启动入口）、instance_changed
   （PluginManager 监听 VersionsManager）、game_exited（GameLauncher.onExit
   包装层）、download_finished（游戏 / 整合包安装成功回调）均已接。
@@ -4000,7 +4015,9 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   不要合并后再处理。
 - **已上架下架**：直接删 `plugins/listings/` 里该插件的记录文件并推送
   （维护者直推不受分支保护影响）；用户侧刷新工坊后该插件消失，
-  已安装的不受影响。作者修复后可重新提 PR。
+  已安装的不停用、不卸载、不撤销批准；目录经 GitHub 与 jsDelivr
+  CDN 缓存分发，下架后短时间内个别用户可能仍看到旧条目。
+  作者修复后可重新提 PR。
 
 ### 插件更新 PR 怎么看
 
@@ -4020,7 +4037,7 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
    `com.zynova.plugin.EXTENSION` + meta-data API 版本/能力；
    可选 exported Activity + `com.zynova.plugin.EXTENSION_PAGE` 做全屏页。
 3. **协议消息**：宿主绑定后发 1001（replyTo 为宿主 Messenger），
-   插件回 2001 卡片 / 2003 主题 / 2005 订阅事件 / 2006 查状态 /
+   插件回 2001 卡片 / 2002 注销卡片 / 2003 主题 / 2005 订阅事件（全量替换）/ 2006 查状态 /
    2007 代办动作 / 2008 日志；宿主推 1002 点击 / 1003 事件 /
    1004 状态 / 1005 动作结果 / 1006 禁用。
 4. **打包发布与上架**：固定签名编译 APK，发到自己仓库 Release，
