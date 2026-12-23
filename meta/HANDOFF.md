@@ -3922,3 +3922,14 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   （PluginManager 监听 VersionsManager）、game_exited（GameLauncher.onExit
   包装层）、download_finished（游戏 / 整合包安装成功回调）均已接。
 - 未验证：真机绑定 / 验密 / 卡片点击 / 主题覆盖 / 事件分发。
+- 插件工坊（2026-12-24，未发布）：仓库 `plugins/index.json` 为索引
+  （初始空），作者 PR 加一条记录上架（APK 放作者自己 Release）；
+  `.github/workflows/plugin_index_check.yml` + `check_plugin_index.py`
+  自动校验字段/包名不重复/直链 https 可达/下载 APK 核对包名与签名
+  指纹，结果评论 PR；PR 模板 `.github/PULL_REQUEST_TEMPLATE/`，
+  CODEOWNERS 指定维护者评审 `plugins/`。启动器内设置→插件「插件
+  工坊」页签拉索引（raw + jsDelivr 回退），下载校验包名+指纹一致
+  才调系统安装器（REQUEST_INSTALL_PACKAGES + FileProvider），
+  已安装/可更新按 versionCode 比对；启用仍走警告+锁屏验密。
+  代码 `plugin/PluginWorkshop.kt` + 管理页工坊页签。未验证：真机
+  拉索引/下载/校验/安装全链路（索引当前为空，无真实条目可测）。

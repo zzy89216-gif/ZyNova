@@ -54,3 +54,23 @@ A minimal sample project lives in `examples/plugin-sample/` in the repository. K
 - **Installed but not listed**: make sure the plugin declares an exported Service with action `com.zynova.plugin.EXTENSION`; reopening the plugin manager refreshes the list.
 - **"No lock-screen password set" when enabling**: set a lock-screen password, PIN or pattern first; it is a hard requirement.
 - **Asked to verify again after an update**: the new build has a different signature. Continue only if you trust the source.
+
+## Plugin Workshop
+
+Settings → Plugins → the "Workshop" tab lists published plugins. Tapping
+"Download" downloads the plugin APK, verifies its package name and signing
+certificate fingerprint against the workshop index, and only then opens the
+system installer; a mismatch is refused. Installed plugins show "Installed",
+and newer versions show "Update". After installing, enable the plugin from
+the "Installed" tab — the warning confirmation and lock-screen verification
+still apply; the workshop does not bypass them. On first download, Android
+may ask you to allow ZyNova to install unknown apps in system settings.
+
+Authors: publish the plugin APK in your own repository's Release, fork the
+ZyNova repository, add one entry to `plugins/index.json` (name, description,
+author, package name, version, APK direct link, signing fingerprint, etc.)
+and open a pull request using the "Plugin Workshop listing / update" template.
+CI automatically checks the fields, link reachability, and downloads the APK
+to verify its package name and signing fingerprint; once green, the
+maintainer merges and the plugin is listed. See `plugins/README.md` in the
+repository for the field format, review points and delisting rules.
