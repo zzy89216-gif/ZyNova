@@ -1,5 +1,7 @@
 # Plugins (extension apps)
 
+
+> Chinese is the primary edition of this page; this English text is a translation. If they differ, the Chinese version wins.
 A ZyNova plugin is a **separately installed extension app**. Once enabled in Settings, it can add home cards, change theme colors, open its own full-screen page and receive launcher events. Plugins run in their own process and can **never access your account tokens, AI API keys or other secrets**.
 
 ## For users

@@ -67,13 +67,13 @@
 
 - 官网 2026-12-22 改版为高级简约风深色沉浸（星星巡游一镜到底：星芒随滚动归位左上角 logo、固定手机框依次切换 4 张真实截图配说明、更新日志折叠；纯色无渐变/光斑/毛玻璃/描边巨字，GSAP ScrollTrigger + MorphSVG，prefers-reduced-motion 静态呈现，下载常驻）。官网源码在 `website/`（React + TypeScript + Vite，HashRouter，`base='/ZyNova/'`），不在 APK 里，**不进 APK 构建**。
 - 线上：
-  - 主站 **<https://zzy89216-gif.github.io/ZyNova/>**：根路径默认英文，`/EN/` 英文、`/zh-CN` 中文；
+  - 主站 **<https://zzy89216-gif.github.io/ZyNova/>**：根路径默认中文（项目主语言为中文），`/EN/` 英文、`/zh-CN` 中文；
   - 国内镜像 **<https://zynova-launcher.pages.dev/>**（Cloudflare Pages）：根路径默认中文，`/EN/` 英文。
   - 两站由同一个 `.github/workflows/website.yml` 部署：推 `main` 且改动 `website/**` 时，先构建 GitHub Pages 版本，
     再用 `base=/` 构建一份（带 `VITE_DEFAULT_LANG=zh-CN`）发布到 Cloudflare Pages。
 - 文案在 `website/src/i18n/zh.ts` / `en.ts`（`en.ts` 以中文 dict 为类型，漏 key 编译失败）；页面图片用 `asset()` 拼 base。
 - `scripts/postbuild.mjs` 生成 `EN/`、`zh-CN/`、`404.html` 入口页；镜像构建也要跑一遍。
-- 介绍页链接规则：**中文介绍页**（`README_ZH.md`、`i18n/zh-Hant/README.md`）指向国内镜像；**其他语言**指向 GitHub Pages 主站。
+- 介绍页链接规则：**中文介绍页**（`README.md`、`i18n/zh-Hant/README.md`）指向国内镜像；**其他语言**（含 `README_EN.md`）指向 GitHub Pages 主站。项目主语言为中文，`README.md` 为中文主版、英文版为 `README_EN.md`。
 - 密钥：`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 只存在 GitHub Actions Secrets（加密），仓库无明文；
   维护者日常只需提供 **GitHub Token**（推送用）即可，推送后两站自动更新。
 - **APK 不做镜像**：所有下载按钮统一指向 GitHub Releases；不要把第三方加速链接标成官方镜像。

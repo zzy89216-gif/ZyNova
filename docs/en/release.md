@@ -5,7 +5,7 @@ The full procedure (and its pitfalls) lives in `AGENTS.md`, section 4:
 1. Only edit `modules/ZalithLauncher/gradle.properties`: `launcher_version_name` (the in-APK version) and
    `launcher_version_code`;
 2. Sync the docs: `meta/CHANGELOG.md`, `AGENTS.md`, `meta/HANDOFF.md`, `docs/` (zh and en pairs),
-   `README.md` (English, default) / `README_ZH.md`, the localized intro pages `i18n/*/README.md`, and the
+   `README.md` (English, default) / `README_EN.md`, the localized intro pages `i18n/*/README.md`, and the
    official website in `website/` (see `AGENTS.md`, section 4, step 7);
 3. Wait for the push build to go green (docs-only pushes do not trigger a build);
 4. Create the Release (`target_commitish` must be the **full 40-character SHA**; tick `prerelease` for a

@@ -1,9 +1,9 @@
 <p align="center"><sub>
-Languages: <b>English</b> · <a href="README_ZH.md">简体中文</a> · <a href="i18n/zh-Hant/README.md">繁體中文</a> · <a href="i18n/ja/README.md">日本語</a> · <a href="i18n/ko/README.md">한국어</a> · <a href="i18n/tr/README.md">Türkçe</a> · <a href="i18n/ru/README.md">Русский</a> · <a href="i18n/vi/README.md">Tiếng Việt</a> · <a href="i18n/th/README.md">ไทย</a> · <a href="i18n/de/README.md">Deutsch</a> · <a href="i18n/es/README.md">Español</a> · <a href="i18n/fr/README.md">Français</a> · <a href="i18n/uk/README.md">Українська</a> · <a href="i18n/pl/README.md">Polski</a> · <a href="i18n/pt-BR/README.md">Português (Brasil)</a> · <a href="i18n/ar/README.md">العربية</a> · <a href="i18n/fa/README.md">فارسی</a> · <a href="i18n/id/README.md">Bahasa Indonesia</a> · <a href="i18n/it/README.md">Italiano</a> · <a href="i18n/el/README.md">Ελληνικά</a> · <a href="i18n/ml/README.md">മലയാളം</a> · <a href="i18n/ur-Latn/README.md">Roman Urdu</a> · <a href="i18n/ro/README.md">Română</a> · <a href="i18n/bg/README.md">Български</a> · <a href="i18n/lzh/README.md">文言</a>
+语言 / Languages: <b>简体中文</b> · <a href="README_EN.md">English</a> · <a href="i18n/zh-Hant/README.md">繁體中文</a> · <a href="i18n/ja/README.md">日本語</a> · <a href="i18n/ko/README.md">한국어</a> · <a href="i18n/tr/README.md">Türkçe</a> · <a href="i18n/ru/README.md">Русский</a> · <a href="i18n/vi/README.md">Tiếng Việt</a> · <a href="i18n/th/README.md">ไทย</a> · <a href="i18n/de/README.md">Deutsch</a> · <a href="i18n/es/README.md">Español</a> · <a href="i18n/fr/README.md">Français</a> · <a href="i18n/uk/README.md">Українська</a> · <a href="i18n/pl/README.md">Polski</a> · <a href="i18n/pt-BR/README.md">Português (Brasil)</a> · <a href="i18n/ar/README.md">العربية</a> · <a href="i18n/fa/README.md">فارسی</a> · <a href="i18n/id/README.md">Bahasa Indonesia</a> · <a href="i18n/it/README.md">Italiano</a> · <a href="i18n/el/README.md">Ελληνικά</a> · <a href="i18n/ml/README.md">മലയാളം</a> · <a href="i18n/ur-Latn/README.md">Roman Urdu</a> · <a href="i18n/ro/README.md">Română</a> · <a href="i18n/bg/README.md">Български</a> · <a href="i18n/lzh/README.md">文言</a>
 </sub></p>
 
 <p align="center">
-  <a href="https://zzy89216-gif.github.io/ZyNova/">
+  <a href="https://zynova-launcher.pages.dev/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/header-dark.png">
     <img src="docs/assets/readme/header-light.png" width="600" alt="ZyNova">
@@ -12,83 +12,83 @@ Languages: <b>English</b> · <a href="README_ZH.md">简体中文</a> · <a href=
 </p>
 
 <p align="center">
-  <b>A Minecraft: Java Edition launcher for Android</b><br>
-  <sub>Built on ZalithLauncher2 · Unofficial · GPL-3.0 + Section 7 Additional Terms</sub>
+  <b>为 Android 打造的 Minecraft: Java Edition 启动器</b><br>
+  <sub>基于 ZalithLauncher2 · 非官方 · GPL-3.0 + 第七条附加条款</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest/download/ZyNova-28.7.5.apk"><img src="docs/assets/readme/download.png" width="680" alt="Download the latest stable APK (Android 8.0+)"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest/download/ZyNova-28.7.5.apk"><img src="docs/assets/readme/download.png" width="680" alt="下载最新正式版 APK（Android 8.0+）"></a>
 </p>
 
 <p align="center"><sub>
-Current release <b>28.7.5</b> · Android 8.0+ · universal APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
+当前版本 <b>28.7.5</b> · Android 8.0+ · 通用 APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
 </sub></p>
 
 <p align="center">
-  <a href="https://zzy89216-gif.github.io/ZyNova/">Website</a> ·
-  <a href="docs/en/README.md">Install guide</a> ·
-  <a href="docs/en/README.md">User docs</a> ·
-  <a href="meta/CHANGELOG.md">Changelog</a> ·
+  <a href="https://zynova-launcher.pages.dev/">官网</a> ·
+  <a href="docs/zh/README.md">安装指南</a> ·
+  <a href="docs/zh/README.md">用户文档</a> ·
+  <a href="meta/CHANGELOG.md">更新日志</a> ·
   <a href="https://discord.gg/dbHTApYNYJ">Discord</a> ·
   <a href="https://x.com/ZyNovaProject">X</a> ·
-  <a href="https://afdian.com/a/hizzy">Sponsor</a> ·
+  <a href="https://afdian.com/a/hizzy">赞助</a> ·
   <a href="https://www.zalithlauncher.cn/">ZalithLauncher2</a>
 </p>
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/assets/readme/preview.jpg" width="380" alt="ZyNova home screen"><br><sub>Home screen</sub></td>
-    <td align="center"><img src="docs/assets/readme/preview-ai.jpg" width="380" alt="ZyNova AI agent"><br><sub>AI agent</sub></td>
+    <td align="center"><img src="docs/assets/readme/preview.jpg" width="380" alt="ZyNova 主界面"><br><sub>主界面</sub></td>
+    <td align="center"><img src="docs/assets/readme/preview-ai.jpg" width="380" alt="ZyNova AI 助手"><br><sub>AI 助手</sub></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="docs/assets/readme/features.png" width="860" alt="53 AI tools · 5 renderers · one-tap install">
+  <img src="docs/assets/readme/features.png" width="860" alt="53 个 AI 工具 · 5 种渲染方案 · 一键安装">
 </p>
 
-## What it does
+## 能做什么
 
-- **AI agent**: DeepSeek by default, 53 tools — install games / modpacks / mods, change settings, read logs, launch, control music
-- **One-tap install**: resources and modpacks install in one step, with required dependencies resolved and downloaded automatically
-- **Renderers**: Auto / MobileGlues / Ironized Zink / GL4ES / LTW (experimental, arm64 only)
-- **System integration**: high refresh rate requests (90 / 120 / 144Hz) and one-tap entries for
-  vivo / iQOO Game Cube, Xiaomi Game Turbo, OPPO / OnePlus / realme Game Space, Huawei / Honor Game Assistant,
-  Samsung Game Booster, RedMagic / nubia Game Space and ASUS ROG Armoury Crate
-- **Content and multiplayer**: favourites with local archive, music player, recent worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental)
-- **Plugins**: separately installed extension apps running in their own process — home cards, theme colors, own page and launcher events, with warning + lock-screen verification to enable; they can never access account tokens or API keys
-- **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors are used on demand and fall back to the official source
+- **AI Agent**：默认 DeepSeek，53 个工具：装游戏 / 整合包 / 模组、改设置、读日志、启动、控制音乐
+- **一键安装**：资源与整合包一步装完，自动解析并下载必需前置
+- **渲染器**：自动 / MobileGlues / Ironized Zink / GL4ES / LTW（实验性，仅 arm64）
+- **系统适配**：高刷新率请求（90 / 120 / 144Hz），以及 vivo / iQOO 游戏魔盒、小米游戏加速、
+  OPPO / 一加 / realme 游戏空间、华为 / 荣耀游戏助手、三星 Game Booster、红魔 / nubia 游戏空间、
+  ROG Armoury Crate 的游戏空间一键入口
+- **内容与联机**：收藏与本地归档、音乐播放器、最近游玩世界与自定义卡片；陶瓦 / PCL / 红石 / 樱花联机（PCL 与红石为实验性）
+- **插件**：独立安装的扩展 APP，在自己的进程运行——主页卡片、主题颜色、独立页面与启动器事件，启用需警告 + 锁屏验密；永远碰不到账号令牌与 API 密钥
+- **数据与网络**：游戏数据在公共目录、日志在 `/ZyNova/logs`；国内网络按需走镜像，缺文件自动回退官方
 
-## Verify the APK
+## 校验安装包
 
-Release APKs are always signed with the same certificate. Check the SHA-256 with `apksigner verify --print-certs ZyNova-<version>.apk` (or `keytool -printcert -jarfile` without the SDK):
+Release APK 长期由同一张证书签名，用 `apksigner verify --print-certs ZyNova-<版本>.apk`（无 SDK 时用 `keytool -printcert -jarfile`）核对证书 SHA-256：
 
 ```
 8A:DA:D0:D5:A3:6A:B1:87:19:A2:33:18:46:A2:C3:37:31:23:CA:E8:B7:7C:86:B6:9F:55:6C:7A:34:2D:09:1D
 ```
 
-If the fingerprint does not match, do not install it; download again from [Releases](https://github.com/zzy89216-gif/ZyNova/releases).
+指纹不符请不要安装，换回 [Releases](https://github.com/zzy89216-gif/ZyNova/releases) 重新下载。
 
 ## 📜 License
 
-This project's code is licensed under **GPL-3.0 with Additional Terms under Section 7 (see LICENSE)** — see [LICENSE](LICENSE) for the full text.
+本项目代码遵循 **GPL-3.0（附加条款见 LICENSE）** 开源协议，全文见 [LICENSE](LICENSE)。
 
-**Additional terms** (adopted under [GPLv3 §7](https://www.gnu.org/licenses/gpl-3.0.html#section7)):
+**附加条款**（依据 [GPLv3 第七条](https://www.gnu.org/licenses/gpl-3.0.html#section7)）：
 
-1. **Disclaimer (§7(a))**: the software is provided "as is" without warranty; you use it at your own risk, including risks to your accounts, saved games and device.
-2. **Preserve notices (§7(b))**: redistribution must keep the copyright notices, license text and attributions; the legal notices in the app's About / Open source & compliance section and the original authors' attribution lines must not be removed.
-3. **Modified versions (§7(c))**: must not include "zynovalauncher" or "ZNL" or a confusingly similar name; must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova （是zynova非官方修改版）; must not present themselves as the official version, must not connect to the official update source, and must change the package name and update address.
-4. **No endorsement (§7(d))**: without permission, do not use the authors' names or the ZyNova name to endorse or promote a modified version or imply official cooperation.
-5. **Trademark reserved (§7(e))**: rights in the "ZyNova" / "zynovalauncher" / "ZNL" names and icon are reserved; no trademark rights are granted; modified versions must change the icon. See [TRADEMARK.md](TRADEMARK.md) — note several unrelated products/companies in other fields also use the name "ZyNova"; this project is not affiliated with them and claims no worldwide exclusive rights.
-6. **Indemnification (§7(f))**: if you offer your own warranty or assume liability when redistributing, you bear it yourself and indemnify the original authors.
+1. **免责（§7(a)）**：软件按「现状」提供，无任何担保；使用风险自负，包括账号、存档与设备问题。
+2. **保声明（§7(b)）**：再分发须保留版权声明、许可证文本与归属标注，不得移除或遮挡；应用内「关于 / 开源与合规」页法律声明须保留，原作者归属行不得删除。
+3. **改版标注（§7(c)）**：修改版名称不得包含 “zynovalauncher” 或 “ZNL” 及相近混淆名称；须在启动页或主界面明显标注“是zynova非官方修改版”；不得冒充官方版本、不得接入官方更新源，须更换包名与更新地址。
+4. **名称宣传限制（§7(d)）**：未经许可，不得用作者名义或 ZyNova 名称为修改版背书、宣传或暗示官方合作。
+5. **商标保留（§7(e)）**：“ZyNova”“zynovalauncher”“ZNL” 名称与图标标志权利保留，不授予商标权；修改版须更换图标，不得沿用官方图标。见 [TRADEMARK.md](TRADEMARK.md)——注意存在多个不同领域的同名 “ZyNova” 产品/公司，本项目与它们无任何关联，不声称全球独占。
+6. **赔偿（§7(f)）**：分发者若额外承诺担保或责任，须自行承担并赔偿原作者。
 
-The Additional Terms apply only to original material the maintainer owns or is authorized to license; they do not change upstream/third-party licenses, do not revoke or reduce rights obtained under GPL-3.0 (irrevocable when its conditions are met), grant no trademark rights (copyright and name/official status are independent), and do not retroactively revoke licenses for earlier versions. Scope and attribution are as stated in the published license files and source notices.
+附加条款仅适用于维护者拥有版权或获充分授权的原创材料，不改变上游/第三方原许可证；不撤销或削减接收者依 GPL-3.0 已取得的权利（满足条件时不可撤销）；代码授权不授予商标权，版权许可与名称/标识/官方身份相互独立；不追溯撤销此前版本既有授权。适用范围与归属以实际发布的许可证文件和源代码声明为准。
 
 
 
-**Referenced open-source projects**
+**引用开源项目**
 
-- Based on [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) (GPL-3.0); portions originating from upstream remain available under GPL-3.0 from their original sources.
-- Third-party components and their licenses: [THIRD_PARTY_NOTICES.md](meta/THIRD_PARTY_NOTICES.md) (including Terracotta: AGPL-3.0).
+- 基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2)（GPL-3.0）开发；源自上游的部分仍可从其原始来源按 GPL-3.0 获得。
+- 第三方组件与各自的许可证见 [THIRD_PARTY_NOTICES.md](meta/THIRD_PARTY_NOTICES.md)（含 Terracotta：AGPL-3.0）。
 
 ---
 

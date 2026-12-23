@@ -28,7 +28,7 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 新增页面：在 `src/pages/` 建组件 → `App.tsx` 里加 `<Route>` 与 `NAV` 项 → 在 `TITLES` 里加页面标题。
 
 ## 多语言（English / 简体中文）
-- 线上地址：`/ZyNova/EN/`（英文）、`/ZyNova/zh-CN`（中文）；根路径 `/ZyNova/` **默认英文**（不按浏览器语言自动切换）；中文固定走 `/ZyNova/zh-CN/`，页脚最下方可切换。
+- 线上地址：`/ZyNova/EN/`（英文）、`/ZyNova/zh-CN`（中文）；根路径 `/ZyNova/` **默认中文**（项目主语言为中文，不按浏览器语言自动切换）；英文走 `/ZyNova/EN/`，页脚最下方可切换。
 - 语言判定与切换在 `src/i18n/index.tsx`：`detectLang()`（路径优先，其次 `navigator.language`）、`langUrl()`（保留当前 hash 路由）。
 - 页脚最下方有语言切换（当前语言 → 另一种语言）。
 - 改文案必须**同时**改 `zh.ts` 与 `en.ts`；`en.ts` 类型为 `Dict`，漏 key 直接编译报错。

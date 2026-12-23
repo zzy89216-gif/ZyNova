@@ -9,7 +9,7 @@ on:
       - "docs/**"
       - "i18n/**"
       - "README.md"
-      - "README_ZH.md"
+      - "README_EN.md"
       - ".github/scripts/check_docs.py"
       - ".github/workflows/docs_check.yml"
   pull_request:
@@ -18,7 +18,7 @@ on:
       - "docs/**"
       - "i18n/**"
       - "README.md"
-      - "README_ZH.md"
+      - "README_EN.md"
   workflow_dispatch:
 
 jobs:

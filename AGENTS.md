@@ -35,7 +35,7 @@
 
 - 主站：`website/` 源码（releases.ts → `i18n/zh.ts` + `en.ts` → `public/shots/` 截图 → `links.ts`）；
 - 镜像站：同一份源码，推送后由 `website.yml` 自动更新（不需要手动操作）；
-- 介绍页：`README.md` / `README_ZH.md` / `i18n/*/README.md` 的版本、下载、链接入口（中文介绍页指镜像站，其它语言指主站）；
+- 介绍页：`README.md`（中文主版，项目主语言为中文）/ `README_EN.md`（英文版）/ `i18n/*/README.md` 的版本、下载、链接入口（中文介绍页指镜像站，其它语言指主站）；
 - 文档：`docs/zh` + `docs/en`（成对）、`docs/*/README.md` 索引、`meta/CHANGELOG.md`、`meta/HANDOFF.md` 与 `meta/HANDOFF_BRIEF.md`（两份交接文档一起更新）；
 - APK：`gradle.properties` 版本号 → Release 资产 → 官网下载直链版本号一致。
 
@@ -64,7 +64,7 @@
 | 构建 | JDK 17 + Android SDK/NDK，`./gradlew ZalithLauncher:assembleRelease` |
 | 核心原则 | **Context First. Less Steps.** 能自动判断就不让用户选；能一步就别拆两步 |
 | 官方渠道 | GitHub <https://github.com/zzy89216-gif/ZyNova> · Discord <https://discord.gg/dbHTApYNYJ> · X（主账号）<https://x.com/ZyNovaProject> |
-| 官网 | <https://zzy89216-gif.github.io/ZyNova/>（根路径默认英文；`/EN/` 英文、`/zh-CN` 中文，页脚可切换）；国内镜像 <https://zynova-launcher.pages.dev/>（根路径默认中文）。源码在 `website/`，推送后两站自动发布 |
+| 官网 | <https://zzy89216-gif.github.io/ZyNova/>（根路径默认中文，项目主语言为中文；`/EN/` 英文、`/zh-CN` 中文，页脚可切换）；国内镜像 <https://zynova-launcher.pages.dev/>（根路径默认中文）。源码在 `website/`，推送后两站自动发布 |
 | 联系邮箱 | <ZyNovaLauncher@outlook.com>（唯一公开项目邮箱） |
 
 ## 二、当前状态（写这份文档时的事实）
@@ -153,7 +153,7 @@ modules 层三类类别目录 `ZalithLauncher2-Original/`（上游原样）/ `Zy
 
 ### 0. 前置
 - 版本号只改 `modules/ZalithLauncher/gradle.properties`（name + code），**别处不要写死版本号**。
-- 同步：`meta/CHANGELOG.md`、`meta/HANDOFF.md`、`docs/`，以及介绍页 `README.md`（英文默认）/ `README_ZH.md` + `i18n/*/README.md`（25 种语言，索引见 `i18n/README.md`）；**官网内容见本节第 7 步**。
+- 同步：`meta/CHANGELOG.md`、`meta/HANDOFF.md`、`docs/`，以及介绍页 `README.md`（中文默认）/ `README_EN.md`（英文版） + `i18n/*/README.md`（25 种语言，索引见 `i18n/README.md`）；**官网内容见本节第 7 步**。
 - 推送命令（Token 只放命令行，**绝不入库**）：
   ```bash
   git -c credential.helper= push "https://<user>:<TOKEN>@github.com/zzy89216-gif/ZyNova.git" HEAD:main
@@ -264,8 +264,8 @@ POST /repos/zzy89216-gif/ZyNova/releases
 7. **多语言同步**：改官网文案必须同时改 `website/src/i18n/zh.ts` 与 `en.ts`（`en.ts` 以中文 dict 为类型，漏 key 会编译失败）；
    推送后分别打开 `/EN/` 与 `/zh-CN/` 确认，并检查页脚语言切换正常。
 
-8. **入口同步**：`README.md` / `README_ZH.md`、`i18n/*/README.md` 各语言介绍页、`docs/README.md` 与
-   `docs/zh|en/README.md` 索引都必须保留官网链接。**中文介绍页**（`README_ZH.md`、`i18n/zh-Hant/README.md`）
+8. **入口同步**：`README.md` / `README_EN.md`、`i18n/*/README.md` 各语言介绍页、`docs/README.md` 与
+   `docs/zh|en/README.md` 索引都必须保留官网链接。**中文介绍页**（`README.md`、`i18n/zh-Hant/README.md`）
    指向国内镜像 <https://zynova-launcher.pages.dev/>；**其他语言**指向 GitHub Pages 主站
    <https://zzy89216-gif.github.io/ZyNova/>。发版时检查这些入口不要失效或指向旧站。
 9. **镜像站（Cloudflare Pages）**：`.github/workflows/website.yml` 会用 `base=/` 再构建一份并发布到 Cloudflare Pages
@@ -359,7 +359,7 @@ PY
   `cache_cleanup.yml`（每天清理 2 天前的 Actions 编译缓存，手动触发可改天数）。
   这几个工作流**不要删**、不要合并成一个大工作流；脚本在 `.github/scripts/`，本地也能直接跑。
 - 维护者要「正常维护、正常修 Bug、正常发版」，**不要**在标题、版本名、文档里加「LTS / 长期支持」这类标签。
-- **所有文档一律严肃写实**（`README.md` / `README_ZH.md` / `i18n` 各语言介绍页 / `docs/` / `meta/CHANGELOG.md` / `meta/HANDOFF.md` / `meta/HANDOFF_BRIEF.md` / `meta/THIRD_PARTY_NOTICES.md` / GitHub Release 说明）：不玩梗、不用颜文字 / 亚文化用语 / 段子；只写事实，不写预期；不能写不存在的功能，也不能把没修的写成修好了。
+- **所有文档一律严肃写实**（`README.md` / `README_EN.md` / `i18n` 各语言介绍页 / `docs/` / `meta/CHANGELOG.md` / `meta/HANDOFF.md` / `meta/HANDOFF_BRIEF.md` / `meta/THIRD_PARTY_NOTICES.md` / GitHub Release 说明）：不玩梗、不用颜文字 / 亚文化用语 / 段子；只写事实，不写预期；不能写不存在的功能，也不能把没修的写成修好了。
 - **发版待办不再写进文档**，统一放在 Issue 里跟踪。<br>
   原先在仓库根目录另存过一份《下一次的更新内容》，维护者已要求**删除**：待办只在 Issue 里，别再加回仓库。
 - **28.1.1 起只发一个通用版 APK**：取消 `-arm64-v8a` 体积优化版（功能完全相同，只是省体积），
@@ -379,7 +379,7 @@ PY
   Key 缺失时 CurseForge 请求走 MCIM 镜像兜底，不会崩。
 - **签名密钥不更换、证书指纹公开**：Release 与 Debug 共用 `modules/ZalithLauncher/zalith_launcher_debug.jks`
   （别名 `movtery_zalith_debug`，口令是上游公开默认值）；换密钥会让老用户无法覆盖安装，**不要动**。
-  官方证书 SHA-256 指纹公布在 `README.md` / `README_ZH.md` 的「Verify the APK / 校验安装包」一节，跨版本稳定，不用每版重算。
+  官方证书 SHA-256 指纹公布在 `README.md` / `README_EN.md` 的「校验安装包 / Verify the APK」一节，跨版本稳定，不用每版重算。
 - **「返回游戏」入口在顶栏「主界面」胶囊旁，任何页面都显示，不再放回底部悬浮胶囊**（28.5.5 起；28.5.4 曾在标题旁且只在主界面显示）：游戏在后台时点主界面任何「启动游戏」都等同
   「返回游戏」（只拦 `LaunchGameViewModel.tryLaunch`，**不要**拦快速加入服务器 / 存档）；`VMActivity` 会话存活判断
   继续用心跳 + `:game` 进程，不要改回只靠进程 importance。

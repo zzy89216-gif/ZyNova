@@ -16,14 +16,14 @@ export function langFromPath(pathname: string): Lang | null {
 }
 
 export function detectLang(): Lang {
-  // 路径优先；无路径前缀时用构建期默认语言（主站英文、国内镜像站中文）
-  return langFromPath(location.pathname) ?? ((import.meta.env.VITE_DEFAULT_LANG === 'zh-CN') ? 'zh-CN' : 'EN')
+  // 路径优先；无路径前缀时默认中文（项目主语言），构建期可用 VITE_DEFAULT_LANG=EN 覆盖
+  return langFromPath(location.pathname) ?? ((import.meta.env.VITE_DEFAULT_LANG === 'EN') ? 'EN' : 'zh-CN')
 }
 
 export const asset = (p: string) => `${BASE}${p.replace(/^\/+/, '')}`
 export const langUrl = (lang: Lang) => `${BASE}${lang === 'EN' ? 'EN/' : 'zh-CN/'}${location.hash || ''}`
 
-const Ctx = createContext<{ lang: Lang; t: Dict }>({ lang: 'EN', t: en })
+const Ctx = createContext<{ lang: Lang; t: Dict }>({ lang: 'zh-CN', t: zh })
 export const useI18n = () => useContext(Ctx)
 
 export function I18nProvider({ lang, children }: { lang: Lang; children: React.ReactNode }) {
