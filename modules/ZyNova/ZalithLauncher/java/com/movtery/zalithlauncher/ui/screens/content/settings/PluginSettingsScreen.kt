@@ -127,7 +127,7 @@ fun PluginSettingsScreen(
     val uninstallFailed = stringResource(R.string.plugin_uninstall_failed)
 
     //进页面 / 回前台（从系统安装器、卸载确认框回来）自动刷新：
-    //已安装发现结果 + 工坊索引。已有工坊列表时不闪 Loading。
+    //已安装发现结果 + 工坊上架列表。已有工坊列表时不闪 Loading。
     LaunchedEffect(resumeTick, workshopTick) {
         withContext(Dispatchers.IO) { PluginManager.refresh(context) }
         workshopState = try {
@@ -493,8 +493,8 @@ private fun WorkshopEntryCard(
 }
 
 /**
- * 插件工坊子页面：拉取仓库索引展示，下载校验后调系统安装器。
- * 索引状态由父页面持有（入口卡片要显示数量），这里只渲染与下载；
+ * 插件工坊子页面：拉取仓库上架记录展示，下载校验后调系统安装器。
+ * 列表状态由父页面持有（入口卡片要显示数量），这里只渲染与下载；
  * 安装完成靠包广播 + 回前台刷新实时同步到已安装列表，
  * 启用仍走警告 + 锁屏验密。
  */

@@ -30,11 +30,12 @@ import androidx.core.content.FileProvider
 import com.movtery.zalithlauncher.utils.logging.Logger
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-/** 工坊索引里的一条插件记录（plugins/index.json）。 */
+/** 工坊里的一条插件记录（plugins/listings/<包名>.json，一个插件一个文件）。 */
 data class WorkshopPlugin(
     val name: String,
     val description: String,
@@ -56,12 +57,18 @@ enum class WorkshopInstallState {
 }
 
 /**
- * 插件工坊：从仓库拉取索引、下载插件 APK、校验后调系统安装器。
+ * 插件工坊：从仓库拉取上架记录、下载插件 APK、校验后调系统安装器。
+ *
+ * 上架记录一个插件一个文件：`plugins/listings/<包名>.json`。
+ * 拉取先列目录、再逐个拉文件：主源 GitHub API contents 接口列目录 +
+ * raw 拉文件，回退源 jsDelivr 数据接口列文件 + CDN 拉文件。
+ * 单个文件拉取/解析失败只跳过该条；某源全部文件都失败才切下一源，
+ * 两源都失败才报错（GitHub 未授权 API 限流 403 时自动走回退源）。
  *
  * 安全边界：
- * - 索引多源回退（GitHub raw → jsDelivr CDN），任一源成功即用。
- * - 下载的 APK 必须与索引的包名 + 签名证书 SHA-256 指纹一致，
+ * - 下载的 APK 必须与上架记录的包名 + 签名证书 SHA-256 指纹一致，
  *   不一致直接拒绝安装并删文件，防直链被换包投毒。
+ * - 文件名必须与记录内 packageName 一致，不一致的记录直接跳过。
  * - 安装走系统安装器，用户在系统界面确认；安装后启用仍走
  *   警告 + 锁屏验密（见 PluginSettingsScreen），工坊不绕过。
  */
@@ -69,11 +76,18 @@ object PluginWorkshop {
 
     private const val TAG = "PluginWorkshop"
 
-    /** 索引源：官方 raw 在前，CDN 镜像兜底（国内网络）。 */
-    private val INDEX_URLS = listOf(
-        "https://raw.githubusercontent.com/zzy89216-gif/ZyNova/main/plugins/index.json",
-        "https://cdn.jsdelivr.net/gh/zzy89216-gif/ZyNova@main/plugins/index.json"
-    )
+    /** 上架记录目录：一个插件一个 JSON，文件名 = 包名 + .json。 */
+    private const val LISTINGS_DIR = "plugins/listings"
+
+    /** 主源：GitHub API 列目录（未授权限流 403 时切回退源）。 */
+    private const val GITHUB_LIST_URL =
+        "https://api.github.com/repos/zzy89216-gif/ZyNova/contents/$LISTINGS_DIR?ref=main"
+
+    /** 回退源：jsDelivr 数据接口列文件（flat 结构），文件本体走 CDN。 */
+    private const val JSDELIVR_LIST_URL =
+        "https://data.jsdelivr.com/v1/packages/gh/zzy89216-gif/ZyNova@main?structure=flat"
+    private const val JSDELIVR_FILE_BASE =
+        "https://cdn.jsdelivr.net/gh/zzy89216-gif/ZyNova@main/$LISTINGS_DIR/"
 
     private const val MAX_APK_BYTES = 200L * 1024 * 1024
 
@@ -85,59 +99,130 @@ object PluginWorkshop {
             .build()
     }
 
-    /** 拉取工坊索引。全部源失败时抛最后一个异常，由 UI 给重试入口。 */
+    private fun httpGet(url: String, accept: String? = null): String {
+        val builder = Request.Builder()
+            .url(url)
+            .header("User-Agent", "ZyNova-Plugin-Workshop")
+        if (accept != null) builder.header("Accept", accept)
+        client.newCall(builder.build()).execute().use { response ->
+            if (!response.isSuccessful) {
+                throw IllegalStateException("HTTP ${response.code} $url")
+            }
+            return response.body?.string()
+                ?: throw IllegalStateException("响应为空 $url")
+        }
+    }
+
+    /**
+     * 拉取工坊上架列表。主源失败（含 GitHub API 限流 403）自动切回退源；
+     * 单个记录文件失败只跳过该条，全部源都失败时抛最后一个异常，
+     * 由 UI 给重试入口。目录为空时返回空列表（不是错误）。
+     */
     fun fetchIndex(): List<WorkshopPlugin> {
         var lastError: Throwable? = null
-        for (url in INDEX_URLS) {
+        for (source in listOf(::fetchFromGitHub, ::fetchFromJsDelivr)) {
             try {
-                val request = Request.Builder()
-                    .url(url)
-                    .header("User-Agent", "ZyNova-Plugin-Workshop")
-                    .build()
-                client.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) {
-                        throw IllegalStateException("HTTP ${response.code} $url")
-                    }
-                    val body = response.body?.string()
-                        ?: throw IllegalStateException("索引响应为空 $url")
-                    return parseIndex(body)
-                }
+                return source()
             } catch (t: Throwable) {
-                Logger.warning(TAG, "工坊索引源失败，尝试下一个：$url", t)
+                Logger.warning(TAG, "工坊列表源失败，尝试下一个", t)
                 lastError = t
             }
         }
-        throw lastError ?: IllegalStateException("工坊索引拉取失败")
+        throw lastError ?: IllegalStateException("工坊列表拉取失败")
     }
 
-    internal fun parseIndex(json: String): List<WorkshopPlugin> {
-        val root = JSONObject(json)
-        val array = root.optJSONArray("plugins") ?: return emptyList()
-        val result = mutableListOf<WorkshopPlugin>()
+    /** 主源：GitHub contents 接口列目录，逐个拉 download_url（raw）。 */
+    private fun fetchFromGitHub(): List<WorkshopPlugin> {
+        val body = httpGet(GITHUB_LIST_URL, accept = "application/vnd.github+json")
+        val array = JSONArray(body)
+        val files = mutableListOf<Pair<String, String>>() // 文件名 to 下载地址
         for (i in 0 until array.length()) {
             val item = array.optJSONObject(i) ?: continue
-            val plugin = WorkshopPlugin(
-                name = item.optString("name"),
-                description = item.optString("description"),
-                author = item.optString("author"),
-                packageName = item.optString("packageName"),
-                versionName = item.optString("versionName"),
-                versionCode = item.optLong("versionCode", 0L),
-                downloadUrl = item.optString("downloadUrl"),
-                certSha256 = item.optString("certSha256"),
-                iconUrl = item.optString("iconUrl").takeIf { it.isNotEmpty() },
-                homepage = item.optString("homepage").takeIf { it.isNotEmpty() }
-            )
-            //字段不全的条目直接跳过，不让一条坏数据拖垮整个列表
-            if (plugin.name.isEmpty() || plugin.packageName.isEmpty() ||
-                plugin.downloadUrl.isEmpty() || plugin.certSha256.isEmpty()
+            val name = item.optString("name")
+            val downloadUrl = item.optString("download_url")
+            if (item.optString("type") == "file" && name.endsWith(".json") &&
+                downloadUrl.isNotEmpty()
             ) {
-                Logger.warning(TAG, "跳过字段不全的工坊条目：${plugin.packageName}")
-                continue
+                files.add(name to downloadUrl)
             }
-            result.add(plugin)
         }
-        return result
+        return fetchListings(files)
+    }
+
+    /** 回退源：jsDelivr flat 接口列全仓文件，筛 listings 下的 JSON 走 CDN 拉。 */
+    private fun fetchFromJsDelivr(): List<WorkshopPlugin> {
+        val body = httpGet(JSDELIVR_LIST_URL)
+        val array = JSONObject(body).optJSONArray("files") ?: JSONArray()
+        val prefix = "/$LISTINGS_DIR/"
+        val files = mutableListOf<Pair<String, String>>()
+        for (i in 0 until array.length()) {
+            val path = array.optJSONObject(i)?.optString("name") ?: continue
+            if (!path.startsWith(prefix) || !path.endsWith(".json")) continue
+            val name = path.removePrefix(prefix)
+            if (name.contains('/')) continue // 只收 listings 直属文件
+            files.add(name to JSDELIVR_FILE_BASE + name)
+        }
+        return fetchListings(files)
+    }
+
+    /**
+     * 逐个拉记录文件并解析。单个失败跳过该条；目录非空但一条都没拉成
+     * 时抛异常，让上层切回退源，而不是把空列表当成功展示。
+     */
+    private fun fetchListings(files: List<Pair<String, String>>): List<WorkshopPlugin> {
+        val result = mutableListOf<WorkshopPlugin>()
+        val seenPackages = mutableSetOf<String>()
+        var lastError: Throwable? = null
+        for ((fileName, url) in files) {
+            try {
+                val plugin = parseListing(httpGet(url), fileName.removeSuffix(".json"))
+                if (plugin != null && seenPackages.add(plugin.packageName)) {
+                    result.add(plugin)
+                }
+            } catch (t: Throwable) {
+                Logger.warning(TAG, "跳过拉取失败的工坊记录：$fileName", t)
+                lastError = t
+            }
+        }
+        if (files.isNotEmpty() && result.isEmpty()) {
+            throw lastError ?: IllegalStateException("工坊记录全部解析失败")
+        }
+        return result.sortedBy { it.name.lowercase() }
+    }
+
+    /**
+     * 解析单个上架记录。[expectedPackage] 为文件名去掉 .json，
+     * 必须与记录内 packageName 一致；字段不全或不一致返回 null 跳过，
+     * 不让一条坏数据拖垮整个列表。
+     */
+    internal fun parseListing(json: String, expectedPackage: String): WorkshopPlugin? {
+        val item = JSONObject(json)
+        val plugin = WorkshopPlugin(
+            name = item.optString("name"),
+            description = item.optString("description"),
+            author = item.optString("author"),
+            packageName = item.optString("packageName"),
+            versionName = item.optString("versionName"),
+            versionCode = item.optLong("versionCode", 0L),
+            downloadUrl = item.optString("downloadUrl"),
+            certSha256 = item.optString("certSha256"),
+            iconUrl = item.optString("iconUrl").takeIf { it.isNotEmpty() },
+            homepage = item.optString("homepage").takeIf { it.isNotEmpty() }
+        )
+        if (plugin.name.isEmpty() || plugin.packageName.isEmpty() ||
+            plugin.downloadUrl.isEmpty() || plugin.certSha256.isEmpty()
+        ) {
+            Logger.warning(TAG, "跳过字段不全的工坊记录：$expectedPackage")
+            return null
+        }
+        if (plugin.packageName != expectedPackage) {
+            Logger.warning(
+                TAG,
+                "跳过文件名与包名不一致的工坊记录：$expectedPackage != ${plugin.packageName}"
+            )
+            return null
+        }
+        return plugin
     }
 
     /** 本机已装版本与工坊条目比对。 */
@@ -228,7 +313,7 @@ object PluginWorkshop {
         }
     }
 
-    /** 核对 APK 包名与签名指纹与索引一致，不一致抛异常（防投毒）。 */
+    /** 核对 APK 包名与签名指纹与上架记录一致，不一致抛异常（防投毒）。 */
     private fun verifyApk(context: Context, plugin: WorkshopPlugin, file: File) {
         val pm = context.packageManager
         val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -241,7 +326,7 @@ object PluginWorkshop {
             ?: throw IllegalStateException("下载文件不是有效的 APK")
         if (archive.packageName != plugin.packageName) {
             throw IllegalStateException(
-                "APK 包名 ${archive.packageName} 与工坊索引 ${plugin.packageName} 不一致，已拒绝安装"
+                "APK 包名 ${archive.packageName} 与工坊记录 ${plugin.packageName} 不一致，已拒绝安装"
             )
         }
         val actualCert = PluginDiscovery.signingCertSha256(archive)
@@ -249,7 +334,7 @@ object PluginWorkshop {
             PluginDiscovery.normalizeFingerprint(actualCert) !=
             PluginDiscovery.normalizeFingerprint(plugin.certSha256)
         ) {
-            throw IllegalStateException("APK 签名指纹与工坊索引不一致，已拒绝安装")
+            throw IllegalStateException("APK 签名指纹与工坊记录不一致，已拒绝安装")
         }
     }
 
