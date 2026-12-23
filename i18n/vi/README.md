@@ -11,14 +11,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.7.6** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.6** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.7.6-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.6)
+[![Release](https://img.shields.io/badge/Prerelease-28.7.6-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.6)
 
 Trình khởi chạy **Minecraft: Java Edition** trên Android, phát triển độc lập từ mã nguồn ZalithLauncher2. Đây không phải bản dựng chính thức.
 
-**Cập nhật 28.7.6**: giấy phép đổi thành GPL-3.0 with Additional Terms under Section 7 (see LICENSE); người dùng cũ sẽ xác nhận lại ba điều khoản khi nâng cấp (không cần xác minh tuổi lại).
+**Cập nhật 28.7.5**: giấy phép đổi thành GPL-3.0 with Additional Terms under Section 7 (see LICENSE); người dùng cũ sẽ xác nhận lại ba điều khoản khi nâng cấp (không cần xác minh tuổi lại).
 
 ## Tải về
 

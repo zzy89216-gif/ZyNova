@@ -11,14 +11,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.7.6** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.6** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.7.6-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.6)
+[![Release](https://img.shields.io/badge/Prerelease-28.7.6-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.6)
 
 夫 ZyNova 者，Android 之上 **Minecraft: Java Edition** 之啟動器也。本 ZalithLauncher2 之源，別加修治而自布之，非官物也。
 
-**28.7.6 更新**：許可證已改為 GPL-3.0（附加条款见 LICENSE）；舊用戶升級時須再確認三條款（年齡驗證不重走）。
+**28.7.5 更新**：許可證已改為 GPL-3.0（附加条款见 LICENSE）；舊用戶升級時須再確認三條款（年齡驗證不重走）。
 
 ## 下載
 

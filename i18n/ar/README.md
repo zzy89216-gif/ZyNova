@@ -12,14 +12,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.7.6** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.6** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.7.6-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.6)
+[![Release](https://img.shields.io/badge/Prerelease-28.7.6-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.6)
 
 مشغّل **Minecraft: Java Edition** لأندرويد، يُطوَّر ويُنشر باستقلال انطلاقًا من شيفرة ZalithLauncher2. ليس إصدارًا رسميًا.
 
-**تحديث 28.7.6**: تغيّرت الرخصة إلى GPL-3.0 with Additional Terms under Section 7 (see LICENSE)؛ سيعيد المستخدمون الحاليون تأكيد الشروط الثلاثة عند الترقية (لا يُعاد التحقق من العمر).
+**تحديث 28.7.5**: تغيّرت الرخصة إلى GPL-3.0 with Additional Terms under Section 7 (see LICENSE)؛ سيعيد المستخدمون الحاليون تأكيد الشروط الثلاثة عند الترقية (لا يُعاد التحقق من العمر).
 
 ## التحميل
 
