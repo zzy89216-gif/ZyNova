@@ -316,7 +316,7 @@ object PluginManager {
      * 单个插件的跨进程连接。宿主侧 Messenger 的 Handler 只处理
      * 这一个插件的消息，归属由连接决定，无法冒充。
      */
-    private inner class PluginConnection(
+    private class PluginConnection(
         private val context: Context,
         val plugin: DiscoveredPlugin
     ) : ServiceConnection {
