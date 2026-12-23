@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-24 更新至 28.7.6（预发布））。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-24 更新至 28.7.7（预发布））。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.7.7",
+    channel: "pre",
+    date: "2026-12-24",
+    notes: ["测试版（预发布）：插件断开自动重连，挂后台回来不再显示连接失败；插件页实时同步，安装卸载后列表立刻更新。", "插件页改版：默认已安装列表，左上角小卡片进入插件工坊；卡片改放简介，新增卸载按钮调用系统卸载。", "玻璃卡片全局统一，修复插件页黑条。正式版仍为 28.7.5。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.7",
+  },
   {
     version: "28.7.6",
     channel: "pre",
