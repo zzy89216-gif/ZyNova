@@ -50,6 +50,7 @@ import com.movtery.zalithlauncher.game.account.wardrobe.EmptyCape
 import com.movtery.zalithlauncher.game.account.wardrobe.SkinModelType
 import com.movtery.zalithlauncher.game.account.yggdrasil.PlayerProfile
 import com.movtery.zalithlauncher.path.PathManager
+import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
 
@@ -109,13 +110,23 @@ class PlayerSkin(
         }.getOrNull()
     }
 
+    /**
+     * 皮肤/披风 id 来自账号数据与服务端资料，必须是单个安全文件名片段：
+     * 含 `/`、`..` 的 id 能让 mirror 读/写到镜像目录之外（低危汇总 mirror 路径拼接），
+     * 不合规直接当作没有这张图。
+     */
+    private fun safeImageId(id: String): String? =
+        id.takeIf { it.matches(Regex("[A-Za-z0-9_-]{1,64}")) }
+
     /** 镜像账号皮肤；返回可在 `/skins/` 下访问的文件名 */
-    private fun mirrorSkin(id: String): String? =
-        mirror(File(sourceSkinsDir, "$id.png"), servedSkinsDir, "$id.png")
+    private fun mirrorSkin(id: String): String? = safeImageId(id)?.let { safeId ->
+        mirror(File(sourceSkinsDir, "$safeId.png"), servedSkinsDir, "$safeId.png")
+    }
 
     /** 镜像披风；返回可在 `/capes/` 下访问的文件名 */
-    private fun mirrorCape(id: String): String? =
-        mirror(File(sourceCapesDir, "$id.png"), servedCapesDir, "$id.png")
+    private fun mirrorCape(id: String): String? = safeImageId(id)?.let { safeId ->
+        mirror(File(sourceCapesDir, "$safeId.png"), servedCapesDir, "$safeId.png")
+    }
 
     private var webview: WebView? = null
 
@@ -138,8 +149,10 @@ class PlayerSkin(
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
-                allowFileAccess = true
-                allowContentAccess = true
+                //皮肤预览只走 WebViewAssetLoader 的 https 虚拟域名，
+                //不需要也不应开 file/content 访问（低危汇总）
+                allowFileAccess = false
+                allowContentAccess = false
                 loadWithOverviewMode = true
                 useWideViewPort = true
             }
@@ -148,6 +161,14 @@ class PlayerSkin(
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
             webViewClient = object : WebViewClient() {
+                //只允许停留在资产虚拟域名内，页面内任何外跳都拦截
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): Boolean {
+                    return request?.url?.host != "appassets.androidplatform.net"
+                }
+
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                     return assetLoader.shouldInterceptRequest(request.url)
                 }
@@ -189,13 +210,19 @@ class PlayerSkin(
                     .toString()
             }
         } ?: defaultSkin
-        webview?.evaluateJavascript("loadSkin('$jsUrl', '$modelString')", null)
+        //拼 JS 时所有字符串参数都过 JSONObject.quote 转义，
+        //id/URL 里混入引号也不能逃逸出字符串字面量（低危汇总 cape id 转义）
+        webview?.evaluateJavascript(
+            "loadSkin(${JSONObject.quote(jsUrl)}, ${JSONObject.quote(modelString)})", null
+        )
     }
 
     fun loadSkin(inputStream: InputStream?, model: SkinModelType?) {
         inputStream?.asBase64Image()?.let { dataUrl ->
             val modelString = model.takeIf { it != SkinModelType.NONE }?.modelType ?: "auto-detect"
-            webview?.evaluateJavascript("loadSkin('$dataUrl', '$modelString')", null)
+            webview?.evaluateJavascript(
+                "loadSkin(${JSONObject.quote(dataUrl)}, ${JSONObject.quote(modelString)})", null
+            )
         } ?: run {
             loadSkin(skinId = null, model)
         }
@@ -210,13 +237,13 @@ class PlayerSkin(
                     .toString()
             }
         }
-        val jsUrl = path?.let { "'$it'" } ?: "null"
+        val jsUrl = path?.let { JSONObject.quote(it) } ?: "null"
         webview?.evaluateJavascript("loadCape($jsUrl)", null)
     }
 
     fun loadCape(inputStream: InputStream?) {
         inputStream?.asBase64Image()?.let { dataUrl ->
-            webview?.evaluateJavascript("loadCape('$dataUrl')", null)
+            webview?.evaluateJavascript("loadCape(${JSONObject.quote(dataUrl)})", null)
         } ?: run {
             loadCape(cape = null)
         }
@@ -232,7 +259,7 @@ class PlayerSkin(
         speed: Float? = null
     ) {
         webview?.evaluateJavascript(
-            "startAnim('${animation.name}', $speed)",
+            "startAnim(${JSONObject.quote(animation.name)}, $speed)",
             null
         )
     }

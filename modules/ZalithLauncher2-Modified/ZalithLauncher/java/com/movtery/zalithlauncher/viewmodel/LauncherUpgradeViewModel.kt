@@ -44,6 +44,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.path.GLOBAL_CLIENT
+import com.movtery.zalithlauncher.path.URL_ZY_NOVA_RELEASES_LIST
 import com.movtery.zalithlauncher.path.URL_ZY_NOVA_RELEASE_LATEST
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.upgrade.UpgradeDialog
@@ -176,17 +177,52 @@ class LauncherUpgradeViewModel: ViewModel() {
     }
 
     /**
-     * 从 ZyNova 自己的 GitHub Releases 获取最新版本信息
+     * 从 ZyNova 自己的 GitHub Releases 获取最新版本信息。
+     *
+     * M-29：`releases/latest` 只返回最新**正式版**。装着测试版
+     * （当前版本高于最新正式版）的用户此前永远被提示「已是最新」，
+     * 哪怕有更新的测试版/正式版在等。现在：
+     * - 当前版本不高于最新正式版 → 只查 latest，行为与配额消耗不变，
+     *   正式版用户不会被 prerelease 打扰；
+     * - 当前版本高于最新正式版（测试版用户）或 latest 查询失败 →
+     *   再查 releases 列表纳入 prerelease，取版本号最高的一条
+     *   （列表按创建时间倒序，补发旧版时时间序不等于版本序，故按版本比）。
      */
     private suspend fun fetchLatestRelease(): ZyNovaRelease? {
         return withContext(Dispatchers.IO) {
-            runCatching {
+            val latestStable = runCatching {
                 withRetry(logTag = "LauncherUpgrade", maxRetries = 2) {
                     GLOBAL_CLIENT.get(URL_ZY_NOVA_RELEASE_LATEST).safeBodyAsJson<ZyNovaRelease>()
                 }
             }.getOrElse { e ->
                 Logger.warning(TAG, "Failed to check for ZyNova updates!", e)
                 null
+            }
+
+            val currentVersion = BuildConfig.VERSION_NAME
+            if (latestStable != null &&
+                ZyNovaRelease.compareVersion(currentVersion, latestStable.version) <= 0
+            ) {
+                return@withContext latestStable
+            }
+
+            val releases = runCatching {
+                withRetry(logTag = "LauncherUpgrade", maxRetries = 2) {
+                    GLOBAL_CLIENT.get(URL_ZY_NOVA_RELEASES_LIST)
+                        .safeBodyAsJson<List<ZyNovaRelease>>()
+                }
+            }.getOrElse { e ->
+                Logger.warning(TAG, "Failed to list ZyNova releases (including prereleases)!", e)
+                emptyList()
+            }
+            val newest = releases.maxWithOrNull { a, b ->
+                ZyNovaRelease.compareVersion(a.version, b.version)
+            }
+            when {
+                newest == null -> latestStable
+                latestStable == null -> newest
+                ZyNovaRelease.compareVersion(newest.version, latestStable.version) >= 0 -> newest
+                else -> latestStable
             }
         }
     }

@@ -45,7 +45,10 @@ import com.movtery.zalithlauncher.game.download.modpack.install.ModPackInfo
 import com.movtery.zalithlauncher.game.download.modpack.install.ModPackInfoTask
 import com.movtery.zalithlauncher.game.download.modpack.platform.PackPlatform
 import com.movtery.zalithlauncher.ui.androidText
+import com.movtery.zalithlauncher.utils.file.childWithinOrNull
 import com.movtery.zalithlauncher.utils.file.copyDirectoryContents
+import com.movtery.zalithlauncher.utils.file.isWithinOrSelf
+import com.movtery.zalithlauncher.utils.logging.Logger
 import java.io.File
 
 /**
@@ -71,8 +74,15 @@ class ModrinthPack(
         val files = manifest.files.mapNotNull { manifestFile ->
             //客户端不支持
             if (manifestFile.env?.client == "unsupported") return@mapNotNull null
+            //H-4：清单 path 是包作者可控的，必须 canonical 落在实例目录内，
+            //否则 `../../` 能写遍整个共享存储；越界条目跳过而不是整包失败
+            val outputFile = targetFolder.childWithinOrNull(manifestFile.path)
+                ?: run {
+                    Logger.warning("ModrinthPack", "Skip file outside instance directory: ${manifestFile.path}")
+                    return@mapNotNull null
+                }
             ModFile(
-                outputFile = File(targetFolder, manifestFile.path),
+                outputFile = outputFile,
                 downloadUrls = manifestFile.downloads.mapMCIMMirrorUrls(),
                 sha1 = manifestFile.hashes.sha1
             )
@@ -113,9 +123,12 @@ class ModrinthPack(
             task = task,
             targetFolder = versionFolder,
             extractFiles = { internalPath, outputDir ->
+                //overrides 来源必须在解包根目录内（含链接目标），越界直接跳过这一份，
+                //绝不能回退成复制整个解包根目录
                 val sourceDir = internalPath.takeIf { it.isNotBlank() }
-                    ?.let { File(root, it) }
-                    ?: root
+                    ?.let { root.childWithinOrNull(it) }
+                    ?.takeIf { it.isWithinOrSelf(root) }
+                    ?: return@readModrinth
                 if (sourceDir.exists()) {
                     //提取文件
                     copyDirectoryContents(

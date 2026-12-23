@@ -41,6 +41,7 @@ import android.graphics.Bitmap
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.WebResourceRequest
 import android.webkit.WebViewClient
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -150,6 +151,18 @@ fun WebViewScreen(
                     factory = {
                         WebView(context).apply {
                             webViewClient = object : WebViewClient() {
+                                //低危汇总：开 JS 的 WebView 必须有 scheme 白名单。
+                                //只放行 http/https 页面导航；file/content/intent/
+                                //javascript/data 等一律拦截，防止外部页面借
+                                //深链拉起其它应用或读本地文件
+                                override fun shouldOverrideUrlLoading(
+                                    view: WebView?,
+                                    request: WebResourceRequest?
+                                ): Boolean {
+                                    val scheme = request?.url?.scheme?.lowercase()
+                                    return scheme != "http" && scheme != "https"
+                                }
+
                                 override fun onPageFinished(view: WebView?, url: String?) {
                                     super.onPageFinished(view, url)
                                     webUrl = url ?: ""
@@ -164,8 +177,15 @@ fun WebViewScreen(
                             }
 
                             settings.javaScriptEnabled = true
+                            settings.allowFileAccess = false
+                            settings.allowContentAccess = false
                             settings.cacheMode = WebSettings.LOAD_NO_CACHE
-                            loadUrl(key.url)
+                            //入口 URL 同样过白名单：非 http/https 不加载
+                            val initialUrl = key.url.takeIf {
+                                it.startsWith("http://", ignoreCase = true) ||
+                                    it.startsWith("https://", ignoreCase = true)
+                            } ?: "about:blank"
+                            loadUrl(initialUrl)
                             webViewHolder.value = this
                         }
                     },

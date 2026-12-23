@@ -154,16 +154,27 @@ abstract class Launcher(
         args.add(0, "$runtimeHome/bin/java")
 
         LoggerBridge.appendTitle("JVM Args")
-        val iterator = args.iterator()
-        while (iterator.hasNext()) {
-            val arg = iterator.next()
-            if (arg.startsWith("--accessToken") && iterator.hasNext()) {
-                iterator.next()
-                LoggerBridge.append("▷ $arg")
-                LoggerBridge.append("▷ ********************")
-                continue
+        //M-26：敏感参数整段打码。旧写法只认空格分隔的 --accessToken 且会误吞
+        //下一个参数；--accessToken=值 形态与 --session 都漏。两种形态都处理，
+        //= 形态只抹等号后的值，空格形态只抹紧跟的一个值，不多吞。
+        val sensitiveArgs = setOf("--accessToken", "--access_token", "--session")
+        var argIndex = 0
+        while (argIndex < args.size) {
+            val arg = args[argIndex]
+            val eqIndex = arg.indexOf('=')
+            when {
+                eqIndex > 0 && arg.substring(0, eqIndex) in sensitiveArgs ->
+                    LoggerBridge.append("▷ ${arg.substring(0, eqIndex)}=********************")
+                arg in sensitiveArgs -> {
+                    LoggerBridge.append("▷ $arg")
+                    if (argIndex + 1 < args.size) {
+                        LoggerBridge.append("▷ ********************")
+                        argIndex++
+                    }
+                }
+                else -> LoggerBridge.append("▷ $arg")
             }
-            LoggerBridge.append("▷ $arg")
+            argIndex++
         }
 
         ZLBridge.setupExitMethod(context.applicationContext)

@@ -41,6 +41,8 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.components.jre.Jre
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.utils.file.child
+import com.movtery.zalithlauncher.utils.file.childWithinOrNull
+import com.movtery.zalithlauncher.utils.file.isWithinOrSelf
 import com.movtery.zalithlauncher.utils.file.ensureDirectory
 import com.movtery.zalithlauncher.utils.file.ensureParentDirectory
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -164,7 +166,10 @@ object RuntimesManager {
         name: String,
         updateProgress: (Int, Array<Any>) -> Unit = { _, _ -> }
     ) = withContext(Dispatchers.IO) {
-        val dest = RUNTIME_FOLDER.child(name)
+        //name 来自导入文件的 DISPLAY_NAME：必须落在运行时目录内，
+        //否则下面 deleteDirectory 会删到目录外
+        val dest = RUNTIME_FOLDER.childWithinOrNull(name)
+            ?: throw IOException("Illegal runtime name: $name")
         try {
             if (dest.exists()) FileUtils.deleteDirectory(dest)
             uncompressTarXZ(inputStream, dest, updateProgress)
@@ -180,7 +185,7 @@ object RuntimesManager {
 
     @Throws(IOException::class)
     suspend fun postPrepare(name: String) = withContext(Dispatchers.IO) {
-        val dest = RUNTIME_FOLDER.child(name)
+        val dest = RUNTIME_FOLDER.childWithinOrNull(name) ?: return@withContext
         if (!dest.exists()) return@withContext
         val runtime = loadRuntime(name)
         postPrepare(runtime)
@@ -227,7 +232,8 @@ object RuntimesManager {
         binPackVersion: String,
         updateProgress: (Int, Array<Any>) -> Unit = { _, _ -> }
     ) = withContext(Dispatchers.IO) {
-        val dest = RUNTIME_FOLDER.child(name)
+        val dest = RUNTIME_FOLDER.childWithinOrNull(name)
+            ?: throw IOException("Illegal runtime name: $name")
         try {
             if (dest.exists()) FileUtils.deleteDirectory(dest)
             installRuntimeNoRemove(universalFileInputStream, dest, updateProgress)
@@ -260,13 +266,15 @@ object RuntimesManager {
 
     @Throws(IOException::class)
     fun removeRuntime(name: String) {
-        val dest: File = RUNTIME_FOLDER.child(name).takeIf { it.exists() } ?: return
+        val dest: File = RUNTIME_FOLDER.childWithinOrNull(name)
+            ?.takeIf { it.exists() } ?: return
         FileUtils.deleteDirectory(dest)
         cache.remove(name)
     }
 
     fun getRuntimeHome(name: String): File {
-        val dest = RUNTIME_FOLDER.child(name)
+        val dest = RUNTIME_FOLDER.childWithinOrNull(name)
+            ?: throw RuntimeException("Selected runtime is broken!")
         if (!dest.exists() || forceReload(name).versionString == null) {
             throw RuntimeException("Selected runtime is broken!")
         }
@@ -334,15 +342,41 @@ object RuntimesManager {
                 val tarEntryName = tarEntry.name
                 updateProgress(R.string.generic_unpacking, arrayOf(tarEntryName))
 
-                val destPath = File(dest, tarEntryName).ensureParentDirectory()
+                //H-5：条目名是包作者可控的。canonical 必须落在 dest 内——
+                //这同时挡住 `../../` 穿越与「先建指向外面的链接、再穿链接写文件」：
+                //链接目标在下面单独校验，后续条目的 canonical 会解析已有链接再判断。
+                //JRE 内部指向包内的相对链接（如 lib/server -> ../server）解析后仍在
+                //dest 内，正常放行。
+                val destPath = dest.childWithinOrNull(tarEntryName) ?: run {
+                    Logger.warning(TAG, "Skip tar entry outside runtime directory: $tarEntryName")
+                    return@forEach
+                }
+                destPath.ensureParentDirectory()
 
                 when {
-                    tarEntry.isSymbolicLink -> try {
-                        if (destPath.exists()) destPath.delete()
-                        Os.symlink(tarEntry.linkName, destPath.absolutePath)
-                    } catch (e: Throwable) {
-                        Logger.warning(TAG, "Failed to create symbolic link: ${destPath.absolutePath} -> ${tarEntry.linkName} (${e.message})")
+                    tarEntry.isSymbolicLink -> {
+                        //链接目标按链接所在目录解析后也必须在 dest 内（含 dest 本身，
+                        //如 JDK8 的 jre -> .）；指向包外的绝对/相对链接一律不建
+                        val parent = destPath.parentFile
+                        val linkTarget = parent?.let {
+                            runCatching { File(it, tarEntry.linkName).canonicalFile }.getOrNull()
+                        }
+                        if (linkTarget == null || !linkTarget.isWithinOrSelf(dest)) {
+                            Logger.warning(TAG, "Skip symbolic link pointing outside runtime directory: $tarEntryName -> ${tarEntry.linkName}")
+                        } else try {
+                            //exists() 对悬空链接返回 false，要连链接本身一起清掉
+                            if (destPath.exists() ||
+                                java.nio.file.Files.isSymbolicLink(destPath.toPath())
+                            ) destPath.delete()
+                            Os.symlink(tarEntry.linkName, destPath.absolutePath)
+                        } catch (e: Throwable) {
+                            Logger.warning(TAG, "Failed to create symbolic link: ${destPath.absolutePath} -> ${tarEntry.linkName} (${e.message})")
+                        }
                     }
+
+                    //硬链接的目标同样可控且运行时包里用不到，不落链、不写空文件冒充
+                    tarEntry.isLink ->
+                        Logger.warning(TAG, "Skip hard link entry in runtime package: $tarEntryName -> ${tarEntry.linkName}")
 
                     tarEntry.isDirectory -> destPath.ensureDirectory()
                     !destPath.exists() || destPath.length() != tarEntry.size ->

@@ -96,7 +96,7 @@ internal fun aiConfigTools(): List<AITool> = listOf(
                 "搜索引擎已切换为${aiString(engine.labelRes)}"
             }
             "searchkey" -> {
-                AISettings.searchApiKey.save(value)
+                AISettings.saveSearchKey(value)
                 if (value.isBlank()) "已清空 DeepSeek 搜索 Key（将复用主模型 Key）"
                 else "已保存 DeepSeek 搜索 Key（${mask(value)}）"
             }

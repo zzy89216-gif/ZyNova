@@ -256,14 +256,31 @@ public class FolderProvider extends DocumentsProvider {
         return true;
     }
 
+    /**
+     * M-28：displayName 必须是单个文件名。含路径分隔符的名字（如 {@code ../../x}）
+     * 能借本 Provider 的全文件权限写到 SAF 授权范围之外，一律拒绝；
+     * 落盘目标再过一遍 {@link #checkedInRoot}（含符号链接目标解析）。
+     */
+    private static boolean isValidDisplayName(String displayName) {
+        return displayName != null
+                && !displayName.isEmpty()
+                && !displayName.equals(".")
+                && !displayName.equals("..")
+                && displayName.indexOf('/') < 0
+                && displayName.indexOf('\\') < 0
+                && displayName.indexOf('\0') < 0;
+    }
+
     @Override
     public String createDocument(String parentDocumentId, String mimeType, String displayName) throws FileNotFoundException {
         File parent = getFileForDocId(parentDocumentId);
-        if (parent != null) {
-            File newFile = new File(parent, displayName);
+        if (parent != null && isValidDisplayName(displayName)) {
+            File newFile = checkedInRoot(new File(parent, displayName), parentDocumentId);
             int noConflictId = 2;
             while (newFile.exists()) {
-                newFile = new File(parent, displayName + " (" + noConflictId++ + ")");
+                newFile = checkedInRoot(
+                        new File(parent, displayName + " (" + noConflictId++ + ")"),
+                        parentDocumentId);
             }
             try {
                 boolean succeeded;
@@ -323,8 +340,8 @@ public class FolderProvider extends DocumentsProvider {
     @Override
     public String renameDocument(String documentId, String displayName) throws FileNotFoundException {
         File file = getFileForDocId(documentId);
-        if (file != null) {
-            File target = new File(file.getParentFile(), displayName);
+        if (file != null && file.getParentFile() != null && isValidDisplayName(displayName)) {
+            File target = checkedInRoot(new File(file.getParentFile(), displayName), documentId);
             if (file.renameTo(target)) {
                 int i = documentId.lastIndexOf('/', documentId.length() - 2);
                 return documentId.substring(0, i) + "/" + displayName;
@@ -338,7 +355,8 @@ public class FolderProvider extends DocumentsProvider {
         File sourceFile = getFileForDocId(sourceDocumentId);
         File targetDir = getFileForDocId(targetParentDocumentId);
         if (sourceFile != null && targetDir != null) {
-            File targetFile = new File(targetDir, sourceFile.getName());
+            File targetFile = checkedInRoot(
+                    new File(targetDir, sourceFile.getName()), targetParentDocumentId);
             if (!targetFile.exists() && sourceFile.renameTo(targetFile)) {
                 return targetParentDocumentId.endsWith("/") ? targetParentDocumentId + targetFile.getName() : targetParentDocumentId + "/" + targetFile.getName();
             }
@@ -354,7 +372,11 @@ public class FolderProvider extends DocumentsProvider {
 
     @Override
     public boolean isChildDocument(String parentDocumentId, String documentId) {
-        return documentId.startsWith(parentDocumentId);
+        //按路径段边界判断，防 `pkg_evil` 这类同前缀 documentId 冒充子文档
+        String parent = parentDocumentId.endsWith("/")
+                ? parentDocumentId.substring(0, parentDocumentId.length() - 1)
+                : parentDocumentId;
+        return documentId.equals(parent) || documentId.startsWith(parent + "/");
     }
 
     private static String getMimeType(File file) {

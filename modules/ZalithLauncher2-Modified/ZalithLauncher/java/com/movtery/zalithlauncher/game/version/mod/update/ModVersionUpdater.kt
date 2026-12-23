@@ -45,7 +45,9 @@ import com.movtery.zalithlauncher.game.version.download.DEFAULT_DOWNLOAD_THREADS
 import com.movtery.zalithlauncher.game.version.download.DownloadTask
 import com.movtery.zalithlauncher.game.version.download.runBatchDownloads
 import com.movtery.zalithlauncher.ui.androidText
+import com.movtery.zalithlauncher.utils.file.childWithinOrNull
 import com.movtery.zalithlauncher.utils.file.formatFileSize
+import com.movtery.zalithlauncher.utils.logging.Logger
 import kotlinx.coroutines.CancellationException
 import java.io.File
 import java.io.FileNotFoundException
@@ -58,11 +60,17 @@ class ModVersionUpdater(
     private val maxDownloadThreads: Int = DEFAULT_DOWNLOAD_THREADS
 ) {
     suspend fun startDownload(task: Task) {
-        val tasks = mods.map { newVersion ->
+        //M-27 同族：platformFileName 来自平台 API，越界条目跳过不下载
+        val tasks = mods.mapNotNull { newVersion ->
+            val targetFile = targetDir.childWithinOrNull(newVersion.platformFileName())
+                ?: run {
+                    Logger.warning(TAG, "Skip illegal platform file name: ${newVersion.platformFileName()}")
+                    return@mapNotNull null
+                }
             DownloadTask(
                 urls = newVersion.platformDownloadUrl().mapMCIMMirrorUrls(),
                 verifyIntegrity = true,
-                targetFile = File(targetDir, newVersion.platformFileName()),
+                targetFile = targetFile,
                 sha1 = newVersion.platformSha1()
             )
         }

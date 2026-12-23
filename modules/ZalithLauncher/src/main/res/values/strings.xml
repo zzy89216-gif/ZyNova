@@ -556,6 +556,9 @@
     <string name="account_add_new_account">Add Account</string>
     <string name="account_label_username">Username</string>
     <string name="account_label_server_url">Enter server address</string>
+    <string name="insecure_http_auth_warning">Plain http address: your password and tokens will be sent unencrypted and can be intercepted on this network. Prefer an https address; continue only if you trust this server and network.</string>
+    <string name="insecure_http_ai_warning">Plain http address: your API key will be sent unencrypted (Bearer) and can be intercepted and abused on this network. Prefer an https endpoint.</string>
+    <string name="insecure_http_download_warning">Plain http address: content can be tampered with in transit (fake manifests/mirror data). Prefer https.</string>
     <string name="account_label_email">Email or Username</string>
     <string name="account_label_password">Password</string>
     <string name="account_change_skin">Change Skin</string>

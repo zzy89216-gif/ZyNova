@@ -68,6 +68,24 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "NetWorks"
 
+/**
+ * 用户自填地址是否为「明文 http 且非本机回环」（安全审计 M-25 三处警告共用）。
+ *
+ * 全局禁明文做不到：外置登录服务器、AI 中转、自建镜像都有真实的 http 部署
+ * （含局域网地址），network-security-config 又不能按用户填写的域名动态放行，
+ * 一刀切等于砍掉这些现有功能。所以策略是：官方敏感域名在 NSC 里钉死禁明文，
+ * 用户自填 http 时在填写处明确警告、由用户决定。回环地址不上网线，不警告。
+ */
+fun String.isInsecureHttpUrl(): Boolean {
+    val value = trim()
+    if (!value.startsWith("http://", ignoreCase = true)) return false
+    val authority = value.substring(7).substringBefore('/').substringBefore('?')
+    val host = authority.substringAfterLast('@')
+        .removePrefix("[").substringBefore(']').substringBefore(':')
+        .lowercase()
+    return host !in setOf("localhost", "127.0.0.1", "::1")
+}
+
 @OptIn(ExperimentalSerializationApi::class)
 suspend inline fun <reified T> HttpResponse.safeBodyAsJson(): T {
     return GLOBAL_JSON.decodeFromStream(bodyAsChannel().toInputStream())

@@ -31,8 +31,10 @@
 package com.movtery.zalithlauncher.ai
 
 import com.movtery.zalithlauncher.ai.provider.AIProviderType
+import com.movtery.zalithlauncher.security.FieldSecret
 import com.movtery.zalithlauncher.setting.SettingsRegistry
 import com.movtery.zalithlauncher.setting.launcherMMKV
+import com.movtery.zalithlauncher.utils.logging.Logger
 
 /**
  * AI Agent 的独立配置
@@ -41,7 +43,10 @@ import com.movtery.zalithlauncher.setting.launcherMMKV
  * AI 配置有独立入口（聊天界面右上角），不出现在启动器通用设置里。
  * 这里只是复用同一套 [SettingsRegistry] 存储机制，键名统一加 `ai` 前缀避免冲突。
  *
- * API Key **只保存在本地 MMKV**，不会上传到 ZyNova 的任何自有服务器。
+ * API Key **只保存在本地**，不会上传到 ZyNova 的任何自有服务器；
+ * 落盘经 [FieldSecret] 字段级加密（Keystore+AES-GCM，M-24），MMKV 里只有密文。
+ * ⚠️ 因此 [apiKey]/[searchApiKey] 的 `state`/`getValue()` 读到的是密文，
+ * 读写必须走 [getKey]/[saveKey]/[getSearchKey]/[saveSearchKey]，不要直读直写。
  */
 object AISettings : SettingsRegistry() {
 
@@ -136,21 +141,80 @@ object AISettings : SettingsRegistry() {
     /** DeepSeek 官方接口地址 */
     const val DEFAULT_BASE_URL = "https://api.deepseek.com/v1"
 
-    /** 取 API Key */
-    fun getKey(): String = apiKey.getValue().trim()
+    /**
+     * 读一个加密存储的 Key：老明文自动迁移写回密文；
+     * 解密失败返回空（保留库中密文不动，用户重新填写时覆盖），不猜值、不清库。
+     */
+    private fun readSecretKey(
+        stored: String,
+        saveStored: (String) -> Unit,
+        label: String
+    ): String {
+        val decoded = FieldSecret.decode(stored.trim())
+        if (decoded.failed) {
+            Logger.error("AISettings", "Cannot decrypt $label; keeping ciphertext, please re-enter the key")
+            return ""
+        }
+        val plain = decoded.value.orEmpty()
+        if (decoded.wasLegacyPlaintext && plain.isNotBlank()) {
+            FieldSecret.encryptOrNull(plain)?.let(saveStored)
+                ?: Logger.warning("AISettings", "Legacy $label migration deferred: encryption unavailable")
+        }
+        return plain.trim()
+    }
+
+    /** 写一个加密存储的 Key；加密不可用时拒绝落盘，绝不回退明文 */
+    private fun writeSecretKey(
+        value: String,
+        saveStored: (String) -> Unit,
+        label: String
+    ) {
+        val plain = value.trim()
+        if (plain.isEmpty()) {
+            saveStored("")
+            return
+        }
+        val encrypted = FieldSecret.encryptOrNull(plain)
+        if (encrypted == null) {
+            Logger.error("AISettings", "Encryption unavailable, $label not saved")
+            return
+        }
+        saveStored(encrypted)
+    }
+
+    /** 取 API Key（解密后） */
+    fun getKey(): String = readSecretKey(apiKey.getValue(), { apiKey.save(it) }, "AI API key")
+
+    /** 取 DeepSeek 搜索专用 Key（解密后，留空表示复用主 Key） */
+    fun getSearchKey(): String =
+        readSecretKey(searchApiKey.getValue(), { searchApiKey.save(it) }, "AI search key")
+
+    /** 保存 DeepSeek 搜索专用 Key（加密落盘） */
+    fun saveSearchKey(value: String) =
+        writeSecretKey(value, { searchApiKey.save(it) }, "AI search key")
 
     /** 取 Base URL（去掉尾部斜杠；留空回退到默认地址） */
     fun getBaseUrl(): String =
         baseUrl.getValue().trim().trimEnd('/').ifEmpty { DEFAULT_BASE_URL }
 
-    /** 保存 API Key */
-    fun saveKey(value: String) {
-        apiKey.save(value.trim())
-    }
+    /** 保存 API Key（加密落盘） */
+    fun saveKey(value: String) =
+        writeSecretKey(value, { apiKey.save(it) }, "AI API key")
 
-    /** 保存 Base URL（留空则回退到默认值） */
+    /**
+     * 保存 Base URL（留空则回退到默认值）。
+     * 没写 scheme 时默认补 https（M-25：不让「填个域名」悄悄变成明文或不可用地址）；
+     * 用户明确写 http:// 时保留原样，由设置页警告提示明文风险。
+     */
     fun saveBaseUrl(value: String) {
-        baseUrl.save(value.trim().trimEnd('/').ifEmpty { DEFAULT_BASE_URL })
+        val trimmed = value.trim().trimEnd('/')
+        val withScheme = when {
+            trimmed.isEmpty() -> DEFAULT_BASE_URL
+            trimmed.startsWith("http://", ignoreCase = true) ||
+                trimmed.startsWith("https://", ignoreCase = true) -> trimmed
+            else -> "https://$trimmed"
+        }
+        baseUrl.save(withScheme)
     }
 
     /** 是否已填 API Key */
@@ -164,5 +228,11 @@ object AISettings : SettingsRegistry() {
 
     init {
         migratePermissionModeOnce()
+        //M-24：老版本明文 Key 在首次触碰 AISettings 时就地迁移为密文，
+        //不等用户打开 AI 设置页；解密失败/加密不可用都保留原值，下次再试
+        runCatching {
+            getKey()
+            getSearchKey()
+        }
     }
 }

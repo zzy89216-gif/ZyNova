@@ -40,6 +40,7 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.FileProvider
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.string.naturalCompare
@@ -237,10 +238,74 @@ fun File.child(vararg paths: String): File {
     }
 }
 
+/**
+ * 把**不可信**的相对路径（整合包清单 `path`/`fileName`、平台 API 返回的文件名、
+ * tar 条目名、DISPLAY_NAME 等）拼到根目录下：canonical 化后必须仍严格位于根目录内，
+ * 否则返回 null（安全审计 H-4/H-5/M-27）。
+ *
+ * canonical 会解析已存在的符号链接：目标目录里预置、或压缩包先解出的链接指向根外时，
+ * 穿过它的后续路径同样会被拒；指向根内的相对链接（JRE 内部常见）不受影响。
+ * 绝对路径、`../` 穿越、空路径一律返回 null；根目录本身不算子路径。
+ * 返回的是 canonical 路径（根目录自身的链接已被解析），与原路径指向同一位置。
+ */
+fun File.childWithinOrNull(childPath: String): File? {
+    if (childPath.isBlank()) return null
+    val rootPath = runCatching { canonicalPath }.getOrNull() ?: return null
+    val candidate = runCatching { File(rootPath, childPath).canonicalFile }.getOrNull()
+        ?: return null
+    val prefix = if (rootPath.endsWith(File.separator)) rootPath else rootPath + File.separator
+    return candidate.takeIf { it.path.startsWith(prefix) }
+}
+
+/** [childWithinOrNull] 的抛错版：越界直接抛 [SecurityException] 中止当前导入 */
+fun File.childWithinOrThrow(childPath: String): File =
+    childWithinOrNull(childPath)
+        ?: throw SecurityException("Path escapes target directory: $childPath")
+
+/** 本文件 canonical 后是否位于 [root] 内（含 [root] 本身，符号链接目标校验用） */
+fun File.isWithinOrSelf(root: File): Boolean {
+    val rootPath = runCatching { root.canonicalPath }.getOrNull() ?: return false
+    val path = runCatching { canonicalPath }.getOrNull() ?: return false
+    val prefix = if (rootPath.endsWith(File.separator)) rootPath else rootPath + File.separator
+    return path == rootPath || path.startsWith(prefix)
+}
+
+/**
+ * 把不可信字符串清洗成**单个文件名**（DISPLAY_NAME 等外部提供者给的名字）：
+ * 只取最后一段，拒绝空名、`.`、`..` 与控制字符；清洗不出来返回 null 由调用方兜底。
+ * 文件名本来就不可能含路径分隔符，带分隔符的一定是伪造或损坏的数据。
+ */
+fun String.toSafeFileNameOrNull(): String? {
+    val base = trim().substringAfterLast('/').substringAfterLast('\\').trim()
+    if (base.isEmpty() || base == "." || base == "..") return null
+    if (base.any { it.code < 0x20 || it.code == 0x7F }) return null
+    return base
+}
+
 fun InputStream.readString(): String {
     return use {
         IOUtils.toString(this, StandardCharsets.UTF_8)
     }
+}
+
+/**
+ * 取文件的 FileProvider Uri；文件不在 provider_paths 配置范围内时
+ * （provider_paths 已收窄到应用目录 + 公共 ZyNova 目录，低危汇总），
+ * 先复制一份到 cache/shared 再取 Uri，保证文件管理器分享任意文件、
+ * 自定义游戏目录里的截图等既有功能不断。超大文件不复制（防卡 UI/爆缓存），
+ * 返回 null 由调用方提示失败。
+ */
+fun fileProviderUriOrCopyToCache(context: Context, file: File): Uri? {
+    val authority = "${context.packageName}.provider"
+    runCatching { return FileProvider.getUriForFile(context, authority, file) }
+    if (!file.isFile || file.length() > 256L * 1024 * 1024) return null
+    return runCatching {
+        val sharedDir = File(context.cacheDir, "shared").apply { mkdirs() }
+        val copy = sharedDir.childWithinOrNull(file.name.toSafeFileNameOrNull() ?: "shared_file")
+            ?: return null
+        file.copyTo(copy, overwrite = true)
+        FileProvider.getUriForFile(context, authority, copy)
+    }.getOrNull()
 }
 
 fun shareFile(
@@ -248,7 +313,10 @@ fun shareFile(
     file: File,
     cantProcess: () -> Unit = {}
 ) {
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
+    val uri = fileProviderUriOrCopyToCache(context, file) ?: run {
+        cantProcess()
+        return
+    }
 
     val shareIntent = Intent(Intent.ACTION_SEND).apply {
         type = "*/*"
@@ -362,8 +430,6 @@ private suspend fun <T : ZipEntryBase> extractZipEntries(
         else -> "$internalPath/"
     }
 
-    val rootPath = outputDir.absoluteFile.toPath().normalize()
-
     val createdDirs = HashSet<String>()
 
     //上限取「20GB」与「可用空间一半」的较小值：把磁盘写满同样会让整机不可用
@@ -384,19 +450,12 @@ private suspend fun <T : ZipEntryBase> extractZipEntries(
             if (!name.startsWith(prefix)) continue
 
             val relative = name.removePrefix(prefix)
-            if (relative.isEmpty()) continue
+            if (relative.isEmpty() || relative == "." || relative == "./") continue
 
-            //防止路径穿越
-            if (relative.contains("../") || relative.contains("..\\")) {
-                throw SecurityException("Illegal path traversal detected: $name")
-            }
-
-            val targetFile = File(outputDir, relative)
-            val targetPath = targetFile.toPath().normalize()
-
-            if (!targetPath.startsWith(rootPath)) {
-                throw SecurityException("Illegal path outside output directory: $name")
-            }
+            //防止路径穿越：canonical 校验（H-4 同族）——词法 normalize 挡不住
+            //输出目录里预置的符号链接，canonical 会把链接目标一并解析后再判断
+            val targetFile = outputDir.childWithinOrNull(relative)
+                ?: throw SecurityException("Illegal path outside output directory: $name")
 
             extractedEntries++
             if (extractedEntries > MAX_EXTRACTED_ENTRIES) {
@@ -513,12 +572,20 @@ suspend fun copyDirectoryContents(
 ) = withContext(Dispatchers.IO) {
     val normalizedFrom = from.absoluteFile.normalize()
     val normalizedTo = to.absoluteFile.normalize()
+    normalizedTo.mkdirs()
 
     val allFiles = mutableListOf<File>()
 
     normalizedFrom.walkTopDown().forEach { file ->
         ensureActive()
-        val targetPath = File(normalizedTo, file.relativeTo(normalizedFrom).path)
+        val relative = file.relativeTo(normalizedFrom).path
+        if (relative == ".") return@forEach
+        //目标侧 canonical 校验：目标目录里预置了指向外部的符号链接时，
+        //穿过它的复制会写到目标外（整合包 overrides 覆盖已有实例即此场景），跳过并留痕
+        val targetPath = normalizedTo.childWithinOrNull(relative) ?: run {
+            Logger.warning(TAG, "Skip copying outside target directory: $relative")
+            return@forEach
+        }
         if (file.isDirectory) {
             targetPath.mkdirs()
         } else {
@@ -535,7 +602,14 @@ suspend fun copyDirectoryContents(
 
     allFiles.forEachIndexed { index, file ->
         ensureActive()
-        val targetFile = File(normalizedTo, file.relativeTo(normalizedFrom).path)
+        //收集与复制之间目标也可能被换成链接，落盘前再校验一次
+        val targetFile = normalizedTo.childWithinOrNull(
+            file.relativeTo(normalizedFrom).path
+        ) ?: run {
+            Logger.warning(TAG, "Skip copying outside target directory: ${file.path}")
+            onProgress?.invoke((index + 1).toFloat() / fileCount)
+            return@forEachIndexed
+        }
         try {
             targetFile.ensureParentDirectory()
             file.copyTo(targetFile, overwrite = true)

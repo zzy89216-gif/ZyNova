@@ -41,6 +41,7 @@ import android.util.Log
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.utils.file.childWithinOrNull
 import com.movtery.zalithlauncher.utils.file.zipDirectory
 import com.movtery.zalithlauncher.utils.printLauncherInfo
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +55,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.PrintWriter
+import java.io.StringWriter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -120,7 +122,7 @@ object Logger : CoroutineScope {
         logWriter?.apply {
             withContext(Dispatchers.IO) {
                 println("================ ${BuildKeys.LAUNCHER_IDENTIFIER} Log ================")
-                printLauncherInfo { println(it) }
+                printLauncherInfo { println(redactSecrets(it)) }
                 println("====================================================")
                 flush()
             }
@@ -184,7 +186,10 @@ object Logger : CoroutineScope {
         logWriter?.apply {
             println(formatted)
             message.throwable?.also { th ->
-                th.printStackTrace(this@apply)
+                //M-26：堆栈全文（含异常 message 里可能拼进去的 URL/令牌）同样脱敏，
+                //不能只脱敏日志正文却把堆栈原样写进公共目录的日志文件
+                val stackTrace = StringWriter().also { th.printStackTrace(PrintWriter(it)) }
+                println(redactSecrets(stackTrace.toString()).trimEnd())
                 printToLogcat(message.level, th)
             }
             flush()
@@ -202,7 +207,7 @@ object Logger : CoroutineScope {
     }
 
     private fun printToLogcat(level: Level, throwable: Throwable) {
-        val thMessage = Log.getStackTraceString(throwable)
+        val thMessage = redactSecrets(Log.getStackTraceString(throwable))
 
         when (level) {
             Level.ERROR -> Log.e("AppLog", thMessage)
@@ -252,27 +257,56 @@ object Logger : CoroutineScope {
         log(Level.DEBUG, tag, msg, t)
 
     /**
-     * 输出日志
-     */
-    /**
-     * 日志脱敏。
+     * 日志脱敏（安全审计 M-26）。
      *
-     * 日志会被「一键分享」发出去，而且存放在应用外部目录，
-     * 一旦把 `apiKey=...`、`Bearer xxx` 这类内容写进去，等于把钥匙公开。
-     * 这里统一在入口抹掉，调用方不用各自记得。
+     * 日志默认写在公共目录 `/ZyNova/logs`（用户反馈问题时能直接找到并发出，
+     * 这是刻意保留的习惯，不迁移目录），且有「一键分享/上传」入口，
+     * 所以脱敏必须在**写入前**完成，并覆盖正文、异常堆栈、上传与打包分享三条出口。
+     *
+     * 覆盖形态：`key=value`、`key: value`、JSON `"key": "value"`、
+     * `Authorization: Bearer/Basic …`、裸 `Bearer …`、命令行
+     * `--accessToken=…` / `--accessToken …` / `--session …`、
+     * URL 内嵌密码 `https://user:pass@host`，以及裸的 `sk-…` Key、
+     * GitHub token 与 JWT（微软 accessToken 即 JWT 形态）。
+     * 宁可多抹（`tokenCount=5` 这类不匹配、普通文本不受影响），不可漏抹。
      */
-    private val SECRET_PATTERNS = listOf(
-        Regex("(?i)(api[_-]?key|apikey|token|access[_-]?token|secret|password|pwd)=([^&\\s\"]+)"),
-        Regex("(?i)(Authorization:\\s*Bearer\\s+)([A-Za-z0-9._\\-]+)"),
-        Regex("(?i)(Bearer\\s+)([A-Za-z0-9._\\-]{12,})"),
+    private val SECRET_PATTERNS: List<Pair<Regex, (MatchResult) -> String>> = listOf(
+        //命令行参数：--accessToken=值 / --accessToken 值 / --session 值
+        Regex("(?i)(--(?:access[_-]?token|session|token|api[_-]?key|password|secret)(?:=|\\s+))(\\S+)")
+            to { m -> m.groupValues[1] + "***" },
+        //Authorization 头（Bearer/Basic/Token 三种写法）
+        Regex("(?i)(authorization\\s*[:=]\\s*(?:bearer|basic|token)\\s+)(\\S+)")
+            to { m -> m.groupValues[1] + "***" },
+        Regex("(?i)(authorization\\s*[:=]\\s*)(\\S+)")
+            to { m -> m.groupValues[1] + "***" },
+        //裸 Bearer
+        Regex("(?i)(bearer\\s+)([A-Za-z0-9._\\-+/=]{8,})")
+            to { m -> m.groupValues[1] + "***" },
+        //键值对：key=value / key: value / "key": "value"（JSON 形态含引号）
+        Regex(
+            "(?i)((?:api[_-]?key|apikey|access[_-]?token|refresh[_-]?token|client[_-]?token" +
+                "|auth[_-]?token|id[_-]?token|token|secret|password|passwd|pwd)" +
+                "[\"']?\\s*[:=]\\s*[\"']?)([^\\s\"',&}\\]\\]]+)"
+        ) to { m -> m.groupValues[1] + "***" },
+        //URL 内嵌密码 https://user:pass@host
+        Regex("(?i)(https?://[^/\\s:@]+:)([^@\\s/]+)(@)")
+            to { m -> m.groupValues[1] + "***" + m.groupValues[3] },
+        //裸 AI Key（DeepSeek/OpenAI/Anthropic 形态）
+        Regex("\\bsk-(?:ant-|proj-)?[A-Za-z0-9_\\-]{16,}\\b")
+            to { "***" },
+        //裸 GitHub token
+        Regex("\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b")
+            to { "***" },
+        //裸 JWT（微软/Minecraft accessToken 形态）
+        Regex("\\beyJ[A-Za-z0-9_\\-]{10,}\\.[A-Za-z0-9_\\-]{10,}\\.[A-Za-z0-9_\\-]{5,}\\b")
+            to { "***" },
     )
 
-    private fun redact(text: String): String {
+    /** 全文脱敏：日志写入、堆栈、上传、打包分享共用同一套规则 */
+    fun redactSecrets(text: String): String {
         var result = text
-        SECRET_PATTERNS.forEach { regex ->
-            result = regex.replace(result) { m ->
-                if (m.groupValues.size >= 3) m.groupValues[1] + "***" else "***"
-            }
+        SECRET_PATTERNS.forEach { (regex, replacement) ->
+            result = regex.replace(result, replacement)
         }
         return result
     }
@@ -284,7 +318,7 @@ object Logger : CoroutineScope {
             time = System.currentTimeMillis(),
             tag = tag,
             level = level,
-            message = redact(message),
+            message = redactSecrets(message),
             throwable = throwable
         )
 
@@ -294,14 +328,42 @@ object Logger : CoroutineScope {
     }
 
     /**
-     * 打包所有日志文件
+     * 打包所有日志文件（分享用）。
+     *
+     * M-26：打包前先把文本日志逐份脱敏到临时目录再压缩——旧版本写下的
+     * 历史日志可能含未脱敏内容，原样打包分享等于把它们发出去。
+     * 非文本文件（压缩包等）原样复制；临时目录打包后即删。
      */
     suspend fun pack(target: File) {
         withContext(Dispatchers.IO) {
-            zipDirectory(
-                sourceDir = PathManager.DIR_LAUNCHER_LOGS,
-                outputZipFile = target
+            val sourceDir = PathManager.DIR_LAUNCHER_LOGS
+            val staging = File(
+                target.parentFile ?: sourceDir,
+                target.name + ".redacted.tmp"
             )
+            try {
+                FileUtils.deleteQuietly(staging)
+                staging.mkdirs()
+                sourceDir.walkTopDown().forEach { file ->
+                    if (!file.isFile) return@forEach
+                    val relative = file.relativeTo(sourceDir).path
+                    val staged = staging.childWithinOrNull(relative) ?: return@forEach
+                    staged.parentFile?.mkdirs()
+                    val isTextLog = file.extension.lowercase() in setOf("log", "txt") ||
+                        file.name.endsWith(".log", ignoreCase = true)
+                    if (isTextLog && file.length() <= 16L * 1024 * 1024) {
+                        staged.writeText(redactSecrets(file.readText()))
+                    } else {
+                        file.copyTo(staged, overwrite = true)
+                    }
+                }
+                zipDirectory(
+                    sourceDir = staging,
+                    outputZipFile = target
+                )
+            } finally {
+                FileUtils.deleteQuietly(staging)
+            }
         }
     }
 }
