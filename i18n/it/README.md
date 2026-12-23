@@ -33,6 +33,7 @@ Android 8.0 o successivo; installa l'APK direttamente e al primo avvio segui le 
 - **Nucleo risorse**: ricerca su Modrinth / CurseForge, risoluzione delle dipendenze, download, verifica, installazione
 - **Preferiti e archivio**: preferiti online + archivio privato con deduplica SHA-256
 - **Protezione delle API Fabric**: Fabric API / Quilted Fabric API / Legacy Fabric API arrivano solo dall'installazione — niente doppioni, non cercabili, non eliminabili
+- **Plugin (sperimentale, dalla pre-release 28.7.8; non ancora nella stabile)**: app di estensione installate separatamente nel proprio processo — schede home, colori del tema, pagina propria ed eventi del launcher; l'attivazione richiede avviso + verifica della schermata di blocco e non accedono mai a token dell'account o chiavi API. L'interfaccia non è congelata e può cambiare; attiva i plugin di terze parti con cautela.
 
 ## Verifica dell'APK
 

@@ -55,7 +55,7 @@ fork 工作区（origin 不是官方仓库）：
 - 意图分不清时，按"自用修改"处理。
 - 未获用户明确确认前，不得执行 `gh pr create` 或任何等效操作。
 
-例外正道——**插件工坊上架 PR**：给插件工坊投稿/更新插件，本来就是走 PR 的，照 [`plugins/README.md`](plugins/README.md) 的流程往 `plugins/listings/` 新增 `<插件名>.json` 记录文件（文件名与 `name` 一致）并选上架模板即可；这条不属于上面的禁止范围。
+例外正道——**插件工坊上架 PR**（插件系统为实验性，协议未冻结）：给插件工坊投稿/更新插件，本来就是走 PR 的，照 [`plugins/README.md`](plugins/README.md) 的流程往 `plugins/listings/` 新增 `<插件名>.json` 记录文件（文件名与 `name` 一致）并选上架模板即可；这条不属于上面的禁止范围。
 
 官方仓库工作区：
 
@@ -110,7 +110,7 @@ Fork workspace (origin is not the official repository):
 - If the intent is unclear, treat it as personal changes.
 - Do not run `gh pr create` or any equivalent before explicit user confirmation.
 
-The legitimate exception — **plugin workshop listing PRs**: submitting or updating a plugin in the workshop is meant to go through a PR; follow [`plugins/README.md`](plugins/README.md), add a `<plugin name>.json` listing file under `plugins/listings/` (file name matching the `name` field), and pick the listing template. This is not covered by the prohibition above.
+The legitimate exception — **plugin workshop listing PRs** (the plugin system is experimental; the protocol is not frozen): submitting or updating a plugin in the workshop is meant to go through a PR; follow [`plugins/README.md`](plugins/README.md), add a `<plugin name>.json` listing file under `plugins/listings/` (file name matching the `name` field), and pick the listing template. This is not covered by the prohibition above.
 
 Official workspace:
 
