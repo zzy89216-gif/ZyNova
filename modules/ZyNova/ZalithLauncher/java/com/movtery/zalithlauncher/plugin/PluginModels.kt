@@ -118,8 +118,9 @@ internal object PluginText {
 
     fun sanitize(input: String?, maxLength: Int): String {
         if (input.isNullOrEmpty() || maxLength <= 0) return ""
-        val builder = StringBuilder(minOf(input.length, maxLength))
-        for (ch in input) {
+        val source = input.trim()
+        val builder = StringBuilder(minOf(source.length, maxLength))
+        for (ch in source) {
             if (builder.length >= maxLength) break
             when {
                 ch == '\n' || ch == '\r' || ch == '\t' -> builder.append(' ')

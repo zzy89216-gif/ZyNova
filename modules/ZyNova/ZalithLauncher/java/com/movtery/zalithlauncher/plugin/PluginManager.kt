@@ -762,15 +762,20 @@ object PluginManager {
                     trust.revoke(packageName)
                 clearIntent -> trust.setDisabled(packageName)
             }
-            synchronized(lock) {
-                if (connections[packageName] === connection) {
-                    connections.remove(packageName)
+            //已被新连接取代时（用户已重新启用），旧连接的终止不能
+            //误删新连接的卡片 / 主题，也不能留下过期错误
+            val superseded = synchronized(lock) {
+                val existing = connections[packageName]
+                val replaced = existing != null && existing !== connection
+                if (!replaced) {
+                    if (existing === connection) connections.remove(packageName)
+                    if (error != null) errors[packageName] = error
                 }
-                if (error != null) errors[packageName] = error
+                replaced
             }
             updateDiscovered(current, packageName)
             connection.closeAndUnbind(sendDisable = false)
-            PluginRegistry.removePlugin(packageName)
+            if (!superseded) PluginRegistry.removePlugin(packageName)
             publishStatuses()
         }
     }
@@ -1212,7 +1217,10 @@ object PluginManager {
                 }
             }
             updateDiscovered(current, current.packageName)
-            PluginRegistry.removePlugin(current.packageName)
+            val superseded = synchronized(lock) {
+                connections[current.packageName] != null
+            }
+            if (!superseded) PluginRegistry.removePlugin(current.packageName)
             unbindNow?.let { unbindQuietly(it) }
             publishStatuses()
         }
