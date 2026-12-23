@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-24 更新至 28.7.7（预发布））。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-24 更新至 28.7.8（预发布））。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.7.8",
+    channel: "pre",
+    date: "2026-12-24",
+    notes: ["测试版（预发布）：插件工坊改一插件一 JSON（plugins/listings/<插件名>.json），投稿更新下架互不冲突；28.7.6/28.7.7 工坊失效请更新本版。", "含 28.7.7 全部修复：插件自动重连、实时同步、玻璃卡统一、卸载入口、工坊小分区。正式版仍为 28.7.5。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.8",
+  },
   {
     version: "28.7.7",
     channel: "pre",
