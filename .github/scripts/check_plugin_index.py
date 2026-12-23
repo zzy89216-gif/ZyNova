@@ -8,6 +8,11 @@
 - versionName 格式、versionCode 为正整数
 - downloadUrl / iconUrl / homepage 为 https
 - certSha256 为 32 字节冒号分隔十六进制指纹
+- 下载直链域名限制：只允许 GitHub Release 直链
+  （github.com/<owner>/<repo>/releases/download/...），防网盘跳转与偷换
+- 已有条目指纹变更拦截：与基线索引（PLUGIN_INDEX_BASE_FILE）比对，
+  同包名 certSha256 变化默认报错；维护者确认换签名后给 PR 加
+  cert-change-approved 标签（PLUGIN_INDEX_ALLOW_CERT_CHANGE=1）才放行
 - 下载直链可达（HEAD，失败时用带 Range 的 GET 兜底）
 - 下载 APK 后核对包名（aapt2/aapt dump badging）与签名指纹
   （apksigner verify --print-certs）与索引一致
@@ -45,6 +50,14 @@ PACKAGE_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$")
 VERSION_RE = re.compile(r"^[0-9]+(\.[0-9]+)*([\-+][0-9A-Za-z.\-]+)?$")
 FINGERPRINT_RE = re.compile(r"^([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}$")
 USER_AGENT = "ZyNova-Plugin-Index-Check/1.0"
+# 下载直链只允许 GitHub Release 资产，索引与 APK 不能被第三方托管偷换
+DOWNLOAD_URL_RE = re.compile(
+    r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
+    r"/releases/download/[^/\s]+/[^\s]+\.apk$"
+)
+MAX_NAME_LENGTH = 40
+MAX_DESCRIPTION_LENGTH = 120
+MAX_AUTHOR_LENGTH = 40
 
 errors = []
 warnings = []
@@ -191,6 +204,24 @@ def check_entry(entry, index, seen_packages, skip_network, max_apk_bytes):
         if isinstance(value, str) and value and not value.startswith("https://"):
             error(f"{label}: {field} 必须为 https 直链")
 
+    download_url_value = entry.get("downloadUrl", "")
+    if isinstance(download_url_value, str) and download_url_value:
+        if not DOWNLOAD_URL_RE.match(download_url_value):
+            error(
+                f"{label}: downloadUrl 只允许 GitHub Release 直链 "
+                f"(https://github.com/<owner>/<repo>/releases/download/<tag>/<file>.apk)，"
+                f"实际为 {download_url_value}"
+            )
+
+    for field, limit in (
+        ("name", MAX_NAME_LENGTH),
+        ("description", MAX_DESCRIPTION_LENGTH),
+        ("author", MAX_AUTHOR_LENGTH),
+    ):
+        value = entry.get(field)
+        if isinstance(value, str) and len(value) > limit:
+            error(f"{label}: {field} 超过 {limit} 字上限")
+
     if skip_network:
         return
     download_url = entry.get("downloadUrl", "")
@@ -250,6 +281,37 @@ def main():
     if not isinstance(plugins, list):
         error("index.json 缺少 plugins 数组")
         return 1
+
+    # 已有条目指纹变更拦截：防索引与 APK 被同时替换投毒。
+    base_path = os.environ.get("PLUGIN_INDEX_BASE_FILE")
+    if base_path and os.path.isfile(base_path):
+        try:
+            with open(base_path, encoding="utf-8") as f:
+                base_data = json.load(f)
+            base_certs = {
+                e.get("packageName"): normalize_fingerprint(e.get("certSha256", ""))
+                for e in base_data.get("plugins", [])
+                if isinstance(e, dict) and e.get("packageName")
+            }
+            allow_change = os.environ.get("PLUGIN_INDEX_ALLOW_CERT_CHANGE") == "1"
+            for entry in plugins:
+                if not isinstance(entry, dict):
+                    continue
+                pkg = entry.get("packageName")
+                if pkg in base_certs:
+                    new_cert = normalize_fingerprint(entry.get("certSha256", ""))
+                    if new_cert != base_certs[pkg]:
+                        msg = (
+                            f"{pkg}: 已有条目的签名指纹发生变化"
+                            "（换签名必须在 PR 中显式说明原因，"
+                            "维护者确认后加 cert-change-approved 标签才放行）"
+                        )
+                        if allow_change:
+                            warn(msg + "，已由维护者标签放行")
+                        else:
+                            error(msg)
+        except (OSError, json.JSONDecodeError) as e:
+            warn(f"基线索引读取失败，跳过指纹变更比对: {e}")
 
     skip_network = os.environ.get("PLUGIN_INDEX_SKIP_NETWORK") == "1"
     max_apk_bytes = int(os.environ.get("PLUGIN_INDEX_MAX_APK_MB", "200")) * 1024 * 1024

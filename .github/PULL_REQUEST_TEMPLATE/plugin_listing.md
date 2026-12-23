@@ -15,9 +15,16 @@ title: "[插件工坊] "
 - 签名证书 SHA-256 指纹（冒号分隔）：
 - 功能简介（一句话，与 index.json 的 description 一致）：
 
-## 截图
+## 截图（必填）
 
-<!-- 主页卡片 / 插件页面截图，拖到这里 -->
+<!-- 至少一张：主页卡片或插件页面实机截图，拖到这里。无截图不合并。 -->
+
+## 测试证据（必填）
+
+- 测试机型 / 系统版本：
+- ZyNova 版本：
+- 启用流程结果（警告 + 锁屏验密后是否正常绑定、卡片/主题是否生效）：
+- 日志或录屏（如有）：
 
 ## 自查清单
 
@@ -28,6 +35,10 @@ title: "[插件工坊] "
 - [ ] 插件不索取账号令牌、AI API Key 等敏感数据（接口本身也不提供）
 - [ ] 功能描述真实，不冒充官方、不仿冒其他插件
 - [ ] 只改了 `plugins/index.json` 中自己插件的这一条记录
+- [ ] `downloadUrl` 是 GitHub Release 直链（`github.com/<owner>/<repo>/releases/download/.../*.apk`），非网盘/跳转/短链
+- [ ] 指纹核对声明：我已亲自用 `apksigner verify --print-certs`（或 `keytool -printcert -jarfile`）核对，`certSha256` 与 Release 中 APK 的实际签名完全一致
+- [ ] 更新已有插件时：`versionCode` 已递增；签名指纹未变化（如变化，已在备注中说明原因，等待维护者加 `cert-change-approved` 标签）
+- [ ] 已附实机截图与测试证据（机型、系统、ZyNova 版本、启用结果）
 
 ## 备注
 

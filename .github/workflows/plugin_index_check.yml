@@ -23,9 +23,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare base index for cert-change check
+        if: github.event_name == 'pull_request'
+        run: |
+          git show "${{ github.event.pull_request.base.sha }}:plugins/index.json" \
+            > /tmp/base-index.json 2>/dev/null || echo '{"version":1,"plugins":[]}' > /tmp/base-index.json
 
       - name: Check plugin index
         id: check
+        env:
+          PLUGIN_INDEX_BASE_FILE: /tmp/base-index.json
+          # 维护者确认换签名后给 PR 加 cert-change-approved 标签才放行指纹变更
+          PLUGIN_INDEX_ALLOW_CERT_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'cert-change-approved') && '1' || '0' }}
         run: |
           set +e
           python3 .github/scripts/check_plugin_index.py 2>&1 | tee /tmp/plugin-index-check.log

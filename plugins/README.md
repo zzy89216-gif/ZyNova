@@ -18,8 +18,13 @@ SHA-256 指纹与索引一致，才会调起系统安装器。安装完成后，
 
 更新插件版本：同样提 PR，只改自己记录的 `versionName` / `versionCode` /
 `downloadUrl`；`versionCode` 必须递增，启动器据此提示可更新。
-签名指纹变化必须同步更新 `certSha256` 并在 PR 里说明原因
+签名指纹变化必须同步更新 `certSha256` 并在 PR 里显式说明原因：
+CI 会与基线索引比对，已有条目指纹变化默认拦截，维护者确认换签名
+属实后给 PR 加 `cert-change-approved` 标签才放行
 （换签名后老用户启用时要重新警告 + 锁屏验密）。
+`downloadUrl` 只接受 GitHub Release 直链
+（`github.com/<owner>/<repo>/releases/download/.../*.apk`），
+网盘、跳转页、短链一律不收，防直链内容被偷换。
 
 下架规则：发现投毒（APK 与索引指纹不符、直链偷换内容）、侵权冒充、
 或直链长期失效的插件，维护者可直接移除该条记录，不另行通知；
@@ -68,7 +73,9 @@ apksigner verify --print-certs plugin.apk
 ## 审核要点（维护者合并前核对）
 
 - `certSha256` 与 `downloadUrl` 实际下载到的 APK 签名一致（不一致启动器会拒绝安装）。
-- `packageName` 与 APK 实际包名一致，直链可正常下载（https、非网盘跳转页）。
+- `packageName` 与 APK 实际包名一致，直链为 GitHub Release 直链且可正常下载。
+- 已有条目指纹变化：先核对作者说明与新 APK 实际签名，确认无误再加
+  `cert-change-approved` 标签放行；说不清原因的直接关 PR。
 - 功能描述真实，不冒充官方、不仿冒其他插件名称与图标。
 - 插件声明了 ZyNova 插件接口（见 `docs/zh/plugin.md`），能被启动器发现。
 
