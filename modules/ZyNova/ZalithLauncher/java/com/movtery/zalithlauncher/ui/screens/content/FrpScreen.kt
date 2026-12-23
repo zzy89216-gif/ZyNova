@@ -65,7 +65,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -647,7 +646,11 @@ private fun AccountCard(
     }
 }
 
-/** 提示条：实名认证 / 额度已满 */
+/**
+ * 提示条：实名认证 / 额度已满。
+ * 与全局一致走玻璃卡片 BackgroundCard，不再用整块不透明
+ * secondaryContainer 压在壁纸上（玻璃卡全局统一）。
+ */
 @Composable
 private fun NoticeCard(
     title: String,
@@ -655,11 +658,7 @@ private fun NoticeCard(
     action: String,
     onAction: () -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer
-    ) {
+    BackgroundCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -668,13 +667,12 @@ private fun NoticeCard(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
+                style = MaterialTheme.typography.titleSmall
             )
             Text(
                 text = summary,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             TextButton(
                 modifier = Modifier.align(Alignment.End),
