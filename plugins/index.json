@@ -2,8 +2,8 @@
   "version": 1,
   "plugins": [
     {
-      "name": "星野测试插件",
-      "description": "官方示例插件：主页卡片、主题覆盖、独立页面与事件订阅，用来验证插件全链路",
+      "name": "测试插件（官方示例）",
+      "description": "官方测试插件：验证主页卡片、主题覆盖、独立页面与事件订阅全链路，非日常功能插件",
       "author": "zzy89216-gif",
       "packageName": "com.zynova.plugin.sample",
       "versionName": "1.0",
