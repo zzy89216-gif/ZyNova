@@ -28,6 +28,9 @@
     <!-- 樱花内网穿透：引导用户把启动器加入电池优化白名单，避免息屏后 frpc 被杀 -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- 插件工坊：下载插件 APK 后调系统安装器（用户在系统界面确认，启用仍需警告+锁屏验密） -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application
         android:name=".ZLApplication"
         android:dataExtractionRules="@xml/data_extraction_rules"

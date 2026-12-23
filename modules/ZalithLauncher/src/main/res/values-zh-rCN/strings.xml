@@ -2201,4 +2201,21 @@
     <string name="plugin_no_lock_message">启用插件需要锁屏验证，但这台设备没有设置锁屏密码、PIN 或图案。请先到系统设置里设置锁屏密码，再回来启用。插件未启用。</string>
     <string name="plugin_approved">已批准</string>
     <string name="plugin_not_approved">尚未批准</string>
+    <string name="plugin_tab_installed">已安装</string>
+    <string name="plugin_tab_workshop">插件工坊</string>
+    <string name="plugin_workshop_title">插件工坊</string>
+    <string name="plugin_workshop_summary">这里的插件由作者通过 PR 上架。下载后会先校验包名与签名证书指纹与索引一致，才调起系统安装器。安装完成后，启用插件仍需警告确认与锁屏验证。</string>
+    <string name="plugin_workshop_refresh">刷新</string>
+    <string name="plugin_workshop_loading">正在加载工坊索引…</string>
+    <string name="plugin_workshop_empty">暂无上架插件。作者可向 ZyNova 仓库提 PR 上架。</string>
+    <string name="plugin_workshop_failed">工坊索引加载失败，请检查网络后重试。</string>
+    <string name="plugin_workshop_retry">重试</string>
+    <string name="plugin_workshop_download">下载</string>
+    <string name="plugin_workshop_downloading">下载中… %1$d%%</string>
+    <string name="plugin_workshop_installed">已安装</string>
+    <string name="plugin_workshop_update">更新</string>
+    <string name="plugin_workshop_by">作者 %1$s</string>
+    <string name="plugin_workshop_homepage">主页</string>
+    <string name="plugin_workshop_install_permission">请先在系统设置里允许 ZyNova 安装应用，再重新下载。</string>
+    <string name="plugin_workshop_download_failed">下载或校验失败：%1$s</string>
 </resources>

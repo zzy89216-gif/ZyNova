@@ -20,7 +20,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import android.content.Intent
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -33,10 +35,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -63,6 +69,9 @@ import com.movtery.zalithlauncher.plugin.PluginLoadState
 import com.movtery.zalithlauncher.plugin.PluginManager
 import com.movtery.zalithlauncher.plugin.PluginStatus
 import com.movtery.zalithlauncher.plugin.PluginTrustStore
+import com.movtery.zalithlauncher.plugin.PluginWorkshop
+import com.movtery.zalithlauncher.plugin.WorkshopInstallState
+import com.movtery.zalithlauncher.plugin.WorkshopPlugin
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedColumn
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
@@ -94,6 +103,8 @@ fun PluginSettingsScreen(
 
     var warningPlugin by remember { mutableStateOf<DiscoveredPlugin?>(null) }
     var showNoLock by remember { mutableStateOf(false) }
+    //0 = 已安装，1 = 插件工坊
+    var selectedTab by remember { mutableStateOf(0) }
     val verifyTitle = stringResource(R.string.plugin_verify_title)
     val verifySubtitle = stringResource(R.string.plugin_verify_subtitle)
     val verifyFailed = stringResource(R.string.plugin_verify_failed)
@@ -145,7 +156,23 @@ fun PluginSettingsScreen(
                     )
                     Spacer(Modifier.height(16.dp))
 
-                    if (statuses.isEmpty()) {
+                    TabRow(selectedTabIndex = selectedTab) {
+                        Tab(
+                            selected = selectedTab == 0,
+                            onClick = { selectedTab = 0 },
+                            text = { Text(stringResource(R.string.plugin_tab_installed)) }
+                        )
+                        Tab(
+                            selected = selectedTab == 1,
+                            onClick = { selectedTab = 1 },
+                            text = { Text(stringResource(R.string.plugin_tab_workshop)) }
+                        )
+                    }
+                    Spacer(Modifier.height(16.dp))
+
+                    if (selectedTab == 1) {
+                        PluginWorkshopSection()
+                    } else if (statuses.isEmpty()) {
                         Text(
                             text = stringResource(R.string.plugin_none),
                             style = MaterialTheme.typography.bodyMedium,
@@ -153,7 +180,7 @@ fun PluginSettingsScreen(
                         )
                     }
 
-                    statuses.forEach { status ->
+                    if (selectedTab == 0) statuses.forEach { status ->
                         PluginCard(
                             status = status,
                             approved = PluginTrustStore(context).isApproved(status.plugin),
@@ -323,6 +350,215 @@ private fun PluginCard(
                 if (approved) {
                     TextButton(onClick = onRevoke) {
                         Text(stringResource(R.string.plugin_revoke))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 工坊列表状态。 */
+private sealed interface WorkshopUiState {
+    data object Loading : WorkshopUiState
+    data object Failed : WorkshopUiState
+    data class Loaded(val plugins: List<WorkshopPlugin>) : WorkshopUiState
+}
+
+/**
+ * 插件工坊页签：拉取仓库索引展示，下载校验后调系统安装器。
+ * 安装完成回到「已安装」页签，启用仍走警告 + 锁屏验密。
+ */
+@Composable
+private fun PluginWorkshopSection() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var state by remember { mutableStateOf<WorkshopUiState>(WorkshopUiState.Loading) }
+    var refreshTick by remember { mutableStateOf(0) }
+    //正在下载的包名 -> 进度 0..1
+    var downloading by remember { mutableStateOf<Pair<String, Float>?>(null) }
+    val installPermissionText = stringResource(R.string.plugin_workshop_install_permission)
+    val downloadFailedText = stringResource(R.string.plugin_workshop_download_failed)
+
+    LaunchedEffect(refreshTick) {
+        state = WorkshopUiState.Loading
+        state = try {
+            val plugins = withContext(Dispatchers.IO) { PluginWorkshop.fetchIndex() }
+            WorkshopUiState.Loaded(plugins)
+        } catch (t: Throwable) {
+            WorkshopUiState.Failed
+        }
+        //从系统安装器回来时顺带刷新已安装插件发现结果
+        withContext(Dispatchers.IO) { PluginManager.refresh(context) }
+    }
+
+    fun download(plugin: WorkshopPlugin) {
+        if (!PluginWorkshop.canRequestInstall(context)) {
+            Toast.makeText(context, installPermissionText, Toast.LENGTH_LONG).show()
+            PluginWorkshop.openInstallPermissionSettings(context)
+            return
+        }
+        downloading = plugin.packageName to 0f
+        scope.launch {
+            try {
+                val file = withContext(Dispatchers.IO) {
+                    PluginWorkshop.downloadAndVerify(context, plugin) { progress ->
+                        downloading = plugin.packageName to progress
+                    }
+                }
+                PluginWorkshop.launchInstaller(context, file)
+            } catch (t: Throwable) {
+                Toast.makeText(
+                    context,
+                    downloadFailedText.format(t.message ?: t.javaClass.simpleName),
+                    Toast.LENGTH_LONG
+                ).show()
+            } finally {
+                downloading = null
+            }
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.plugin_workshop_title),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = stringResource(R.string.plugin_workshop_summary),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            TextButton(onClick = { refreshTick++ }) {
+                Text(stringResource(R.string.plugin_workshop_refresh))
+            }
+        }
+        when (val current = state) {
+            WorkshopUiState.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                Spacer(Modifier.size(12.dp))
+                Text(
+                    text = stringResource(R.string.plugin_workshop_loading),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            WorkshopUiState.Failed -> Column {
+                Text(
+                    text = stringResource(R.string.plugin_workshop_failed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(onClick = { refreshTick++ }) {
+                    Text(stringResource(R.string.plugin_workshop_retry))
+                }
+            }
+            is WorkshopUiState.Loaded -> {
+                if (current.plugins.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.plugin_workshop_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                current.plugins.forEach { plugin ->
+                    WorkshopCard(
+                        plugin = plugin,
+                        installState = remember(plugin.packageName, refreshTick) {
+                            PluginWorkshop.installState(context, plugin)
+                        },
+                        downloadProgress = downloading
+                            ?.takeIf { it.first == plugin.packageName }?.second,
+                        onDownload = { download(plugin) }
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WorkshopCard(
+    plugin: WorkshopPlugin,
+    installState: WorkshopInstallState,
+    downloadProgress: Float?,
+    onDownload: () -> Unit
+) {
+    val context = LocalContext.current
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
+        )
+    ) {
+        Column(modifier = Modifier.padding(all = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = plugin.name,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = "${plugin.packageName} · ${plugin.versionName} · " +
+                            stringResource(R.string.plugin_workshop_by, plugin.author),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                when {
+                    downloadProgress != null -> Text(
+                        text = stringResource(
+                            R.string.plugin_workshop_downloading,
+                            (downloadProgress * 100).toInt()
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    installState == WorkshopInstallState.INSTALLED -> Text(
+                        text = stringResource(R.string.plugin_workshop_installed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    else -> Button(onClick = onDownload) {
+                        Text(
+                            stringResource(
+                                if (installState == WorkshopInstallState.UPDATE_AVAILABLE) {
+                                    R.string.plugin_workshop_update
+                                } else {
+                                    R.string.plugin_workshop_download
+                                }
+                            )
+                        )
+                    }
+                }
+            }
+            if (plugin.description.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = plugin.description,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            plugin.homepage?.let { homepage ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(homepage))
+                            )
+                        }
+                    }) {
+                        Text(stringResource(R.string.plugin_workshop_homepage))
                     }
                 }
             }

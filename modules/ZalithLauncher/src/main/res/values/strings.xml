@@ -2230,4 +2230,21 @@
     <string name="plugin_no_lock_message">Enabling a plugin requires lock-screen verification, but this device has no lock-screen password, PIN or pattern. Set one in system settings first, then come back. The plugin was not enabled.</string>
     <string name="plugin_approved">Approved</string>
     <string name="plugin_not_approved">Not approved yet</string>
+    <string name="plugin_tab_installed">Installed</string>
+    <string name="plugin_tab_workshop">Workshop</string>
+    <string name="plugin_workshop_title">Plugin Workshop</string>
+    <string name="plugin_workshop_summary">Plugins listed here are submitted by their authors via pull request. Downloads are verified against the listed package name and signing certificate before the system installer opens. After installing, enabling a plugin still requires the warning confirmation and lock-screen verification.</string>
+    <string name="plugin_workshop_refresh">Refresh</string>
+    <string name="plugin_workshop_loading">Loading workshop index…</string>
+    <string name="plugin_workshop_empty">No plugins listed yet. Authors can submit one via pull request to the ZyNova repository.</string>
+    <string name="plugin_workshop_failed">Failed to load the workshop index. Check your network and retry.</string>
+    <string name="plugin_workshop_retry">Retry</string>
+    <string name="plugin_workshop_download">Download</string>
+    <string name="plugin_workshop_downloading">Downloading… %1$d%%</string>
+    <string name="plugin_workshop_installed">Installed</string>
+    <string name="plugin_workshop_update">Update</string>
+    <string name="plugin_workshop_by">by %1$s</string>
+    <string name="plugin_workshop_homepage">Homepage</string>
+    <string name="plugin_workshop_install_permission">Allow installing apps from ZyNova in system settings first, then download again.</string>
+    <string name="plugin_workshop_download_failed">Download or verification failed: %1$s</string>
 </resources>

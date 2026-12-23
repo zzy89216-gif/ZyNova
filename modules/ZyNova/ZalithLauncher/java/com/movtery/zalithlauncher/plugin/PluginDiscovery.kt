@@ -135,8 +135,8 @@ object PluginDiscovery {
         }
     }
 
-    /** 第一个签名证书的 SHA-256 指纹（大写冒号分隔），取不到返回空串。 */
-    private fun signingCertSha256(pkgInfo: PackageInfo): String {
+    /** 第一个签名证书的 SHA-256 指纹（大写冒号分隔），取不到返回空串。工坊校验下载 APK 时复用。 */
+    internal fun signingCertSha256(pkgInfo: PackageInfo): String {
         val certBytes: ByteArray? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             pkgInfo.signingInfo?.apkContentsSigners?.firstOrNull()?.toByteArray()
         } else {
