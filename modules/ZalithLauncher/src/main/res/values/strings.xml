@@ -2284,4 +2284,5 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="plugin_workshop_homepage">Homepage</string>
     <string name="plugin_workshop_install_permission">Allow installing apps from ZyNova in system settings first, then download again.</string>
     <string name="plugin_workshop_download_failed">Download or verification failed: %1$s</string>
+    <string name="plugin_workshop_partial_failed">⚠ %1$d of %2$d listings failed to load; the list may be incomplete. Refresh to retry.</string>
 </resources>

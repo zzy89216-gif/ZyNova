@@ -828,11 +828,13 @@ private fun PluginWorkshopSection(
             }
             is WorkshopUiState.Loaded -> {
                 //部分条目失败明示（M-16）：不拿残缺列表装完整，
-                //用户可点右上角刷新重试。TODO(i18n): 抽字符串资源
+                //用户可点右上角刷新重试
                 if (current.failedCount > 0) {
                     Text(
-                        text = "⚠ ${current.totalCount} 条记录中 " +
-                            "${current.failedCount} 条拉取失败，列表可能不完整，可刷新重试",
+                        text = stringResource(
+                            R.string.plugin_workshop_partial_failed,
+                            current.failedCount, current.totalCount
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
