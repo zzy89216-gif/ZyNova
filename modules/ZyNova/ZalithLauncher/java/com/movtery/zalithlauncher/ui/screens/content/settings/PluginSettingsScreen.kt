@@ -97,6 +97,7 @@ import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -624,6 +625,9 @@ private fun PluginWorkshopSection(
     val downloadFailedText = stringResource(R.string.plugin_workshop_download_failed)
 
     fun download(plugin: WorkshopPlugin) {
+        //下载单飞（M-15）：已有下载在跑时其他卡片按钮禁用，这里再守一道，
+        //不让并发下载互写缓存文件；后端 PluginWorkshop 同样单飞兜底。
+        if (downloading != null) return
         if (!PluginWorkshop.canRequestInstall(context)) {
             Toast.makeText(context, installPermissionText, Toast.LENGTH_LONG).show()
             PluginWorkshop.openInstallPermissionSettings(context)
@@ -634,10 +638,15 @@ private fun PluginWorkshopSection(
             try {
                 val file = withContext(Dispatchers.IO) {
                     PluginWorkshop.downloadAndVerify(context, plugin) { progress ->
-                        downloading = plugin.packageName to progress
+                        //进度回调在 IO 线程，只更新自己这条的状态
+                        if (downloading?.first == plugin.packageName) {
+                            downloading = plugin.packageName to progress
+                        }
                     }
                 }
                 PluginWorkshop.launchInstaller(context, file)
+            } catch (e: CancellationException) {
+                throw e
             } catch (t: Throwable) {
                 Toast.makeText(
                     context,
@@ -645,7 +654,9 @@ private fun PluginWorkshopSection(
                     Toast.LENGTH_LONG
                 ).show()
             } finally {
-                downloading = null
+                if (downloading?.first == plugin.packageName) {
+                    downloading = null
+                }
             }
         }
     }
@@ -714,6 +725,8 @@ private fun PluginWorkshopSection(
                         },
                         downloadProgress = downloading
                             ?.takeIf { it.first == plugin.packageName }?.second,
+                        //单飞：任一插件下载中，其他卡片的下载按钮禁用（M-15）
+                        downloadEnabled = downloading == null,
                         onDownload = { download(plugin) }
                     )
                 }
@@ -728,6 +741,7 @@ private fun WorkshopCard(
     plugin: WorkshopPlugin,
     installState: WorkshopInstallState,
     downloadProgress: Float?,
+    downloadEnabled: Boolean,
     onDownload: () -> Unit
 ) {
     val context = LocalContext.current
@@ -785,9 +799,22 @@ private fun WorkshopCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                        //同包名不同签名（M-13）：不误报已安装/可更新，
+                        //系统拒绝覆盖安装，先卸载已装版本才能装工坊版。
+                        //TODO(i18n): 抽成 plugin_workshop_signature_mismatch 字符串
+                        installState == WorkshopInstallState.SIGNATURE_MISMATCH -> Text(
+                            text = "已装版本签名与工坊记录不一致，需先卸载",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
-                plugin.homepage?.let { homepage ->
+                //homepage 解析时已只留 https（M-14），点击前再核一遍，
+                //任意 scheme（intent:// 深链等）绝不进 ACTION_VIEW
+                plugin.homepage?.takeIf { PluginWorkshop.isValidHttpsUrl(it) }
+                    ?.let { homepage ->
                     CompactCapsuleButton(
                         text = stringResource(R.string.plugin_workshop_homepage),
                         onClick = {
@@ -800,10 +827,12 @@ private fun WorkshopCard(
                     )
                 }
                 if (downloadProgress == null &&
-                    installState != WorkshopInstallState.INSTALLED
+                    installState != WorkshopInstallState.INSTALLED &&
+                    installState != WorkshopInstallState.SIGNATURE_MISMATCH
                 ) {
                     Button(
                         onClick = onDownload,
+                        enabled = downloadEnabled,
                         shape = RoundedCornerShape(percent = 50),
                         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 6.dp)
                     ) {

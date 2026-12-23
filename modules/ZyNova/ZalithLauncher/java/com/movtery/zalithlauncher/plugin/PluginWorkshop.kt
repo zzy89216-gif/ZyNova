@@ -28,14 +28,31 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.movtery.zalithlauncher.utils.logging.Logger
+import com.zynova.plugin.api.ZyNovaPluginApi
+import kotlinx.coroutines.CancellationException
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
 
-/** 工坊里的一条插件记录（plugins/listings/<插件名>.json，一个插件一个文件）。 */
+/**
+ * 工坊里的一条插件记录（plugins/listings/<插件名>.json，一个插件一个文件）。
+ *
+ * 上架记录里的 iconUrl 字段客户端不解析、不展示：远程图标要逐卡抓取
+ * 第三方图片（多一份网络与追踪面），工坊卡片也没有图标位；字段在
+ * 记录里出现会被忽略，作者不要依赖它展示。
+ */
 data class WorkshopPlugin(
     val name: String,
     val description: String,
@@ -45,15 +62,26 @@ data class WorkshopPlugin(
     val versionCode: Long,
     val downloadUrl: String,
     val certSha256: String,
-    val iconUrl: String?,
     val homepage: String?
+)
+
+/** 工坊列表一次拉取的结果：成功条目 + 失败条数（部分失败要明示，不装完整）。 */
+data class WorkshopFetchResult(
+    val plugins: List<WorkshopPlugin>,
+    /** 拉取/解析/校验失败被跳过的条数（含超条目上限被截断的）。 */
+    val failedCount: Int,
+    /** 目录里记录文件总数（成功 + 失败）。 */
+    val totalCount: Int
 )
 
 /** 工坊条目相对本机的安装状态。 */
 enum class WorkshopInstallState {
     NOT_INSTALLED,
     INSTALLED,
-    UPDATE_AVAILABLE
+    UPDATE_AVAILABLE,
+
+    /** 本机已装同包名应用但签名指纹与工坊记录不一致：不能覆盖安装，须先卸载。 */
+    SIGNATURE_MISMATCH
 }
 
 /**
@@ -66,10 +94,24 @@ enum class WorkshopInstallState {
  * 单个文件拉取/解析失败只跳过该条；某源全部文件都失败才切下一源，
  * 两源都失败才报错（GitHub 未授权 API 限流 403 时自动走回退源）。
  *
- * 安全边界：
- * - 下载的 APK 必须与上架记录的包名 + 签名证书 SHA-256 指纹一致，
- *   不一致直接拒绝安装并删文件，防直链被换包投毒。
+ * 安全边界（审查 M-13/M-14/M-15/M-16）：
+ * - 客户端镜像 CI（check_plugin_index.py）的记录校验：包名/版本/
+ *   指纹格式、字段长度、downloadUrl 只允许 github.com 的 Release
+ *   直链、homepage 只允许 https；不合规记录直接跳过，不靠 CI 兜底
+ *   （仓库或 CDN 被污染时客户端仍自保）。正则一律全串匹配，
+ *   不给尾随换行留绕过口。
+ * - 下载的 APK 必须与上架记录的包名 + versionCode + versionName +
+ *   签名证书 SHA-256 指纹全部一致，且声明了插件 Service
+ *   （exported Service + API_VERSION meta-data；公开 API 读不到
+ *   归档包的 intent-filter，EXTENSION action 的确切核对在安装后
+ *   由 PluginDiscovery 完成，没声明的包不会出现在已安装列表），
+ *   不一致直接拒绝安装并删临时文件，防 Release 资产被换成同签名
+ *   旧版/非插件包绕过评审。
  * - 文件名必须与记录内 name 一致，不一致的记录直接跳过。
+ * - 下载全局单飞：唯一临时文件落盘、校验通过后原子改名，
+ *   并发点击不会互写同一文件（TOCTOU）。
+ * - 列表拉取有总超时、响应大小与条目上限、有限并发与 TTL 缓存；
+ *   部分条目失败时结果带失败条数，UI 明示列表可能不完整。
  * - 安装走系统安装器，用户在系统界面确认；安装后启用仍走
  *   警告 + 锁屏验密（见 PluginSettingsScreen），工坊不绕过。
  */
@@ -92,11 +134,47 @@ object PluginWorkshop {
 
     private const val MAX_APK_BYTES = 200L * 1024 * 1024
 
+    // ---- 客户端镜像 CI 的记录校验规则（M-14）----
+    // 与 .github/scripts/check_plugin_index.py 同口径，个别处更严：
+    // 全串匹配（matches）防尾随换行绕过；downloadUrl 文件名只许
+    // 单段且不带 query/fragment（CI 的 [^\s]+\.apk 偏松）。
+    private val PACKAGE_RE =
+        Regex("""[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+""")
+    private val VERSION_NAME_RE =
+        Regex("""[0-9]+(\.[0-9]+)*([\-+][0-9A-Za-z.\-]+)?""")
+    private val FINGERPRINT_RE =
+        Regex("""([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}""")
+    private val DOWNLOAD_URL_RE = Regex(
+        """https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+""" +
+            """/releases/download/[^/\s?#\\]+/[^/\s?#\\]+\.apk"""
+    )
+    private const val MAX_NAME_LENGTH = 40
+    private const val MAX_DESCRIPTION_LENGTH = 120
+    private const val MAX_AUTHOR_LENGTH = 40
+    private const val MAX_PACKAGE_LENGTH = 255
+    private const val MAX_VERSION_NAME_LENGTH = 32
+
+    /** 下载全局单飞锁（M-15）：同一时刻只允许一个工坊下载在跑。 */
+    private val downloadLock = ReentrantLock()
+
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            //列表请求总时长封顶，慢滴不能无限拖（M-16）
+            .callTimeout(45, TimeUnit.SECONDS)
             .followRedirects(true)
+            //https 不许被 302 降级到 http（M-14）；https->https
+            //（GitHub raw / Release 资产 CDN）仍允许
+            .followSslRedirects(false)
+            .build()
+    }
+
+    /** APK 下载专用：读超时放宽、总时长给足大包慢网，但仍封顶。 */
+    private val downloadClient: OkHttpClient by lazy {
+        client.newBuilder()
+            .readTimeout(60, TimeUnit.SECONDS)
+            .callTimeout(15, TimeUnit.MINUTES)
             .build()
     }
 
@@ -194,43 +272,148 @@ object PluginWorkshop {
 
     /**
      * 解析单个上架记录。[expectedName] 为文件名去掉 .json，
-     * 必须与记录内 name 一致；字段不全或不一致返回 null 跳过，
-     * 不让一条坏数据拖垮整个列表。
+     * 必须与记录内 name 一致；字段不全、类型不对或不合规
+     * （镜像 CI 规则，见类注释 M-14）返回 null 跳过，
+     * 不让一条坏数据拖垮整个列表。homepage 是可选字段：
+     * 不合规只丢弃该字段（不展示主页按钮），不拖垮整条记录。
      */
     internal fun parseListing(json: String, expectedName: String): WorkshopPlugin? {
         val item = JSONObject(json)
-        val plugin = WorkshopPlugin(
-            name = item.optString("name"),
-            description = item.optString("description"),
-            author = item.optString("author"),
-            packageName = item.optString("packageName"),
-            versionName = item.optString("versionName"),
-            versionCode = item.optLong("versionCode", 0L),
-            downloadUrl = item.optString("downloadUrl"),
-            certSha256 = item.optString("certSha256"),
-            iconUrl = item.optString("iconUrl").takeIf { it.isNotEmpty() },
-            homepage = item.optString("homepage").takeIf { it.isNotEmpty() }
-        )
-        if (plugin.name.isEmpty() || plugin.packageName.isEmpty() ||
-            plugin.downloadUrl.isEmpty() || plugin.certSha256.isEmpty()
+
+        fun reject(reason: String): WorkshopPlugin? {
+            Logger.warning(TAG, "跳过不合规的工坊记录 $expectedName：$reason")
+            return null
+        }
+        //严格取字符串：数字/布尔等非字符串类型不许被 optString 默默转成文本
+        fun stringField(key: String): String? = item.opt(key) as? String
+
+        val name = stringField("name") ?: return reject("name 缺失或非字符串")
+        val description = stringField("description")
+            ?: return reject("description 缺失或非字符串")
+        val author = stringField("author") ?: return reject("author 缺失或非字符串")
+        val packageName = stringField("packageName")
+            ?: return reject("packageName 缺失或非字符串")
+        val versionName = stringField("versionName")
+            ?: return reject("versionName 缺失或非字符串")
+        val downloadUrl = stringField("downloadUrl")
+            ?: return reject("downloadUrl 缺失或非字符串")
+        val certSha256 = stringField("certSha256")?.trim()
+            ?: return reject("certSha256 缺失或非字符串")
+        //versionCode 必须是 JSON 整数（org.json 整数解析为 Int/Long，
+        //小数是 Double、字符串是 String，都拒绝，与 CI 类型检查同口径）
+        val versionCode = when (val raw = item.opt("versionCode")) {
+            is Int -> raw.toLong()
+            is Long -> raw
+            else -> return reject("versionCode 缺失或非整数")
+        }
+
+        if (name != expectedName) {
+            return reject("文件名与插件名不一致：$expectedName != $name")
+        }
+        if (name.isBlank() || name.length > MAX_NAME_LENGTH ||
+            name.any { it in "/\\:*?\"<>|" || it.isISOControl() }
         ) {
-            Logger.warning(TAG, "跳过字段不全的工坊记录：$expectedName")
-            return null
+            return reject("name 不合规")
         }
-        if (plugin.name != expectedName) {
-            Logger.warning(
-                TAG,
-                "跳过文件名与插件名不一致的工坊记录：$expectedName != ${plugin.name}"
-            )
-            return null
+        if (description.isBlank() || description.length > MAX_DESCRIPTION_LENGTH) {
+            return reject("description 不合规")
         }
-        return plugin
+        if (author.isBlank() || author.length > MAX_AUTHOR_LENGTH) {
+            return reject("author 不合规")
+        }
+        if (packageName.length > MAX_PACKAGE_LENGTH ||
+            !PACKAGE_RE.matches(packageName)
+        ) {
+            return reject("packageName 格式不合法：$packageName")
+        }
+        if (versionName.length > MAX_VERSION_NAME_LENGTH ||
+            !VERSION_NAME_RE.matches(versionName)
+        ) {
+            return reject("versionName 格式不合法：$versionName")
+        }
+        if (versionCode <= 0L || versionCode > Int.MAX_VALUE.toLong()) {
+            return reject("versionCode 必须为正整数：$versionCode")
+        }
+        if (!FINGERPRINT_RE.matches(certSha256)) {
+            return reject("certSha256 不是冒号分隔的 32 字节指纹")
+        }
+        if (!isValidDownloadUrl(downloadUrl)) {
+            return reject("downloadUrl 只允许 GitHub Release 直链：$downloadUrl")
+        }
+
+        val homepage = stringField("homepage")?.takeIf { candidate ->
+            isValidHttpsUrl(candidate).also { valid ->
+                if (!valid) {
+                    Logger.warning(
+                        TAG, "工坊记录 $expectedName 的 homepage 非 https，已丢弃"
+                    )
+                }
+            }
+        }
+        return WorkshopPlugin(
+            name = name,
+            description = description,
+            author = author,
+            packageName = packageName,
+            versionName = versionName,
+            versionCode = versionCode,
+            downloadUrl = downloadUrl,
+            certSha256 = certSha256,
+            homepage = homepage
+        )
     }
 
-    /** 本机已装版本与工坊条目比对。 */
+    /**
+     * downloadUrl 校验（M-14）：只允许
+     * https://github.com/<owner>/<repo>/releases/download/<tag>/<file>.apk
+     * 且无 query/fragment、无 . / .. 路径段、无 userinfo。
+     */
+    internal fun isValidDownloadUrl(url: String): Boolean {
+        if (!DOWNLOAD_URL_RE.matches(url)) return false
+        if (url.split('/').any { it == "." || it == ".." }) return false
+        val parsed = url.toHttpUrlOrNull() ?: return false
+        return parsed.isHttps && parsed.host == "github.com" &&
+            parsed.username.isEmpty() && parsed.password.isEmpty()
+    }
+
+    /**
+     * homepage 等外链校验（M-14）：只允许 https、无 userinfo
+     * （防 https://github.com@evil.example 式伪装）、无空白/控制符
+     * （防 intent:// 等任意 scheme 进 ACTION_VIEW）。UI 点击时再查一遍。
+     */
+    internal fun isValidHttpsUrl(url: String): Boolean {
+        if (url.any { it.isISOControl() || it.isWhitespace() }) return false
+        val parsed = url.toHttpUrlOrNull() ?: return false
+        return parsed.isHttps && parsed.host.isNotEmpty() &&
+            parsed.username.isEmpty() && parsed.password.isEmpty()
+    }
+
+    /**
+     * 本机已装版本与工坊条目比对（M-13）：先比签名指纹——同包名
+     * 不同签名不是「已安装/可更新」，系统也拒绝覆盖安装，单独报
+     * [WorkshopInstallState.SIGNATURE_MISMATCH]，不误报已装。
+     */
     fun installState(context: Context, plugin: WorkshopPlugin): WorkshopInstallState {
-        val installedCode = installedVersionCode(context, plugin.packageName)
-            ?: return WorkshopInstallState.NOT_INSTALLED
+        val info = try {
+            context.packageManager.getPackageInfo(
+                plugin.packageName, signingFlags()
+            )
+        } catch (e: PackageManager.NameNotFoundException) {
+            return WorkshopInstallState.NOT_INSTALLED
+        }
+        val installedCert = PluginDiscovery.signingCertSha256(info)
+        if (installedCert.isEmpty() ||
+            PluginDiscovery.normalizeFingerprint(installedCert) !=
+            PluginDiscovery.normalizeFingerprint(plugin.certSha256)
+        ) {
+            return WorkshopInstallState.SIGNATURE_MISMATCH
+        }
+        val installedCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            info.versionCode.toLong()
+        }
         return if (plugin.versionCode > installedCode) {
             WorkshopInstallState.UPDATE_AVAILABLE
         } else {
@@ -238,19 +421,14 @@ object PluginWorkshop {
         }
     }
 
-    private fun installedVersionCode(context: Context, packageName: String): Long? {
-        return try {
-            val info = context.packageManager.getPackageInfo(packageName, 0)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                info.longVersionCode
-            } else {
-                @Suppress("DEPRECATION")
-                info.versionCode.toLong()
-            }
-        } catch (e: PackageManager.NameNotFoundException) {
-            null
+    /** 取签名证书的 PackageManager flags（API 28 前后不同）。 */
+    private fun signingFlags(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            @Suppress("DEPRECATION")
+            PackageManager.GET_SIGNATURES
         }
-    }
 
     /** 是否已获得「安装未知应用」授权（Android 8+ 按应用授权）。 */
     fun canRequestInstall(context: Context): Boolean {
@@ -268,67 +446,165 @@ object PluginWorkshop {
     }
 
     /**
-     * 下载并校验插件 APK，成功返回缓存文件；校验不一致抛异常并删文件。
-     * 应在 IO 线程调用。[onProgress] 回报 0..1，未知总长时不回调。
+     * 下载并校验插件 APK，成功返回缓存文件；校验不一致抛异常并删
+     * 临时文件。应在 IO 线程调用。[onProgress] 回报 0..1，
+     * 未知总长时不回调。
+     *
+     * 单飞（M-15）：已有下载在跑时直接抛异常，不排队互写；
+     * 落盘先写唯一临时文件，校验通过后原子改名到确定文件名，
+     * 校验后文件不会被另一次下载覆盖。失败只删自己的临时文件，
+     * 不动已有的已校验文件。
      */
     fun downloadAndVerify(
         context: Context,
         plugin: WorkshopPlugin,
         onProgress: (Float) -> Unit = {}
     ): File {
-        require(plugin.downloadUrl.startsWith("https://")) { "下载直链必须为 https" }
-        val dir = File(context.cacheDir, "plugin-workshop").apply { mkdirs() }
-        val file = File(dir, "${plugin.packageName}-${plugin.versionCode}.apk")
+        //落盘前再验一遍记录（防调用方绕过 parseListing 构造条目，M-14）：
+        //包名进缓存文件名，含 ../ 会穿越目录，校验失败时 delete 还会
+        //删到穿越目标——这里先把包名/版本/直链全部钉死再拼路径。
+        require(PACKAGE_RE.matches(plugin.packageName)) { "包名格式不合法" }
+        require(plugin.versionCode in 1..Int.MAX_VALUE.toLong()) {
+            "versionCode 必须为正整数"
+        }
+        require(isValidDownloadUrl(plugin.downloadUrl)) {
+            "下载直链只允许 GitHub Release 直链"
+        }
+        if (!downloadLock.tryLock()) {
+            throw IllegalStateException("已有插件正在下载，请等它完成")
+        }
         try {
-            val request = Request.Builder()
-                .url(plugin.downloadUrl)
-                .header("User-Agent", "ZyNova-Plugin-Workshop")
-                .build()
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    throw IllegalStateException("下载失败 HTTP ${response.code}")
+            val dir = File(context.cacheDir, "plugin-workshop")
+            if (!dir.isDirectory && !dir.mkdirs()) {
+                throw IllegalStateException("无法创建工坊缓存目录")
+            }
+            //清掉进程被杀时遗留的临时文件（单飞锁内，无并发下载在用）
+            dir.listFiles()?.forEach { stale ->
+                if (stale.name.startsWith(TEMP_PREFIX) &&
+                    stale.name.endsWith(TEMP_SUFFIX)
+                ) {
+                    stale.delete()
                 }
-                val body = response.body ?: throw IllegalStateException("下载响应为空")
-                val total = body.contentLength()
-                var copied = 0L
-                body.byteStream().use { input ->
-                    file.outputStream().use { output ->
-                        val buffer = ByteArray(64 * 1024)
-                        while (true) {
-                            val read = input.read(buffer)
-                            if (read < 0) break
-                            copied += read
-                            if (copied > MAX_APK_BYTES) {
-                                throw IllegalStateException("插件 APK 超过大小上限")
-                            }
-                            output.write(buffer, 0, read)
-                            if (total > 0) onProgress((copied.toFloat() / total).coerceIn(0f, 1f))
+            }
+            val target = File(
+                dir, "${plugin.packageName}-${plugin.versionCode}.apk"
+            )
+            //canonical 校验：目标必须直属缓存目录（M-14）
+            if (target.canonicalFile.parentFile != dir.canonicalFile) {
+                throw IllegalStateException("缓存文件路径不合法")
+            }
+            val temp = File.createTempFile(TEMP_PREFIX, TEMP_SUFFIX, dir)
+            try {
+                downloadTo(plugin, temp, onProgress)
+                verifyApk(context, plugin, temp)
+                moveAtomically(temp, target)
+                return target
+            } catch (t: Throwable) {
+                temp.delete()
+                throw t
+            }
+        } finally {
+            downloadLock.unlock()
+        }
+    }
+
+    private const val TEMP_PREFIX = "dl-"
+    private const val TEMP_SUFFIX = ".apk.part"
+
+    /** 把 APK 流式下载到 [temp]，超大小上限/非 https 落点直接抛异常。 */
+    private fun downloadTo(
+        plugin: WorkshopPlugin,
+        temp: File,
+        onProgress: (Float) -> Unit
+    ) {
+        val request = Request.Builder()
+            .url(plugin.downloadUrl)
+            .header("User-Agent", "ZyNova-Plugin-Workshop")
+            .build()
+        downloadClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) {
+                throw IllegalStateException("下载失败 HTTP ${response.code}")
+            }
+            //重定向后落点仍必须是 https（followSslRedirects=false
+            //已拦降级，这里再核一遍最终 URL，M-14）
+            if (!response.request.url.isHttps) {
+                throw IllegalStateException("下载被重定向到非 https 地址，已拒绝")
+            }
+            val body = response.body ?: throw IllegalStateException("下载响应为空")
+            val total = body.contentLength()
+            if (total > MAX_APK_BYTES) {
+                throw IllegalStateException("插件 APK 超过大小上限")
+            }
+            var copied = 0L
+            body.byteStream().use { input ->
+                temp.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        if (Thread.currentThread().isInterrupted) {
+                            throw CancellationException("下载已取消")
+                        }
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        copied += read
+                        if (copied > MAX_APK_BYTES) {
+                            throw IllegalStateException("插件 APK 超过大小上限")
+                        }
+                        output.write(buffer, 0, read)
+                        if (total > 0) {
+                            onProgress((copied.toFloat() / total).coerceIn(0f, 1f))
                         }
                     }
                 }
             }
-            verifyApk(context, plugin, file)
-            return file
-        } catch (t: Throwable) {
-            file.delete()
-            throw t
         }
     }
 
-    /** 核对 APK 包名与签名指纹与上架记录一致，不一致抛异常（防投毒）。 */
+    /** 校验通过后原子改名；文件系统不支持原子移动时退回普通改名。 */
+    private fun moveAtomically(temp: File, target: File) {
+        try {
+            Files.move(
+                temp.toPath(), target.toPath(),
+                StandardCopyOption.ATOMIC_MOVE,
+                StandardCopyOption.REPLACE_EXISTING
+            )
+        } catch (e: AtomicMoveNotSupportedException) {
+            if (!temp.renameTo(target)) {
+                throw IllegalStateException("下载文件落盘失败")
+            }
+        }
+    }
+
+    /**
+     * 核对 APK 与上架记录全部一致（M-13）：包名、versionCode、
+     * versionName、签名指纹，并声明了插件 Service。不一致抛异常
+     * （防 Release 资产被换成同签名旧版/非插件包绕过评审）。
+     */
     private fun verifyApk(context: Context, plugin: WorkshopPlugin, file: File) {
         val pm = context.packageManager
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            PackageManager.GET_SIGNING_CERTIFICATES
-        } else {
-            @Suppress("DEPRECATION")
-            PackageManager.GET_SIGNATURES
-        }
+        val flags = signingFlags() or
+            PackageManager.GET_SERVICES or
+            PackageManager.GET_META_DATA
         val archive = pm.getPackageArchiveInfo(file.absolutePath, flags)
             ?: throw IllegalStateException("下载文件不是有效的 APK")
         if (archive.packageName != plugin.packageName) {
             throw IllegalStateException(
                 "APK 包名 ${archive.packageName} 与工坊记录 ${plugin.packageName} 不一致，已拒绝安装"
+            )
+        }
+        val archiveCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            archive.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            archive.versionCode.toLong()
+        }
+        if (archiveCode != plugin.versionCode) {
+            throw IllegalStateException(
+                "APK versionCode $archiveCode 与工坊记录 ${plugin.versionCode} 不一致，已拒绝安装"
+            )
+        }
+        if ((archive.versionName ?: "") != plugin.versionName) {
+            throw IllegalStateException(
+                "APK versionName ${archive.versionName} 与工坊记录 ${plugin.versionName} 不一致，已拒绝安装"
             )
         }
         val actualCert = PluginDiscovery.signingCertSha256(archive)
@@ -337,6 +613,22 @@ object PluginWorkshop {
             PluginDiscovery.normalizeFingerprint(plugin.certSha256)
         ) {
             throw IllegalStateException("APK 签名指纹与工坊记录不一致，已拒绝安装")
+        }
+        //插件 Service 声明：exported Service + API_VERSION meta-data
+        //（service 级优先，application 级也认，与发现层回退口径一致）。
+        //公开 API 读不到归档包 intent-filter，EXTENSION action 的
+        //确切核对在安装后由 PluginDiscovery 完成。
+        val services = archive.services?.toList().orEmpty()
+        val appMeta = archive.applicationInfo?.metaData
+        val declaresExtension = services.any { service ->
+            service.exported &&
+                ((service.metaData?.getInt(ZyNovaPluginApi.META_API_VERSION, 0) ?: 0) > 0 ||
+                    (appMeta?.getInt(ZyNovaPluginApi.META_API_VERSION, 0) ?: 0) > 0)
+        }
+        if (!declaresExtension) {
+            throw IllegalStateException(
+                "APK 未声明 ZyNova 插件 Service（exported Service + API_VERSION），已拒绝安装"
+            )
         }
     }
 
