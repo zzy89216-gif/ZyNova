@@ -1694,6 +1694,7 @@
     <string name="settings_tab_advanced">高级设置</string>
     <string name="settings_tab_plugins">插件</string>
     <string name="plugin_manage_title">插件管理</string>
+    <string name="plugin_experimental_badge">实验性</string>
     <string name="plugin_manage_summary">插件是独立安装的扩展 APP，在自己的进程里运行：可以加主页卡片、改主题颜色、打开自己的页面、接收启动器事件，但永远碰不到你的账号令牌、API 密钥等敏感数据。启用插件需要先确认警告，再通过锁屏密码验证。</string>
     <string name="plugin_none">还没有发现插件。点左上角「插件工坊」卡片下载一个，或安装一个声明了 ZyNova 插件接口的扩展 APP，它就会出现在这里。</string>
     <string name="plugin_enabled">已启用</string>

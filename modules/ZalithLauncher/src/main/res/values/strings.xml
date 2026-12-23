@@ -1723,6 +1723,7 @@
     <string name="settings_tab_advanced">Advanced</string>
     <string name="settings_tab_plugins">Plugins</string>
     <string name="plugin_manage_title">Plugin Manager</string>
+    <string name="plugin_experimental_badge">Experimental</string>
     <string name="plugin_manage_summary">Plugins are separately installed extension apps. They run in their own process and can add home cards, change theme colors, open their own page and receive launcher events, but they can never access your account tokens, API keys or other secrets. Enabling a plugin requires a warning confirmation and your lock-screen credential.</string>
     <string name="plugin_none">No plugins found. Tap the Plugin Workshop card at the top left to download one, or install an extension app that declares the ZyNova plugin interface and it will appear here.</string>
     <string name="plugin_enabled">Enabled</string>
