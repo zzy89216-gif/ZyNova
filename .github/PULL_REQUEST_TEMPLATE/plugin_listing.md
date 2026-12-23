@@ -1,6 +1,6 @@
 ---
 name: 插件工坊上架 / 更新
-about: 往 plugins/index.json 添加或更新一条插件记录
+about: 在 plugins/listings/ 新增或更新一个插件的记录文件（<插件名>.json）
 title: "[插件工坊] "
 ---
 
@@ -13,7 +13,7 @@ title: "[插件工坊] "
 - 仓库链接：
 - Release APK 下载直链（https）：
 - 签名证书 SHA-256 指纹（冒号分隔）：
-- 功能简介（一句话，与 index.json 的 description 一致）：
+- 功能简介（一句话，与记录文件的 description 一致）：
 
 ## 截图（必填）
 
@@ -34,7 +34,7 @@ title: "[插件工坊] "
 - [ ] 已在真机上安装并走通启用流程（设置 → 插件，警告 + 锁屏验密后能正常绑定）
 - [ ] 插件不索取账号令牌、AI API Key 等敏感数据（接口本身也不提供）
 - [ ] 功能描述真实，不冒充官方、不仿冒其他插件
-- [ ] 只改了 `plugins/index.json` 中自己插件的这一条记录
+- [ ] 只新增/改了 `plugins/listings/<插件名>.json` 自己这一个文件，文件名与 `name` 一致，插件名无 `/ \ : * ? " < > |` 等文件名非法字符
 - [ ] `downloadUrl` 是 GitHub Release 直链（`github.com/<owner>/<repo>/releases/download/.../*.apk`），非网盘/跳转/短链
 - [ ] 指纹核对声明：我已亲自用 `apksigner verify --print-certs`（或 `keytool -printcert -jarfile`）核对，`certSha256` 与 Release 中 APK 的实际签名完全一致
 - [ ] 更新已有插件时：`versionCode` 已递增；签名指纹未变化（如变化，已在备注中说明原因，等待维护者加 `cert-change-approved` 标签）

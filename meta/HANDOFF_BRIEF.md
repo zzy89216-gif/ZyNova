@@ -38,7 +38,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - 五种渲染器、分辨率缩放、多人联机（陶瓦 / PCL / 红石 / 樱花，后两者未经双端真机互通验证，
   文档与文案不得写成「已验证可用」）。
 - 液态玻璃 UI、自定义主题、23+ 语言介绍页、中英双语用户文档（`docs/zh` + `docs/en` 成对）。
-- 插件系统（28.7.6 测试版已发布，2026-12-24）：独立进程扩展 APP，Messenger 协议，能力面给满（主页卡片/主题/独立页面/事件/非敏感状态/代办动作），密钥永不进接口；无中央审核，启用=警告+锁屏验密，批准绑定签名指纹。代码在 `modules/ZyNova/.../plugin/` 与 `com.zynova.plugin.api`，管理页设置→插件，文档 `docs/zh|en/plugin.md`，示例 `examples/plugin-sample/`。四类事件钩子均已接（启动/退出/实例切换/下载完成）。真机未验证（绑定/验密/卡片点击/主题/事件分发）。项目主语言为中文：`README.md` 中文主版、`README_EN.md` 英文版，官网根路径默认中文。插件工坊：`plugins/index.json` 索引（初始空）+ PR 上架 + CI 自动校验（字段/直链/APK 包名与指纹）+ 启动器内左上角工坊小卡片进子页面下载校验安装，启用不绕过警告+验密；真机未验证。
+- 插件系统（28.7.6 测试版已发布，2026-12-24）：独立进程扩展 APP，Messenger 协议，能力面给满（主页卡片/主题/独立页面/事件/非敏感状态/代办动作），密钥永不进接口；无中央审核，启用=警告+锁屏验密，批准绑定签名指纹。代码在 `modules/ZyNova/.../plugin/` 与 `com.zynova.plugin.api`，管理页设置→插件，文档 `docs/zh|en/plugin.md`，示例 `examples/plugin-sample/`。四类事件钩子均已接（启动/退出/实例切换/下载完成）。真机未验证（绑定/验密/卡片点击/主题/事件分发）。项目主语言为中文：`README.md` 中文主版、`README_EN.md` 英文版，官网根路径默认中文。插件工坊：`plugins/listings/<插件名>.json` 一插件一记录（文件名=name，禁非法字符；旧 index.json 已删，28.7.6/28.7.7 工坊 404 须更新）+ PR 新增文件上架/改文件更新/删文件下架 + CI 自动校验（字段/文件名=name/包名不重复/直链/APK 包名与指纹/指纹变更拦截）+ 启动器列目录逐个拉取（GitHub API 主源、jsDelivr 回退、中文名编码）+ 左上角工坊小卡片进子页面下载校验安装，启用不绕过警告+验密；真机未验证。
 - 官网（2026-12-22 改版为高级简约风深色沉浸，星星巡游一镜到底 + 手机框 4 张真实截图，纯色无渐变毛玻璃，下载常驻）：主站 <https://zzy89216-gif.github.io/ZyNova/>，国内镜像 <https://zynova-launcher.pages.dev/>，
   同一份 `website/` 源码由 `website.yml` 双站部署；APK 下载统一指向 GitHub Releases。官网视觉改版预览 2026-12-24 已撤回，保持定版不动，未经维护者重新拍板不要再推。
 
@@ -80,7 +80,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
   对应、无索取账号密钥）→ 合并即上架，用户刷新工坊可见，启用仍走
   警告+锁屏验密。更新 PR 看版本号递增、指纹不变才正常；指纹变了
   CI 默认拦截，核对原因后加 `cert-change-approved` 标签放行。
-  下架：删 `plugins/index.json` 该条推送即可。
+  下架：删 `plugins/listings/` 该插件记录文件推送即可。
 - **开发者做插件四步**：复制 `examples/plugin-sample/` → manifest 声明
   Service（`com.zynova.plugin.EXTENSION`）→ 协议消息（1001 握手，
   2001 卡片/2003 主题/2005 事件/2006 状态/2007 代办/2008 日志）→
@@ -88,8 +88,10 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - **分支保护**：main 必须 PR+1 批准+CODEOWNERS 评审、旧批准新推送
   后失效、Commit Check 必过且与 main 同步、评论全解决、禁强推禁删
   分支；管理员可绕过，维护者直推不受影响。
+- **所有分支都不删（2026-12-24 定）**：本地/远端/已合并/工坊 PR 分支
+  （如 `workshop/sample-plugin`）一律保留，合并后不清理、不建议删。
 - 连接稳定性（2026-12-24 真机反馈修复）：插件进程后台被杀断开时不改启用意愿、开关保持开、状态「重连中」，退避 2/5/15/30s 自动重连（回前台/刷新立即重试，宿主进程重启按持久化启用意愿恢复），断开期间保留卡片/主题防闪烁、重连 HELLO 后插件重注册覆盖；绑定 BIND_AUTO_CREATE|BIND_IMPORTANT，不做前台服务保活。管理页卡片不再展示能力/签名指纹，改展示 meta-data `com.zynova.plugin.DESCRIPTION` 一句话简介（未声明显示「暂无简介」）。
-- 插件页实时同步与布局（2026-12-24 真机反馈，随 28.7.7 预发行）：包安装/卸载/更新广播（PACKAGE_ADDED/REMOVED/REPLACED/FULLY_REMOVED）+ 回前台 ON_RESUME 自动刷新已安装列表、工坊索引与已安装/可更新状态，不用退出重进；真卸载（非更新替换）连批准/启用记录、连接、卡片与主题一并清理，宿主不在时被卸载的也在 initialize 时按包不存在清记录。布局改版：删大页签栏，默认已安装列表，左上角「插件工坊」小玻璃卡片（带已上架数量）点进工坊子页面（带返回与系统返回拦截），空状态引导点工坊卡片。已安装卡片加「卸载」错误色文字按钮，直接调系统卸载（ACTION_DELETE，系统确认框），不自制二次弹窗。玻璃卡全局统一：插件页卡片/工坊入口与全局同为 BackgroundCard，樱花联机 NoticeCard 由整块不透明 secondaryContainer 改 BackgroundCard；保留例外：下载小标签 secondaryContainer、红石公网地址 primaryContainer 强调块、文件管理器自有调色板、错误页 surfaceContainer（可读性），均为小面积/强调/独立场景。未真机验证：广播实时刷新、系统卸载全流程、工坊子页面返回、玻璃卡观感。
+- 插件页实时同步与布局（2026-12-24 真机反馈，随 28.7.7 预发行）：包安装/卸载/更新广播（PACKAGE_ADDED/REMOVED/REPLACED/FULLY_REMOVED）+ 回前台 ON_RESUME 自动刷新已安装列表、工坊上架列表与已安装/可更新状态，不用退出重进；真卸载（非更新替换）连批准/启用记录、连接、卡片与主题一并清理，宿主不在时被卸载的也在 initialize 时按包不存在清记录。布局改版：删大页签栏，默认已安装列表，左上角「插件工坊」小玻璃卡片（带已上架数量）点进工坊子页面（带返回与系统返回拦截），空状态引导点工坊卡片。已安装卡片加「卸载」错误色文字按钮，直接调系统卸载（ACTION_DELETE，系统确认框），不自制二次弹窗。玻璃卡全局统一：插件页卡片/工坊入口与全局同为 BackgroundCard，樱花联机 NoticeCard 由整块不透明 secondaryContainer 改 BackgroundCard；保留例外：下载小标签 secondaryContainer、红石公网地址 primaryContainer 强调块、文件管理器自有调色板、错误页 surfaceContainer（可读性），均为小面积/强调/独立场景。未真机验证：广播实时刷新、系统卸载全流程、工坊子页面返回、玻璃卡观感。
 - **插件安全**：IPC 校验+限流（60 条/10 秒）、代办节流（2 秒间隔+
   相同动作 5 秒去重）、事件白名单隔离、Binder 死亡清理、工坊指纹
   变更拦截+直链只许 GitHub Release。残留风险见 HANDOFF.md。
@@ -102,7 +104,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 ## 待验证事项
 
-- 28.7.6 插件真机全链路未验证（绑定/验密/卡片点击/主题/事件/工坊下载校验安装）；工坊索引初始为空，无真实条目可测。28.7.5 真机验收维护者已确认没问题，销账。
+- 28.7.6 插件真机全链路未验证（绑定/验密/卡片点击/主题/事件/工坊下载校验安装）；工坊现已有官方示例条目可测（listings 一插件一 JSON）。28.7.5 真机验收维护者已确认没问题，销账。
 - 联机 PCL / 红石双端真机互通未验证；四种联机文档已齐全（陶瓦/PCL/红石/樱花，中英成对，各 81 篇）。
 - 23 语言介绍页未同步插件功能（中英 README 已加）。
 

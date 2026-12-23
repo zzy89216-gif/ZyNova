@@ -40,6 +40,8 @@ git config --get remote.origin.url
 
 提交、推送、创建/切换分支、合并、变基等写操作，每次都必须先获得用户明确许可；只读操作（status、log、diff、remote 查询）不需要。
 
+**所有分支都不删（维护者 2026-12-24 定）**：禁止删除任何分支——本地与远端、已合并的、工坊 PR 的（如 `workshop/sample-plugin`）一律保留，不要在合并后顺手清理分支，也不要建议删分支。
+
 ### Pull Request
 
 所有情况的共同底线：**不得主动、擅自向 ZyNova 官方仓库发 PR，更不得向上游 `ZalithLauncher/ZalithLauncher2` 发 PR。**
@@ -53,7 +55,7 @@ fork 工作区（origin 不是官方仓库）：
 - 意图分不清时，按"自用修改"处理。
 - 未获用户明确确认前，不得执行 `gh pr create` 或任何等效操作。
 
-例外正道——**插件工坊上架 PR**：给插件工坊投稿/更新插件，本来就是走 PR 的，照 [`plugins/README.md`](plugins/README.md) 的流程往 `plugins/index.json` 加记录并选上架模板即可；这条不属于上面的禁止范围。
+例外正道——**插件工坊上架 PR**：给插件工坊投稿/更新插件，本来就是走 PR 的，照 [`plugins/README.md`](plugins/README.md) 的流程往 `plugins/listings/` 新增 `<插件名>.json` 记录文件（文件名与 `name` 一致）并选上架模板即可；这条不属于上面的禁止范围。
 
 官方仓库工作区：
 
@@ -93,6 +95,8 @@ The only basis for this judgment is the origin URL. Do not infer ownership from 
 
 Write operations such as committing, pushing, creating/switching branches, merging, and rebasing each require the user's explicit permission first; read-only operations (status, log, diff, remote queries) do not.
 
+**Never delete any branch (maintainer rule, 2026-12-24)**: do not delete any branch — local or remote, already merged, or workshop PR branches (e.g. `workshop/sample-plugin`) all stay. Do not clean up branches after merging, and do not suggest deleting them.
+
 ### Pull Requests
 
 The common bottom line in all cases: **never proactively or unilaterally open a PR to the official ZyNova repository, and never to upstream `ZalithLauncher/ZalithLauncher2`.**
@@ -106,7 +110,7 @@ Fork workspace (origin is not the official repository):
 - If the intent is unclear, treat it as personal changes.
 - Do not run `gh pr create` or any equivalent before explicit user confirmation.
 
-The legitimate exception — **plugin workshop listing PRs**: submitting or updating a plugin in the workshop is meant to go through a PR; follow [`plugins/README.md`](plugins/README.md), add an entry to `plugins/index.json`, and pick the listing template. This is not covered by the prohibition above.
+The legitimate exception — **plugin workshop listing PRs**: submitting or updating a plugin in the workshop is meant to go through a PR; follow [`plugins/README.md`](plugins/README.md), add a `<plugin name>.json` listing file under `plugins/listings/` (file name matching the `name` field), and pick the listing template. This is not covered by the prohibition above.
 
 Official workspace:
 
@@ -473,7 +477,7 @@ PY
 - **28.1.1 起只发一个通用版 APK**：取消 `-arm64-v8a` 体积优化版（功能完全相同，只是省体积），
   发版资产固定为 `ZyNova-<版本>.apk` + `mapping.universal.zip`。别再把它加回来。
 - **条款版本不跟应用版本**：`OnboardingState.CURRENT_LEGAL_VERSION` 是独立常量，见第二节。
-- 测试分支用完即删：28.1.1 的 `beta` / `beta-28.2` 已合并进 `main` 并删除，（本条为历史记录；现行流程见上方「分支流程」。）
+- 测试分支用完即删（**已废止**）：28.1.1 的 `beta` / `beta-28.2` 当时已合并进 `main` 并删除；2026-12-24 起维护者定**所有分支都不删**（本地/远端/已合并/工坊 PR 分支一律保留，见顶部「Git 写操作」），不要再照旧做法删分支。
 - **游戏目录固定为公共存储的 `ZyNova/.Minecraft`**（28.1.2 起用公共目录，28.1.3 起收进 `.Minecraft`；
   根目录只保留 `logs` 与 `.Minecraft`）。不做「首次选择后永久锁死」；
   老数据**强制迁移**（`GameDirMigration`，进主界面前全屏进度，搬完要点「下一步」），

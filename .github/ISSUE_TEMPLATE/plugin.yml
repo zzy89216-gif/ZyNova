@@ -74,5 +74,5 @@ body:
   - type: markdown
     attributes:
       value: |
-        正式上架请按 `plugins/README.md` 提 PR 改 `plugins/index.json`，
+        正式上架请按 `plugins/README.md` 提 PR 新增 `plugins/listings/<插件名>.json`，
         CI 会自动校验；本议题只用于咨询与建议。
