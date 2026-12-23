@@ -3931,6 +3931,7 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   （PluginManager 监听 VersionsManager）、game_exited（GameLauncher.onExit
   包装层）、download_finished（游戏 / 整合包安装成功回调）均已接。
 - 未验证：真机绑定 / 验密 / 卡片点击 / 主题覆盖 / 事件分发。
+- 连接稳定性（2026-12-24 真机反馈修复）：插件进程后台被杀断开时不改启用意愿、开关保持开、状态「重连中」，退避 2/5/15/30s 自动重连（回前台/刷新立即重试，宿主进程重启按持久化启用意愿恢复），断开期间保留卡片/主题防闪烁、重连 HELLO 后插件重注册覆盖；绑定 BIND_AUTO_CREATE|BIND_IMPORTANT，不做前台服务保活。管理页卡片不再展示能力/签名指纹，改展示 meta-data `com.zynova.plugin.DESCRIPTION` 一句话简介（未声明显示「暂无简介」）。
 - 插件工坊（2026-12-24，随 28.7.6 测试版发布）：仓库 `plugins/index.json` 为索引
   （初始空），作者 PR 加一条记录上架（APK 放作者自己 Release）；
   `.github/workflows/plugin_index_check.yml` + `check_plugin_index.py`

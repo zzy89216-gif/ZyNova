@@ -12,7 +12,8 @@ A ZyNova plugin is a **separately installed extension app**. Once enabled in Set
    - If the device has no lock-screen credential, the plugin cannot be enabled. Set one in system settings first.
    - The same plugin does not need verification again later, but if its **signature changes** (for example it was repackaged by someone else), the warning and verification are required again.
 4. **Use it**: registered cards appear in the home "Plugin Cards" section and theme colors apply immediately. Plugins with their own page can be opened from the plugin manager.
-5. **Disable / revoke / uninstall**: turning the switch off disables it and immediately removes its cards and theme. "Revoke approval" makes the next enable require verification again. Uninstalling the plugin app removes it from the list automatically.
+5. **Automatic reconnect**: if the system or OEM kills the plugin process in the background, the switch stays on and the state shows "Reconnecting"; the launcher retries with backoff (immediately when it returns to the foreground) and keeps the last registered cards and theme to avoid flicker. Only turning the switch off yourself disables the plugin.
+6. **Disable / revoke / uninstall**: turning the switch off disables it and immediately removes its cards and theme. "Revoke approval" makes the next enable require verification again. Uninstalling the plugin app removes it from the list automatically.
 
 ## Security boundary
 
@@ -38,6 +39,10 @@ A minimal sample project lives in `examples/plugin-sample/` in the repository. K
     <meta-data android:name="com.zynova.plugin.API_VERSION" android:value="1" />
     <meta-data android:name="com.zynova.plugin.CAPABILITIES"
         android:value="home_card,theme,page,events" />
+    <!-- Optional: one-line description shown on the plugin manager card
+         (literal text or an @string resource) -->
+    <meta-data android:name="com.zynova.plugin.DESCRIPTION"
+        android:value="One line about what this plugin does" />
 </service>
 ```
 
@@ -50,6 +55,7 @@ A minimal sample project lives in `examples/plugin-sample/` in the repository. K
    - `2007` request a host action (action=launch_instance with optional instance; action=open_settings with target; action=open_plugin_page); the host replies `1005`. Host actions are throttled: 2-second minimum interval per plugin and identical actions deduplicated within 5 seconds; excess requests return `ok=false` with a reason
    - `2008` write to the host log (tag / message)
    - When the user disables the plugin the host sends `1006` and unbinds; the host also revokes its cards and theme automatically.
+   - The connection can drop when the plugin process is killed in the background; the host reconnects automatically and re-sends `MSG_HOST_HELLO`. On every HELLO, re-register all cards, theme and event subscriptions (the new registration wins).
 4. **Protocol constants**: copy `modules/ZyNova/ZalithLauncher/java/com/zynova/plugin/api/ZyNovaPlugin.kt` from the repository into your project; no launcher classes are needed. The sample already includes a copy.
 5. **Your own storage and network**: use your own app's private storage and permissions.
 6. **Distribution**: build an APK and publish it directly; there is no central review. Users go through the warning + lock-screen verification when enabling. Keep a stable signing key, because changing it forces every user to verify again.

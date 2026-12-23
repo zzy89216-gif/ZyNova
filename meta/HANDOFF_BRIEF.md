@@ -88,6 +88,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - **分支保护**：main 必须 PR+1 批准+CODEOWNERS 评审、旧批准新推送
   后失效、Commit Check 必过且与 main 同步、评论全解决、禁强推禁删
   分支；管理员可绕过，维护者直推不受影响。
+- 连接稳定性（2026-12-24 真机反馈修复）：插件进程后台被杀断开时不改启用意愿、开关保持开、状态「重连中」，退避 2/5/15/30s 自动重连（回前台/刷新立即重试，宿主进程重启按持久化启用意愿恢复），断开期间保留卡片/主题防闪烁、重连 HELLO 后插件重注册覆盖；绑定 BIND_AUTO_CREATE|BIND_IMPORTANT，不做前台服务保活。管理页卡片不再展示能力/签名指纹，改展示 meta-data `com.zynova.plugin.DESCRIPTION` 一句话简介（未声明显示「暂无简介」）。
 - **插件安全**：IPC 校验+限流（60 条/10 秒）、代办节流（2 秒间隔+
   相同动作 5 秒去重）、事件白名单隔离、Binder 死亡清理、工坊指纹
   变更拦截+直链只许 GitHub Release。残留风险见 HANDOFF.md。
