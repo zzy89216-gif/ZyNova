@@ -64,9 +64,9 @@ object FrpSecret {
     /**
      * 加密访问密钥；失败返回 null（调用方应当拒绝保存，而不是退化为明文）。
      */
-    fun encrypt(plain: String): String? = runCatching {
+    fun encrypt(plain: String, alias: String = KEY_ALIAS): String? = runCatching {
         val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey(alias))
         val encrypted = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
         val iv = cipher.iv
         val output = ByteArray(iv.size + encrypted.size)
@@ -78,27 +78,27 @@ object FrpSecret {
     /**
      * 解密访问密钥；失败返回 null。
      */
-    fun decrypt(stored: String): String? = runCatching {
+    fun decrypt(stored: String, alias: String = KEY_ALIAS): String? = runCatching {
         if (stored.isBlank()) return null
         val bytes = Base64.decode(stored, Base64.NO_WRAP)
         if (bytes.size <= IV_SIZE) return null
         val iv = bytes.copyOfRange(0, IV_SIZE)
         val data = bytes.copyOfRange(IV_SIZE, bytes.size)
         val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(TAG_BITS, iv))
+        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(alias), GCMParameterSpec(TAG_BITS, iv))
         String(cipher.doFinal(data), Charsets.UTF_8)
     }.getOrNull()
 
-    private fun getOrCreateKey(): SecretKey {
+    private fun getOrCreateKey(alias: String): SecretKey {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        (keyStore.getEntry(KEY_ALIAS, null) as? KeyStore.SecretKeyEntry)?.let {
+        (keyStore.getEntry(alias, null) as? KeyStore.SecretKeyEntry)?.let {
             return it.secretKey
         }
 
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
         generator.init(
             KeyGenParameterSpec.Builder(
-                KEY_ALIAS,
+                alias,
                 KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
             )
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)

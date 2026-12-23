@@ -44,6 +44,7 @@ import com.movtery.zalithlauncher.database.AppDatabase
 import com.movtery.zalithlauncher.game.account.auth_server.data.AuthServer
 import com.movtery.zalithlauncher.game.account.auth_server.data.AuthServerDao
 import com.movtery.zalithlauncher.path.PathManager
+import com.movtery.zalithlauncher.security.FieldSecret
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.utils.isInGreaterChina
@@ -117,8 +118,79 @@ object AccountsManager {
         _refreshWardrobe.update { !it }
     }
 
+    /**
+     * 解密失败的账号字段（`uniqueUUID:字段名`）：库里是解不开的密文，
+     * 内存里降级为哨兵值。保存时这类字段**保留库中密文原样**，
+     * 直到用户重新登录写入新值——绝不能用哨兵把密文覆盖掉（M-24 保留策略）。
+     */
+    private val undecryptableFields: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /**
+     * 把账号的敏感字段从落盘形态解码为内存明文。
+     * @return 是否含老明文（需要迁移写回加密形态）
+     */
+    private fun decodeAccountFields(account: Account): Boolean {
+        var hasLegacyPlaintext = false
+        fun decode(field: String, stored: String?, sentinel: String?): String? {
+            val decoded = FieldSecret.decode(stored)
+            if (decoded.wasLegacyPlaintext) hasLegacyPlaintext = true
+            val mark = "${account.uniqueUUID}:$field"
+            return if (decoded.failed) {
+                undecryptableFields.add(mark)
+                Logger.error(
+                    TAG,
+                    "Cannot decrypt account field $field for ${account.username}; " +
+                        "ciphertext kept in database, re-login required"
+                )
+                sentinel
+            } else {
+                undecryptableFields.remove(mark)
+                decoded.value
+            }
+        }
+        account.accessToken = decode("accessToken", account.accessToken, "0") ?: "0"
+        account.clientToken = decode("clientToken", account.clientToken, "0") ?: "0"
+        account.refreshToken = decode("refreshToken", account.refreshToken, "0") ?: "0"
+        account.otherPassword = decode("otherPassword", account.otherPassword, null)
+        return hasLegacyPlaintext
+    }
+
+    /**
+     * 生成落盘形态的账号副本（内存对象保持明文不动）。
+     * 解密失败且内存仍是哨兵的字段保留 [existing] 里的密文；
+     * 任一字段加密失败返回 null，调用方放弃写入、绝不回退明文。
+     */
+    private fun encodeAccountForStorage(account: Account, existing: Account?): Account? {
+        var encryptFailed = false
+        fun encode(field: String, plain: String?, existingStored: String?): String? {
+            val mark = "${account.uniqueUUID}:$field"
+            if (mark in undecryptableFields &&
+                (plain.isNullOrEmpty() || plain == "0" || plain == "None") &&
+                FieldSecret.isEncrypted(existingStored)
+            ) {
+                return existingStored
+            }
+            val encrypted = FieldSecret.encryptOrNull(plain)
+            if (encrypted == null && !plain.isNullOrEmpty()) encryptFailed = true
+            return encrypted
+        }
+        val stored = account.copy(
+            accessToken = encode("accessToken", account.accessToken, existing?.accessToken)
+                ?: account.accessToken,
+            clientToken = encode("clientToken", account.clientToken, existing?.clientToken)
+                ?: account.clientToken,
+            refreshToken = encode("refreshToken", account.refreshToken, existing?.refreshToken)
+                ?: account.refreshToken,
+            otherPassword = encode("otherPassword", account.otherPassword, existing?.otherPassword)
+        )
+        return if (encryptFailed) null else stored
+    }
+
     private suspend fun suspendReloadAccounts() {
         val loadedAccounts = accountDao.getAllAccounts()
+        //解码前留一份落盘形态快照：老明文迁移写回时，解密失败字段要靠它保留密文
+        val storedByUuid = loadedAccounts.associate { it.uniqueUUID to it.copy() }
+        val legacyAccounts = loadedAccounts.filter { decodeAccountFields(it) }
         _accounts.clear()
         _accounts.addAll(loadedAccounts)
 
@@ -135,6 +207,21 @@ object AccountsManager {
         refreshCurrentAccountState()
 
         Logger.info(TAG, "Loaded ${_accounts.size} accounts")
+
+        //M-24 老明文自动迁移：把含明文字段的账号以加密形态写回。
+        //写回失败（Keystore 异常等）就保留库中明文、下次启动重试，
+        //账号在内存里已是可用明文，不影响本次使用；不走 suspendSaveAccount，
+        //避免递归 reload 与改动「当前账号」副作用。
+        legacyAccounts.forEach { account ->
+            val stored = encodeAccountForStorage(account, storedByUuid[account.uniqueUUID])
+            if (stored == null) {
+                Logger.warning(TAG, "Legacy plaintext migration deferred for ${account.username}: encryption unavailable")
+            } else {
+                runCatching { accountDao.saveAccount(stored) }
+                    .onSuccess { Logger.info(TAG, "Migrated account secrets to encrypted storage: ${account.username}") }
+                    .onFailure { e -> Logger.warning(TAG, "Legacy plaintext migration failed for ${account.username}, will retry next launch", e) }
+            }
+        }
     }
 
     /**
@@ -282,9 +369,37 @@ object AccountsManager {
      * 保存账号到数据库
      */
     suspend fun suspendSaveAccount(account: Account) {
+        //M-24：落盘前字段级加密（副本落盘，内存对象保持明文）。
+        //只有存在解密失败标记时才需要读旧行来保留密文，平时不多查一次库。
+        val existing = if (undecryptableFields.any { it.startsWith("${account.uniqueUUID}:") }) {
+            runCatching { accountDao.getAccount(account.uniqueUUID) }.getOrNull()
+        } else null
+        val stored = encodeAccountForStorage(account, existing)
+        if (stored == null) {
+            //加密不可用时绝不回退明文落盘；但也不能让刚登录的账号从列表里消失：
+            //只进内存列表供本次会话使用，重启后需重新登录（日志已留痕）
+            Logger.error(TAG, "Encryption unavailable, account kept in memory only: ${account.username}")
+            _accounts.removeAll { it.uniqueUUID == account.uniqueUUID }
+            _accounts.add(account)
+            _accountsFlow.value = _accounts.toList()
+            setCurrentAccountInternal(account)
+            refreshCurrentAccountState()
+            return
+        }
         runCatching {
-            accountDao.saveAccount(account)
+            accountDao.saveAccount(stored)
             Logger.info(TAG, "Saved account: ${account.username}")
+            //重新登录写入了新值的字段，解密失败标记随之解除
+            listOf(
+                "accessToken" to account.accessToken,
+                "clientToken" to account.clientToken,
+                "refreshToken" to account.refreshToken,
+                "otherPassword" to account.otherPassword
+            ).forEach { (field, value) ->
+                if (!value.isNullOrEmpty() && value != "0" && value != "None") {
+                    undecryptableFields.remove("${account.uniqueUUID}:$field")
+                }
+            }
             //同时设置当前账号
             setCurrentAccountInternal(account)
         }.onFailure { e ->
@@ -298,6 +413,7 @@ object AccountsManager {
      */
     fun deleteAccount(account: Account) {
         scope.launch {
+            undecryptableFields.removeAll { it.startsWith("${account.uniqueUUID}:") }
             accountDao.deleteAccount(account)
             val skinFile = account.getSkinFile()
             FileUtils.deleteQuietly(skinFile)

@@ -275,8 +275,9 @@ private fun searchWeb(query: String, limit: Int): String {
     }
 
     //搜索 Key 优先用单独配置的；留空则复用主模型 Key（设置页文案就是这么写的）
-    val key = AISettings.searchApiKey.state.trim()
-        .ifEmpty { AISettings.apiKey.state.trim() }
+    //Key 加密落盘（M-24），必须走解密入口，不能直读 state（那是密文）
+    val key = AISettings.getSearchKey()
+        .ifEmpty { AISettings.getKey() }
     if (key.isEmpty()) {
         Logger.warning(TAG, "DeepSeek search skipped: no search key configured")
         return withWebSearchFallback(aiString(R.string.ai_search_ds_no_key), query, limit)

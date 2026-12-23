@@ -124,6 +124,7 @@ fun AIConfigContent(
 
     // 27.5.1 起固定使用 DeepSeek，不再有服务商选择
     var apiKey by remember { mutableStateOf(AISettings.getKey()) }
+    var searchApiKey by remember { mutableStateOf(AISettings.getSearchKey()) }
     //保存「用户真正填过的值」，而不是回退后的默认值：
     //这样输入框默认是空的，默认地址只作为灰字提示出现，聚焦时再淡出
     var baseUrl by remember { mutableStateOf(AISettings.baseUrl.getValue()) }
@@ -397,9 +398,13 @@ fun AIConfigContent(
                     HintText(stringResource(R.string.ai_search_engine_deepseek_price))
                     OutlinedTextField(
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                        value = AISettings.searchApiKey.state,
+                        //Key 加密落盘（M-24）：输入框绑定本地明文 state，保存时加密
+                        value = searchApiKey,
                         //输入时就 trim：粘贴带换行/空格的 Key 会让 Authorization 头非法，最终表现为「搜索用不了」
-                        onValueChange = { AISettings.searchApiKey.save(it.trim()) },
+                        onValueChange = {
+                            searchApiKey = it.trim()
+                            AISettings.saveSearchKey(it)
+                        },
                         label = { Text(stringResource(R.string.ai_search_key_title)) },
                         supportingText = { Text(stringResource(R.string.ai_search_key_summary)) },
                         singleLine = true
