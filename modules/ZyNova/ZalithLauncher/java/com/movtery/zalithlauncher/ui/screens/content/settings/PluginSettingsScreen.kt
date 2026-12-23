@@ -25,6 +25,7 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,13 +37,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,6 +52,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -74,11 +75,14 @@ import com.movtery.zalithlauncher.plugin.WorkshopInstallState
 import com.movtery.zalithlauncher.plugin.WorkshopPlugin
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedColumn
+import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
+import com.movtery.zalithlauncher.ui.theme.cardColor
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -156,18 +160,14 @@ fun PluginSettingsScreen(
                     )
                     Spacer(Modifier.height(16.dp))
 
-                    TabRow(selectedTabIndex = selectedTab) {
-                        Tab(
-                            selected = selectedTab == 0,
-                            onClick = { selectedTab = 0 },
-                            text = { Text(stringResource(R.string.plugin_tab_installed)) }
-                        )
-                        Tab(
-                            selected = selectedTab == 1,
-                            onClick = { selectedTab = 1 },
-                            text = { Text(stringResource(R.string.plugin_tab_workshop)) }
-                        )
-                    }
+                    //不用裸 TabRow：默认容器色是 surface，深色主题下铺在壁纸上
+                    //就是一整条纯黑（同收藏页议题 #76）。照收藏页/联机页的
+                    //玻璃胶囊切换菜单：cardColor(false) 半透明底 + 选中项
+                    //primaryContainer 胶囊，文字颜色走主题 token 保持可读。
+                    PluginTabSwitcher(
+                        selectedTab = selectedTab,
+                        onTabSelected = { selectedTab = it }
+                    )
                     Spacer(Modifier.height(16.dp))
 
                     if (selectedTab == 1) {
@@ -268,12 +268,7 @@ private fun PluginCard(
         runCatching { context.packageManager.getApplicationIcon(plugin.packageName) }
             .getOrNull()
     }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
-    ) {
+    BackgroundCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(all = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 icon?.let {
@@ -492,12 +487,7 @@ private fun WorkshopCard(
     onDownload: () -> Unit
 ) {
     val context = LocalContext.current
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
-    ) {
+    BackgroundCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(all = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -560,6 +550,69 @@ private fun WorkshopCard(
                     }) {
                         Text(stringResource(R.string.plugin_workshop_homepage))
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 「已安装 / 插件工坊」分段切换，样式照搬收藏页 FavoritesTabSwitcher
+ * （玻璃底 Surface + 超大圆角 + 选中项主色胶囊底衬），配色全走主题
+ * token；`cardColor(false)` 不跟背景不透明度变透明，压壁纸上文字可读。
+ */
+@Composable
+private fun PluginTabSwitcher(
+    selectedTab: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val titles = listOf(
+        R.string.plugin_tab_installed,
+        R.string.plugin_tab_workshop
+    )
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.extraLarge),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = cardColor(false),
+        contentColor = onCardColor(),
+        tonalElevation = 3.dp,
+        shadowElevation = 6.dp
+    ) {
+        Row(
+            modifier = Modifier.padding(all = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            titles.forEachIndexed { index, titleRes ->
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(MaterialTheme.shapes.extraLarge)
+                        .clickable { if (index != selectedTab) onTabSelected(index) },
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = if (index == selectedTab) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        Color.Transparent
+                    },
+                    contentColor = if (index == selectedTab) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                ) {
+                    Text(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 8.dp),
+                        text = stringResource(titleRes),
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1
+                    )
                 }
             }
         }
