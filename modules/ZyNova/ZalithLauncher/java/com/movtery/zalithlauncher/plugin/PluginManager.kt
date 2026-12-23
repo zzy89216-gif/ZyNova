@@ -20,16 +20,23 @@
 
 package com.movtery.zalithlauncher.plugin
 
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.ServiceConnection
+import android.os.Binder
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
+import android.os.Parcel
+import android.os.SystemClock
+import androidx.core.content.ContextCompat
+import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.account.AccountsManager
 import com.movtery.zalithlauncher.game.home.HomeDataProvider
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
@@ -44,6 +51,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicInteger
+
+/** 代办动作处理器类型（MainActivity 注册，销毁时按身份注销）。 */
+typealias PluginActionHandler =
+    (plugin: DiscoveredPlugin, action: String, instance: String?, target: String?) -> Boolean
 
 /**
  * 插件管理器：发现、批准校验、跨进程绑定、启停、事件分发。
@@ -55,11 +67,26 @@ import kotlinx.coroutines.launch
  *   代办动作请求）。账号令牌、AI API Key、签名等敏感数据
  *   **永不进入接口**，插件进程也读不到宿主私有目录。
  * - 无中央审核。启用门槛是用户侧的：警告弹窗 + 锁屏凭据验证，
- *   批准绑定签名指纹（见 PluginTrustStore）。
- * - 每条连接的 Messenger 只属于一个插件包，消息归属由连接决定，
- *   插件无法冒充其他插件注册内容。
+ *   批准绑定签名指纹集合（见 PluginTrustStore）。
+ * - **每次绑定与连接成功后都按包名重新发现并比对指纹集合 +
+ *   Service 类**，不拿旧快照自证：换签名重装、卸载重装、警告
+ *   验密期间换包都绑不上，必须重新走警告 + 验密。包安装 / 卸载
+ *   广播在 Application 级监听（不依赖插件设置页是否打开），
+ *   回前台节流全量刷新。
+ * - 宿主侧 Messenger 的底层 Binder 由宿主自实现（兼容 Messenger
+ *   协议）：入口处校验调用方 UID 属于该插件包、连接代次与
+ *   connected 状态，并做限流与有界排队。插件把 Messenger 转交
+ *   第三方也冒充不了（UID 不符直接丢弃），断开后旧 Messenger
+ *   因代次失效而作废。
+ * - capabilities 声明强制门控：未声明对应能力的消息直接丢弃，
+ *   状态字段只给声明了 state 能力的插件。
  * - 绑定 / 通信失败一律捕获：撤销注册、记录错误、管理页展示，
- *   绝不让宿主崩溃。
+ *   绝不让宿主崩溃。崩溃循环有退避 + 连续失败上限熔断。
+ *
+ * 线程模型：[refreshLock] 串行化发现 / 启停等管理操作（内部做
+ * PackageManager 查询与同步落盘，调用方应在后台线程）；[lock]
+ * 只保护内存状态、绝不持锁做发现查询，主线程路径（卡片点击、
+ * 事件分发、连接回调）只短暂持 [lock]。锁序 refreshLock -> lock。
  */
 object PluginManager {
 
@@ -91,35 +118,81 @@ object PluginManager {
         ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE
     )
 
-    // ---- 频率限制 ----
-    /** 全部消息：每插件滑动窗口上限，防刷屏拖垮宿主主线程。 */
+    // ---- 频率限制（入口计数：Binder 线程上先限流再排队）----
+    /** 全部消息：每插件滑动窗口上限，防洪泛堆积主线程队列。 */
     private const val MESSAGE_WINDOW_MS = 10_000L
     private const val MESSAGE_MAX_PER_WINDOW = 60
-    /** 代办动作：最小间隔 + 相同动作去重窗口，防骚扰。 */
+
+    /** 全部消息：所有插件合计上限，防多插件一起洪泛。 */
+    private const val GLOBAL_MESSAGE_MAX_PER_WINDOW = 300
+
+    /** 单连接待处理消息上限，超限在入口直接丢弃。 */
+    private const val MAX_PENDING_MESSAGES = 32
+
+    /** 代办动作：每插件最小间隔 + 相同动作多 key 去重窗口，防骚扰。 */
     private const val ACTION_MIN_INTERVAL_MS = 2_000L
     private const val ACTION_DEDUPE_MS = 5_000L
+    private const val ACTION_DEDUPE_MAX_KEYS = 32
+
+    /** 代办动作：所有插件合计上限（滑动窗口同消息窗口）。 */
+    private const val GLOBAL_ACTION_MAX_PER_WINDOW = 20
+
+    /** 状态查询最小间隔，间隔内 / 处理中的重复查询合并丢弃。 */
+    private const val STATE_MIN_INTERVAL_MS = 1_000L
+
+    // ---- 连接状态机 ----
+    /** 重连退避间隔（毫秒）：2s / 5s / 15s，之后封顶 30s。 */
+    private val RECONNECT_DELAYS_MS = longArrayOf(2_000L, 5_000L, 15_000L, 30_000L)
+
+    /** bindService 后等回调的上限，超时按失败退避重连。 */
+    private const val BIND_TIMEOUT_MS = 15_000L
+
+    /** 稳定存活这么久才清连续失败计数（连上就崩不清退避）。 */
+    private const val STABLE_CONNECTED_MS = 30_000L
+
+    /** 连续失败（绑定失败 / 快速断开）上限，达到后熔断为 FAILED。 */
+    private const val MAX_CONSECUTIVE_FAILURES = 10
+
+    /** 回前台全量刷新的节流间隔，间隔内只立即重连不断开的插件。 */
+    private const val FOREGROUND_REFRESH_INTERVAL_MS = 15_000L
+
+    //Messenger 协议的 Binder 接口标识与 send 事务号（FIRST_CALL_TRANSACTION）。
+    //宿主自实现该 Binder 以便在入口拿到调用方 UID；插件侧仍是标准
+    //Messenger(replyTo)，协议兼容。解析对 AIDL 的参数存在标志做容错。
+    private const val IMESSENGER_DESCRIPTOR = "android.os.IMessenger"
+    private const val IMESSENGER_SEND_TRANSACTION = IBinder.FIRST_CALL_TRANSACTION
 
     private val _statuses = MutableStateFlow<List<PluginStatus>>(emptyList())
     val statuses: StateFlow<List<PluginStatus>> = _statuses.asStateFlow()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-
-    /** 重连退避间隔（毫秒）：2s / 5s / 15s，之后封顶 30s 持续重试。 */
-    private val RECONNECT_DELAYS_MS = longArrayOf(2_000L, 5_000L, 15_000L, 30_000L)
-
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** 内存状态锁：只做短临界区，绝不持锁做发现 / 落盘 / 绑定 IPC。 */
+    private val lock = Any()
+
+    /** 管理操作串行锁：发现、批准、启停在锁内做查询与同步落盘。 */
+    private val refreshLock = Any()
 
     /**
      * 连接表，key 为包名。断开时连接对象**保留**（只清远端引用），
-     * 靠它排重连；只有用户禁用 / 撤销 / 插件消失才移除。
+     * 靠它排重连；用户禁用 / 撤销 / 插件消失 / 身份变化 / 熔断才移除。
+     * 由 [lock] 保护。
      */
     private val connections = HashMap<String, PluginConnection>()
 
-    /** 最近一次发现结果，状态发布时复用，避免回调里再查 PackageManager。 */
+    /** 最近一次发现结果，状态发布时复用，避免回调里再查 PackageManager。由 [lock] 保护。 */
     private var lastDiscovered: List<DiscoveredPlugin> = emptyList()
 
-    /** 加载 / 绑定错误记录，key 为包名。 */
+    /** 加载 / 绑定错误记录，key 为包名。由 [lock] 保护。 */
     private val errors = HashMap<String, String>()
+
+    /**
+     * 熔断记录：包名 -> 熔断时的身份键（指纹+Service+API+versionCode）。
+     * 同一身份不再自动重试；插件更新（身份键变化）或用户重新拨开关后恢复。
+     * 由 [lock] 保护。
+     */
+    private val permanentFailures = HashMap<String, String>()
 
     @Volatile
     private var initialized = false
@@ -127,31 +200,57 @@ object PluginManager {
     @Volatile
     private var appContextRef: Context? = null
 
+    private var trustStoreRef: PluginTrustStore? = null
+    private var packageReceiverRegistered = false
+    private var lastFullRefreshAtElapsed = 0L
+
+    //全局限流状态（各自的锁，入口在 Binder 线程 / 主线程访问）
+    private val globalMessageTimestamps = ArrayDeque<Long>()
+    private val globalActionTimestamps = ArrayDeque<Long>()
+
     /**
      * 代办动作处理器，由 MainActivity 注册（启动实例 / 打开设置页
      * 需要 UI 层配合）。返回 true 表示已受理。插件只发请求，
-     * 动作由宿主以自己的身份执行，凭据不外泄。
+     * 动作由宿主以自己的身份执行，凭据不外泄。Activity 销毁时
+     * 必须用 [clearActionHandler] 按身份注销，防泄漏与假成功。
      */
     @Volatile
-    var actionHandler: ((plugin: DiscoveredPlugin, action: String, instance: String?, target: String?) -> Boolean)? = null
+    var actionHandler: PluginActionHandler? = null
+
+    /** 只注销自己注册的那个 handler（新 Activity 已注册时不误清）。 */
+    fun clearActionHandler(handler: PluginActionHandler) {
+        synchronized(lock) {
+            if (actionHandler === handler) actionHandler = null
+        }
+    }
+
+    private fun trustStore(context: Context): PluginTrustStore =
+        synchronized(lock) {
+            trustStoreRef ?: PluginTrustStore(context.applicationContext)
+                .also { trustStoreRef = it }
+        }
 
     /**
      * 初始化：发现插件并绑定用户此前已批准且启用的插件。
      * 重复调用只刷新发现结果。应在后台线程调用（PackageManager 查询）。
      */
-    @Synchronized
     fun initialize(context: Context) {
-        val appContext = context.applicationContext
+        synchronized(refreshLock) { doInitialize(context.applicationContext) }
+    }
+
+    /** 重新发现并刷新状态（管理页打开 / 插件安装卸载后调用）。后台线程调用。 */
+    fun refresh(context: Context) {
+        initialize(context)
+    }
+
+    private fun doInitialize(appContext: Context) {
         appContextRef = appContext
-        val trust = PluginTrustStore(appContext)
+        ensurePackageReceiver(appContext)
+        val trust = trustStore(appContext)
+        //发现查询在 refreshLock 内、lock 外：主线程路径不会被它堵住
         val discovered = PluginDiscovery.discover(appContext)
-        lastDiscovered = discovered
         val discoveredPackages = discovered.map { it.packageName }.toSet()
-        connections.keys.filter { it !in discoveredPackages }.toList().forEach { pkg ->
-            //插件已卸载 / 不再声明接口：取消重连、解绑、撤销注册
-            unbindPlugin(appContext, pkg)
-        }
-        errors.keys.retainAll(discoveredPackages)
+
         //宿主不在时被卸载的插件：包已不存在，批准与启用记录一并清掉，
         //重装同签名也不能跳过警告 + 验密（与管理页卸载同一口径）
         trust.knownPackages()
@@ -164,130 +263,314 @@ object PluginManager {
                 trust.revoke(pkg)
                 PluginRegistry.removePlugin(pkg)
             }
-        for (plugin in discovered) {
-            val existing = connections[plugin.packageName]
-            if (!trust.isEnabled(plugin)) {
-                //签名变化导致批准失效等：启用意愿已不成立，彻底断开
-                if (existing != null) unbindPlugin(appContext, plugin.packageName)
-                continue
+
+        val toUnbind = ArrayList<String>()
+        val toRevoke = ArrayList<String>()
+        val toClearIntent = ArrayList<String>()
+        synchronized(lock) {
+            lastDiscovered = discovered
+            lastFullRefreshAtElapsed = SystemClock.elapsedRealtime()
+            errors.keys.retainAll(discoveredPackages)
+            permanentFailures.keys.retainAll(discoveredPackages)
+            for ((pkg, connection) in connections) {
+                val current = discovered.firstOrNull { it.packageName == pkg }
+                when {
+                    current == null -> toUnbind.add(pkg)
+                    !sameIdentity(connection.plugin, current) -> {
+                        //已连接 / 待重连的插件被换包：立即断开清注册。
+                        //换签名撤销批准（必须重新警告+验密）；同签名换
+                        //Service 清启用意愿（用户重新拨开关确认）；
+                        //变不可用（API 不支持 / 非导出 / 无指纹）保留
+                        //意愿走 FAILED，开关能拨关。
+                        toUnbind.add(pkg)
+                        when {
+                            certChanged(connection.plugin, current) ->
+                                toRevoke.add(pkg)
+                            unsupportedReason(appContext, current) != null ->
+                                Unit
+                            else -> toClearIntent.add(pkg)
+                        }
+                    }
+                    !trust.isEnabled(current) -> toUnbind.add(pkg)
+                    else -> connection.plugin = current
+                }
             }
+        }
+        toRevoke.forEach { trust.revoke(it) }
+        toClearIntent.forEach { pkg ->
+            trust.setDisabled(pkg)
+            synchronized(lock) {
+                errors[pkg] = appContext.getString(R.string.plugin_error_identity_changed)
+            }
+        }
+        toUnbind.forEach { unbindPlugin(it) }
+
+        for (plugin in discovered) {
+            if (!trust.isEnabled(plugin)) continue
+            val existing = synchronized(lock) { connections[plugin.packageName] }
             when {
-                existing == null -> bindPlugin(appContext, plugin)
-                //宿主回到前台 / 管理页刷新：别等退避计时，立即重试一次
-                !existing.connected -> existing.reconnectNow()
+                existing == null -> startConnection(appContext, plugin)
+                !existing.isConnectedOrBinding() -> existing.reconnectNow()
             }
         }
         publishStatuses()
-        if (!initialized) {
-            initialized = true
-            watchInstanceChanges()
+        val firstInit = synchronized(lock) {
+            if (initialized) false else {
+                initialized = true
+                true
+            }
+        }
+        if (firstInit) watchInstanceChanges()
+    }
+
+    /**
+     * 宿主回到前台时调用：节流全量刷新（发现身份变化 / 卸载残留），
+     * 间隔内只让已启用但断开的插件立即重试绑定，不等退避计时。
+     * 宿主进程被杀后重启则走 initialize，按持久化的启用意愿恢复。
+     */
+    fun onHostForeground(context: Context) {
+        val appContext = context.applicationContext
+        appContextRef = appContext
+        ensurePackageReceiver(appContext)
+        val now = SystemClock.elapsedRealtime()
+        val needRefresh = synchronized(lock) {
+            now - lastFullRefreshAtElapsed >= FOREGROUND_REFRESH_INTERVAL_MS
+        }
+        if (needRefresh) {
+            scope.launch(Dispatchers.IO) { initialize(appContext) }
+        } else {
+            val targets = synchronized(lock) { connections.values.toList() }
+            targets.filter { !it.isConnectedOrBinding() }
+                .forEach { it.reconnectNow() }
         }
     }
 
-    /** 重新发现并刷新状态（管理页打开 / 插件安装卸载后调用）。 */
-    @Synchronized
-    fun refresh(context: Context) {
-        initialize(context)
-    }
-
-    fun isInitialized(): Boolean = initialized
-
     /**
-     * 宿主回到前台时调用：已启用但断开的插件立即重试绑定，
-     * 不等退避计时（后台期间 Handler 计时可能被系统推迟）。
-     * 宿主进程被杀后重启则走 initialize，按持久化的启用意愿恢复。
+     * Application 级包广播：插件在设置页外被卸载 / 换签名重装时
+     * 也能实时断开清注册，不靠用户打开插件页。只处理已知插件与
+     * 新装的插件包，任意应用装卸不触发全量发现。
      */
-    @Synchronized
-    fun onHostForeground(context: Context) {
-        appContextRef = context.applicationContext
-        connections.values.filter { !it.connected }.forEach { it.reconnectNow() }
+    private fun ensurePackageReceiver(appContext: Context) {
+        synchronized(lock) {
+            if (packageReceiverRegistered) return
+            packageReceiverRegistered = true
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context, intent: Intent) {
+                val pkg = intent.data?.schemeSpecificPart ?: return
+                if (pkg == appContext.packageName) return
+                val replacing = intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+                val removed = intent.action == Intent.ACTION_PACKAGE_REMOVED ||
+                    intent.action == Intent.ACTION_PACKAGE_FULLY_REMOVED
+                scope.launch(Dispatchers.IO) {
+                    val known = synchronized(lock) {
+                        connections.containsKey(pkg) ||
+                            lastDiscovered.any { it.packageName == pkg }
+                    } || trustStore(appContext).knownPackages().contains(pkg)
+                    when {
+                        removed -> {
+                            if (!replacing && known) onPluginUninstalled(appContext, pkg)
+                        }
+                        known -> initialize(appContext)
+                        //新装应用：定向查是不是插件，是才全量刷新
+                        PluginDiscovery.discoverOne(appContext, pkg) != null ->
+                            initialize(appContext)
+                    }
+                }
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addAction(Intent.ACTION_PACKAGE_FULLY_REMOVED)
+            addDataScheme("package")
+        }
+        try {
+            ContextCompat.registerReceiver(
+                appContext, receiver, filter, ContextCompat.RECEIVER_EXPORTED
+            )
+        } catch (t: Throwable) {
+            synchronized(lock) { packageReceiverRegistered = false }
+            Logger.warning(TAG, "注册插件包广播失败，回前台刷新仍可兜底", t)
+        }
     }
 
     /**
      * 启用插件。调用前 UI 必须已完成警告 + 锁屏验密（或插件此前
-     * 已批准）；本方法只认批准记录，未批准直接拒绝，防 UI 绕过。
+     * 已批准）；本方法重新发现当前安装包并复核身份与批准记录，
+     * 未批准 / 身份已变 / 不可用一律拒绝且不落启用意愿。
+     * 应在后台线程调用。
      */
-    @Synchronized
-    fun enable(context: Context, plugin: DiscoveredPlugin): PluginStatus {
+    fun enable(context: Context, plugin: DiscoveredPlugin): PluginStatus =
+        synchronized(refreshLock) { enableLocked(context.applicationContext, plugin) }
+
+    /**
+     * 警告 + 验密通过后记录批准并启用：落盘前重新发现当前安装包，
+     * 指纹 / Service 与警告时不一致（期间被换包）则不批准，
+     * 返回 false 让 UI 提示重新确认。应在后台线程调用。
+     */
+    fun approveAndEnable(context: Context, expected: DiscoveredPlugin): Boolean {
         val appContext = context.applicationContext
-        val trust = PluginTrustStore(appContext)
-        if (!trust.isApproved(plugin)) {
-            return statusOf(plugin).copy(
+        return synchronized(refreshLock) {
+            val current = PluginDiscovery.discoverOne(appContext, expected.packageName)
+            if (current == null || current.certSha256.isEmpty() ||
+                !sameIdentity(expected, current)
+            ) {
+                updateDiscovered(current, expected.packageName)
+                synchronized(lock) {
+                    errors[expected.packageName] =
+                        appContext.getString(R.string.plugin_error_identity_changed)
+                }
+                publishStatuses()
+                return@synchronized false
+            }
+            if (!trustStore(appContext).approve(current)) return@synchronized false
+            enableLocked(appContext, current)
+            true
+        }
+    }
+
+    /** enable 主体，调用方须持 [refreshLock]。 */
+    private fun enableLocked(
+        appContext: Context,
+        snapshot: DiscoveredPlugin
+    ): PluginStatus {
+        appContextRef = appContext
+        ensurePackageReceiver(appContext)
+        val trust = trustStore(appContext)
+        val current = PluginDiscovery.discoverOne(appContext, snapshot.packageName)
+        if (current == null) {
+            updateDiscovered(null, snapshot.packageName)
+            unbindPlugin(snapshot.packageName)
+            publishStatuses()
+            return PluginStatus(
+                plugin = snapshot,
                 state = PluginLoadState.FAILED,
-                error = "插件尚未通过警告与锁屏验证，拒绝启用"
+                error = appContext.getString(R.string.plugin_error_not_installed)
             )
         }
-        trust.setEnabled(plugin)
-        errors.remove(plugin.packageName)
-        val existing = connections[plugin.packageName]
-        when {
-            existing == null -> bindPlugin(appContext, plugin)
-            !existing.connected -> existing.reconnectNow()
+        updateDiscovered(current, current.packageName)
+        fun fail(reason: String): PluginStatus {
+            synchronized(lock) { errors[current.packageName] = reason }
+            publishStatuses()
+            return statusOf(current)
         }
-        publishStatuses(PluginDiscovery.discover(appContext))
-        return _statuses.value.firstOrNull { it.plugin.packageName == plugin.packageName }
-            ?: statusOf(plugin)
+        if (!sameIdentity(snapshot, current)) {
+            //UI 拿的是旧快照（期间换包）：不按旧身份启用，刷新后重走流程
+            if (certChanged(snapshot, current)) trust.revoke(current.packageName)
+            unbindPlugin(current.packageName)
+            return fail(appContext.getString(R.string.plugin_error_identity_changed))
+        }
+        if (!trust.isApproved(current)) {
+            return fail(appContext.getString(R.string.plugin_error_not_approved))
+        }
+        //不可用（API 不支持 / 非导出 / 无指纹）先验再落意愿：
+        //不落意愿就不会每次刷新重试、日后更新又自动启用
+        unsupportedReason(appContext, current)?.let { return fail(it) }
+        if (!trust.setEnabled(current)) {
+            return fail(appContext.getString(R.string.plugin_error_not_approved))
+        }
+        synchronized(lock) {
+            permanentFailures.remove(current.packageName)
+            errors.remove(current.packageName)
+        }
+        val existing = synchronized(lock) { connections[current.packageName] }
+        when {
+            existing == null -> startConnection(appContext, current)
+            sameIdentity(existing.plugin, current) -> {
+                existing.plugin = current
+                if (!existing.isConnectedOrBinding()) existing.reconnectNow()
+            }
+            else -> {
+                unbindPlugin(current.packageName)
+                startConnection(appContext, current)
+            }
+        }
+        publishStatuses()
+        return statusOf(current)
     }
 
-    /** 禁用插件：通知插件、解绑、撤销注册。批准记录保留。 */
-    @Synchronized
+    /** 禁用插件：通知插件、解绑、撤销注册。批准记录保留。后台线程调用。 */
     fun disable(context: Context, plugin: DiscoveredPlugin) {
         val appContext = context.applicationContext
-        PluginTrustStore(appContext).setDisabled(plugin.packageName)
-        unbindPlugin(appContext, plugin.packageName)
-        errors.remove(plugin.packageName)
-        publishStatuses(PluginDiscovery.discover(appContext))
+        synchronized(refreshLock) {
+            trustStore(appContext).setDisabled(plugin.packageName)
+            synchronized(lock) {
+                permanentFailures.remove(plugin.packageName)
+                errors.remove(plugin.packageName)
+            }
+            unbindPlugin(plugin.packageName)
+            publishStatuses()
+        }
     }
 
-    /** 撤销批准并禁用：下次启用必须重新警告 + 验密。 */
-    @Synchronized
+    /** 撤销批准并禁用：下次启用必须重新警告 + 验密。后台线程调用。 */
     fun revoke(context: Context, plugin: DiscoveredPlugin) {
         val appContext = context.applicationContext
-        PluginTrustStore(appContext).revoke(plugin.packageName)
-        unbindPlugin(appContext, plugin.packageName)
-        errors.remove(plugin.packageName)
-        publishStatuses(PluginDiscovery.discover(appContext))
+        synchronized(refreshLock) {
+            trustStore(appContext).revoke(plugin.packageName)
+            synchronized(lock) {
+                permanentFailures.remove(plugin.packageName)
+                errors.remove(plugin.packageName)
+            }
+            unbindPlugin(plugin.packageName)
+            publishStatuses()
+        }
     }
 
     /**
      * 插件被卸载（包广播 ACTION_PACKAGE_REMOVED 且非更新替换时调用）：
      * 撤销批准与启用记录、断开连接、撤销卡片与主题，并刷新列表，
-     * 管理页靠状态流实时消失，不用退出重进。
+     * 管理页靠状态流实时消失，不用退出重进。后台线程调用。
      */
-    @Synchronized
     fun onPluginUninstalled(context: Context, packageName: String) {
         val appContext = context.applicationContext
-        PluginTrustStore(appContext).revoke(packageName)
-        unbindPlugin(appContext, packageName)
-        errors.remove(packageName)
-        publishStatuses(PluginDiscovery.discover(appContext))
+        synchronized(refreshLock) {
+            trustStore(appContext).revoke(packageName)
+            synchronized(lock) {
+                permanentFailures.remove(packageName)
+                errors.remove(packageName)
+                lastDiscovered = lastDiscovered.filterNot { it.packageName == packageName }
+            }
+            unbindPlugin(packageName)
+            publishStatuses()
+        }
     }
 
     /** 主页卡片点击：转发给对应插件进程。 */
     fun onCardClicked(pluginPackage: String, cardId: String) {
-        val connection = synchronized(this) { connections[pluginPackage] } ?: return
-        if (!connection.connected) {
+        val connection = synchronized(lock) { connections[pluginPackage] } ?: return
+        if (!connection.isConnected()) {
             //断开期间保留的卡片被点：先触发重连，这次点击不排队
             connection.reconnectNow()
             return
         }
-        connection.send(ZyNovaPluginApi.MSG_CARD_CLICKED, Bundle().apply {
+        connection.sendMessage(ZyNovaPluginApi.MSG_CARD_CLICKED, Bundle().apply {
             putString(ZyNovaPluginApi.KEY_CARD_ID, cardId)
         })
     }
 
-    /** 打开插件全屏页面（插件声明了 EXTENSION_PAGE Activity 时）。 */
+    /**
+     * 打开插件全屏页面。未批准（按当前安装包指纹核对）或未声明
+     * page 能力、页面非导出时一律拒绝——拿旧快照也绕不过。
+     */
     fun openPluginPage(context: Context, plugin: DiscoveredPlugin): Boolean {
-        if (plugin.pageClass.isEmpty()) return false
+        val appContext = context.applicationContext
+        val current = PluginDiscovery.discoverOne(appContext, plugin.packageName)
+            ?: return false
+        if (current.pageClass.isEmpty() || !current.pageOpenable) return false
+        if (ZyNovaPluginApi.CAPABILITY_PAGE !in current.capabilities) return false
+        if (!trustStore(appContext).isApproved(current)) return false
         return try {
             val intent = Intent(ZyNovaPluginApi.ACTION_EXTENSION_PAGE).apply {
-                component = ComponentName(plugin.packageName, plugin.pageClass)
+                component = ComponentName(current.packageName, current.pageClass)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
             true
         } catch (t: Throwable) {
-            Logger.warning(TAG, "打开插件页面失败：${plugin.packageName}", t)
+            Logger.warning(TAG, "打开插件页面失败：${current.packageName}", t)
             false
         }
     }
@@ -295,10 +578,10 @@ object PluginManager {
     /** 向订阅了该事件的已绑定插件分发宿主事件。 */
     fun emitEvent(event: String, instance: String? = null) {
         if (event !in ALLOWED_EVENTS) return
-        val targets = synchronized(this) { connections.values.toList() }
+        val targets = synchronized(lock) { connections.values.toList() }
         for (connection in targets) {
             if (event !in connection.subscribedEvents) continue
-            connection.send(ZyNovaPluginApi.MSG_EVENT, Bundle().apply {
+            connection.sendMessage(ZyNovaPluginApi.MSG_EVENT, Bundle().apply {
                 putString(ZyNovaPluginApi.KEY_EVENT, event)
                 instance?.let { putString(ZyNovaPluginApi.KEY_INSTANCE, it) }
             })
@@ -321,361 +604,999 @@ object PluginManager {
         }
     }
 
-    private fun statusOf(plugin: DiscoveredPlugin): PluginStatus {
-        val error = errors[plugin.packageName]
+    /** 身份比对：指纹集合 + Service 类（API 版本只校验支持范围，不算身份）。 */
+    private fun sameIdentity(a: DiscoveredPlugin, b: DiscoveredPlugin): Boolean =
+        a.packageName == b.packageName &&
+            a.serviceClass == b.serviceClass &&
+            PluginDiscovery.normalizeFingerprint(a.certSha256) ==
+            PluginDiscovery.normalizeFingerprint(b.certSha256)
+
+    private fun certChanged(a: DiscoveredPlugin, b: DiscoveredPlugin): Boolean =
+        PluginDiscovery.normalizeFingerprint(a.certSha256) !=
+            PluginDiscovery.normalizeFingerprint(b.certSha256)
+
+    private fun identityKey(plugin: DiscoveredPlugin): String =
+        PluginDiscovery.normalizeFingerprint(plugin.certSha256) + "|" +
+            plugin.serviceClass + "|" + plugin.apiVersion + "|" + plugin.versionCode
+
+    /** 不可用原因（本地化），可用返回 null。启用落意愿前与绑定前都查。 */
+    private fun unsupportedReason(
+        context: Context,
+        plugin: DiscoveredPlugin
+    ): String? = when {
+        plugin.certSha256.isEmpty() ->
+            context.getString(R.string.plugin_error_cert_unknown)
+        plugin.serviceClass.isEmpty() ->
+            context.getString(R.string.plugin_error_no_service)
+        plugin.apiVersion !in 1..ZyNovaPluginApi.API_VERSION ->
+            context.getString(
+                R.string.plugin_error_api_unsupported,
+                plugin.apiVersion,
+                ZyNovaPluginApi.API_VERSION
+            )
+        !plugin.serviceBindable ->
+            context.getString(R.string.plugin_error_service_not_exported)
+        else -> null
+    }
+
+    /** 用定向发现结果更新列表快照（current 为 null 表示包已消失）。 */
+    private fun updateDiscovered(current: DiscoveredPlugin?, packageName: String) {
+        synchronized(lock) {
+            lastDiscovered = if (current == null) {
+                lastDiscovered.filterNot { it.packageName == packageName }
+            } else if (lastDiscovered.any { it.packageName == packageName }) {
+                lastDiscovered.map { if (it.packageName == packageName) current else it }
+            } else {
+                lastDiscovered + current
+            }
+        }
+    }
+
+    private fun statusOf(plugin: DiscoveredPlugin): PluginStatus =
+        synchronized(lock) { statusOfLocked(plugin) }
+
+    /** 调用方须持 [lock]。 */
+    private fun statusOfLocked(plugin: DiscoveredPlugin): PluginStatus {
         val connection = connections[plugin.packageName]
+        val error = errors[plugin.packageName]
+        val state = when {
+            connection?.connected == true -> PluginLoadState.LOADED
+            //连接对象还在 = 用户启用意愿未变，只是暂时断开 / 正在绑
+            connection != null && connection.everConnected ->
+                PluginLoadState.RECONNECTING
+            connection != null -> PluginLoadState.CONNECTING
+            error != null -> PluginLoadState.FAILED
+            else -> PluginLoadState.DISABLED
+        }
         return PluginStatus(
             plugin = plugin,
-            state = when {
-                connection?.connected == true -> PluginLoadState.LOADED
-                //连接对象还在 = 用户启用意愿未变，只是暂时断开 / 正在绑
-                connection != null && connection.everConnected ->
-                    PluginLoadState.RECONNECTING
-                connection != null -> PluginLoadState.CONNECTING
-                error != null -> PluginLoadState.FAILED
-                else -> PluginLoadState.DISABLED
+            state = state,
+            //重连中不展示红色错误，断开是常态不是故障；
+            //无指纹时常驻解释，避免用户反复点开关只看到警告循环
+            error = when {
+                connection != null -> null
+                error != null -> error
+                plugin.certSha256.isEmpty() -> appContextRef?.getString(
+                    R.string.plugin_error_cert_unknown
+                )
+                else -> null
             },
-            //重连中不展示红色错误，断开是常态不是故障
-            error = error.takeIf { connection == null }
+            enabledIntent = trustStoreRef?.isEnabled(plugin) ?: false
         )
     }
 
-    private fun publishStatuses(discovered: List<DiscoveredPlugin>) {
-        lastDiscovered = discovered
-        publishStatuses()
-    }
-
     private fun publishStatuses() {
-        _statuses.value = lastDiscovered.map { statusOf(it) }
+        synchronized(lock) {
+            _statuses.value = lastDiscovered.map { statusOfLocked(it) }
+        }
     }
 
     /**
-     * 首次绑定：配置性错误（API 版本 / 无 Service）是永久失败；
-     * bindService 返回 false 等暂时性失败进入重连退避，不关开关。
+     * 为已启用插件建连接并首次绑定。配置性错误（API / 非导出 /
+     * 无指纹）与熔断身份直接记 FAILED，不建连接、不无限重试；
+     * 启用意愿保留，开关按意愿显示，用户能拨关。
      */
-    private fun bindPlugin(context: Context, plugin: DiscoveredPlugin) {
-        if (plugin.apiVersion !in 1..ZyNovaPluginApi.API_VERSION ||
-            plugin.serviceClass.isEmpty()
-        ) {
-            val reason = if (plugin.serviceClass.isEmpty()) {
-                "未找到插件 Service（intent-filter action ${ZyNovaPluginApi.ACTION_EXTENSION}）"
-            } else {
-                "插件 API 版本 ${plugin.apiVersion} 不受支持" +
-                    "（宿主支持 1..${ZyNovaPluginApi.API_VERSION}）"
-            }
+    private fun startConnection(context: Context, plugin: DiscoveredPlugin) {
+        val reason = unsupportedReason(context, plugin)
+        if (reason != null) {
             PluginRegistry.removePlugin(plugin.packageName)
-            errors[plugin.packageName] = reason
+            synchronized(lock) { errors[plugin.packageName] = reason }
             Logger.error(TAG, "插件无法绑定：${plugin.packageName} $reason")
+            publishStatuses()
+            return
+        }
+        val fused = synchronized(lock) {
+            permanentFailures[plugin.packageName] == identityKey(plugin)
+        }
+        if (fused) {
+            synchronized(lock) {
+                errors[plugin.packageName] =
+                    context.getString(R.string.plugin_error_too_many_failures)
+            }
+            publishStatuses()
             return
         }
         val connection = PluginConnection(context, plugin)
-        connections[plugin.packageName] = connection
-        errors.remove(plugin.packageName)
-        connection.attemptBind()
+        val inserted = synchronized(lock) {
+            if (connections.containsKey(plugin.packageName)) {
+                false
+            } else {
+                connections[plugin.packageName] = connection
+                errors.remove(plugin.packageName)
+                true
+            }
+        }
+        if (inserted) connection.attemptBind()
+        publishStatuses()
     }
 
     /**
-     * 彻底断开（用户禁用 / 撤销 / 插件消失）：取消重连、通知插件、
-     * 解绑、撤销卡片与主题。断开重连不走这里。
+     * 彻底断开（用户禁用 / 撤销 / 插件消失 / 身份变化）：取消重连、
+     * 通知插件、解绑、撤销卡片与主题。断开重连不走这里。
      */
-    private fun unbindPlugin(context: Context, packageName: String) {
-        connections.remove(packageName)?.let { connection ->
-            if (connection.connected) {
-                connection.send(ZyNovaPluginApi.MSG_DISABLE, Bundle())
-            }
-            connection.close()
-            connection.unbindFrom(context)
-        }
+    private fun unbindPlugin(packageName: String) {
+        val connection = synchronized(lock) { connections.remove(packageName) }
+        connection?.closeAndUnbind(sendDisable = true)
         PluginRegistry.removePlugin(packageName)
     }
 
-    /** 非敏感状态快照：当前实例 / MC 版本 / 是否已登录 / 最近世界名。 */
-    private fun stateBundle(recentWorlds: List<String>): Bundle {
-        val current = VersionsManager.currentVersion.value
-        return Bundle().apply {
+    /**
+     * 连接自检发现身份问题时终止连接：按情况撤销批准 / 清启用
+     * 意愿，并更新列表快照。信任存储变更与批准流程同走
+     * [refreshLock] 串行化，避免刚批准新签名又被旧连接撤销。
+     */
+    private fun terminateConnection(
+        connection: PluginConnection,
+        current: DiscoveredPlugin?,
+        revokeTrust: Boolean,
+        clearIntent: Boolean,
+        error: String?
+    ) {
+        val packageName = connection.plugin.packageName
+        synchronized(refreshLock) {
+            val appContext = appContextRef ?: connection.context
+            val trust = trustStore(appContext)
+            when {
+                //刚批准的新签名不能被旧连接的终止误撤
+                revokeTrust && (current == null || !trust.isApproved(current)) ->
+                    trust.revoke(packageName)
+                clearIntent -> trust.setDisabled(packageName)
+            }
+            synchronized(lock) {
+                if (connections[packageName] === connection) {
+                    connections.remove(packageName)
+                }
+                if (error != null) errors[packageName] = error
+            }
+            updateDiscovered(current, packageName)
+            connection.closeAndUnbind(sendDisable = false)
+            PluginRegistry.removePlugin(packageName)
+            publishStatuses()
+        }
+    }
+
+    /**
+     * 非敏感状态快照。未声明 state 能力时只给 api_version；
+     * 声明了才给当前实例 / MC 版本 / 是否已登录 / 最近世界名。
+     * 账号标识与令牌永不进入协议。
+     */
+    private fun stateBundle(plugin: DiscoveredPlugin, recentWorlds: List<String>): Bundle {
+        val bundle = Bundle().apply {
             putInt(ZyNovaPluginApi.KEY_API_VERSION, ZyNovaPluginApi.API_VERSION)
+        }
+        if (ZyNovaPluginApi.CAPABILITY_STATE !in plugin.capabilities) return bundle
+        val current = VersionsManager.currentVersion.value
+        bundle.apply {
             current?.getVersionName()?.let {
                 putString(ZyNovaPluginApi.STATE_CURRENT_INSTANCE, it)
             }
             current?.getVersionInfo()?.minecraftVersion?.let {
                 putString(ZyNovaPluginApi.STATE_MINECRAFT_VERSION, it)
             }
-            //只给布尔：账号标识与令牌永不进入协议
             putBoolean(
                 ZyNovaPluginApi.STATE_LOGGED_IN,
                 AccountsManager.currentAccountFlow.value != null
             )
             putStringArrayList(
                 ZyNovaPluginApi.STATE_RECENT_WORLDS,
-                ArrayList(recentWorlds.take(4))
+                ArrayList(
+                    recentWorlds.take(4)
+                        .map { PluginText.sanitize(it, MAX_INSTANCE_LENGTH) }
+                        .filter { it.isNotEmpty() }
+                )
             )
         }
+        return bundle
     }
 
-    private fun sendState(connection: PluginConnection, what: Int) {
-        scope.launch {
-            val recent = runCatching {
-                HomeDataProvider.allWorlds()
-                    .sortedByDescending { it.lastPlayedMillis }
-                    .take(4)
-                    .map { it.name }
-            }.getOrDefault(emptyList())
-            connection.send(what, stateBundle(recent))
+    private suspend fun recentWorldNames(): List<String> = runCatching {
+        HomeDataProvider.allWorlds()
+            .sortedByDescending { it.lastPlayedMillis }
+            .take(4)
+            .map { it.name }
+    }.getOrDefault(emptyList())
+
+    /** 全局消息限流（入口计数），超限返回 false。 */
+    private fun tryAcquireGlobalMessageSlot(): Boolean =
+        synchronized(globalMessageTimestamps) {
+            val now = SystemClock.elapsedRealtime()
+            while (globalMessageTimestamps.isNotEmpty() &&
+                now - globalMessageTimestamps.first() > MESSAGE_WINDOW_MS
+            ) {
+                globalMessageTimestamps.removeFirst()
+            }
+            if (globalMessageTimestamps.size >= GLOBAL_MESSAGE_MAX_PER_WINDOW) {
+                false
+            } else {
+                globalMessageTimestamps.addLast(now)
+                true
+            }
         }
-    }
+
+    /** 全局代办限流，超限返回 false；放行才计数。 */
+    private fun tryAcquireGlobalActionSlot(): Boolean =
+        synchronized(globalActionTimestamps) {
+            val now = SystemClock.elapsedRealtime()
+            while (globalActionTimestamps.isNotEmpty() &&
+                now - globalActionTimestamps.first() > MESSAGE_WINDOW_MS
+            ) {
+                globalActionTimestamps.removeFirst()
+            }
+            if (globalActionTimestamps.size >= GLOBAL_ACTION_MAX_PER_WINDOW) {
+                false
+            } else {
+                globalActionTimestamps.addLast(now)
+                true
+            }
+        }
 
     /**
-     * 单个插件的跨进程连接。宿主侧 Messenger 的 Handler 只处理
-     * 这一个插件的消息，归属由连接决定，无法冒充。
+     * 单个插件的跨进程连接。状态机：closed / binding / connected
+     * 三态互斥推进，每次绑定尝试一个代次（generation），回调、
+     * 死亡通知、宿主 Messenger 都绑定代次，旧代次一律作废。
+     * 全部状态字段由 [lock] 保护（plugin / subscribedEvents /
+     * authorizedUid 为 volatile 快照）。
      */
     private class PluginConnection(
-        private val context: Context,
-        val plugin: DiscoveredPlugin
-    ) : ServiceConnection {
+        rawContext: Context,
+        initialPlugin: DiscoveredPlugin
+    ) {
+        val context: Context = rawContext.applicationContext
 
+        /** 当前已核实身份的插件快照（同签名更新时刷新能力 / 页面等字段）。 */
         @Volatile
-        private var remote: Messenger? = null
+        var plugin: DiscoveredPlugin = initialPlugin
 
         @Volatile
         var subscribedEvents: Set<String> = emptySet()
             private set
 
-        @Volatile
-        private var closed = false
-
-        /** 当前是否已连上插件进程。断开后为 false，连接对象保留待重连。 */
-        @Volatile
+        //以下字段由 PluginManager.lock 保护
+        var closed = false
+            private set
         var connected = false
             private set
-
-        /** 是否曾经连上过（区分首次连接中与断开重连中）。 */
-        @Volatile
         var everConnected = false
             private set
-
-        /** bindService 是否已生效且尚未解绑（防重复绑定 / 解绑未绑定连接）。 */
-        @Volatile
+        private var binding = false
         private var bound = false
-
-        private var reconnectAttempt = 0
-        private var reconnectRunnable: Runnable? = null
-
+        private var generation = 0L
+        private var remote: Messenger? = null
+        private var remoteBinder: IBinder? = null
         private var deathRecipient: IBinder.DeathRecipient? = null
+        private var serviceConnection: ServiceConnection? = null
+        private var hostMessenger: Messenger? = null
+        private var consecutiveFailures = 0
+        private var connectedAtElapsed = 0L
+        private var reconnectRunnable: Runnable? = null
+        private var bindTimeoutRunnable: Runnable? = null
+        private var stableRunnable: Runnable? = null
+        private var stateInFlight = false
+        private var statePending = false
+        private var lastStateAtElapsed = 0L
 
-        //频率限制状态（只在宿主主线程 Handler 里访问）
+        /** 本代次已核实的插件 UID，首条消息核实后钉住，后续必须一致。 */
+        @Volatile
+        private var authorizedUid = -1
+
+        //入口限流状态（Binder 线程访问，rateLock 保护）
+        private val rateLock = Any()
         private val messageTimestamps = ArrayDeque<Long>()
-        private var lastActionAt = 0L
-        private var lastActionKey: String? = null
-        private var lastActionKeyAt = 0L
         private var rateLimitLogged = false
+        private val pendingMessages = AtomicInteger(0)
 
-        /** 彻底关闭（用户禁用 / 撤销 / 插件消失）：取消重连并清理，不残留。 */
-        fun close() {
-            closed = true
-            connected = false
-            cancelReconnect()
-            clearRemote()
-        }
+        //代办节流与日志去重（只在主线程 handlePluginMessage 访问）
+        private var lastActionAtElapsed = 0L
+        private val actionDedupe = HashMap<String, Long>()
+        private var capabilityDeniedLogged = false
+        private var unknownMessageLogged = false
 
-        /** 只清远端引用与订阅，保留连接对象与已注册卡片 / 主题待重连。 */
-        private fun clearRemote() {
-            subscribedEvents = emptySet()
-            try {
-                deathRecipient?.let { remote?.binder?.unlinkToDeath(it, 0) }
-            } catch (t: Throwable) {
-                Logger.warning(TAG, "插件 ${plugin.packageName} 撤销死亡回调异常", t)
-            }
-            deathRecipient = null
-            remote = null
-        }
+        fun isConnected(): Boolean = synchronized(lock) { connected && !closed }
 
-        fun unbindFrom(context: Context) {
-            if (!bound) return
-            bound = false
-            try {
-                context.unbindService(this)
-            } catch (t: Throwable) {
-                Logger.warning(TAG, "插件 ${plugin.packageName} 解绑异常", t)
-            }
-        }
+        fun isConnectedOrBinding(): Boolean =
+            synchronized(lock) { !closed && (connected || binding) }
 
         /**
-         * 发起一次绑定。重绑前先解旧绑定：进程死亡后旧绑定可能还挂在
-         * 系统里，不解就重复 bind 会叠加连接、回调重复。
-         * BIND_IMPORTANT 让插件进程重要性跟随宿主，降低后台被杀概率；
-         * 不做前台服务常驻保活，被杀了靠自动重连恢复。
+         * 发起一次绑定（绑定中 / 已连接 / 已关闭直接返回，防重复
+         * 解绑重绑）。身份复核与 bindService 在 IO 线程做，
+         * 不堵主线程、不持锁查 PackageManager。
          */
         fun attemptBind() {
-            synchronized(this@PluginManager) {
-                if (closed || connected) return
-                //重连前复核启用意愿：签名变化 / 已禁用就停，不再打扰
-                val trust = PluginTrustStore(context)
-                if (!trust.isEnabled(plugin)) {
-                    Logger.info(TAG, "插件 ${plugin.packageName} 已不再启用，停止重连")
-                    close()
-                    connections.remove(plugin.packageName)
-                    PluginRegistry.removePlugin(plugin.packageName)
-                    publishStatuses()
-                    return
-                }
-                unbindFrom(context)
-                val intent = Intent(ZyNovaPluginApi.ACTION_EXTENSION).apply {
-                    component = ComponentName(plugin.packageName, plugin.serviceClass)
-                }
-                val ok = try {
-                    context.bindService(
-                        intent,
-                        this,
-                        Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT
-                    )
-                } catch (t: Throwable) {
-                    Logger.warning(TAG, "插件 ${plugin.packageName} 绑定异常", t)
-                    false
-                }
-                bound = ok
-                if (ok) {
-                    Logger.info(TAG, "插件绑定已发起：${plugin.label} (${plugin.packageName})")
-                } else {
-                    Logger.warning(TAG, "插件 ${plugin.packageName} 绑定未成功，排队重连")
-                    scheduleReconnectLocked()
-                }
-                publishStatuses()
+            val gen = synchronized(lock) {
+                if (closed || connected || binding) return
+                binding = true
+                generation++
+                authorizedUid = -1
+                subscribedEvents = emptySet()
+                capabilityDeniedLogged = false
+                unknownMessageLogged = false
+                generation
             }
+            scope.launch(Dispatchers.IO) { attemptBindVerified(gen) }
         }
 
-        /** 立即重试（回到前台 / 管理页刷新 / 用户重新拨开关时）。 */
+        /** 立即重试（回到前台 / 管理页刷新 / 用户重新拨开关时）。不重置失败计数。 */
         fun reconnectNow() {
-            synchronized(this@PluginManager) {
-                if (closed || connected) return
-                cancelReconnect()
-                reconnectAttempt = 0
+            synchronized(lock) {
+                if (closed || connected || binding) return
+                cancelReconnectLocked()
             }
             attemptBind()
         }
 
-        /** 退避排队重连：2s / 5s / 15s / 30s 封顶持续重试。调用方须持锁。 */
-        private fun scheduleReconnectLocked() {
-            if (closed || connected) return
-            cancelReconnect()
+        private fun attemptBindVerified(gen: Long) {
+            //H-1 根治：每次绑定前按包名重新发现，比对当前安装包的
+            //指纹集合 + Service 类，绝不拿连接持有的旧快照自证批准。
+            val current = PluginDiscovery.discoverOne(context, plugin.packageName)
+            if (current == null) {
+                //卸载（含卸载后未重装）：撤销批准清注册，不再无限重连
+                terminateConnection(
+                    this, current = null, revokeTrust = true,
+                    clearIntent = false, error = null
+                )
+                return
+            }
+            if (!sameIdentity(plugin, current)) {
+                when {
+                    certChanged(plugin, current) -> terminateConnection(
+                        this, current = current, revokeTrust = true,
+                        clearIntent = false,
+                        error = context.getString(
+                            R.string.plugin_error_identity_changed
+                        )
+                    )
+                    unsupportedReason(context, current) != null ->
+                        failPermanently(gen, current)
+                    else -> terminateConnection(
+                        this, current = current, revokeTrust = false,
+                        clearIntent = true,
+                        error = context.getString(
+                            R.string.plugin_error_identity_changed
+                        )
+                    )
+                }
+                return
+            }
+            plugin = current
+            if (!trustStore(context).isEnabled(current)) {
+                //禁用 / 撤销与重连竞态：启用意愿已不成立，停
+                terminateConnection(
+                    this, current = current, revokeTrust = false,
+                    clearIntent = false, error = null
+                )
+                return
+            }
+            unsupportedReason(context, current)?.let {
+                failPermanently(gen, current)
+                return
+            }
+
+            val conn = PluginServiceConnection(gen)
+            val messenger = Messenger(HostMessengerBinder(gen))
+            var oldConnection: ServiceConnection? = null
+            synchronized(lock) {
+                if (closed || gen != generation || !binding) return
+                //重绑前先解旧绑定：进程死亡后旧绑定可能还挂在系统里，
+                //不解就重复 bind 会叠加连接、回调重复
+                if (bound) oldConnection = serviceConnection
+                bound = false
+                serviceConnection = conn
+                hostMessenger = messenger
+            }
+            oldConnection?.let { unbindQuietly(it) }
+
+            val intent = Intent(ZyNovaPluginApi.ACTION_EXTENSION).apply {
+                component = ComponentName(current.packageName, current.serviceClass)
+            }
+            //BIND_IMPORTANT 让插件进程重要性跟随宿主，降低后台被杀概率；
+            //不做前台服务常驻保活，被杀了靠自动重连恢复
+            val ok = try {
+                context.bindService(
+                    intent, conn,
+                    Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT
+                )
+            } catch (e: SecurityException) {
+                //非导出 / 权限保护：永久失败，不无限重连
+                Logger.warning(TAG, "插件 ${current.packageName} 绑定被拒绝（非导出或权限保护）", e)
+                failPermanently(gen, current)
+                return
+            } catch (t: Throwable) {
+                Logger.warning(TAG, "插件 ${current.packageName} 绑定异常", t)
+                false
+            }
+            var unbindNow: ServiceConnection? = null
+            synchronized(lock) {
+                when {
+                    closed || gen != generation -> {
+                        //绑定期间被禁用：刚绑上的立刻解掉
+                        if (ok) unbindNow = conn
+                    }
+                    ok -> {
+                        bound = true
+                        scheduleBindTimeoutLocked(gen)
+                        Logger.info(
+                            TAG,
+                            "插件绑定已发起：${current.label} (${current.packageName})"
+                        )
+                    }
+                    else -> {
+                        binding = false
+                        if (serviceConnection === conn) serviceConnection = null
+                        unbindNow = scheduleReconnectLocked()
+                    }
+                }
+            }
+            unbindNow?.let { unbindQuietly(it) }
+            publishStatuses()
+        }
+
+        /** 绑定回调永不到时的超时兜底：按失败退避，不永远 CONNECTING。 */
+        private fun scheduleBindTimeoutLocked(gen: Long) {
+            bindTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+            val runnable = Runnable {
+                var unbindNow: ServiceConnection? = null
+                synchronized(lock) {
+                    if (closed || gen != generation || !binding || connected) {
+                        return@Runnable
+                    }
+                    Logger.warning(TAG, "插件 ${plugin.packageName} 绑定超时，退避重连")
+                    binding = false
+                    generation++
+                    if (bound) unbindNow = serviceConnection
+                    bound = false
+                    serviceConnection = null
+                    hostMessenger = null
+                    val fusedUnbind = scheduleReconnectLocked()
+                    if (unbindNow == null) unbindNow = fusedUnbind
+                }
+                unbindNow?.let { unbindQuietly(it) }
+                publishStatuses()
+            }
+            bindTimeoutRunnable = runnable
+            mainHandler.postDelayed(runnable, BIND_TIMEOUT_MS)
+        }
+
+        /**
+         * 退避排队重连并计一次连续失败；达到上限熔断为 FAILED
+         * （移除连接、清卡片主题、记错误，启用意愿保留可拨关）。
+         * 调用方须持 [lock]；返回需要锁外解绑的旧 ServiceConnection。
+         */
+        private fun scheduleReconnectLocked(): ServiceConnection? {
+            if (closed || connected || binding) return null
+            consecutiveFailures++
+            if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+                Logger.warning(
+                    TAG,
+                    "插件 ${plugin.packageName} 连续失败 $consecutiveFailures 次，熔断停止重连"
+                )
+                permanentFailures[plugin.packageName] = identityKey(plugin)
+                errors[plugin.packageName] =
+                    context.getString(R.string.plugin_error_too_many_failures)
+                if (connections[plugin.packageName] === this) {
+                    connections.remove(plugin.packageName)
+                }
+                PluginRegistry.removePlugin(plugin.packageName)
+                val toUnbind = if (bound) serviceConnection else null
+                bound = false
+                serviceConnection = null
+                closed = true
+                generation++
+                cancelAllRunnablesLocked()
+                clearRemoteLocked()
+                return toUnbind
+            }
+            cancelReconnectLocked()
             val delay = RECONNECT_DELAYS_MS[
-                reconnectAttempt.coerceAtMost(RECONNECT_DELAYS_MS.lastIndex)
+                (consecutiveFailures - 1).coerceAtMost(RECONNECT_DELAYS_MS.lastIndex)
             ]
-            reconnectAttempt++
             val runnable = Runnable { attemptBind() }
             reconnectRunnable = runnable
             mainHandler.postDelayed(runnable, delay)
             Logger.info(
                 TAG,
                 "插件 ${plugin.packageName} 将在 ${delay / 1000}s 后重连" +
-                    "（第 $reconnectAttempt 次）"
+                    "（连续失败 $consecutiveFailures 次）"
             )
+            return null
         }
 
-        private fun cancelReconnect() {
+        private fun cancelReconnectLocked() {
             reconnectRunnable?.let { mainHandler.removeCallbacks(it) }
             reconnectRunnable = null
         }
 
-        private val hostMessenger = Messenger(
-            Handler(Looper.getMainLooper()) { message ->
-                handlePluginMessage(message)
-                true
-            }
-        )
+        private fun cancelAllRunnablesLocked() {
+            cancelReconnectLocked()
+            bindTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+            bindTimeoutRunnable = null
+            stableRunnable?.let { mainHandler.removeCallbacks(it) }
+            stableRunnable = null
+        }
 
-        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-            if (closed) return
-            synchronized(this@PluginManager) {
-                connected = true
-                everConnected = true
-                reconnectAttempt = 0
-                cancelReconnect()
-                errors.remove(plugin.packageName)
-                publishStatuses()
-            }
-            remote = service?.let { Messenger(it) }
-            //插件进程异常退出时立即清理注册，不等系统回调
+        /** 只清远端引用与订阅，保留连接对象与已注册卡片 / 主题待重连。须持 [lock]。 */
+        private fun clearRemoteLocked() {
+            subscribedEvents = emptySet()
+            authorizedUid = -1
             try {
-                val recipient = IBinder.DeathRecipient { onPluginDied() }
-                deathRecipient = recipient
-                service?.linkToDeath(recipient, 0)
+                deathRecipient?.let { remoteBinder?.unlinkToDeath(it, 0) }
             } catch (t: Throwable) {
-                Logger.warning(TAG, "插件 ${plugin.packageName} 注册死亡回调失败", t)
+                Logger.warning(TAG, "插件 ${plugin.packageName} 撤销死亡回调异常", t)
             }
-            //打招呼并把宿主 Messenger 交给插件（replyTo），附非敏感状态
-            scope.launch {
-                val recent = runCatching {
-                    HomeDataProvider.allWorlds()
-                        .sortedByDescending { it.lastPlayedMillis }
-                        .take(4)
-                        .map { it.name }
-                }.getOrDefault(emptyList())
-                send(ZyNovaPluginApi.MSG_HOST_HELLO, stateBundle(recent), withReplyTo = true)
+            deathRecipient = null
+            remote = null
+            remoteBinder = null
+            hostMessenger = null
+        }
+
+        /**
+         * 彻底关闭：取消重连、（可选）通知插件、解绑、清远端。
+         * 代次递增使已转交出去的旧宿主 Messenger 立即作废。
+         */
+        fun closeAndUnbind(sendDisable: Boolean) {
+            var notifyRemote: Messenger? = null
+            var unbindNow: ServiceConnection? = null
+            synchronized(lock) {
+                if (closed) return
+                if (sendDisable && connected) notifyRemote = remote
+                if (bound) unbindNow = serviceConnection
+                bound = false
+                serviceConnection = null
+                closed = true
+                connected = false
+                binding = false
+                generation++
+                cancelAllRunnablesLocked()
+                clearRemoteLocked()
+            }
+            notifyRemote?.let { target ->
+                try {
+                    target.send(
+                        Message.obtain(null, ZyNovaPluginApi.MSG_DISABLE)
+                            .apply { data = Bundle() }
+                    )
+                } catch (t: Throwable) {
+                    Logger.warning(TAG, "通知插件 ${plugin.packageName} 禁用失败", t)
+                }
+            }
+            unbindNow?.let { unbindQuietly(it) }
+        }
+
+        private fun unbindQuietly(conn: ServiceConnection) {
+            try {
+                context.unbindService(conn)
+            } catch (t: Throwable) {
+                Logger.warning(TAG, "插件 ${plugin.packageName} 解绑异常", t)
             }
         }
 
-        override fun onServiceDisconnected(name: ComponentName?) {
-            Logger.warning(TAG, "插件进程断开，将自动重连：${plugin.packageName}")
-            onPluginDied()
+        /** 配置性永久失败：记错误、移除连接、清注册，启用意愿保留。 */
+        private fun failPermanently(gen: Long, current: DiscoveredPlugin) {
+            var unbindNow: ServiceConnection? = null
+            synchronized(lock) {
+                if (closed || gen != generation) return
+                binding = false
+                connected = false
+                generation++
+                cancelAllRunnablesLocked()
+                clearRemoteLocked()
+                if (bound) unbindNow = serviceConnection
+                bound = false
+                serviceConnection = null
+                closed = true
+                permanentFailures[current.packageName] = identityKey(current)
+                errors[current.packageName] =
+                    unsupportedReason(context, current)
+                        ?: context.getString(R.string.plugin_error_service_not_exported)
+                if (connections[current.packageName] === this) {
+                    connections.remove(current.packageName)
+                }
+            }
+            updateDiscovered(current, current.packageName)
+            PluginRegistry.removePlugin(current.packageName)
+            unbindNow?.let { unbindQuietly(it) }
+            publishStatuses()
         }
 
-        override fun onBindingDied(name: ComponentName?) {
-            Logger.warning(TAG, "插件绑定已死亡，将自动重连：${plugin.packageName}")
-            //绑定已死，系统侧记录作废，重绑前不必再解绑
-            bound = false
-            onPluginDied()
+        /** 每代次一个 ServiceConnection，回调自带代次，旧绑定回调不误伤新连接。 */
+        private inner class PluginServiceConnection(
+            private val gen: Long
+        ) : ServiceConnection {
+
+            override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+                if (service == null || name?.packageName != plugin.packageName) {
+                    //空绑定 / 组件不符按断开处理，退避重连，不假装 LOADED
+                    Logger.warning(TAG, "插件 ${plugin.packageName} 返回空绑定或组件不符")
+                    onRemoteDied(gen, null, unbind = true)
+                    return
+                }
+                synchronized(lock) {
+                    if (closed || gen != generation || !binding || connected) return
+                }
+                //连接成功后再复核一次当前安装身份，复核通过前不发
+                //HELLO、不受理消息，堵住绑定期间换包的窗口
+                scope.launch(Dispatchers.IO) { verifyConnected(gen, service) }
+            }
+
+            override fun onServiceDisconnected(name: ComponentName?) {
+                Logger.warning(TAG, "插件进程断开，将自动重连：${plugin.packageName}")
+                onRemoteDied(gen, null, unbind = false)
+            }
+
+            override fun onBindingDied(name: ComponentName?) {
+                Logger.warning(TAG, "插件绑定已死亡，将自动重连：${plugin.packageName}")
+                onRemoteDied(gen, null, unbind = true)
+            }
+
+            override fun onNullBinding(name: ComponentName?) {
+                Logger.warning(TAG, "插件返回空绑定，将自动重连：${plugin.packageName}")
+                onRemoteDied(gen, null, unbind = true)
+            }
         }
 
-        override fun onNullBinding(name: ComponentName?) {
-            Logger.warning(TAG, "插件返回空绑定，将自动重连：${plugin.packageName}")
-            onPluginDied()
+        private fun verifyConnected(gen: Long, service: IBinder) {
+            val current = PluginDiscovery.discoverOne(context, plugin.packageName)
+            if (current == null) {
+                terminateConnection(
+                    this, current = null, revokeTrust = true,
+                    clearIntent = false, error = null
+                )
+                return
+            }
+            if (!sameIdentity(plugin, current)) {
+                when {
+                    certChanged(plugin, current) -> terminateConnection(
+                        this, current = current, revokeTrust = true,
+                        clearIntent = false,
+                        error = context.getString(
+                            R.string.plugin_error_identity_changed
+                        )
+                    )
+                    unsupportedReason(context, current) != null ->
+                        failPermanently(gen, current)
+                    else -> terminateConnection(
+                        this, current = current, revokeTrust = false,
+                        clearIntent = true,
+                        error = context.getString(
+                            R.string.plugin_error_identity_changed
+                        )
+                    )
+                }
+                return
+            }
+            if (!trustStore(context).isEnabled(current)) {
+                terminateConnection(
+                    this, current = current, revokeTrust = false,
+                    clearIntent = false, error = null
+                )
+                return
+            }
+            var linkFailed = false
+            synchronized(lock) {
+                if (closed || gen != generation || !binding || connected) return
+                plugin = current
+                bindTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+                bindTimeoutRunnable = null
+                remote = Messenger(service)
+                remoteBinder = service
+                val recipient = IBinder.DeathRecipient { onRemoteDied(gen, service, false) }
+                deathRecipient = recipient
+                try {
+                    service.linkToDeath(recipient, 0)
+                } catch (t: Throwable) {
+                    //Binder 已死：不置 connected，走断开退避
+                    Logger.warning(TAG, "插件 ${plugin.packageName} 注册死亡回调失败", t)
+                    linkFailed = true
+                }
+                if (linkFailed) {
+                    binding = false
+                    generation++
+                    clearRemoteLocked()
+                } else {
+                    connected = true
+                    binding = false
+                    everConnected = true
+                    connectedAtElapsed = SystemClock.elapsedRealtime()
+                    errors.remove(plugin.packageName)
+                    scheduleStableLocked(gen)
+                }
+            }
+            if (linkFailed) {
+                val unbindNow = synchronized(lock) { scheduleReconnectLocked() }
+                unbindNow?.let { unbindQuietly(it) }
+                publishStatuses()
+                return
+            }
+            publishStatuses()
+            sendHello(gen)
+        }
+
+        /** 稳定存活满 [STABLE_CONNECTED_MS] 才清连续失败计数。须持 [lock]。 */
+        private fun scheduleStableLocked(gen: Long) {
+            stableRunnable?.let { mainHandler.removeCallbacks(it) }
+            val runnable = Runnable {
+                synchronized(lock) {
+                    if (!closed && gen == generation && connected) {
+                        consecutiveFailures = 0
+                    }
+                }
+            }
+            stableRunnable = runnable
+            mainHandler.postDelayed(runnable, STABLE_CONNECTED_MS)
         }
 
         /**
          * 插件进程死亡 / 断开（多为后台被系统或 OEM 杀掉）：
          * 不改用户启用意愿、不关开关、不撤销卡片与主题（保留最后
          * 注册内容防闪烁，重连后插件收到 HELLO 重新注册覆盖）；
-         * 只清远端引用并按退避自动重连。幂等。
+         * 代次递增使旧宿主 Messenger 作废，按退避自动重连。
+         * 幂等：旧代次 / 旧 Binder 的死亡通知不误杀新连接，
+         * 重复通知不重复推高退避。
          */
-        private fun onPluginDied() {
-            synchronized(this@PluginManager) {
-                if (closed) return
+        private fun onRemoteDied(gen: Long, binder: IBinder?, unbind: Boolean) {
+            var unbindNow: ServiceConnection? = null
+            var changed = false
+            synchronized(lock) {
+                if (closed || gen != generation) return
+                if (binder != null && remoteBinder !== binder) return
+                if (!connected && !binding) return
                 val wasConnected = connected
+                val stableLongEnough = wasConnected &&
+                    SystemClock.elapsedRealtime() - connectedAtElapsed >=
+                    STABLE_CONNECTED_MS
                 connected = false
-                clearRemote()
-                if (wasConnected) reconnectAttempt = 0
-                scheduleReconnectLocked()
-                publishStatuses()
+                binding = false
+                generation++
+                bindTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+                bindTimeoutRunnable = null
+                stableRunnable?.let { mainHandler.removeCallbacks(it) }
+                stableRunnable = null
+                clearRemoteLocked()
+                if (unbind) {
+                    if (bound) unbindNow = serviceConnection
+                    bound = false
+                    serviceConnection = null
+                }
+                if (stableLongEnough) consecutiveFailures = 0
+                val fusedUnbind = scheduleReconnectLocked()
+                if (unbindNow == null) unbindNow = fusedUnbind
+                changed = true
+            }
+            if (!changed) return
+            unbindNow?.let { unbindQuietly(it) }
+            publishStatuses()
+        }
+
+        /** 打招呼并把宿主 Messenger 交给插件（replyTo），附按能力裁剪的状态。 */
+        private fun sendHello(gen: Long) {
+            if (ZyNovaPluginApi.CAPABILITY_STATE in plugin.capabilities) {
+                scope.launch(Dispatchers.IO) {
+                    sendMessage(
+                        ZyNovaPluginApi.MSG_HOST_HELLO,
+                        stateBundle(plugin, recentWorldNames()),
+                        withReplyTo = true,
+                        gen = gen
+                    )
+                }
+            } else {
+                sendMessage(
+                    ZyNovaPluginApi.MSG_HOST_HELLO,
+                    stateBundle(plugin, emptyList()),
+                    withReplyTo = true,
+                    gen = gen
+                )
             }
         }
 
-        fun send(what: Int, data: Bundle, withReplyTo: Boolean = false) {
-            val target = remote ?: return
+        fun sendMessage(
+            what: Int,
+            data: Bundle,
+            withReplyTo: Boolean = false,
+            gen: Long? = null
+        ) {
+            var target: Messenger? = null
+            var replyMessenger: Messenger? = null
+            var targetBinder: IBinder? = null
+            var targetGen = 0L
+            synchronized(lock) {
+                if (closed || !connected) return
+                if (gen != null && gen != generation) return
+                target = remote
+                targetBinder = remoteBinder
+                replyMessenger = hostMessenger
+                targetGen = generation
+            }
+            val messenger = target ?: return
             try {
                 val message = Message.obtain(null, what).apply {
                     this.data = data
-                    if (withReplyTo) replyTo = hostMessenger
+                    if (withReplyTo) replyTo = replyMessenger
                 }
-                target.send(message)
+                messenger.send(message)
             } catch (t: Throwable) {
                 Logger.warning(TAG, "向插件 ${plugin.packageName} 发送消息失败 what=$what", t)
                 //远端已死但死亡回调还没到：主动走断开重连，别一直假装连着
-                if (connected) onPluginDied()
+                onRemoteDied(targetGen, targetBinder, unbind = false)
             }
         }
 
-        private fun handlePluginMessage(message: Message) {
-            if (closed) return
-            if (!checkMessageRate()) return
-            val data = message.data ?: Bundle()
+        /**
+         * 宿主侧 Messenger 的底层 Binder（兼容 Messenger 协议）：
+         * 在 Binder 入口就能拿到调用方 UID 并限流，消息还没进
+         * 主线程队列就完成来源校验与洪泛丢弃。插件把 replyTo
+         * 转交第三方时 UID 不属于插件包，直接丢弃；断开 / 重连
+         * 后代次变化，旧 Messenger 同样作废。
+         */
+        private inner class HostMessengerBinder(
+            private val gen: Long
+        ) : Binder() {
+            override fun onTransact(
+                code: Int,
+                data: Parcel,
+                reply: Parcel?,
+                flags: Int
+            ): Boolean {
+                if (code != IMESSENGER_SEND_TRANSACTION) {
+                    return super.onTransact(code, data, reply, flags)
+                }
+                val callingUid = Binder.getCallingUid()
+                return try {
+                    data.enforceInterface(IMESSENGER_DESCRIPTOR)
+                    val message = readMessageParcel(data)
+                    if (message != null) dispatchFromPlugin(gen, callingUid, message)
+                    true
+                } catch (t: Throwable) {
+                    Logger.warning(TAG, "插件 ${plugin.packageName} 消息解析失败，已丢弃", t)
+                    true
+                }
+            }
+        }
+
+        /**
+         * 解析 IMessenger.send 的参数。AIDL 生成代码在 Parcelable 前
+         * 写存在标志（1/0）；做容错：首个 int 不是 0/1 时视为
+         * Message 本体（what 值）并回退重读，两种格式都能解。
+         */
+        private fun readMessageParcel(data: Parcel): Message? {
+            val start = data.dataPosition()
+            val first = data.readInt()
+            if (first == 0) return null
+            if (first != 1) data.setDataPosition(start)
+            return Message.CREATOR.createFromParcel(data)
+        }
+
+        /** Binder 入口分发：代次 / connected / UID / 限流 / 有界队列，全过才进主线程。 */
+        private fun dispatchFromPlugin(gen: Long, callingUid: Int, message: Message) {
+            synchronized(lock) {
+                if (closed || gen != generation || !connected) {
+                    message.recycle()
+                    return
+                }
+            }
+            if (callingUid != authorizedUid) {
+                val packages = runCatching {
+                    context.packageManager.getPackagesForUid(callingUid)?.toList()
+                }.getOrNull()
+                if (packages == null || plugin.packageName !in packages) {
+                    Logger.warning(
+                        TAG,
+                        "丢弃冒充插件 ${plugin.packageName} 的消息（调用方 UID $callingUid 不属于该包）"
+                    )
+                    message.recycle()
+                    return
+                }
+                synchronized(lock) {
+                    if (closed || gen != generation || !connected) {
+                        message.recycle()
+                        return
+                    }
+                    //钉住本代次的插件 UID：同包名换签名重装的新进程
+                    //UID 不同，拿旧 Messenger 也发不进来
+                    authorizedUid = callingUid
+                }
+            }
+            if (!tryAcquireMessageSlot()) {
+                message.recycle()
+                return
+            }
+            if (pendingMessages.incrementAndGet() > MAX_PENDING_MESSAGES) {
+                pendingMessages.decrementAndGet()
+                message.recycle()
+                return
+            }
+            val posted = mainHandler.post {
+                pendingMessages.decrementAndGet()
+                try {
+                    handlePluginMessage(gen, message)
+                } finally {
+                    message.recycle()
+                }
+            }
+            if (!posted) {
+                pendingMessages.decrementAndGet()
+                message.recycle()
+            }
+        }
+
+        /** 每插件 + 全局滑动窗口限流，在 Binder 入口计数，洪泛不进主线程队列。 */
+        private fun tryAcquireMessageSlot(): Boolean {
+            synchronized(rateLock) {
+                val now = SystemClock.elapsedRealtime()
+                while (messageTimestamps.isNotEmpty() &&
+                    now - messageTimestamps.first() > MESSAGE_WINDOW_MS
+                ) {
+                    messageTimestamps.removeFirst()
+                }
+                if (messageTimestamps.size >= MESSAGE_MAX_PER_WINDOW) {
+                    if (!rateLimitLogged) {
+                        rateLimitLogged = true
+                        Logger.warning(
+                            TAG,
+                            "插件 ${plugin.packageName} 消息频率超限（" +
+                                "${MESSAGE_WINDOW_MS / 1000} 秒内超过 " +
+                                "$MESSAGE_MAX_PER_WINDOW 条），超限消息已在入口丢弃"
+                        )
+                    }
+                    return false
+                }
+                if (!tryAcquireGlobalMessageSlot()) return false
+                messageTimestamps.addLast(now)
+                rateLimitLogged = false
+                return true
+            }
+        }
+
+        private fun hasCapability(capability: String): Boolean {
+            if (capability in plugin.capabilities) return true
+            if (!capabilityDeniedLogged) {
+                capabilityDeniedLogged = true
+                Logger.warning(
+                    TAG,
+                    "插件 ${plugin.packageName} 未声明能力 $capability，相关消息已丢弃"
+                )
+            }
+            return false
+        }
+
+        private fun handlePluginMessage(gen: Long, message: Message) {
+            synchronized(lock) {
+                if (closed || gen != generation || !connected) return
+            }
+            val data = try {
+                message.data ?: Bundle()
+            } catch (t: Throwable) {
+                Logger.warning(TAG, "插件 ${plugin.packageName} 消息 Bundle 解析失败", t)
+                return
+            }
             try {
                 when (message.what) {
                     ZyNovaPluginApi.MSG_REGISTER_CARD -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_HOME_CARD)) return
                         val cardId = data.getString(ZyNovaPluginApi.KEY_CARD_ID)
                             ?.takeIf { CARD_ID_REGEX.matches(it) } ?: return
-                        val title = data.getString(ZyNovaPluginApi.KEY_TITLE)
-                            ?.trim()?.take(MAX_TITLE_LENGTH)
-                            ?.takeIf { it.isNotEmpty() } ?: return
+                        val title = PluginText.sanitize(
+                            data.getString(ZyNovaPluginApi.KEY_TITLE),
+                            MAX_TITLE_LENGTH
+                        ).takeIf { it.isNotEmpty() } ?: return
                         val existing = PluginRegistry.cards.value.count {
                             it.pluginPackage == plugin.packageName
                         }
@@ -688,9 +1609,10 @@ object PluginManager {
                             PluginHomeCard(
                                 id = cardId,
                                 title = title,
-                                subtitle = data.getString(ZyNovaPluginApi.KEY_SUBTITLE)
-                                    ?.trim()?.take(MAX_SUBTITLE_LENGTH)
-                                    ?.takeIf { it.isNotEmpty() },
+                                subtitle = PluginText.sanitize(
+                                    data.getString(ZyNovaPluginApi.KEY_SUBTITLE),
+                                    MAX_SUBTITLE_LENGTH
+                                ).takeIf { it.isNotEmpty() },
                                 accentColorArgb = data.validColorOrNull(
                                     ZyNovaPluginApi.KEY_ACCENT_ARGB
                                 )
@@ -698,6 +1620,7 @@ object PluginManager {
                         )
                     }
                     ZyNovaPluginApi.MSG_UNREGISTER_CARD -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_HOME_CARD)) return
                         data.getString(ZyNovaPluginApi.KEY_CARD_ID)
                             ?.takeIf { CARD_ID_REGEX.matches(it) }
                             ?.let { cardId ->
@@ -705,6 +1628,7 @@ object PluginManager {
                             }
                     }
                     ZyNovaPluginApi.MSG_REGISTER_THEME -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_THEME)) return
                         PluginRegistry.registerTheme(
                             plugin.packageName,
                             PluginThemeOverride(
@@ -721,9 +1645,14 @@ object PluginManager {
                         )
                     }
                     ZyNovaPluginApi.MSG_CLEAR_THEME -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_THEME)) return
                         PluginRegistry.clearTheme(plugin.packageName)
                     }
                     ZyNovaPluginApi.MSG_SUBSCRIBE_EVENTS -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_EVENTS)) {
+                            subscribedEvents = emptySet()
+                            return
+                        }
                         //只接受白名单内的事件名，其余丢弃
                         subscribedEvents = data.getString(ZyNovaPluginApi.KEY_EVENTS)
                             ?.take(256)
@@ -734,111 +1663,204 @@ object PluginManager {
                             ?: emptySet()
                     }
                     ZyNovaPluginApi.MSG_REQUEST_STATE -> {
-                        sendState(this, ZyNovaPluginApi.MSG_STATE)
-                    }
-                    ZyNovaPluginApi.MSG_REQUEST_ACTION -> {
-                        val action = data.getString(ZyNovaPluginApi.KEY_ACTION)
-                            ?.take(MAX_TARGET_LENGTH).orEmpty()
-                        val instance = data.getString(ZyNovaPluginApi.KEY_INSTANCE)
-                            ?.take(MAX_INSTANCE_LENGTH)
-                        val target = data.getString(ZyNovaPluginApi.KEY_TARGET)
-                            ?.take(MAX_TARGET_LENGTH)
-                        val rejectReason = actionRejectReason(action, instance, target)
-                        val ok = rejectReason == null &&
-                            handleAction(action = action, instance = instance, target = target)
-                        send(ZyNovaPluginApi.MSG_ACTION_RESULT, Bundle().apply {
-                            putString(ZyNovaPluginApi.KEY_ACTION, action)
-                            putBoolean(ZyNovaPluginApi.KEY_OK, ok)
-                            if (!ok) putString(
-                                ZyNovaPluginApi.KEY_MESSAGE,
-                                rejectReason ?: "宿主未受理该动作"
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_STATE)) {
+                            //未声明 state：只回 api_version，状态字段一律不给
+                            sendMessage(
+                                ZyNovaPluginApi.MSG_STATE,
+                                stateBundle(plugin, emptyList()),
+                                gen = gen
                             )
-                        })
+                            return
+                        }
+                        requestState(gen)
                     }
+                    ZyNovaPluginApi.MSG_REQUEST_ACTION ->
+                        handleActionRequest(gen, data)
                     ZyNovaPluginApi.MSG_LOG -> {
-                        Logger.info(
-                            "Plugin:${plugin.packageName}:" +
-                                (data.getString(ZyNovaPluginApi.KEY_TAG)
-                                    ?.take(MAX_LOG_TAG_LENGTH) ?: ""),
-                            data.getString(ZyNovaPluginApi.KEY_MESSAGE)
-                                ?.take(MAX_LOG_MESSAGE_LENGTH) ?: ""
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_LOG)) return
+                        val tag = PluginText.sanitize(
+                            data.getString(ZyNovaPluginApi.KEY_TAG),
+                            MAX_LOG_TAG_LENGTH
                         )
+                        val text = PluginText.sanitize(
+                            data.getString(ZyNovaPluginApi.KEY_MESSAGE),
+                            MAX_LOG_MESSAGE_LENGTH
+                        )
+                        if (text.isNotEmpty()) {
+                            Logger.info("Plugin:${plugin.packageName}:$tag", text)
+                        }
                     }
-                    else -> Logger.warning(
-                        TAG,
-                        "插件 ${plugin.packageName} 发来未知消息 what=${message.what}，已忽略"
-                    )
+                    else -> {
+                        if (!unknownMessageLogged) {
+                            unknownMessageLogged = true
+                            Logger.warning(
+                                TAG,
+                                "插件 ${plugin.packageName} 发来未知消息 " +
+                                    "what=${message.what}，已忽略"
+                            )
+                        }
+                    }
                 }
             } catch (t: Throwable) {
                 Logger.warning(TAG, "处理插件 ${plugin.packageName} 消息异常 what=${message.what}", t)
             }
         }
 
-        /** 全部消息滑动窗口限流：超限丢弃，只记一次日志防日志刷屏。 */
-        private fun checkMessageRate(): Boolean {
-            val now = System.currentTimeMillis()
-            while (messageTimestamps.isNotEmpty() &&
-                now - messageTimestamps.first() > MESSAGE_WINDOW_MS
-            ) {
-                messageTimestamps.removeFirst()
-            }
-            if (messageTimestamps.size >= MESSAGE_MAX_PER_WINDOW) {
-                if (!rateLimitLogged) {
-                    rateLimitLogged = true
-                    Logger.warning(
-                        TAG,
-                        "插件 ${plugin.packageName} 消息频率超限（" +
-                            "${MESSAGE_WINDOW_MS / 1000} 秒内超过 $MESSAGE_MAX_PER_WINDOW 条），" +
-                            "超限消息已丢弃"
-                    )
+        /** 状态查询节流合并：处理中 / 间隔内的重复查询只保留一次待办。 */
+        private fun requestState(gen: Long) {
+            val now = SystemClock.elapsedRealtime()
+            synchronized(lock) {
+                if (closed || gen != generation || !connected) return
+                if (stateInFlight) {
+                    statePending = true
+                    return
                 }
-                return false
+                if (now - lastStateAtElapsed < STATE_MIN_INTERVAL_MS) {
+                    if (!statePending) {
+                        statePending = true
+                        val delay = STATE_MIN_INTERVAL_MS - (now - lastStateAtElapsed)
+                        mainHandler.postDelayed({
+                            val shouldRun = synchronized(lock) {
+                                val pending = statePending
+                                statePending = false
+                                pending
+                            }
+                            if (shouldRun) requestState(gen)
+                        }, delay)
+                    }
+                    return
+                }
+                stateInFlight = true
+                lastStateAtElapsed = now
             }
-            messageTimestamps.addLast(now)
-            return true
+            scope.launch(Dispatchers.IO) {
+                try {
+                    sendMessage(
+                        ZyNovaPluginApi.MSG_STATE,
+                        stateBundle(plugin, recentWorldNames()),
+                        gen = gen
+                    )
+                } finally {
+                    val rerun = synchronized(lock) {
+                        stateInFlight = false
+                        val pending = statePending
+                        statePending = false
+                        pending && !closed && gen == generation && connected
+                    }
+                    if (rerun) {
+                        mainHandler.postDelayed(
+                            { requestState(gen) },
+                            STATE_MIN_INTERVAL_MS
+                        )
+                    }
+                }
+            }
         }
 
+        private fun handleActionRequest(gen: Long, data: Bundle) {
+            val action = data.getString(ZyNovaPluginApi.KEY_ACTION).orEmpty()
+            val instance = data.getString(ZyNovaPluginApi.KEY_INSTANCE)
+            val target = data.getString(ZyNovaPluginApi.KEY_TARGET)
+            //超长 / 含控制符直接拒绝，不截断后拿截断值去匹配实例
+            val rejectReason = when {
+                action.length > MAX_TARGET_LENGTH || PluginText.hasUnsafe(action) ||
+                    action !in ALLOWED_ACTIONS ->
+                    context.getString(
+                        R.string.plugin_action_unknown,
+                        PluginText.sanitize(action, MAX_TARGET_LENGTH)
+                    )
+                instance != null && (instance.length > MAX_INSTANCE_LENGTH ||
+                    PluginText.hasUnsafe(instance)) ->
+                    context.getString(R.string.plugin_action_instance_invalid)
+                target != null && (target.length > MAX_TARGET_LENGTH ||
+                    PluginText.hasUnsafe(target)) ->
+                    context.getString(R.string.plugin_action_unknown, "")
+                !hasCapabilityForAction(action) ->
+                    context.getString(R.string.plugin_action_capability_denied)
+                else -> actionThrottleReason(action, instance, target)
+            }
+            val ok = rejectReason == null && when (action) {
+                ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE ->
+                    openPluginPage(context, plugin)
+                else -> actionHandler?.invoke(plugin, action, instance, target) ?: false
+            }
+            sendMessage(ZyNovaPluginApi.MSG_ACTION_RESULT, Bundle().apply {
+                putString(
+                    ZyNovaPluginApi.KEY_ACTION,
+                    PluginText.sanitize(action, MAX_TARGET_LENGTH)
+                )
+                putBoolean(ZyNovaPluginApi.KEY_OK, ok)
+                if (!ok) putString(
+                    ZyNovaPluginApi.KEY_MESSAGE,
+                    rejectReason
+                        ?: context.getString(R.string.plugin_action_not_accepted)
+                )
+            }, gen = gen)
+        }
+
+        private fun hasCapabilityForAction(action: String): Boolean =
+            when (action) {
+                ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE ->
+                    hasCapability(ZyNovaPluginApi.CAPABILITY_PAGE)
+                else -> hasCapability(ZyNovaPluginApi.CAPABILITY_ACTIONS)
+            }
+
         /**
-         * 代办动作节流与授权校验，返回拒绝原因（null 表示放行）：
-         * - 动作必须在白名单内；
+         * 代办节流，返回拒绝原因（null 表示放行）：
          * - 每插件最小间隔 [ACTION_MIN_INTERVAL_MS]；
-         * - 相同动作+参数 [ACTION_DEDUPE_MS] 内去重。
+         * - 相同动作+参数 [ACTION_DEDUPE_MS] 内去重（多 key 记录，
+         *   交替发两个动作也绕不过）；
+         * - 所有插件合计 [GLOBAL_ACTION_MAX_PER_WINDOW] / 窗口。
+         * 只在主线程调用。
          */
-        private fun actionRejectReason(
+        private fun actionThrottleReason(
             action: String,
             instance: String?,
             target: String?
         ): String? {
-            if (action !in ALLOWED_ACTIONS) return "未知动作：$action"
-            val now = System.currentTimeMillis()
+            val now = SystemClock.elapsedRealtime()
             val key = "$action|${instance.orEmpty()}|${target.orEmpty()}"
-            if (key == lastActionKey && now - lastActionKeyAt < ACTION_DEDUPE_MS) {
-                return "相同动作过于频繁，已去重（${ACTION_DEDUPE_MS / 1000} 秒内只执行一次）"
+            actionDedupe.entries.removeAll { now - it.value >= ACTION_DEDUPE_MS }
+            if (actionDedupe.containsKey(key)) {
+                return context.getString(
+                    R.string.plugin_action_dedupe,
+                    (ACTION_DEDUPE_MS / 1000).toInt()
+                )
             }
-            if (now - lastActionAt < ACTION_MIN_INTERVAL_MS) {
-                return "代办动作过于频繁（最小间隔 ${ACTION_MIN_INTERVAL_MS / 1000} 秒）"
+            if (now - lastActionAtElapsed < ACTION_MIN_INTERVAL_MS) {
+                return context.getString(
+                    R.string.plugin_action_too_frequent,
+                    (ACTION_MIN_INTERVAL_MS / 1000).toInt()
+                )
             }
-            lastActionAt = now
-            lastActionKey = key
-            lastActionKeyAt = now
+            if (actionDedupe.size >= ACTION_DEDUPE_MAX_KEYS ||
+                !tryAcquireGlobalActionSlot()
+            ) {
+                return context.getString(
+                    R.string.plugin_action_too_frequent,
+                    (ACTION_MIN_INTERVAL_MS / 1000).toInt()
+                )
+            }
+            lastActionAtElapsed = now
+            actionDedupe[key] = now
             return null
         }
 
-        private fun handleAction(action: String, instance: String?, target: String?): Boolean {
-            return when (action) {
-                ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE -> openPluginPage(context, plugin)
-                ZyNovaPluginApi.ACTION_LAUNCH_INSTANCE,
-                ZyNovaPluginApi.ACTION_OPEN_SETTINGS ->
-                    actionHandler?.invoke(plugin, action, instance, target) ?: false
-                else -> false
-            }
-        }
-
-        /** 颜色值校验：必须是 32 位 ARGB 范围，越界视为未提供。 */
+        /**
+         * 颜色值校验：必须是 32 位 ARGB（Long 或 Int 都接受，
+         * 类型不对视为未提供，不再因 getLong 类型错误变透明黑）；
+         * alpha=0 视为未提供，避免透明色遮蔽主题 / 卡片。
+         */
+        @Suppress("DEPRECATION")
         private fun Bundle.validColorOrNull(key: String): Long? {
-            if (!containsKey(key)) return null
-            val value = getLong(key)
-            return value.takeIf { it in 0L..0xFFFF_FFFFL }
+            val value = when (val raw = get(key)) {
+                is Long -> raw
+                is Int -> raw.toLong() and 0xFFFF_FFFFL
+                else -> return null
+            }
+            if (value !in 0L..0xFFFF_FFFFL) return null
+            val alpha = (value ushr 24) and 0xFFL
+            return value.takeIf { alpha != 0L }
         }
     }
 }
