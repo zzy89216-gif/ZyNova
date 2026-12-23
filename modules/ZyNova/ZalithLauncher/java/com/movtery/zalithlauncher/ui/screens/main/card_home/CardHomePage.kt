@@ -67,7 +67,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.game.home.HomeDataProvider
+import com.movtery.zalithlauncher.plugin.PluginManager
+import com.movtery.zalithlauncher.plugin.PluginRegistry
 import com.movtery.zalithlauncher.game.home.HomeInstance
 import com.movtery.zalithlauncher.game.home.HomeLayoutStore
 import com.movtery.zalithlauncher.game.home.HomeServer
@@ -374,6 +377,9 @@ fun cardHomePage(
         //（议题 #100）旧的「按实例分组的世界卡片」已删除：世界统一走顶部「最近游玩 + 查看全部」，
         //主页只保留最近世界与自定义资讯；空状态按「真实是否装过实例」判断（不再受「在主页隐藏」影响）。
 
+        //插件卡片区：已启用插件跨进程注册的声明式卡片，点击转发回插件进程
+        PluginCardsSection(scale = cardScale)
+
         //世界区下方：自定义主页资讯区块（默认开启，设置里可关 / 管理预设卡片与导入卡片）
         HomeFeedSection(
             scale = cardScale,
@@ -625,6 +631,81 @@ internal fun HomeEntryChip(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+/**
+ * 主页「插件卡片」区：渲染已启用插件注册的声明式卡片。
+ * 卡片数据来自插件进程（Messenger），点击只把 card_id 转发回去，
+ * 插件在自己进程里决定做什么（开页面、发请求等）。
+ */
+@Composable
+private fun PluginCardsSection(scale: Float) {
+    val cards by PluginRegistry.cards.collectAsStateWithLifecycle()
+    if (cards.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp * scale)) {
+        Text(
+            text = stringResource(R.string.plugin_home_section),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        cards.forEach { registered ->
+            key(registered.pluginPackage, registered.card.id) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large)
+                        .background(cardColor())
+                        .clickable {
+                            PluginManager.onCardClicked(
+                                registered.pluginPackage,
+                                registered.card.id
+                            )
+                        }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(4.dp)
+                            .height(36.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .background(
+                                registered.card.accentColorArgb?.let {
+                                    androidx.compose.ui.graphics.Color(it)
+                                } ?: MaterialTheme.colorScheme.primary
+                            )
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = registered.card.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = onCardColor(),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        registered.card.subtitle?.takeIf { it.isNotEmpty() }?.let { subtitle ->
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = onCardColor().copy(alpha = 0.7f),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.plugin_from) + " " +
+                                registered.pluginLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = onCardColor().copy(alpha = 0.55f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
         }
     }
 }

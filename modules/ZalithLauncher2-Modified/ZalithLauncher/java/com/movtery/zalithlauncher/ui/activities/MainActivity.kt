@@ -76,6 +76,10 @@ import com.movtery.zalithlauncher.filemanager.events.FileManagerEventRegistrar
 import com.movtery.zalithlauncher.game.control.ControlManager
 import com.movtery.zalithlauncher.game.path.getVersionsHome
 import com.movtery.zalithlauncher.game.plugin.PluginLoader
+import com.movtery.zalithlauncher.plugin.PluginManager
+import com.movtery.zalithlauncher.ui.screens.navigateOnce
+import com.movtery.zalithlauncher.ui.screens.navigateTo
+import com.zynova.plugin.api.ZyNovaPluginApi
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
@@ -269,6 +273,66 @@ class MainActivity : BaseAppCompatActivity() {
         Renderers.init()
         //加载插件
         PluginLoader.loadAllPlugins(this, false)
+        //独立进程插件：发现并绑定已批准启用的扩展 APP（后台线程），
+        //代办动作（启动实例 / 打开设置页）由宿主以自己身份执行。
+        PluginManager.actionHandler = { _, action, instance, target ->
+            when (action) {
+                ZyNovaPluginApi.ACTION_LAUNCH_INSTANCE -> {
+                    if (!allowLaunchUnderAgeRule()) {
+                        false
+                    } else {
+                        val version = instance?.let { name ->
+                            VersionsManager.versions.value.firstOrNull {
+                                it.getVersionName() == name
+                            }
+                        } ?: VersionsManager.currentVersion.value
+                        if (version == null) {
+                            false
+                        } else {
+                            lifecycleScope.launch {
+                                com.movtery.zalithlauncher.path.GameDirMigration
+                                    .ensureStorageAccess(this@MainActivity)
+                                launchGameViewModel.tryLaunch(version)
+                                PluginManager.emitEvent(
+                                    ZyNovaPluginApi.EVENT_GAME_LAUNCHED,
+                                    version.getVersionName()
+                                )
+                            }
+                            true
+                        }
+                    }
+                }
+                ZyNovaPluginApi.ACTION_OPEN_SETTINGS -> {
+                    val settingsKey = when (target) {
+                        "basic" -> NormalNavKey.Settings.Launcher
+                        "game" -> NormalNavKey.Settings.Game
+                        "renderer" -> NormalNavKey.Settings.Renderer
+                        "network" -> NormalNavKey.Settings.Network
+                        "ai" -> NormalNavKey.Settings.AI
+                        "advanced" -> NormalNavKey.Settings.Advanced
+                        "plugins" -> NormalNavKey.Settings.Plugins
+                        "about" -> NormalNavKey.Settings.AboutInfo
+                        else -> null
+                    }
+                    if (settingsKey == null) {
+                        false
+                    } else {
+                        lifecycleScope.launch {
+                            screenBackStackModel.mainScreen.navigateTo(
+                                screenBackStackModel.settingsScreen
+                            )
+                            screenBackStackModel.settingsScreen.backStack
+                                .navigateOnce(settingsKey)
+                        }
+                        true
+                    }
+                }
+                else -> false
+            }
+        }
+        lifecycleScope.launch(Dispatchers.IO) {
+            PluginManager.initialize(this@MainActivity)
+        }
         refreshData()
 
         //注册文件管理器事件监听
@@ -330,6 +394,10 @@ class MainActivity : BaseAppCompatActivity() {
                         if (allowLaunchUnderAgeRule()) {
                             com.movtery.zalithlauncher.path.GameDirMigration.ensureStorageAccess(this@MainActivity)
                             launchGameViewModel.tryLaunch(event.version)
+                            PluginManager.emitEvent(
+                                ZyNovaPluginApi.EVENT_GAME_LAUNCHED,
+                                event.version?.getVersionName()
+                            )
                         }
                     }
                     is EventViewModel.Event.Launch.PlayServer -> {

@@ -56,6 +56,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.plugin.PluginRegistry
+import androidx.compose.runtime.collectAsState
 import com.movtery.zalithlauncher.setting.enums.UiGeneration
 import com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme
 import com.movtery.zalithlauncher.ui.theme.components.activeMaskView
@@ -712,8 +714,22 @@ fun ZalithLauncherTheme(
             MotionScheme.expressive()
         }
 
+        //插件主题覆盖：已启用插件注册的主色/次色/三色覆盖到当前配色，
+        //插件禁用后注册表自动撤销，这里随 StateFlow 恢复原主题。
+        val pluginTheme by PluginRegistry.themeOverride.collectAsState()
+        val displayScheme = pluginTheme?.let { override ->
+            currentDisplayScheme.copy(
+                primary = override.primaryArgb?.let { Color(it) }
+                    ?: currentDisplayScheme.primary,
+                secondary = override.secondaryArgb?.let { Color(it) }
+                    ?: currentDisplayScheme.secondary,
+                tertiary = override.tertiaryArgb?.let { Color(it) }
+                    ?: currentDisplayScheme.tertiary
+            )
+        } ?: currentDisplayScheme
+
         MaterialExpressiveTheme(
-            colorScheme = currentDisplayScheme,
+            colorScheme = displayScheme,
             motionScheme = motionScheme,
             //字阶与形状都随界面世代切换，见 ui/theme/Type.kt 与 ui/theme/Shapes.kt
             shapes = if (isClassic) ClassicShapes else modernShapes(),
