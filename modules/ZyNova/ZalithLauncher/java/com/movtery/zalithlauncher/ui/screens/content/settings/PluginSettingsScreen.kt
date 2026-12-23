@@ -89,6 +89,7 @@ import com.movtery.zalithlauncher.plugin.PluginTrustStore
 import com.movtery.zalithlauncher.plugin.PluginWorkshop
 import com.movtery.zalithlauncher.plugin.WorkshopInstallState
 import com.movtery.zalithlauncher.plugin.WorkshopPlugin
+import com.zynova.plugin.api.ZyNovaPluginApi
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedColumn
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
@@ -121,6 +122,10 @@ fun PluginSettingsScreen(
 
     var warningPlugin by remember { mutableStateOf<DiscoveredPlugin?>(null) }
     var showNoLock by remember { mutableStateOf(false) }
+    var showCertUnknown by remember { mutableStateOf(false) }
+    //正在启停 / 撤销 / 批准中的插件包名：开关连拨直接忽略，
+    //防并行启停竞态把状态拨乱
+    var busyPackages by remember { mutableStateOf<Set<String>>(emptySet()) }
     //默认直接是已安装列表；工坊是左上角小卡片点进去的子页面
     var showWorkshop by remember { mutableStateOf(false) }
     //回前台 / 包安装卸载时自增，驱动列表与工坊状态实时刷新，
@@ -135,6 +140,26 @@ fun PluginSettingsScreen(
     val verifySubtitle = stringResource(R.string.plugin_verify_subtitle)
     val verifyFailed = stringResource(R.string.plugin_verify_failed)
     val uninstallFailed = stringResource(R.string.plugin_uninstall_failed)
+    val identityChangedText = stringResource(R.string.plugin_identity_changed)
+    val openPageFailedText = stringResource(R.string.plugin_open_page_failed)
+    //警告弹窗里按声明列出的能力文案（顺序固定）
+    val capabilityLabels = linkedMapOf(
+        ZyNovaPluginApi.CAPABILITY_HOME_CARD to
+            stringResource(R.string.plugin_capability_home_card),
+        ZyNovaPluginApi.CAPABILITY_THEME to
+            stringResource(R.string.plugin_capability_theme),
+        ZyNovaPluginApi.CAPABILITY_PAGE to
+            stringResource(R.string.plugin_capability_page),
+        ZyNovaPluginApi.CAPABILITY_EVENTS to
+            stringResource(R.string.plugin_capability_events),
+        ZyNovaPluginApi.CAPABILITY_ACTIONS to
+            stringResource(R.string.plugin_capability_actions),
+        ZyNovaPluginApi.CAPABILITY_STATE to
+            stringResource(R.string.plugin_capability_state),
+        ZyNovaPluginApi.CAPABILITY_LOG to
+            stringResource(R.string.plugin_capability_log)
+    )
+    val capabilityNoneText = stringResource(R.string.plugin_capability_none)
 
     //进页面 / 回前台（从系统安装器、卸载确认框回来）自动刷新：
     //已安装发现结果 + 工坊上架列表。已有工坊列表时不闪 Loading。
@@ -158,25 +183,14 @@ fun PluginSettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    //包安装 / 卸载 / 更新广播：实时更新已安装列表与工坊已安装状态；
-    //真卸载（非更新替换）时连批准记录与注册内容一起清理。
+    //包安装 / 卸载 / 更新广播：只驱动工坊已安装状态重算。
+    //已安装插件列表的实时同步（卸载清批准、换签名断开）由
+    //PluginManager 的 Application 级广播负责，不依赖本页打开，
+    //任意应用装卸也不会在这里触发全量发现。
     DisposableEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(receiverContext: Context, intent: Intent) {
-                val pkg = intent.data?.schemeSpecificPart
-                val replacing = intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
-                val removed = intent.action == Intent.ACTION_PACKAGE_REMOVED ||
-                    intent.action == Intent.ACTION_PACKAGE_FULLY_REMOVED
-                scope.launch {
-                    withContext(Dispatchers.IO) {
-                        if (removed && !replacing && pkg != null) {
-                            PluginManager.onPluginUninstalled(context, pkg)
-                        } else if (!replacing) {
-                            PluginManager.refresh(context)
-                        }
-                    }
-                    packageTick++
-                }
+                packageTick++
             }
         }
         val filter = IntentFilter().apply {
@@ -194,17 +208,34 @@ fun PluginSettingsScreen(
 
     BackHandler(enabled = showWorkshop) { showWorkshop = false }
 
-    fun enableApproved(plugin: DiscoveredPlugin) {
+    /** 启停 / 撤销 / 批准的串行执行器：同一插件忙碌时忽略重复操作。 */
+    fun runPluginOp(plugin: DiscoveredPlugin, op: () -> Boolean) {
+        if (plugin.packageName in busyPackages) return
+        busyPackages = busyPackages + plugin.packageName
         scope.launch {
-            withContext(Dispatchers.IO) { PluginManager.enable(context, plugin) }
+            try {
+                val ok = withContext(Dispatchers.IO) { op() }
+                if (!ok) {
+                    Toast.makeText(context, identityChangedText, Toast.LENGTH_LONG)
+                        .show()
+                }
+            } finally {
+                busyPackages = busyPackages - plugin.packageName
+            }
         }
     }
 
     fun requestEnable(plugin: DiscoveredPlugin) {
-        if (PluginTrustStore(context).isApproved(plugin)) {
-            enableApproved(plugin)
-        } else {
-            warningPlugin = plugin
+        if (plugin.packageName in busyPackages || warningPlugin != null) return
+        when {
+            //读不到签名指纹：批准无从绑定，明确解释，不进警告循环
+            plugin.certSha256.isEmpty() -> showCertUnknown = true
+            PluginTrustStore(context).isApproved(plugin) ->
+                runPluginOp(plugin) {
+                    PluginManager.enable(context, plugin)
+                    true
+                }
+            else -> warningPlugin = plugin
         }
     }
 
@@ -274,27 +305,40 @@ fun PluginSettingsScreen(
                                 status = status,
                                 approved = PluginTrustStore(context)
                                     .isApproved(status.plugin),
+                                actionsEnabled =
+                                    status.plugin.packageName !in busyPackages &&
+                                        warningPlugin == null,
                                 onToggle = { enable ->
                                     if (enable) {
                                         requestEnable(status.plugin)
                                     } else {
-                                        scope.launch {
-                                            withContext(Dispatchers.IO) {
-                                                PluginManager.disable(
-                                                    context, status.plugin
-                                                )
-                                            }
+                                        runPluginOp(status.plugin) {
+                                            PluginManager.disable(
+                                                context, status.plugin
+                                            )
+                                            true
                                         }
                                     }
                                 },
                                 onOpenPage = {
-                                    PluginManager.openPluginPage(context, status.plugin)
+                                    scope.launch {
+                                        val ok = withContext(Dispatchers.IO) {
+                                            PluginManager.openPluginPage(
+                                                context, status.plugin
+                                            )
+                                        }
+                                        if (!ok) {
+                                            Toast.makeText(
+                                                context, openPageFailedText,
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                        }
+                                    }
                                 },
                                 onRevoke = {
-                                    scope.launch {
-                                        withContext(Dispatchers.IO) {
-                                            PluginManager.revoke(context, status.plugin)
-                                        }
+                                    runPluginOp(status.plugin) {
+                                        PluginManager.revoke(context, status.plugin)
+                                        true
                                     }
                                 },
                                 onUninstall = {
@@ -321,9 +365,23 @@ fun PluginSettingsScreen(
     }
 
     warningPlugin?.let { plugin ->
+        val capabilityText = capabilityLabels.entries
+            .filter { it.key in plugin.capabilities }
+            .joinToString("\n") { it.value }
+            .ifEmpty { capabilityNoneText }
         SimpleAlertDialog(
             title = stringResource(R.string.plugin_warning_title),
-            text = stringResource(R.string.plugin_warning_message, plugin.label),
+            //自报 label 可仿冒：同时展示包名与签名指纹短码供核对，
+            //并逐项列出它声明的能力（未声明的不会被放行）
+            text = stringResource(
+                R.string.plugin_warning_message,
+                plugin.label,
+                plugin.packageName,
+                plugin.certShort
+            ) + "\n\n" + stringResource(
+                R.string.plugin_warning_declared_capabilities,
+                capabilityText
+            ),
             confirmText = stringResource(R.string.plugin_warning_continue),
             onConfirm = {
                 warningPlugin = null
@@ -338,10 +396,12 @@ fun PluginSettingsScreen(
                     subtitle = verifySubtitle
                 ) { result ->
                     when (result) {
-                        PluginAuth.Result.SUCCESS -> {
-                            PluginTrustStore(context).approve(plugin)
-                            enableApproved(plugin)
-                        }
+                        PluginAuth.Result.SUCCESS ->
+                            //落批准前由 Manager 重新发现复核指纹/Service，
+                            //验密期间换包则不批准并提示重新确认
+                            runPluginOp(plugin) {
+                                PluginManager.approveAndEnable(context, plugin)
+                            }
                         PluginAuth.Result.NO_LOCK_CREDENTIAL -> showNoLock = true
                         PluginAuth.Result.FAILED ->
                             Toast.makeText(context, verifyFailed, Toast.LENGTH_LONG).show()
@@ -349,6 +409,14 @@ fun PluginSettingsScreen(
                 }
             },
             onDismiss = { warningPlugin = null }
+        )
+    }
+
+    if (showCertUnknown) {
+        SimpleAlertDialog(
+            title = stringResource(R.string.plugin_cert_unknown_title),
+            text = stringResource(R.string.plugin_cert_unknown_message),
+            onDismiss = { showCertUnknown = false }
         )
     }
 
@@ -386,7 +454,8 @@ private fun ExperimentalBadge() {
 private fun CompactCapsuleButton(
     text: String,
     onClick: () -> Unit,
-    error: Boolean = false
+    error: Boolean = false,
+    enabled: Boolean = true
 ) {
     val content = if (error) {
         MaterialTheme.colorScheme.error
@@ -395,6 +464,7 @@ private fun CompactCapsuleButton(
     }
     TextButton(
         onClick = onClick,
+        enabled = enabled,
         shape = RoundedCornerShape(percent = 50),
         border = BorderStroke(1.dp, content.copy(alpha = 0.45f)),
         colors = ButtonDefaults.textButtonColors(
@@ -447,6 +517,7 @@ private fun PluginCard(
     modifier: Modifier = Modifier,
     status: PluginStatus,
     approved: Boolean,
+    actionsEnabled: Boolean,
     onToggle: (Boolean) -> Unit,
     onOpenPage: () -> Unit,
     onRevoke: () -> Unit,
@@ -487,9 +558,12 @@ private fun PluginCard(
                     )
                 }
                 Switch(
-                    //开关认用户启用意愿：重连中也保持开，不因进程被杀自己关掉
+                    //开关认用户启用意愿：重连中也保持开，不因进程被杀自己关掉；
+                    //FAILED 且意愿还在时也显示开，用户能拨关清意愿。
+                    //操作进行中禁用，防连拨竞态。
                     checked = status.enabled,
-                    onCheckedChange = onToggle
+                    onCheckedChange = onToggle,
+                    enabled = actionsEnabled
                 )
             }
             Spacer(Modifier.height(6.dp))
@@ -544,16 +618,22 @@ private fun PluginCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (plugin.pageClass.isNotEmpty()) {
+                //未批准 / 未声明 page 能力 / 页面非导出时不给打开入口
+                //(Manager 层同样拦截，这里只是不展示注定失败的按钮)
+                if (approved && plugin.pageClass.isNotEmpty() && plugin.pageOpenable &&
+                    ZyNovaPluginApi.CAPABILITY_PAGE in plugin.capabilities
+                ) {
                     CompactCapsuleButton(
                         text = stringResource(R.string.plugin_open_page),
-                        onClick = onOpenPage
+                        onClick = onOpenPage,
+                        enabled = actionsEnabled
                     )
                 }
                 if (approved) {
                     CompactCapsuleButton(
                         text = stringResource(R.string.plugin_revoke),
-                        onClick = onRevoke
+                        onClick = onRevoke,
+                        enabled = actionsEnabled
                     )
                 }
                 CompactCapsuleButton(
@@ -626,7 +706,8 @@ private fun PluginWorkshopSection(
     fun download(plugin: WorkshopPlugin) {
         if (!PluginWorkshop.canRequestInstall(context)) {
             Toast.makeText(context, installPermissionText, Toast.LENGTH_LONG).show()
-            PluginWorkshop.openInstallPermissionSettings(context)
+            //部分 ROM 没有该设置页，跳转失败不能崩，提示已给出
+            runCatching { PluginWorkshop.openInstallPermissionSettings(context) }
             return
         }
         downloading = plugin.packageName to 0f

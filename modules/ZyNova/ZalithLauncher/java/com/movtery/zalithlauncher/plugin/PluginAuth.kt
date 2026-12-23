@@ -62,14 +62,13 @@ object PluginAuth {
             BiometricManager.Authenticators.BIOMETRIC_WEAK or
                 BiometricManager.Authenticators.DEVICE_CREDENTIAL
         )
-        if (canAuthenticate == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED ||
-            canAuthenticate == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE ||
-            canAuthenticate == BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE
-        ) {
-            //无生物识别硬件 / 未录入时，DEVICE_CREDENTIAL 仍应可用；
-            //canAuthenticate 对组合鉴权在部分机型会误报，这里不拦截，
-            //交给 BiometricPrompt 本身判定，失败走 FAILED。
+        if (canAuthenticate == BiometricManager.BIOMETRIC_ERROR_NO_DEVICE_CREDENTIAL) {
+            onResult(Result.NO_LOCK_CREDENTIAL)
+            return
         }
+        //无生物识别硬件 / 未录入时 DEVICE_CREDENTIAL 仍应可用；
+        //canAuthenticate 对组合鉴权在部分机型会误报，其余情况不拦截，
+        //交给 BiometricPrompt 本身判定，失败走 FAILED。
         val prompt = BiometricPrompt(
             activity,
             ContextCompat.getMainExecutor(activity),
@@ -92,6 +91,8 @@ object PluginAuth {
                 BiometricManager.Authenticators.BIOMETRIC_WEAK or
                     BiometricManager.Authenticators.DEVICE_CREDENTIAL
             )
+            //生物识别通过后还要用户点确认，防无意触碰传感器就批准插件
+            .setConfirmationRequired(true)
             .build()
         prompt.authenticate(info)
     }

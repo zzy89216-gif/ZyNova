@@ -77,6 +77,7 @@ import com.movtery.zalithlauncher.game.control.ControlManager
 import com.movtery.zalithlauncher.game.path.getVersionsHome
 import com.movtery.zalithlauncher.game.plugin.PluginLoader
 import com.movtery.zalithlauncher.plugin.PluginManager
+import com.movtery.zalithlauncher.plugin.PluginActionHandler
 import com.movtery.zalithlauncher.ui.screens.navigateOnce
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.zynova.plugin.api.ZyNovaPluginApi
@@ -257,6 +258,103 @@ class MainActivity : BaseAppCompatActivity() {
      */
     private var fmEventRegistrar: FileManagerEventRegistrar? = null
 
+    /**
+     * 独立进程插件的代办处理器（启动实例 / 打开设置页），由宿主以
+     * 自己身份执行。onCreate 注册、onDestroy 按身份注销（防单例
+     * 捕获已销毁 Activity 泄漏 + 代办假成功）；执行前查 Activity
+     * 状态，已销毁 / 正在结束直接回 false。
+     * launch_instance 具名找不到实例回 false，绝不改启当前实例；
+     * 游戏已在运行 / 启动流程进行中也回 false，不假装受理。
+     * game_launched 只在启动请求真被受理（进入 TryLaunch）时发，
+     * 已运行被改成「返回游戏」、被拒、快速加入等路径口径一致。
+     */
+    private val pluginActionHandler: PluginActionHandler = handler@{ _, action, instance, target ->
+        if (isFinishing || isDestroyed) return@handler false
+        when (action) {
+            ZyNovaPluginApi.ACTION_LAUNCH_INSTANCE -> {
+                if (!allowLaunchUnderAgeRule()) {
+                    false
+                } else {
+                    val version = if (instance != null) {
+                        VersionsManager.versions.value.firstOrNull {
+                            it.getVersionName() == instance
+                        }
+                    } else {
+                        VersionsManager.currentVersion.value
+                    }
+                    when {
+                        version == null -> false
+                        isGameProcessAlive(this@MainActivity) -> false
+                        launchGameViewModel.launchGameOperation.value !=
+                            LaunchGameOperation.None -> false
+                        launchGameViewModel.launchFlow.value != null -> false
+                        else -> {
+                            lifecycleScope.launch {
+                                com.movtery.zalithlauncher.path.GameDirMigration
+                                    .ensureStorageAccess(this@MainActivity)
+                                val before =
+                                    launchGameViewModel.launchGameOperation.value
+                                launchGameViewModel.tryLaunch(version)
+                                emitGameLaunchedIfAccepted(
+                                    before, version.getVersionName()
+                                )
+                            }
+                            true
+                        }
+                    }
+                }
+            }
+            ZyNovaPluginApi.ACTION_OPEN_SETTINGS -> {
+                val settingsKey = when (target) {
+                    "basic" -> NormalNavKey.Settings.Launcher
+                    "game" -> NormalNavKey.Settings.Game
+                    "renderer" -> NormalNavKey.Settings.Renderer
+                    "network" -> NormalNavKey.Settings.Network
+                    "ai" -> NormalNavKey.Settings.AI
+                    "advanced" -> NormalNavKey.Settings.Advanced
+                    "plugins" -> NormalNavKey.Settings.Plugins
+                    "about" -> NormalNavKey.Settings.AboutInfo
+                    else -> null
+                }
+                if (settingsKey == null) {
+                    false
+                } else {
+                    lifecycleScope.launch {
+                        screenBackStackModel.mainScreen.navigateTo(
+                            screenBackStackModel.settingsScreen
+                        )
+                        screenBackStackModel.settingsScreen.backStack
+                            .navigateOnce(settingsKey)
+                    }
+                    true
+                }
+            }
+            else -> false
+        }
+    }
+
+    /**
+     * 启动请求真被受理（操作状态从 None 进入 TryLaunch）才发
+     * game_launched：已运行改返回游戏、流程进行中被忽略、
+     * 年龄规则拦截等情况都不发，避免插件收到假事件。
+     * 注：TryLaunch 之后仍可能被启动前检查（渲染器不支持等）
+     * 拦下，事件语义是「启动流程已受理」，文档需按此口径写。
+     */
+    private fun emitGameLaunchedIfAccepted(
+        before: LaunchGameOperation,
+        instanceName: String?
+    ) {
+        if (before == LaunchGameOperation.None &&
+            launchGameViewModel.launchGameOperation.value is
+            LaunchGameOperation.TryLaunch
+        ) {
+            PluginManager.emitEvent(
+                ZyNovaPluginApi.EVENT_GAME_LAUNCHED,
+                instanceName
+            )
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //每次进入主界面再核一次签名（分散校验点）
@@ -275,61 +373,7 @@ class MainActivity : BaseAppCompatActivity() {
         PluginLoader.loadAllPlugins(this, false)
         //独立进程插件：发现并绑定已批准启用的扩展 APP（后台线程），
         //代办动作（启动实例 / 打开设置页）由宿主以自己身份执行。
-        PluginManager.actionHandler = { _, action, instance, target ->
-            when (action) {
-                ZyNovaPluginApi.ACTION_LAUNCH_INSTANCE -> {
-                    if (!allowLaunchUnderAgeRule()) {
-                        false
-                    } else {
-                        val version = instance?.let { name ->
-                            VersionsManager.versions.value.firstOrNull {
-                                it.getVersionName() == name
-                            }
-                        } ?: VersionsManager.currentVersion.value
-                        if (version == null) {
-                            false
-                        } else {
-                            lifecycleScope.launch {
-                                com.movtery.zalithlauncher.path.GameDirMigration
-                                    .ensureStorageAccess(this@MainActivity)
-                                launchGameViewModel.tryLaunch(version)
-                                PluginManager.emitEvent(
-                                    ZyNovaPluginApi.EVENT_GAME_LAUNCHED,
-                                    version.getVersionName()
-                                )
-                            }
-                            true
-                        }
-                    }
-                }
-                ZyNovaPluginApi.ACTION_OPEN_SETTINGS -> {
-                    val settingsKey = when (target) {
-                        "basic" -> NormalNavKey.Settings.Launcher
-                        "game" -> NormalNavKey.Settings.Game
-                        "renderer" -> NormalNavKey.Settings.Renderer
-                        "network" -> NormalNavKey.Settings.Network
-                        "ai" -> NormalNavKey.Settings.AI
-                        "advanced" -> NormalNavKey.Settings.Advanced
-                        "plugins" -> NormalNavKey.Settings.Plugins
-                        "about" -> NormalNavKey.Settings.AboutInfo
-                        else -> null
-                    }
-                    if (settingsKey == null) {
-                        false
-                    } else {
-                        lifecycleScope.launch {
-                            screenBackStackModel.mainScreen.navigateTo(
-                                screenBackStackModel.settingsScreen
-                            )
-                            screenBackStackModel.settingsScreen.backStack
-                                .navigateOnce(settingsKey)
-                        }
-                        true
-                    }
-                }
-                else -> false
-            }
-        }
+        PluginManager.actionHandler = pluginActionHandler
         lifecycleScope.launch(Dispatchers.IO) {
             PluginManager.initialize(this@MainActivity)
         }
@@ -393,23 +437,34 @@ class MainActivity : BaseAppCompatActivity() {
                     is EventViewModel.Event.Launch.Game -> {
                         if (allowLaunchUnderAgeRule()) {
                             com.movtery.zalithlauncher.path.GameDirMigration.ensureStorageAccess(this@MainActivity)
+                            val before = launchGameViewModel.launchGameOperation.value
                             launchGameViewModel.tryLaunch(event.version)
-                            PluginManager.emitEvent(
-                                ZyNovaPluginApi.EVENT_GAME_LAUNCHED,
+                            emitGameLaunchedIfAccepted(
+                                before,
                                 event.version?.getVersionName()
+                                    ?: VersionsManager.currentVersion.value
+                                        ?.getVersionName()
                             )
                         }
                     }
                     is EventViewModel.Event.Launch.PlayServer -> {
                         if (allowLaunchUnderAgeRule()) {
                             com.movtery.zalithlauncher.path.GameDirMigration.ensureStorageAccess(this@MainActivity)
+                            val before = launchGameViewModel.launchGameOperation.value
                             launchGameViewModel.quickPlayServer(event.version, event.address)
+                            emitGameLaunchedIfAccepted(
+                                before, event.version.getVersionName()
+                            )
                         }
                     }
                     is EventViewModel.Event.Launch.PlaySave -> {
                         if (allowLaunchUnderAgeRule()) {
                             com.movtery.zalithlauncher.path.GameDirMigration.ensureStorageAccess(this@MainActivity)
+                            val before = launchGameViewModel.launchGameOperation.value
                             launchGameViewModel.quickPlaySave(event.version, event.saveName)
+                            emitGameLaunchedIfAccepted(
+                                before, event.version.getVersionName()
+                            )
                         }
                     }
                     is EventViewModel.Event.LogShare.ShareGameLog -> {
@@ -761,6 +816,8 @@ class MainActivity : BaseAppCompatActivity() {
     }
 
     override fun onDestroy() {
+        //注销自己注册的插件代办处理器，防单例捕获已销毁 Activity
+        PluginManager.clearActionHandler(pluginActionHandler)
         fmEventRegistrar?.stop()
         fmEventRegistrar = null
         super.onDestroy()
@@ -863,12 +920,22 @@ class MainActivity : BaseAppCompatActivity() {
                     if (!serverIp.isNullOrEmpty()) {
                         //禁止控制字符与换行，防止注入命令行参数或配置文件
                         if (serverIp.none { it.code < 32 }) {
+                            val before = launchGameViewModel.launchGameOperation.value
                             launchGameViewModel.tryPlayServer(serverIp)
+                            emitGameLaunchedIfAccepted(
+                                before,
+                                VersionsManager.currentVersion.value?.getVersionName()
+                            )
                         } else {
                             Logger.warning("HomePage", "Invalid server address from homepage event: $serverIp")
                         }
                     } else {
+                        val before = launchGameViewModel.launchGameOperation.value
                         launchGameViewModel.tryLaunch()
+                        emitGameLaunchedIfAccepted(
+                            before,
+                            VersionsManager.currentVersion.value?.getVersionName()
+                        )
                     }
                 }
                 //复制指定文本
