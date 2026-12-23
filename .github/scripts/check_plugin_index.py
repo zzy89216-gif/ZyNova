@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""校验 plugins/index.json（插件工坊索引）。
+"""校验 plugins/listings/ 下的插件工坊上架记录（一个插件一个 JSON）。
 
-检查项：
-- JSON 合法，顶层含 version 与 plugins 数组
+每个文件名为 <包名>.json，内容为单条上架记录。检查项：
+- listings/ 下只有 .json 文件（无子目录、无其他文件），每个都是合法 JSON 对象
+- 文件名（去掉 .json）必须与记录内 packageName 一致
 - 每条记录必填字段齐全、类型正确
 - 包名格式合法且不重复
 - versionName 格式、versionCode 为正整数
@@ -10,12 +11,13 @@
 - certSha256 为 32 字节冒号分隔十六进制指纹
 - 下载直链域名限制：只允许 GitHub Release 直链
   （github.com/<owner>/<repo>/releases/download/...），防网盘跳转与偷换
-- 已有条目指纹变更拦截：与基线索引（PLUGIN_INDEX_BASE_FILE）比对，
+- 已有条目指纹变更拦截：与基线比对（PLUGIN_LISTINGS_BASE_DIR 为基线
+  listings 目录；过渡期也认旧格式 PLUGIN_INDEX_BASE_FILE 的 index.json），
   同包名 certSha256 变化默认报错；维护者确认换签名后给 PR 加
   cert-change-approved 标签（PLUGIN_INDEX_ALLOW_CERT_CHANGE=1）才放行
 - 下载直链可达（HEAD，失败时用带 Range 的 GET 兜底）
 - 下载 APK 后核对包名（aapt2/aapt dump badging）与签名指纹
-  （apksigner verify --print-certs）与索引一致
+  （apksigner verify --print-certs）与记录一致
 
 环境变量：
 - PLUGIN_INDEX_SKIP_NETWORK=1 时跳过直链可达与 APK 下载核对（本地自查用）。
@@ -34,7 +36,7 @@ import tempfile
 import urllib.error
 import urllib.request
 
-INDEX_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "plugins", "index.json")
+LISTINGS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "plugins", "listings")
 REQUIRED_FIELDS = {
     "name": str,
     "description": str,
@@ -49,8 +51,8 @@ OPTIONAL_FIELDS = {"iconUrl": str, "homepage": str}
 PACKAGE_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$")
 VERSION_RE = re.compile(r"^[0-9]+(\.[0-9]+)*([\-+][0-9A-Za-z.\-]+)?$")
 FINGERPRINT_RE = re.compile(r"^([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}$")
-USER_AGENT = "ZyNova-Plugin-Index-Check/1.0"
-# 下载直链只允许 GitHub Release 资产，索引与 APK 不能被第三方托管偷换
+USER_AGENT = "ZyNova-Plugin-Listing-Check/1.0"
+# 下载直链只允许 GitHub Release 资产，上架记录与 APK 不能被第三方托管偷换
 DOWNLOAD_URL_RE = re.compile(
     r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
     r"/releases/download/[^/\s]+/[^\s]+\.apk$"
@@ -161,13 +163,13 @@ def apk_cert_sha256(apk_path):
     return None
 
 
-def check_entry(entry, index, seen_packages, skip_network, max_apk_bytes):
-    label = f"plugins[{index}]"
+def check_entry(entry, label, seen_packages, skip_network, max_apk_bytes):
     if not isinstance(entry, dict):
         error(f"{label} 不是对象")
         return
-    name = entry.get("name") or label
-    label = f"{label} {name}"
+    name = entry.get("name")
+    if name:
+        label = f"{label} {name}"
 
     for field, field_type in REQUIRED_FIELDS.items():
         value = entry.get(field)
@@ -247,7 +249,7 @@ def check_entry(entry, index, seen_packages, skip_network, max_apk_bytes):
         if actual_package is None:
             warn(f"{label}: 未找到 aapt2/aapt，跳过包名核对")
         elif actual_package != package:
-            error(f"{label}: APK 包名 {actual_package} 与索引 {package} 不一致")
+            error(f"{label}: APK 包名 {actual_package} 与记录 {package} 不一致")
         else:
             print(f"OK: {label} 包名一致")
 
@@ -255,71 +257,104 @@ def check_entry(entry, index, seen_packages, skip_network, max_apk_bytes):
         if actual_cert is None:
             warn(f"{label}: 未找到 apksigner 或无法读取签名，跳过指纹核对")
         elif actual_cert != normalize_fingerprint(fingerprint):
-            error(f"{label}: APK 签名指纹与索引 certSha256 不一致")
+            error(f"{label}: APK 签名指纹与记录 certSha256 不一致")
         else:
             print(f"OK: {label} 签名指纹一致")
 
 
-def main():
-    path = os.path.normpath(INDEX_PATH)
-    if not os.path.isfile(path):
-        error(f"找不到索引文件 {path}")
-        return 1
-    try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-    except json.JSONDecodeError as e:
-        error(f"index.json 不是合法 JSON: {e}")
-        return 1
-
-    if not isinstance(data, dict):
-        error("index.json 顶层必须是对象")
-        return 1
-    if not isinstance(data.get("version"), int):
-        error("index.json 缺少整数 version 字段")
-    plugins = data.get("plugins")
-    if not isinstance(plugins, list):
-        error("index.json 缺少 plugins 数组")
-        return 1
-
-    # 已有条目指纹变更拦截：防索引与 APK 被同时替换投毒。
-    base_path = os.environ.get("PLUGIN_INDEX_BASE_FILE")
-    if base_path and os.path.isfile(base_path):
+def load_baseline_certs():
+    """基线指纹表：优先基线 listings 目录，过渡期兼容旧 index.json。"""
+    base_certs = {}
+    base_dir = os.environ.get("PLUGIN_LISTINGS_BASE_DIR")
+    if base_dir and os.path.isdir(base_dir):
+        for file_name in sorted(os.listdir(base_dir)):
+            if not file_name.endswith(".json"):
+                continue
+            try:
+                with open(os.path.join(base_dir, file_name), encoding="utf-8") as f:
+                    entry = json.load(f)
+                if isinstance(entry, dict) and entry.get("packageName"):
+                    base_certs[entry["packageName"]] = normalize_fingerprint(
+                        entry.get("certSha256", "")
+                    )
+            except (OSError, json.JSONDecodeError) as e:
+                warn(f"基线记录 {file_name} 读取失败，跳过: {e}")
+    base_file = os.environ.get("PLUGIN_INDEX_BASE_FILE")
+    if base_file and os.path.isfile(base_file):
         try:
-            with open(base_path, encoding="utf-8") as f:
+            with open(base_file, encoding="utf-8") as f:
                 base_data = json.load(f)
-            base_certs = {
-                e.get("packageName"): normalize_fingerprint(e.get("certSha256", ""))
-                for e in base_data.get("plugins", [])
-                if isinstance(e, dict) and e.get("packageName")
-            }
-            allow_change = os.environ.get("PLUGIN_INDEX_ALLOW_CERT_CHANGE") == "1"
-            for entry in plugins:
-                if not isinstance(entry, dict):
-                    continue
-                pkg = entry.get("packageName")
-                if pkg in base_certs:
-                    new_cert = normalize_fingerprint(entry.get("certSha256", ""))
-                    if new_cert != base_certs[pkg]:
-                        msg = (
-                            f"{pkg}: 已有条目的签名指纹发生变化"
-                            "（换签名必须在 PR 中显式说明原因，"
-                            "维护者确认后加 cert-change-approved 标签才放行）"
-                        )
-                        if allow_change:
-                            warn(msg + "，已由维护者标签放行")
-                        else:
-                            error(msg)
+            for entry in base_data.get("plugins", []):
+                if isinstance(entry, dict) and entry.get("packageName"):
+                    base_certs.setdefault(
+                        entry["packageName"],
+                        normalize_fingerprint(entry.get("certSha256", "")),
+                    )
         except (OSError, json.JSONDecodeError) as e:
-            warn(f"基线索引读取失败，跳过指纹变更比对: {e}")
+            warn(f"基线旧索引读取失败，跳过: {e}")
+    return base_certs
+
+
+def main():
+    listings_dir = os.path.normpath(LISTINGS_DIR)
+    if not os.path.isdir(listings_dir):
+        error(f"找不到上架记录目录 {listings_dir}")
+        return 1
+
+    entries = []  # (文件名, 记录)
+    for file_name in sorted(os.listdir(listings_dir)):
+        path = os.path.join(listings_dir, file_name)
+        if os.path.isdir(path):
+            error(f"plugins/listings/{file_name} 是目录，上架记录只能是 <包名>.json 文件")
+            continue
+        if not file_name.endswith(".json"):
+            error(f"plugins/listings/{file_name} 不是 .json，上架记录文件名应为 <包名>.json")
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                entry = json.load(f)
+        except json.JSONDecodeError as e:
+            error(f"plugins/listings/{file_name} 不是合法 JSON: {e}")
+            continue
+        if not isinstance(entry, dict):
+            error(f"plugins/listings/{file_name} 顶层必须是对象（单条上架记录）")
+            continue
+        expected_package = file_name[: -len(".json")]
+        if entry.get("packageName") != expected_package:
+            error(
+                f"plugins/listings/{file_name}: 文件名与 packageName 不一致"
+                f"（文件名应为 {entry.get('packageName')}.json）"
+            )
+        entries.append((file_name, entry))
+
+    # 已有条目指纹变更拦截：防记录与 APK 被同时替换投毒。
+    base_certs = load_baseline_certs()
+    allow_change = os.environ.get("PLUGIN_INDEX_ALLOW_CERT_CHANGE") == "1"
+    for file_name, entry in entries:
+        pkg = entry.get("packageName")
+        if pkg in base_certs:
+            new_cert = normalize_fingerprint(entry.get("certSha256", ""))
+            if new_cert != base_certs[pkg]:
+                msg = (
+                    f"{pkg}: 已有条目的签名指纹发生变化"
+                    "（换签名必须在 PR 中显式说明原因，"
+                    "维护者确认后加 cert-change-approved 标签才放行）"
+                )
+                if allow_change:
+                    warn(msg + "，已由维护者标签放行")
+                else:
+                    error(msg)
 
     skip_network = os.environ.get("PLUGIN_INDEX_SKIP_NETWORK") == "1"
     max_apk_bytes = int(os.environ.get("PLUGIN_INDEX_MAX_APK_MB", "200")) * 1024 * 1024
     seen_packages = set()
-    for i, entry in enumerate(plugins):
-        check_entry(entry, i, seen_packages, skip_network, max_apk_bytes)
+    for file_name, entry in entries:
+        check_entry(
+            entry, f"plugins/listings/{file_name}", seen_packages,
+            skip_network, max_apk_bytes,
+        )
 
-    print(f"\n共 {len(plugins)} 条插件记录，{len(errors)} 个错误，{len(warnings)} 个警告")
+    print(f"\n共 {len(entries)} 条插件记录，{len(errors)} 个错误，{len(warnings)} 个警告")
     return 1 if errors else 0
 
 

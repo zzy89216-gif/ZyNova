@@ -1,16 +1,17 @@
 name: Plugin Index Check
 
-# 插件工坊索引校验：PR 改动 plugins/index.json 时自动校验字段、直链可达，
-# 并下载 APK 核对包名与签名指纹与索引一致。绿灯即可合并上架。
+# 插件工坊上架校验：PR 改动 plugins/listings/（一个插件一个 <包名>.json）
+# 时自动校验字段、文件名=包名、直链可达，并下载 APK 核对包名与签名指纹
+# 与记录一致。绿灯即可合并上架。
 on:
   pull_request:
     paths:
-      - "plugins/index.json"
+      - "plugins/listings/**"
       - ".github/scripts/check_plugin_index.py"
       - ".github/workflows/plugin_index_check.yml"
   push:
     paths:
-      - "plugins/index.json"
+      - "plugins/listings/**"
   workflow_dispatch:
 
 permissions:
@@ -26,15 +27,21 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Prepare base index for cert-change check
+      - name: Prepare base listings for cert-change check
         if: github.event_name == 'pull_request'
         run: |
+          mkdir -p /tmp/base-listings
+          for f in $(git ls-tree -r --name-only "${{ github.event.pull_request.base.sha }}" -- plugins/listings); do
+            git show "${{ github.event.pull_request.base.sha }}:$f" > "/tmp/base-listings/$(basename "$f")"
+          done
+          # 过渡期基线可能还是旧单文件索引，一并备好给脚本兼容读取
           git show "${{ github.event.pull_request.base.sha }}:plugins/index.json" \
             > /tmp/base-index.json 2>/dev/null || echo '{"version":1,"plugins":[]}' > /tmp/base-index.json
 
-      - name: Check plugin index
+      - name: Check plugin listings
         id: check
         env:
+          PLUGIN_LISTINGS_BASE_DIR: /tmp/base-listings
           PLUGIN_INDEX_BASE_FILE: /tmp/base-index.json
           # 维护者确认换签名后给 PR 加 cert-change-approved 标签才放行指纹变更
           PLUGIN_INDEX_ALLOW_CERT_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'cert-change-approved') && '1' || '0' }}
@@ -52,7 +59,7 @@ jobs:
             const log = fs.readFileSync('/tmp/plugin-index-check.log', 'utf8');
             const ok = '${{ steps.check.outputs.exit_code }}' === '0';
             const body = [
-              ok ? '✅ 插件工坊索引校验通过' : '❌ 插件工坊索引校验未通过',
+              ok ? '✅ 插件工坊上架校验通过' : '❌ 插件工坊上架校验未通过',
               '',
               '```',
               log.slice(-6000),
