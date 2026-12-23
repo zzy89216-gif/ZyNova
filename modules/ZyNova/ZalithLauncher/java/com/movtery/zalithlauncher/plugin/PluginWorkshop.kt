@@ -35,7 +35,7 @@ import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-/** 工坊里的一条插件记录（plugins/listings/<包名>.json，一个插件一个文件）。 */
+/** 工坊里的一条插件记录（plugins/listings/<插件名>.json，一个插件一个文件）。 */
 data class WorkshopPlugin(
     val name: String,
     val description: String,
@@ -59,7 +59,8 @@ enum class WorkshopInstallState {
 /**
  * 插件工坊：从仓库拉取上架记录、下载插件 APK、校验后调系统安装器。
  *
- * 上架记录一个插件一个文件：`plugins/listings/<包名>.json`。
+ * 上架记录一个插件一个文件：`plugins/listings/<插件名>.json`，
+ * 文件名与记录内 name 字段一致（插件名含中文时拉取做 URL 编码）。
  * 拉取先列目录、再逐个拉文件：主源 GitHub API contents 接口列目录 +
  * raw 拉文件，回退源 jsDelivr 数据接口列文件 + CDN 拉文件。
  * 单个文件拉取/解析失败只跳过该条；某源全部文件都失败才切下一源，
@@ -68,7 +69,7 @@ enum class WorkshopInstallState {
  * 安全边界：
  * - 下载的 APK 必须与上架记录的包名 + 签名证书 SHA-256 指纹一致，
  *   不一致直接拒绝安装并删文件，防直链被换包投毒。
- * - 文件名必须与记录内 packageName 一致，不一致的记录直接跳过。
+ * - 文件名必须与记录内 name 一致，不一致的记录直接跳过。
  * - 安装走系统安装器，用户在系统界面确认；安装后启用仍走
  *   警告 + 锁屏验密（见 PluginSettingsScreen），工坊不绕过。
  */
@@ -76,7 +77,7 @@ object PluginWorkshop {
 
     private const val TAG = "PluginWorkshop"
 
-    /** 上架记录目录：一个插件一个 JSON，文件名 = 包名 + .json。 */
+    /** 上架记录目录：一个插件一个 JSON，文件名 = 插件名 + .json。 */
     private const val LISTINGS_DIR = "plugins/listings"
 
     /** 主源：GitHub API 列目录（未授权限流 403 时切回退源）。 */
@@ -131,7 +132,7 @@ object PluginWorkshop {
         throw lastError ?: IllegalStateException("工坊列表拉取失败")
     }
 
-    /** 主源：GitHub contents 接口列目录，逐个拉 download_url（raw）。 */
+    /** 主源：GitHub contents 接口列目录，逐个拉 download_url（接口已编码，中文文件名直接用）。 */
     private fun fetchFromGitHub(): List<WorkshopPlugin> {
         val body = httpGet(GITHUB_LIST_URL, accept = "application/vnd.github+json")
         val array = JSONArray(body)
@@ -160,7 +161,8 @@ object PluginWorkshop {
             if (!path.startsWith(prefix) || !path.endsWith(".json")) continue
             val name = path.removePrefix(prefix)
             if (name.contains('/')) continue // 只收 listings 直属文件
-            files.add(name to JSDELIVR_FILE_BASE + name)
+            //文件名是插件名，可能含中文/空格，拼 CDN 地址必须 URL 编码
+            files.add(name to JSDELIVR_FILE_BASE + Uri.encode(name))
         }
         return fetchListings(files)
     }
@@ -191,11 +193,11 @@ object PluginWorkshop {
     }
 
     /**
-     * 解析单个上架记录。[expectedPackage] 为文件名去掉 .json，
-     * 必须与记录内 packageName 一致；字段不全或不一致返回 null 跳过，
+     * 解析单个上架记录。[expectedName] 为文件名去掉 .json，
+     * 必须与记录内 name 一致；字段不全或不一致返回 null 跳过，
      * 不让一条坏数据拖垮整个列表。
      */
-    internal fun parseListing(json: String, expectedPackage: String): WorkshopPlugin? {
+    internal fun parseListing(json: String, expectedName: String): WorkshopPlugin? {
         val item = JSONObject(json)
         val plugin = WorkshopPlugin(
             name = item.optString("name"),
@@ -212,13 +214,13 @@ object PluginWorkshop {
         if (plugin.name.isEmpty() || plugin.packageName.isEmpty() ||
             plugin.downloadUrl.isEmpty() || plugin.certSha256.isEmpty()
         ) {
-            Logger.warning(TAG, "跳过字段不全的工坊记录：$expectedPackage")
+            Logger.warning(TAG, "跳过字段不全的工坊记录：$expectedName")
             return null
         }
-        if (plugin.packageName != expectedPackage) {
+        if (plugin.name != expectedName) {
             Logger.warning(
                 TAG,
-                "跳过文件名与包名不一致的工坊记录：$expectedPackage != ${plugin.packageName}"
+                "跳过文件名与插件名不一致的工坊记录：$expectedName != ${plugin.name}"
             )
             return null
         }

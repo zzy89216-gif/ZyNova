@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""校验 plugins/listings/ 下的插件工坊上架记录（一个插件一个 JSON）。
+r"""校验 plugins/listings/ 下的插件工坊上架记录（一个插件一个 JSON）。
 
-每个文件名为 <包名>.json，内容为单条上架记录。检查项：
+每个文件名为 <插件名>.json，内容为单条上架记录。检查项：
 - listings/ 下只有 .json 文件（无子目录、无其他文件），每个都是合法 JSON 对象
-- 文件名（去掉 .json）必须与记录内 packageName 一致
+- 文件名（去掉 .json）必须与记录内 name 字段完全一致；
+  插件名禁止包含 / \ : * ? " < > | 等文件名非法字符，含则报错提示改名
 - 每条记录必填字段齐全、类型正确
 - 包名格式合法且不重复
 - versionName 格式、versionCode 为正整数
@@ -57,6 +58,7 @@ DOWNLOAD_URL_RE = re.compile(
     r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
     r"/releases/download/[^/\s]+/[^\s]+\.apk$"
 )
+ILLEGAL_NAME_CHARS = set('/\\:*?"<>|') | {chr(c) for c in range(0x20)}
 MAX_NAME_LENGTH = 40
 MAX_DESCRIPTION_LENGTH = 120
 MAX_AUTHOR_LENGTH = 40
@@ -305,10 +307,10 @@ def main():
     for file_name in sorted(os.listdir(listings_dir)):
         path = os.path.join(listings_dir, file_name)
         if os.path.isdir(path):
-            error(f"plugins/listings/{file_name} 是目录，上架记录只能是 <包名>.json 文件")
+            error(f"plugins/listings/{file_name} 是目录，上架记录只能是 <插件名>.json 文件")
             continue
         if not file_name.endswith(".json"):
-            error(f"plugins/listings/{file_name} 不是 .json，上架记录文件名应为 <包名>.json")
+            error(f"plugins/listings/{file_name} 不是 .json，上架记录文件名应为 <插件名>.json")
             continue
         try:
             with open(path, encoding="utf-8") as f:
@@ -319,12 +321,21 @@ def main():
         if not isinstance(entry, dict):
             error(f"plugins/listings/{file_name} 顶层必须是对象（单条上架记录）")
             continue
-        expected_package = file_name[: -len(".json")]
-        if entry.get("packageName") != expected_package:
-            error(
-                f"plugins/listings/{file_name}: 文件名与 packageName 不一致"
-                f"（文件名应为 {entry.get('packageName')}.json）"
-            )
+        expected_name = file_name[: -len(".json")]
+        entry_name = entry.get("name")
+        if isinstance(entry_name, str) and entry_name:
+            illegal = sorted(set(entry_name) & ILLEGAL_NAME_CHARS)
+            if illegal:
+                error(
+                    f"plugins/listings/{file_name}: 插件名含文件名非法字符 "
+                    f"{''.join(illegal)}，请改名后再上架"
+                    "（禁止 / \\ : * ? \" < > | 与控制字符）"
+                )
+            if entry_name != expected_name:
+                error(
+                    f"plugins/listings/{file_name}: 文件名与 name 字段不一致"
+                    f"（文件名应为 {entry_name}.json）"
+                )
         entries.append((file_name, entry))
 
     # 已有条目指纹变更拦截：防记录与 APK 被同时替换投毒。

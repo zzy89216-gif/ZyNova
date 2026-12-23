@@ -1,7 +1,7 @@
 name: Plugin Index Check
 
-# 插件工坊上架校验：PR 改动 plugins/listings/（一个插件一个 <包名>.json）
-# 时自动校验字段、文件名=包名、直链可达，并下载 APK 核对包名与签名指纹
+# 插件工坊上架校验：PR 改动 plugins/listings/（一个插件一个 <插件名>.json）
+# 时自动校验字段、文件名=插件名、直链可达，并下载 APK 核对包名与签名指纹
 # 与记录一致。绿灯即可合并上架。
 on:
   pull_request:
