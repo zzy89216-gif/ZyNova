@@ -40,6 +40,9 @@ data class RegisteredPluginCard(
  */
 object PluginRegistry {
 
+    /** 全局卡片上限（每插件另有上限，见 PluginManager）。 */
+    private const val MAX_TOTAL_CARDS = 32
+
     private val _cards = MutableStateFlow<List<RegisteredPluginCard>>(emptyList())
     val cards: StateFlow<List<RegisteredPluginCard>> = _cards.asStateFlow()
 
@@ -50,16 +53,32 @@ object PluginRegistry {
     //主题覆盖按插件保存，生效值取最后注册的一个；撤销后回退到上一个。
     private val themeByPlugin = LinkedHashMap<String, PluginThemeOverride>()
 
+    /**
+     * 注册 / 更新卡片：同插件同 id 原地替换（不移队尾，主页顺序稳定）；
+     * 全局卡片总数有上限，多插件一起刷也刷不爆主页。
+     * @return 是否已注册（全局上限已满且不是更新时为 false）
+     */
     @Synchronized
-    fun registerCard(plugin: DiscoveredPlugin, card: PluginHomeCard) {
-        _cards.update { current ->
-            current.filterNot {
-                it.pluginPackage == plugin.packageName && it.card.id == card.id
-            } + RegisteredPluginCard(
-                pluginPackage = plugin.packageName,
-                pluginLabel = plugin.label,
-                card = card
-            )
+    fun registerCard(plugin: DiscoveredPlugin, card: PluginHomeCard): Boolean {
+        val current = _cards.value
+        val index = current.indexOfFirst {
+            it.pluginPackage == plugin.packageName && it.card.id == card.id
+        }
+        val registered = RegisteredPluginCard(
+            pluginPackage = plugin.packageName,
+            pluginLabel = plugin.label,
+            card = card
+        )
+        return when {
+            index >= 0 -> {
+                _cards.value = current.toMutableList().also { it[index] = registered }
+                true
+            }
+            current.size >= MAX_TOTAL_CARDS -> false
+            else -> {
+                _cards.value = current + registered
+                true
+            }
         }
     }
 
@@ -72,6 +91,16 @@ object PluginRegistry {
 
     @Synchronized
     fun registerTheme(pluginPackage: String, override: PluginThemeOverride) {
+        //全 null 不是「覆盖成默认色」，等同清除：不能占着主题栈顶
+        //把其他插件的主题遮蔽掉
+        if (override.primaryArgb == null &&
+            override.secondaryArgb == null &&
+            override.tertiaryArgb == null
+        ) {
+            themeByPlugin.remove(pluginPackage)
+            publishTheme()
+            return
+        }
         themeByPlugin.remove(pluginPackage)
         themeByPlugin[pluginPackage] = override
         publishTheme()

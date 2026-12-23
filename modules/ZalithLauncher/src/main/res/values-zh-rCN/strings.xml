@@ -1706,10 +1706,6 @@
     <string name="plugin_reconnecting">重连中</string>
     <string name="plugin_load_failed">连接失败</string>
     <string name="plugin_no_description">暂无简介</string>
-    <string name="plugin_enable">启用</string>
-    <string name="plugin_disable">禁用</string>
-    <string name="plugin_cert">签名证书</string>
-    <string name="plugin_capabilities">能力</string>
     <string name="plugin_home_section">插件卡片</string>
     <string name="plugin_from">来自插件</string>
     <string name="settings_renderer_version_label">当前版本</string>
@@ -2199,7 +2195,11 @@
     <string name="plugin_open_page">打开插件页面</string>
     <string name="plugin_revoke">撤销批准</string>
     <string name="plugin_warning_title">启用这个插件？</string>
-    <string name="plugin_warning_message">%1$s 是未经审核的第三方扩展。它可以加主页卡片、改主题颜色、打开自己的页面、接收启动器事件，并请求启动器启动实例。它在自己的进程里运行，碰不到你的账号令牌、API 密钥等敏感数据。继续后必须通过锁屏密码、PIN 或生物识别验证。插件签名变化后需要重新确认。</string>
+    <string name="plugin_warning_message">%1$s 是未经审核的第三方扩展。
+包名：%2$s
+签名证书：%3$s
+
+按它在下方声明的能力，它可以加主页卡片、改主题颜色、打开自己的页面、接收启动器事件、读取非敏感状态（当前实例、MC 版本、是否已登录、最近世界名）、请求启动器启动实例或打开设置页、写启动器日志；未声明的能力不会被放行。它在自己的进程里运行，碰不到你的账号令牌、API 密钥等敏感数据。继续后必须通过锁屏密码、PIN 或生物识别验证。插件签名变化后需要重新确认。</string>
     <string name="plugin_warning_continue">继续验证</string>
     <string name="plugin_verify_title">验证后启用插件</string>
     <string name="plugin_verify_subtitle">输入锁屏密码或 PIN，或使用生物识别</string>
@@ -2208,6 +2208,33 @@
     <string name="plugin_no_lock_message">启用插件需要锁屏验证，但这台设备没有设置锁屏密码、PIN 或图案。请先到系统设置里设置锁屏密码，再回来启用。插件未启用。</string>
     <string name="plugin_approved">已批准</string>
     <string name="plugin_not_approved">尚未批准</string>
+    <string name="plugin_warning_declared_capabilities">它声明的能力（只有声明的才会被放行）：\n%1$s</string>
+    <string name="plugin_capability_home_card">• 主页卡片</string>
+    <string name="plugin_capability_theme">• 主题颜色</string>
+    <string name="plugin_capability_page">• 自己的全屏页面</string>
+    <string name="plugin_capability_events">• 接收启动器事件</string>
+    <string name="plugin_capability_actions">• 请求启动器启动实例 / 打开设置页</string>
+    <string name="plugin_capability_state">• 读取非敏感状态（当前实例、MC 版本、是否已登录、最近世界名）</string>
+    <string name="plugin_capability_log">• 写启动器日志</string>
+    <string name="plugin_capability_none">• 未声明任何能力——上述事情都不会被放行</string>
+    <string name="plugin_cert_unknown_title">无法验证这个插件</string>
+    <string name="plugin_cert_unknown_message">读不到这个插件的签名证书，批准无法绑定到它的签名，因此不能启用。可以从原来源重新安装后再试；仍不行就不要用这一份。</string>
+    <string name="plugin_identity_changed">确认期间插件发生了变化（签名或 Service 已变），没有批准任何东西。请重新核对后再启用。</string>
+    <string name="plugin_open_page_failed">打不开插件页面：插件需先通过批准并声明页面能力。</string>
+    <string name="plugin_error_not_approved">插件尚未通过警告与锁屏验证，拒绝启用。</string>
+    <string name="plugin_error_not_installed">这个插件已不在设备上。</string>
+    <string name="plugin_error_identity_changed">插件的签名或 Service 已变化，已断开连接。请重新核对后再启用。</string>
+    <string name="plugin_error_cert_unknown">读不到签名证书，这个插件无法批准或启用。</string>
+    <string name="plugin_error_no_service">未找到插件 Service（缺少 intent-filter action com.zynova.plugin.EXTENSION）。</string>
+    <string name="plugin_error_api_unsupported">插件 API 版本 %1$d 不受支持（宿主支持 1–%2$d）。</string>
+    <string name="plugin_error_service_not_exported">插件 Service 未导出或受权限保护，启动器无法绑定。</string>
+    <string name="plugin_error_too_many_failures">插件反复连接失败或崩溃，已停止自动重连。关掉再打开可重试，或更新插件。</string>
+    <string name="plugin_action_unknown">未知动作：%1$s</string>
+    <string name="plugin_action_instance_invalid">实例名过长或含非法字符。</string>
+    <string name="plugin_action_capability_denied">插件未声明执行该动作所需的能力。</string>
+    <string name="plugin_action_dedupe">相同动作过于频繁，%1$d 秒内只执行一次。</string>
+    <string name="plugin_action_too_frequent">代办动作过于频繁（最小间隔 %1$d 秒）。</string>
+    <string name="plugin_action_not_accepted">宿主未受理该动作。</string>
     <string name="plugin_uninstall">卸载</string>
     <string name="plugin_uninstall_failed">无法打开系统卸载，请到系统设置里卸载这个插件。</string>
     <string name="plugin_workshop_entry_summary">浏览并下载已上架插件</string>

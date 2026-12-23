@@ -32,6 +32,9 @@ import android.content.Context
  *   旧批准自动失效，必须重新警告 + 验密。
  * - 禁用只清启用状态，批准记录保留：同一签名重新启用不再验密；
  *   撤销批准（管理页长按 / 卸载）后重新启用必须再走一遍。
+ * - 批准绑定的是签名者指纹**集合**（多签名任一变化都失效）。
+ * - 关键操作（批准 / 撤销 / 启用 / 禁用）同步 commit 落盘：
+ *   刚禁用就杀进程也不能让旧状态复活。调用方应在后台线程调用。
  */
 class PluginTrustStore(context: Context) {
 
@@ -45,23 +48,27 @@ class PluginTrustStore(context: Context) {
         return stored == PluginDiscovery.normalizeFingerprint(plugin.certSha256)
     }
 
-    /** 记录批准（绑定当前指纹）。只应在警告 + 验密通过后调用。 */
-    fun approve(plugin: DiscoveredPlugin) {
-        prefs.edit()
+    /**
+     * 记录批准（绑定当前指纹集合）。只应在警告 + 验密通过、且已
+     * 复核当前安装包指纹与警告时一致后调用。空指纹拒绝批准。
+     * @return 是否已同步落盘
+     */
+    fun approve(plugin: DiscoveredPlugin): Boolean {
+        if (plugin.certSha256.isEmpty()) return false
+        return prefs.edit()
             .putString(
                 approvedKey(plugin.packageName),
                 PluginDiscovery.normalizeFingerprint(plugin.certSha256)
             )
-            .apply()
+            .commit()
     }
 
-    /** 撤销批准并禁用。 */
-    fun revoke(packageName: String) {
+    /** 撤销批准并禁用（同步落盘）。 */
+    fun revoke(packageName: String): Boolean =
         prefs.edit()
             .remove(approvedKey(packageName))
             .remove(enabledKey(packageName))
-            .apply()
-    }
+            .commit()
 
     /** 该插件当前签名是否处于启用状态（批准且未被禁用）。 */
     fun isEnabled(plugin: DiscoveredPlugin): Boolean {
@@ -70,13 +77,15 @@ class PluginTrustStore(context: Context) {
         return stored == PluginDiscovery.normalizeFingerprint(plugin.certSha256)
     }
 
-    fun setEnabled(plugin: DiscoveredPlugin) {
-        prefs.edit()
+    /** 记录启用意愿（绑定当前指纹集合，同步落盘）。 */
+    fun setEnabled(plugin: DiscoveredPlugin): Boolean {
+        if (plugin.certSha256.isEmpty()) return false
+        return prefs.edit()
             .putString(
                 enabledKey(plugin.packageName),
                 PluginDiscovery.normalizeFingerprint(plugin.certSha256)
             )
-            .apply()
+            .commit()
     }
 
     /** 有批准 / 启用记录的全部包名（卸载清理时核对用）。 */
@@ -89,9 +98,9 @@ class PluginTrustStore(context: Context) {
             }
         }.toSet()
 
-    fun setDisabled(packageName: String) {
-        prefs.edit().remove(enabledKey(packageName)).apply()
-    }
+    /** 清除启用意愿（同步落盘，批准记录保留）。 */
+    fun setDisabled(packageName: String): Boolean =
+        prefs.edit().remove(enabledKey(packageName)).commit()
 
     private fun approvedKey(packageName: String) = "approved:$packageName"
     private fun enabledKey(packageName: String) = "enabled:$packageName"

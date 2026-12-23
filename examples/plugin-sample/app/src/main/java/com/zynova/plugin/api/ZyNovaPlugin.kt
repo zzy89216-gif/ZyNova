@@ -37,8 +37,12 @@ package com.zynova.plugin.api
  *   管理页 / 主页卡片点击时拉起。
  *
  * 启用门槛：无中央审核。用户启用插件时宿主弹警告并要求锁屏凭据
- * 验证（密码 / PIN / 生物识别）；批准绑定插件签名指纹，签名变化
- * 必须重新警告 + 验密。
+ * 验证（密码 / PIN / 生物识别）；批准绑定插件签名指纹集合，签名
+ * 变化必须重新警告 + 验密。
+ *
+ * 能力声明是强制门控，不是装饰：未声明对应 CAPABILITY_* 的消息
+ * 宿主直接丢弃（代办动作回 ok=false 说明原因）。插件应把用到的
+ * 能力全部声明，警告弹窗会把声明的能力列给用户看。
  *
  * 本文件是协议常量的唯一定义处。插件工程把本文件复制进自己的源码
  * 即可（见 examples/plugin-sample），不需要依赖宿主的任何类。
@@ -58,10 +62,30 @@ object ZyNovaPluginApi {
     /** 可选：一句话插件简介（字面量或 @string 资源），管理页卡片展示。 */
     const val META_DESCRIPTION: String = "com.zynova.plugin.DESCRIPTION"
 
+    /** 注册 / 注销主页卡片（MSG_REGISTER_CARD / MSG_UNREGISTER_CARD）。 */
     const val CAPABILITY_HOME_CARD: String = "home_card"
+
+    /** 注册 / 清除主题覆盖（MSG_REGISTER_THEME / MSG_CLEAR_THEME）。 */
     const val CAPABILITY_THEME: String = "theme"
+
+    /** 打开插件自己的全屏页面（代办动作 open_plugin_page）。 */
     const val CAPABILITY_PAGE: String = "page"
+
+    /** 订阅宿主事件（MSG_SUBSCRIBE_EVENTS）。 */
     const val CAPABILITY_EVENTS: String = "events"
+
+    /** 请求宿主代办 launch_instance / open_settings。 */
+    const val CAPABILITY_ACTIONS: String = "actions"
+
+    /**
+     * 读取非敏感状态：MSG_HOST_HELLO 附带状态字段，
+     * MSG_REQUEST_STATE 得到状态回复。未声明时 HELLO / STATE
+     * 只带 api_version，实例名 / 版本 / 登录态 / 最近世界名一律不给。
+     */
+    const val CAPABILITY_STATE: String = "state"
+
+    /** 写宿主日志（MSG_LOG）。 */
+    const val CAPABILITY_LOG: String = "log"
 
     // ---- 宿主 -> 插件 ----
     /** 绑定成功后宿主发的第一条：data 带 api_version 与非敏感状态；replyTo 是宿主 Messenger。 */

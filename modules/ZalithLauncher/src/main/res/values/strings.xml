@@ -1735,10 +1735,6 @@
     <string name="plugin_reconnecting">Reconnecting</string>
     <string name="plugin_load_failed">Failed to connect</string>
     <string name="plugin_no_description">No description</string>
-    <string name="plugin_enable">Enable</string>
-    <string name="plugin_disable">Disable</string>
-    <string name="plugin_cert">Certificate</string>
-    <string name="plugin_capabilities">Capabilities</string>
     <string name="plugin_home_section">Plugin Cards</string>
     <string name="plugin_from">From plugin</string>
     <string name="settings_renderer_version_label">Version</string>
@@ -2228,7 +2224,11 @@
     <string name="plugin_open_page">Open plugin page</string>
     <string name="plugin_revoke">Revoke approval</string>
     <string name="plugin_warning_title">Enable this plugin?</string>
-    <string name="plugin_warning_message">%1$s is a third-party extension that has not been reviewed. It can add home cards, change theme colors, open its own page, receive launcher events and ask the launcher to launch an instance. It runs in its own process and cannot access your account tokens, API keys or other secrets. After you continue, you must verify with your lock-screen password, PIN or biometrics. If the plugin signature changes, you will be asked again.</string>
+    <string name="plugin_warning_message">%1$s is a third-party extension that has not been reviewed.
+Package: %2$s
+Signing certificate: %3$s
+
+Depending on the capabilities it declared below, it can add home cards, change theme colors, open its own page, receive launcher events, read non-sensitive state (current instance, Minecraft version, whether you are signed in, recent world names), ask the launcher to launch an instance or open a settings page, and write to the launcher log. Only declared capabilities are granted. It runs in its own process and cannot access your account tokens, API keys or other secrets. After you continue, you must verify with your lock-screen password, PIN or biometrics. If the plugin signature changes, you will be asked again.</string>
     <string name="plugin_warning_continue">Continue to verify</string>
     <string name="plugin_verify_title">Verify to enable plugin</string>
     <string name="plugin_verify_subtitle">Enter your lock-screen password or PIN, or use biometrics</string>
@@ -2237,6 +2237,33 @@
     <string name="plugin_no_lock_message">Enabling a plugin requires lock-screen verification, but this device has no lock-screen password, PIN or pattern. Set one in system settings first, then come back. The plugin was not enabled.</string>
     <string name="plugin_approved">Approved</string>
     <string name="plugin_not_approved">Not approved yet</string>
+    <string name="plugin_warning_declared_capabilities">Declared capabilities:\n%1$s</string>
+    <string name="plugin_capability_home_card">• Home cards</string>
+    <string name="plugin_capability_theme">• Theme colors</string>
+    <string name="plugin_capability_page">• Its own full-screen page</string>
+    <string name="plugin_capability_events">• Launcher events</string>
+    <string name="plugin_capability_actions">• Ask the launcher to launch an instance or open a settings page</string>
+    <string name="plugin_capability_state">• Read non-sensitive state (current instance, Minecraft version, sign-in status, recent world names)</string>
+    <string name="plugin_capability_log">• Write to the launcher log</string>
+    <string name="plugin_capability_none">• None declared — none of the above will be granted</string>
+    <string name="plugin_cert_unknown_title">Cannot verify this plugin</string>
+    <string name="plugin_cert_unknown_message">ZyNova could not read this plugin\'s signing certificate, so approval cannot be bound to its signature and it cannot be enabled. Reinstalling it from its original source may help; if the problem persists, do not use this copy.</string>
+    <string name="plugin_identity_changed">The plugin changed while you were confirming (signature or service). Nothing was approved. Check it again before enabling.</string>
+    <string name="plugin_open_page_failed">Could not open the plugin page. The plugin must be approved and declare a page first.</string>
+    <string name="plugin_error_not_approved">This plugin has not passed the warning and lock-screen verification, so it was not enabled.</string>
+    <string name="plugin_error_not_installed">This plugin is no longer installed.</string>
+    <string name="plugin_error_identity_changed">The plugin\'s signature or service changed, so it was disconnected. Review it and enable it again.</string>
+    <string name="plugin_error_cert_unknown">Its signing certificate could not be read, so this plugin cannot be approved or enabled.</string>
+    <string name="plugin_error_no_service">No plugin service found (missing intent-filter action com.zynova.plugin.EXTENSION).</string>
+    <string name="plugin_error_api_unsupported">Plugin API version %1$d is not supported (host supports 1–%2$d).</string>
+    <string name="plugin_error_service_not_exported">The plugin service is not exported or is permission-protected, so the launcher cannot bind to it.</string>
+    <string name="plugin_error_too_many_failures">The plugin kept failing to connect or crashing, so reconnecting was stopped. Turn it off and on to retry, or update the plugin.</string>
+    <string name="plugin_action_unknown">Unknown action: %1$s</string>
+    <string name="plugin_action_instance_invalid">Instance name is too long or contains invalid characters.</string>
+    <string name="plugin_action_capability_denied">The plugin did not declare the capability for this action.</string>
+    <string name="plugin_action_dedupe">Same action requested too often; only once per %1$d seconds.</string>
+    <string name="plugin_action_too_frequent">Actions are rate-limited (minimum interval %1$d seconds).</string>
+    <string name="plugin_action_not_accepted">The launcher did not accept this action.</string>
     <string name="plugin_uninstall">Uninstall</string>
     <string name="plugin_uninstall_failed">Could not open the system uninstaller. Uninstall this plugin from system settings instead.</string>
     <string name="plugin_workshop_entry_summary">Browse and download listed plugins</string>
