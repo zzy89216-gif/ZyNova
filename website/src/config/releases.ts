@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-22 更新至 28.7.5）。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-24 更新至 28.7.6（预发布））。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.7.6",
+    channel: "pre",
+    date: "2026-12-24",
+    notes: ["测试版（预发布）：新增插件系统，独立插件 APP 在自己的进程运行，可加主页卡片、改主题、打开独立页面、订阅事件；启用需警告 + 锁屏验证，账号令牌与 AI 密钥永不提供给插件。", "新增插件工坊：设置 → 插件内浏览上架插件，下载校验包名与签名指纹后安装；作者通过 PR 上架。工坊索引初始为空。", "项目主语言改为中文：仓库 README 中文主版，官网默认中文。联机文档补齐 PCL 与红石。真机未全量验证，正式版仍为 28.7.5。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.6",
+  },
   {
     version: "28.7.5",
     channel: "stable",
@@ -156,5 +163,5 @@ export const RELEASES: Release[] = [
     url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.1.0",
   },
 ]
-export const LATEST = RELEASES[0]
+export const LATEST = RELEASES.find(r => r.channel === 'stable') ?? RELEASES[0]
 export const FINGERPRINT = '8A:DA:D0:D5:A3:6A:B1:87:19:A2:33:18:46:A2:C3:37:31:23:CA:E8:B7:7C:86:B6:9F:55:6C:7A:34:2D:09:1D'

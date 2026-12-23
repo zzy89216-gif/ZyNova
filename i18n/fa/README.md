@@ -12,14 +12,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.7.5** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.7.6** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.7.5-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.5)
+[![Release](https://img.shields.io/badge/Release-28.7.6-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.6)
 
 لانچر **Minecraft: Java Edition** برای اندروید که مستقل از کد ZalithLauncher2 نگهداری و منتشر می‌شود. نسخهٔ رسمی نیست.
 
-**به‌روزرسانی 28.7.5**: مجوز به GPL-3.0 with Additional Terms under Section 7 (see LICENSE) تغییر کرد؛ کاربران فعلی هنگام ارتقا سه شرط را دوباره تأیید می‌کنند (تأیید سن تکرار نمی‌شود).
+**به‌روزرسانی 28.7.6**: مجوز به GPL-3.0 with Additional Terms under Section 7 (see LICENSE) تغییر کرد؛ کاربران فعلی هنگام ارتقا سه شرط را دوباره تأیید می‌کنند (تأیید سن تکرار نمی‌شود).
 
 ## دانلود
 

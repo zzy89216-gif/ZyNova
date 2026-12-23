@@ -11,14 +11,14 @@
 
 # ZyNova
 
-> 📌 **Current release: 28.7.5** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
+> 📌 **Current release: 28.7.6** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases/latest)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Release-28.7.5-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.5)
+[![Release](https://img.shields.io/badge/Release-28.7.6-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.6)
 
 Android-നുള്ള **Minecraft: Java Edition** ലോഞ്ചർ. ZalithLauncher2-ന്റെ കോഡിൽ നിന്ന് സ്വതന്ത്രമായി വികസിപ്പിച്ച് പ്രസിദ്ധീകരിക്കുന്നു; ഇത് ഔദ്യോഗിക ബിൽഡ് അല്ല.
 
-**28.7.5 അപ്‌ഡേറ്റ്**: ലൈസൻസ് GPL-3.0 with Additional Terms under Section 7 (see LICENSE) ആയി മാറി; നിലവിലുള്ള ഉപയോക്താക്കൾ അപ്‌ഗ്രേഡ് ചെയ്യുമ്പോൾ മൂന്ന് നിബന്ധനകളും വീണ്ടും സ്ഥിരീകരിക്കും (പ്രായ പരിശോധന ആവർത്തിക്കില്ല).
+**28.7.6 അപ്‌ഡേറ്റ്**: ലൈസൻസ് GPL-3.0 with Additional Terms under Section 7 (see LICENSE) ആയി മാറി; നിലവിലുള്ള ഉപയോക്താക്കൾ അപ്‌ഗ്രേഡ് ചെയ്യുമ്പോൾ മൂന്ന് നിബന്ധനകളും വീണ്ടും സ്ഥിരീകരിക്കും (പ്രായ പരിശോധന ആവർത്തിക്കില്ല).
 
 ## ഡൗൺലോഡ്
 
