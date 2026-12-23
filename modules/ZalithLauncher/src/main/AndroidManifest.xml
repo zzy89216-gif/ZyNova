@@ -35,6 +35,10 @@
     <!-- 插件工坊：下载插件 APK 后调系统安装器（用户在系统界面确认，启用仍需警告+锁屏验密） -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- 插件管理：点「卸载」调系统卸载确认框。没声明这个权限时，
+         ACTION_DELETE 在新系统上会被静默拦截，点了没反应（28.7.8 真机反馈） -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
     <application
         android:name=".ZLApplication"
         android:dataExtractionRules="@xml/data_extraction_rules"

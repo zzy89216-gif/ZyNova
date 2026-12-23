@@ -25,7 +25,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.drawable.Drawable
+import android.app.Activity
 import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -359,17 +361,34 @@ fun PluginSettingsScreen(
                                 },
                                 onUninstall = {
                                     //直接调系统卸载，确认框由系统弹，不自制二次弹窗；
+                                    //需 Manifest 声明 REQUEST_DELETE_PACKAGES，否则新系统静默拦截。
                                     //卸载完成后靠包广播实时从列表消失并清理批准记录
-                                    val intent = Intent(
-                                        Intent.ACTION_DELETE,
-                                        Uri.parse("package:${status.plugin.packageName}")
-                                    )
-                                    runCatching { context.startActivity(intent) }
+                                    val pkgUri = Uri.parse("package:${status.plugin.packageName}")
+                                    val deleteIntent = Intent(Intent.ACTION_DELETE, pkgUri).apply {
+                                        if (context !is Activity) {
+                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        }
+                                    }
+                                    runCatching { context.startActivity(deleteIntent) }
                                         .onFailure {
+                                            //系统卸载打不开就明确提示并回退到应用详情页，
+                                            //让用户在系统设置里卸载，不要点了没反应
                                             Toast.makeText(
                                                 context, uninstallFailed,
                                                 Toast.LENGTH_LONG
                                             ).show()
+                                            runCatching {
+                                                context.startActivity(
+                                                    Intent(
+                                                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                        pkgUri
+                                                    ).apply {
+                                                        if (context !is Activity) {
+                                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                        }
+                                                    }
+                                                )
+                                            }
                                         }
                                 }
                             )
