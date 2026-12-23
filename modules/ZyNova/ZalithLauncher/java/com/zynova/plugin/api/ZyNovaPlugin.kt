@@ -21,120 +21,131 @@
 package com.zynova.plugin.api
 
 /**
- * ZyNova 代码插件 API（第三层插件）。
+ * ZyNova 插件协议（第三层插件，独立进程版）。
  *
- * 插件是一个独立安装的 APK，在 AndroidManifest 中声明 intent-filter
- * action `com.zynova.plugin.EXTENSION`，并用 meta-data 声明
- * `com.zynova.plugin.API_VERSION`、`com.zynova.plugin.ENTRY_CLASS` 与
- * `com.zynova.plugin.CAPABILITIES`。入口类实现本接口、提供无参构造器，
- * 宿主用 DexClassLoader 加载插件 APK 代码后实例化入口类。
+ * 插件是独立安装的 APK，在自己的进程里运行。宿主绑定插件声明的
+ * Service，用 Messenger + Bundle 通信；插件代码永不进入宿主进程，
+ * 账号令牌、AI API Key、签名等敏感数据永不进入本协议，插件进程
+ * 也读不到宿主私有目录。这是「能力给满但碰不到密钥」的根基。
  *
- * 审核规则：只有包名 + 签名证书指纹进入宿主审核名单的插件才标「已审核」
- * 并可公开分发；未审核插件默认禁用，用户在插件管理页明确确认风险后
- * 才能启用，且仅供私下使用。详见仓库 docs/zh/plugin.md。
+ * 插件 manifest 声明：
+ * - 一个 exported Service，intent-filter action = [ACTION_EXTENSION]，
+ *   meta-data 声明 API_VERSION / CAPABILITIES（可放在 service 或
+ *   application 上）；
+ * - 可选：一个 exported Activity，intent-filter action =
+ *   [ACTION_EXTENSION_PAGE]，作为插件独立全屏页面，宿主从插件
+ *   管理页 / 主页卡片点击时拉起。
  *
- * 本 API 包（com.zynova.plugin.api）由宿主提供，插件编译时以 provided
- * 方式引用、**不要把 API 类打包进插件 APK**，否则类加载器身份不一致，
- * 宿主会拒绝加载。
+ * 启用门槛：无中央审核。用户启用插件时宿主弹警告并要求锁屏凭据
+ * 验证（密码 / PIN / 生物识别）；批准绑定插件签名指纹，签名变化
+ * 必须重新警告 + 验密。
+ *
+ * 本文件是协议常量的唯一定义处。插件工程把本文件复制进自己的源码
+ * 即可（见 examples/plugin-sample），不需要依赖宿主的任何类。
  */
-interface ZyNovaPlugin {
-    /**
-     * 插件被启用并加载成功后调用。在这里通过 [context] 注册主页卡片、
-     * 主题覆盖等。抛出的异常会被宿主捕获，插件会被禁用并在管理页
-     * 显示错误，不会让宿主崩溃。
-     */
-    fun onLoad(context: PluginContext)
-
-    /** 插件被禁用 / 卸载 / 宿主重载前调用，释放插件自己持有的资源。 */
-    fun onUnload()
-}
-
-/** 宿主当前支持的插件 API 版本。插件 meta-data 声明的版本高于此值会被拒绝加载。 */
 object ZyNovaPluginApi {
     const val API_VERSION: Int = 1
 
-    /** 插件在 AndroidManifest 里声明的 intent-filter action。 */
+    /** 插件 Service 的 intent-filter action。 */
     const val ACTION_EXTENSION: String = "com.zynova.plugin.EXTENSION"
 
+    /** 插件全屏页面 Activity 的 intent-filter action（可选）。 */
+    const val ACTION_EXTENSION_PAGE: String = "com.zynova.plugin.EXTENSION_PAGE"
+
     const val META_API_VERSION: String = "com.zynova.plugin.API_VERSION"
-    const val META_ENTRY_CLASS: String = "com.zynova.plugin.ENTRY_CLASS"
     const val META_CAPABILITIES: String = "com.zynova.plugin.CAPABILITIES"
 
-    /** 能力：注册主页卡片。 */
     const val CAPABILITY_HOME_CARD: String = "home_card"
-
-    /** 能力：注册主题颜色覆盖。 */
     const val CAPABILITY_THEME: String = "theme"
+    const val CAPABILITY_PAGE: String = "page"
+    const val CAPABILITY_EVENTS: String = "events"
 
-    /** 能力：在插件管理页提供设置入口（预留，当前版本仅声明用途）。 */
-    const val CAPABILITY_SETTINGS: String = "settings"
+    // ---- 宿主 -> 插件 ----
+    /** 绑定成功后宿主发的第一条：data 带 api_version 与非敏感状态；replyTo 是宿主 Messenger。 */
+    const val MSG_HOST_HELLO: Int = 1001
+    /** 主页卡片被点击：data 带 card_id。 */
+    const val MSG_CARD_CLICKED: Int = 1002
+    /** 宿主事件：data 带 event 与可选 instance。 */
+    const val MSG_EVENT: Int = 1003
+    /** 状态查询回复：data 为非敏感状态。 */
+    const val MSG_STATE: Int = 1004
+    /** 代办动作结果：data 带 action / ok / message。 */
+    const val MSG_ACTION_RESULT: Int = 1005
+    /** 插件被禁用，宿主即将解绑。 */
+    const val MSG_DISABLE: Int = 1006
+
+    // ---- 插件 -> 宿主 ----
+    /** 注册 / 更新主页卡片：card_id / title / subtitle / accent_argb。 */
+    const val MSG_REGISTER_CARD: Int = 2001
+    /** 注销主页卡片：card_id。 */
+    const val MSG_UNREGISTER_CARD: Int = 2002
+    /** 注册主题覆盖：primary_argb / secondary_argb / tertiary_argb（缺省不覆盖）。 */
+    const val MSG_REGISTER_THEME: Int = 2003
+    /** 清除主题覆盖。 */
+    const val MSG_CLEAR_THEME: Int = 2004
+    /** 订阅事件：events 为逗号分隔的事件名。 */
+    const val MSG_SUBSCRIBE_EVENTS: Int = 2005
+    /** 查询非敏感状态，宿主以 MSG_STATE 回复到 replyTo。 */
+    const val MSG_REQUEST_STATE: Int = 2006
+    /** 请求宿主代办动作：action / instance / target。 */
+    const val MSG_REQUEST_ACTION: Int = 2007
+    /** 写宿主日志：tag / message。 */
+    const val MSG_LOG: Int = 2008
+
+    // ---- Bundle 键 ----
+    const val KEY_API_VERSION: String = "api_version"
+    const val KEY_CARD_ID: String = "card_id"
+    const val KEY_TITLE: String = "title"
+    const val KEY_SUBTITLE: String = "subtitle"
+    const val KEY_ACCENT_ARGB: String = "accent_argb"
+    const val KEY_PRIMARY_ARGB: String = "primary_argb"
+    const val KEY_SECONDARY_ARGB: String = "secondary_argb"
+    const val KEY_TERTIARY_ARGB: String = "tertiary_argb"
+    const val KEY_EVENT: String = "event"
+    const val KEY_EVENTS: String = "events"
+    const val KEY_ACTION: String = "action"
+    const val KEY_INSTANCE: String = "instance"
+    const val KEY_TARGET: String = "target"
+    const val KEY_OK: String = "ok"
+    const val KEY_MESSAGE: String = "message"
+    const val KEY_TAG: String = "tag"
+
+    // ---- 非敏感状态键（MSG_HOST_HELLO / MSG_STATE 的 data）----
+    /** 当前选中实例名，无则缺省。 */
+    const val STATE_CURRENT_INSTANCE: String = "current_instance"
+    /** 当前实例的 Minecraft 版本，无则缺省。 */
+    const val STATE_MINECRAFT_VERSION: String = "minecraft_version"
+    /** 是否已登录账号（只给布尔，永不给令牌与账号标识）。 */
+    const val STATE_LOGGED_IN: String = "logged_in"
+    /** 最近游玩世界名列表（StringArrayList，最多 4 个）。 */
+    const val STATE_RECENT_WORLDS: String = "recent_worlds"
+
+    // ---- 事件名 ----
+    const val EVENT_GAME_LAUNCHED: String = "game_launched"
+    const val EVENT_GAME_EXITED: String = "game_exited"
+    const val EVENT_INSTANCE_CHANGED: String = "instance_changed"
+    const val EVENT_DOWNLOAD_FINISHED: String = "download_finished"
+
+    // ---- 代办动作 ----
+    /** 启动实例：instance 为实例名，缺省启动当前选中实例。 */
+    const val ACTION_LAUNCH_INSTANCE: String = "launch_instance"
+    /** 打开设置页：target 为 basic/game/renderer/network/ai/advanced/plugins/about。 */
+    const val ACTION_OPEN_SETTINGS: String = "open_settings"
+    /** 打开插件自己的全屏页面。 */
+    const val ACTION_OPEN_PLUGIN_PAGE: String = "open_plugin_page"
 }
 
-/**
- * 插件运行时上下文。所有注册方法都可重复调用，同 id 卡片后注册覆盖先注册；
- * 插件被禁用后，宿主自动撤销该插件注册的全部卡片与主题覆盖。
- */
-interface PluginContext {
-    /** 插件自己的包名。 */
-    val packageName: String
-
-    /** 注册一张主页卡片，渲染在主页「插件卡片」区。 */
-    fun registerHomeCard(card: PluginHomeCard)
-
-    /** 注销一张已注册的主页卡片。 */
-    fun unregisterHomeCard(cardId: String)
-
-    /**
-     * 注册主题颜色覆盖。多个插件同时注册时，后启用的覆盖先启用的；
-     * 插件禁用后自动恢复宿主原主题。
-     */
-    fun registerThemeOverride(override: PluginThemeOverride)
-
-    /** 清除本插件注册的主题覆盖。 */
-    fun clearThemeOverride()
-
-    /** 插件私有偏好存储（宿主代管，按插件包名隔离）。 */
-    fun preferences(): PluginPreferences
-
-    /** 写一条日志到宿主日志（tag 会自动带插件包名前缀）。 */
-    fun log(tag: String, message: String)
-}
-
-/**
- * 主页卡片。颜色用 ARGB Long（如 0xFF6750A4）表达，避免插件依赖 Compose。
- *
- * @param id 插件内唯一 id
- * @param title 卡片标题
- * @param subtitle 卡片副标题，可空
- * @param accentColorArgb 强调色（卡片左侧色条），null 用宿主主题色
- * @param onClick 点击回调，在主线程调用；异常会被宿主捕获，不会崩溃
- */
+/** 主页卡片的声明式描述（跨进程传递，不含回调；点击走 MSG_CARD_CLICKED）。 */
 data class PluginHomeCard(
     val id: String,
     val title: String,
     val subtitle: String? = null,
-    val accentColorArgb: Long? = null,
-    val onClick: () -> Unit = {}
+    val accentColorArgb: Long? = null
 )
 
-/**
- * 主题颜色覆盖，均为 ARGB Long，null 表示不覆盖该色。
- * 覆盖会作用到宿主 MaterialTheme 的对应颜色上。
- */
+/** 主题颜色覆盖，ARGB Long，null 表示不覆盖该色。 */
 data class PluginThemeOverride(
     val primaryArgb: Long? = null,
     val secondaryArgb: Long? = null,
     val tertiaryArgb: Long? = null
 )
-
-/** 插件私有键值存储。 */
-interface PluginPreferences {
-    fun getString(key: String, defaultValue: String? = null): String?
-    fun putString(key: String, value: String?)
-    fun getBoolean(key: String, defaultValue: Boolean = false): Boolean
-    fun putBoolean(key: String, value: Boolean)
-    fun getInt(key: String, defaultValue: Int = 0): Int
-    fun putInt(key: String, value: Int)
-    fun remove(key: String)
-    fun clear()
-}

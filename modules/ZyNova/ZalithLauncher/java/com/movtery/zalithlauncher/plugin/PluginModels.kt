@@ -28,12 +28,10 @@ package com.movtery.zalithlauncher.plugin
  * @param versionName 插件版本名
  * @param versionCode 插件版本号
  * @param apiVersion meta-data 声明的插件 API 版本，缺失为 0
- * @param entryClass meta-data 声明的入口类全名，缺失为空串
+ * @param serviceClass 插件 Service 类全名（跨进程绑定目标）
+ * @param pageClass 插件全屏页面 Activity 类全名，无页面为空串
  * @param capabilities meta-data 声明的能力集合（home_card / theme / settings）
  * @param certSha256 签名证书 SHA-256 指纹（大写冒号分隔），取不到为空串
- * @param apkPath 插件 APK 路径（applicationInfo.sourceDir）
- * @param nativeLibraryDir 插件原生库目录
- * @param reviewed 是否在宿主审核名单内（包名 + 证书指纹同时匹配）
  */
 data class DiscoveredPlugin(
     val packageName: String,
@@ -41,12 +39,10 @@ data class DiscoveredPlugin(
     val versionName: String,
     val versionCode: Long,
     val apiVersion: Int,
-    val entryClass: String,
+    val serviceClass: String,
+    val pageClass: String,
     val capabilities: Set<String>,
     val certSha256: String,
-    val apkPath: String,
-    val nativeLibraryDir: String?,
-    val reviewed: Boolean
 ) {
     /** 指纹短码（前 8 + 后 4 个十六进制字符），管理页展示用。 */
     val certShort: String
@@ -62,13 +58,13 @@ data class DiscoveredPlugin(
 
 /** 插件运行状态。 */
 enum class PluginLoadState {
-    /** 未启用（默认状态；未审核插件确认前也停在这里）。 */
+    /** 未启用（默认状态；警告 + 锁屏验密通过前停在这里）。 */
     DISABLED,
 
-    /** 已启用且加载成功。 */
+    /** 已启用且已绑定插件进程。 */
     LOADED,
 
-    /** 已启用但加载失败，已自动禁用并记录错误。 */
+    /** 已启用但绑定 / 通信失败，已记录错误。 */
     FAILED
 }
 

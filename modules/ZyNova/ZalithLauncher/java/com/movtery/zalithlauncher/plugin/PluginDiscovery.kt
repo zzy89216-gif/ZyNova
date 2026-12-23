@@ -26,44 +26,60 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import com.zynova.plugin.api.ZyNovaPluginApi
-import org.json.JSONObject
 import java.security.MessageDigest
 
 /**
- * 插件发现与审核名单。
+ * 插件发现：查询声明了 intent-filter action
+ * [ZyNovaPluginApi.ACTION_EXTENSION] 的 Service（宿主 manifest 的
+ * <queries> 保证 Android 11+ 包可见性），并顺带找同包声明的
+ * [ZyNovaPluginApi.ACTION_EXTENSION_PAGE] 全屏页面 Activity。
+ * meta-data 优先读 service 上的声明，缺失时回退 application 级。
  *
- * 发现方式：查询声明了 intent-filter action
- * [ZyNovaPluginApi.ACTION_EXTENSION] 的 activity（宿主 manifest 的
- * <queries> 保证 Android 11+ 包可见性）。meta-data 优先读 activity 上
- * 的声明，缺失时回退到 application 级声明。
- *
- * 审核名单：assets/plugin_approved.json，条目为包名 + 签名证书
- * SHA-256 指纹。只有两者同时匹配才算「已审核」；同包名换签名
- * （指纹变化）立即失去已审核资格。名单随宿主发版更新，插件作者
- * 提交审核通过后由维护者把条目加进名单（流程见 docs/zh/plugin.md）。
+ * 无中央审核名单：发现只负责「看见」，能不能启用由用户在管理页
+ * 警告 + 锁屏验密决定（见 PluginManager / PluginTrustStore）。
  */
 object PluginDiscovery {
-
-    private const val APPROVED_ASSET = "plugin_approved.json"
 
     /** 发现全部已安装插件。单个插件解析失败只跳过它，不影响其他插件。 */
     fun discover(context: Context): List<DiscoveredPlugin> {
         val pm = context.packageManager
-        val approved = loadApproved(context)
-        val intent = Intent(ZyNovaPluginApi.ACTION_EXTENSION)
-        val resolved = try {
-            pm.queryIntentActivities(intent, PackageManager.GET_META_DATA)
+        val services = try {
+            pm.queryIntentServices(
+                Intent(ZyNovaPluginApi.ACTION_EXTENSION),
+                PackageManager.GET_META_DATA
+            )
         } catch (t: Throwable) {
             emptyList()
         }
-        val byPackage = LinkedHashMap<String, DiscoveredPlugin>()
-        for (info in resolved) {
+        val pages = try {
+            pm.queryIntentActivities(
+                Intent(ZyNovaPluginApi.ACTION_EXTENSION_PAGE),
+                PackageManager.GET_META_DATA
+            )
+        } catch (t: Throwable) {
+            emptyList()
+        }
+        val pageByPackage = HashMap<String, String>()
+        for (info in pages) {
             val activityInfo = info.activityInfo ?: continue
-            val packageName = activityInfo.packageName ?: continue
+            val pkg = activityInfo.packageName ?: continue
+            val name = activityInfo.name ?: continue
+            pageByPackage.putIfAbsent(pkg, name)
+        }
+        val byPackage = LinkedHashMap<String, DiscoveredPlugin>()
+        for (info in services) {
+            val serviceInfo = info.serviceInfo ?: continue
+            val packageName = serviceInfo.packageName ?: continue
             if (packageName == context.packageName) continue
             if (byPackage.containsKey(packageName)) continue
             val plugin = runCatching {
-                parsePlugin(context, pm, packageName, activityInfo.metaData, approved)
+                parsePlugin(
+                    pm = pm,
+                    packageName = packageName,
+                    serviceClass = serviceInfo.name.orEmpty(),
+                    pageClass = pageByPackage[packageName].orEmpty(),
+                    serviceMeta = serviceInfo.metaData
+                )
             }.getOrNull() ?: continue
             byPackage[packageName] = plugin
         }
@@ -71,18 +87,15 @@ object PluginDiscovery {
     }
 
     private fun parsePlugin(
-        context: Context,
         pm: PackageManager,
         packageName: String,
-        activityMeta: android.os.Bundle?,
-        approved: Map<String, Set<String>>
+        serviceClass: String,
+        pageClass: String,
+        serviceMeta: android.os.Bundle?
     ): DiscoveredPlugin? {
         val pkgInfo = getPackageInfoCompat(pm, packageName) ?: return null
         val appInfo = pkgInfo.applicationInfo ?: return null
-        val meta = activityMeta ?: appInfo.metaData
-        val cert = signingCertSha256(pkgInfo)
-        val reviewed = cert.isNotEmpty() &&
-            approved[packageName]?.contains(normalizeFingerprint(cert)) == true
+        val meta = serviceMeta ?: appInfo.metaData
         val capabilities = meta?.getString(ZyNovaPluginApi.META_CAPABILITIES)
             ?.split(',', ';', ' ')
             ?.map { it.trim().lowercase() }
@@ -100,12 +113,10 @@ object PluginDiscovery {
                 pkgInfo.versionCode.toLong()
             },
             apiVersion = meta?.getInt(ZyNovaPluginApi.META_API_VERSION, 0) ?: 0,
-            entryClass = meta?.getString(ZyNovaPluginApi.META_ENTRY_CLASS)?.trim().orEmpty(),
+            serviceClass = serviceClass,
+            pageClass = pageClass,
             capabilities = capabilities,
-            certSha256 = cert,
-            apkPath = appInfo.sourceDir.orEmpty(),
-            nativeLibraryDir = appInfo.nativeLibraryDir,
-            reviewed = reviewed
+            certSha256 = signingCertSha256(pkgInfo)
         )
     }
 
@@ -137,31 +148,7 @@ object PluginDiscovery {
         return digest.joinToString(":") { byte -> "%02X".format(byte) }
     }
 
-    /** 指纹归一化：去冒号、转大写，名单与实测指纹比对前统一走这里。 */
+    /** 指纹归一化：去冒号、转大写，比对前统一走这里。 */
     fun normalizeFingerprint(fingerprint: String): String =
         fingerprint.replace(":", "").replace(" ", "").uppercase()
-
-    /**
-     * 读取审核名单 assets/plugin_approved.json：
-     * {"plugins":[{"packageName":"...","sha256":"AA:BB:..."}]}
-     * 文件缺失或损坏时返回空名单（全部插件按未审核处理，fail-closed）。
-     */
-    private fun loadApproved(context: Context): Map<String, Set<String>> {
-        return try {
-            val text = context.assets.open(APPROVED_ASSET)
-                .bufferedReader(Charsets.UTF_8).use { it.readText() }
-            val array = JSONObject(text).optJSONArray("plugins") ?: return emptyMap()
-            val result = HashMap<String, MutableSet<String>>()
-            for (i in 0 until array.length()) {
-                val item = array.optJSONObject(i) ?: continue
-                val pkg = item.optString("packageName").trim()
-                val sha = normalizeFingerprint(item.optString("sha256"))
-                if (pkg.isEmpty() || sha.isEmpty()) continue
-                result.getOrPut(pkg) { mutableSetOf() }.add(sha)
-            }
-            result
-        } catch (t: Throwable) {
-            emptyMap()
-        }
-    }
 }

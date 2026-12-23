@@ -27,11 +27,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** 插件注册的主页卡片（带来源插件包名与审核状态，UI 标注用）。 */
+/** 插件注册的主页卡片（带来源插件包名，UI 标注用）。 */
 data class RegisteredPluginCard(
     val pluginPackage: String,
     val pluginLabel: String,
-    val reviewed: Boolean,
     val card: PluginHomeCard
 )
 
@@ -59,7 +58,6 @@ object PluginRegistry {
             } + RegisteredPluginCard(
                 pluginPackage = plugin.packageName,
                 pluginLabel = plugin.label,
-                reviewed = plugin.reviewed,
                 card = card
             )
         }

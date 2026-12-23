@@ -272,9 +272,13 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
         </intent>
-        <!-- 代码插件发现：声明了此 action 的独立 APK 会被识别为 ZyNova 插件 -->
+        <!-- 插件发现：声明了此 action 的独立 APK Service 会被识别为 ZyNova 插件（独立进程） -->
         <intent>
             <action android:name="com.zynova.plugin.EXTENSION" />
+        </intent>
+        <!-- 插件全屏页面发现 -->
+        <intent>
+            <action android:name="com.zynova.plugin.EXTENSION_PAGE" />
         </intent>
     </queries>
 </manifest>

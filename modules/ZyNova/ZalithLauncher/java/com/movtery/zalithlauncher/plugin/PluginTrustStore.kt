@@ -23,28 +23,53 @@ package com.movtery.zalithlauncher.plugin
 import android.content.Context
 
 /**
- * 插件启用状态与未审核确认的持久化（审核门的核心状态）。
+ * 插件批准与启用状态的持久化。
  *
- * 规则：
- * - 所有插件默认禁用，用户在管理页手动启用后才加载。
- * - 未审核插件启用前必须明确确认「了解未审核风险，仅私下使用」。
- * - 启用记录与确认记录都绑定**签名证书指纹**：同包名插件换签名后，
- *   指纹不匹配，旧启用与旧确认自动失效，必须重新确认。
- * - 已审核插件不需要风险确认，但同样要用户手动启用。
+ * 规则（无中央审核）：
+ * - 所有插件默认禁用。用户在管理页启用时，宿主先弹警告，再要求
+ *   锁屏凭据验证（密码 / PIN / 生物识别）；两者都通过才记录批准。
+ * - 批准绑定**签名证书指纹**：同包名插件换签名后指纹不匹配，
+ *   旧批准自动失效，必须重新警告 + 验密。
+ * - 禁用只清启用状态，批准记录保留：同一签名重新启用不再验密；
+ *   撤销批准（管理页长按 / 卸载）后重新启用必须再走一遍。
  */
 class PluginTrustStore(context: Context) {
 
     private val prefs = context.applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    /** 该插件当前签名是否已被用户启用。 */
-    fun isEnabled(plugin: DiscoveredPlugin): Boolean {
-        val stored = prefs.getString(enabledKey(plugin.packageName), null) ?: return false
-        return stored == PluginDiscovery.normalizeFingerprint(plugin.certSha256) &&
-            plugin.certSha256.isNotEmpty()
+    /** 该插件当前签名是否已被用户批准（警告 + 验密通过）。 */
+    fun isApproved(plugin: DiscoveredPlugin): Boolean {
+        if (plugin.certSha256.isEmpty()) return false
+        val stored = prefs.getString(approvedKey(plugin.packageName), null) ?: return false
+        return stored == PluginDiscovery.normalizeFingerprint(plugin.certSha256)
     }
 
-    /** 记录启用（绑定当前指纹）。 */
+    /** 记录批准（绑定当前指纹）。只应在警告 + 验密通过后调用。 */
+    fun approve(plugin: DiscoveredPlugin) {
+        prefs.edit()
+            .putString(
+                approvedKey(plugin.packageName),
+                PluginDiscovery.normalizeFingerprint(plugin.certSha256)
+            )
+            .apply()
+    }
+
+    /** 撤销批准并禁用。 */
+    fun revoke(packageName: String) {
+        prefs.edit()
+            .remove(approvedKey(packageName))
+            .remove(enabledKey(packageName))
+            .apply()
+    }
+
+    /** 该插件当前签名是否处于启用状态（批准且未被禁用）。 */
+    fun isEnabled(plugin: DiscoveredPlugin): Boolean {
+        if (!isApproved(plugin)) return false
+        val stored = prefs.getString(enabledKey(plugin.packageName), null) ?: return false
+        return stored == PluginDiscovery.normalizeFingerprint(plugin.certSha256)
+    }
+
     fun setEnabled(plugin: DiscoveredPlugin) {
         prefs.edit()
             .putString(
@@ -54,30 +79,12 @@ class PluginTrustStore(context: Context) {
             .apply()
     }
 
-    /** 取消启用。未审核确认记录保留，重新启用同一签名时不再重复确认。 */
     fun setDisabled(packageName: String) {
         prefs.edit().remove(enabledKey(packageName)).apply()
     }
 
-    /** 用户是否已对该插件当前签名确认过未审核风险。 */
-    fun hasAcknowledgedUnreviewed(plugin: DiscoveredPlugin): Boolean {
-        val stored = prefs.getString(ackKey(plugin.packageName), null) ?: return false
-        return stored == PluginDiscovery.normalizeFingerprint(plugin.certSha256) &&
-            plugin.certSha256.isNotEmpty()
-    }
-
-    /** 记录未审核风险确认（绑定当前指纹）。 */
-    fun acknowledgeUnreviewed(plugin: DiscoveredPlugin) {
-        prefs.edit()
-            .putString(
-                ackKey(plugin.packageName),
-                PluginDiscovery.normalizeFingerprint(plugin.certSha256)
-            )
-            .apply()
-    }
-
+    private fun approvedKey(packageName: String) = "approved:$packageName"
     private fun enabledKey(packageName: String) = "enabled:$packageName"
-    private fun ackKey(packageName: String) = "unreviewed_ack:$packageName"
 
     companion object {
         private const val PREFS_NAME = "zynova_plugins"

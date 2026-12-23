@@ -1,1 +1,0 @@
-{"comment":"ZyNova 插件审核名单：只有包名 + 签名证书 SHA-256 指纹同时匹配的插件才标为已审核并可公开分发。未审核插件默认禁用，用户确认风险后仅可私下使用。审核流程见 docs/zh/plugin.md。新增条目格式: {\"packageName\": \"com.example.plugin\", \"sha256\": \"AA:BB:...\", \"name\": \"插件名\"}","plugins":[]}

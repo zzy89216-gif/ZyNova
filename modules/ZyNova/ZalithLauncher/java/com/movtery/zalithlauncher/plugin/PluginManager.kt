@@ -20,30 +20,46 @@
 
 package com.movtery.zalithlauncher.plugin
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.os.Bundle
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.Message
+import android.os.Messenger
+import com.movtery.zalithlauncher.game.account.AccountsManager
+import com.movtery.zalithlauncher.game.home.HomeDataProvider
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.utils.logging.Logger
-import com.zynova.plugin.api.PluginContext
 import com.zynova.plugin.api.PluginHomeCard
-import com.zynova.plugin.api.PluginPreferences
 import com.zynova.plugin.api.PluginThemeOverride
-import com.zynova.plugin.api.ZyNovaPlugin
 import com.zynova.plugin.api.ZyNovaPluginApi
-import dalvik.system.DexClassLoader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.io.File
+import kotlinx.coroutines.launch
 
 /**
- * 插件管理器：发现、审核门校验、DexClassLoader 加载、启停。
+ * 插件管理器：发现、批准校验、跨进程绑定、启停、事件分发。
  *
- * 安全边界（务必理解）：代码插件与宿主同进程运行，拥有宿主的全部
- * 权限与数据访问能力，**没有沙箱**。审核门（已审核名单 / 未审核
- * 确认）是分发与信任机制，不是隔离机制。未审核插件只能由用户
- * 确认风险后私下使用，公开分发必须先经维护者审核进名单。
- *
- * 加载失败（入口类缺失、API 版本过高、onLoad 抛异常等）一律捕获：
- * 撤销该插件已注册内容、记录错误、在管理页展示，绝不让宿主崩溃。
+ * 安全边界（核心设计）：
+ * - 插件在**自己的进程**运行，宿主只绑定它的 Service，用
+ *   Messenger + Bundle 通信。插件代码永不进入宿主进程。
+ * - 协议里只有声明式数据（卡片 / 主题 / 事件 / 非敏感状态 /
+ *   代办动作请求）。账号令牌、AI API Key、签名等敏感数据
+ *   **永不进入接口**，插件进程也读不到宿主私有目录。
+ * - 无中央审核。启用门槛是用户侧的：警告弹窗 + 锁屏凭据验证，
+ *   批准绑定签名指纹（见 PluginTrustStore）。
+ * - 每条连接的 Messenger 只属于一个插件包，消息归属由连接决定，
+ *   插件无法冒充其他插件注册内容。
+ * - 绑定 / 通信失败一律捕获：撤销注册、记录错误、管理页展示，
+ *   绝不让宿主崩溃。
  */
 object PluginManager {
 
@@ -52,43 +68,53 @@ object PluginManager {
     private val _statuses = MutableStateFlow<List<PluginStatus>>(emptyList())
     val statuses: StateFlow<List<PluginStatus>> = _statuses.asStateFlow()
 
-    /** 已加载插件实例，key 为包名。 */
-    private val loaded = HashMap<String, ZyNovaPlugin>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    /** 加载错误记录，key 为包名。 */
+    /** 已绑定连接，key 为包名。 */
+    private val connections = HashMap<String, PluginConnection>()
+
+    /** 加载 / 绑定错误记录，key 为包名。 */
     private val errors = HashMap<String, String>()
 
     @Volatile
     private var initialized = false
 
+    @Volatile
+    private var appContextRef: Context? = null
+
     /**
-     * 初始化：发现插件并加载用户此前已启用（且签名未变、未审核已确认）
-     * 的插件。重复调用只刷新发现结果，不重复加载已加载插件。
-     * 应在后台线程调用（PackageManager 查询 + dex 加载）。
+     * 代办动作处理器，由 MainActivity 注册（启动实例 / 打开设置页
+     * 需要 UI 层配合）。返回 true 表示已受理。插件只发请求，
+     * 动作由宿主以自己的身份执行，凭据不外泄。
+     */
+    @Volatile
+    var actionHandler: ((plugin: DiscoveredPlugin, action: String, instance: String?, target: String?) -> Boolean)? = null
+
+    /**
+     * 初始化：发现插件并绑定用户此前已批准且启用的插件。
+     * 重复调用只刷新发现结果。应在后台线程调用（PackageManager 查询）。
      */
     @Synchronized
     fun initialize(context: Context) {
         val appContext = context.applicationContext
+        appContextRef = appContext
         val trust = PluginTrustStore(appContext)
         val discovered = PluginDiscovery.discover(appContext)
-        //已卸载插件：卸载其实例并撤销注册
         val discoveredPackages = discovered.map { it.packageName }.toSet()
-        loaded.keys.filter { it !in discoveredPackages }.toList().forEach { pkg ->
-            unloadPlugin(pkg)
+        connections.keys.filter { it !in discoveredPackages }.toList().forEach { pkg ->
+            unbindPlugin(appContext, pkg)
         }
         errors.keys.retainAll(discoveredPackages)
         for (plugin in discovered) {
-            if (loaded.containsKey(plugin.packageName)) continue
+            if (connections.containsKey(plugin.packageName)) continue
             if (!trust.isEnabled(plugin)) continue
-            if (!plugin.reviewed && !trust.hasAcknowledgedUnreviewed(plugin)) {
-                //签名变化后旧确认失效：不加载，等用户重新确认
-                Logger.warning(TAG, "插件 ${plugin.packageName} 未审核确认已失效（签名变化？），跳过加载")
-                continue
-            }
-            loadPlugin(appContext, plugin)
+            bindPlugin(appContext, plugin)
         }
         publishStatuses(discovered)
-        initialized = true
+        if (!initialized) {
+            initialized = true
+            watchInstanceChanges()
+        }
     }
 
     /** 重新发现并刷新状态（管理页打开 / 插件安装卸载后调用）。 */
@@ -100,46 +126,99 @@ object PluginManager {
     fun isInitialized(): Boolean = initialized
 
     /**
-     * 启用插件。未审核插件必须先 [acknowledgeUnreviewed] 为 true
-     * （用户已在管理页确认风险），否则拒绝启用。
-     * @return 启用后的状态（LOADED 或 FAILED，错误在 status.error）
+     * 启用插件。调用前 UI 必须已完成警告 + 锁屏验密（或插件此前
+     * 已批准）；本方法只认批准记录，未批准直接拒绝，防 UI 绕过。
      */
     @Synchronized
-    fun enable(
-        context: Context,
-        plugin: DiscoveredPlugin,
-        acknowledgeUnreviewed: Boolean
-    ): PluginStatus {
+    fun enable(context: Context, plugin: DiscoveredPlugin): PluginStatus {
         val appContext = context.applicationContext
         val trust = PluginTrustStore(appContext)
-        if (!plugin.reviewed) {
-            if (!acknowledgeUnreviewed && !trust.hasAcknowledgedUnreviewed(plugin)) {
-                return statusOf(plugin).copy(
-                    state = PluginLoadState.FAILED,
-                    error = "未审核插件需要先确认风险才能启用"
-                )
-            }
-            trust.acknowledgeUnreviewed(plugin)
+        if (!trust.isApproved(plugin)) {
+            return statusOf(plugin).copy(
+                state = PluginLoadState.FAILED,
+                error = "插件尚未通过警告与锁屏验证，拒绝启用"
+            )
         }
         trust.setEnabled(plugin)
         errors.remove(plugin.packageName)
-        if (!loaded.containsKey(plugin.packageName)) {
-            loadPlugin(appContext, plugin)
+        if (!connections.containsKey(plugin.packageName)) {
+            bindPlugin(appContext, plugin)
         }
-        val discovered = PluginDiscovery.discover(appContext)
-        publishStatuses(discovered)
+        publishStatuses(PluginDiscovery.discover(appContext))
         return _statuses.value.firstOrNull { it.plugin.packageName == plugin.packageName }
             ?: statusOf(plugin)
     }
 
-    /** 禁用插件：调用 onUnload、撤销注册、清除启用记录。 */
+    /** 禁用插件：通知插件、解绑、撤销注册。批准记录保留。 */
     @Synchronized
     fun disable(context: Context, plugin: DiscoveredPlugin) {
         val appContext = context.applicationContext
         PluginTrustStore(appContext).setDisabled(plugin.packageName)
-        unloadPlugin(plugin.packageName)
+        unbindPlugin(appContext, plugin.packageName)
         errors.remove(plugin.packageName)
         publishStatuses(PluginDiscovery.discover(appContext))
+    }
+
+    /** 撤销批准并禁用：下次启用必须重新警告 + 验密。 */
+    @Synchronized
+    fun revoke(context: Context, plugin: DiscoveredPlugin) {
+        val appContext = context.applicationContext
+        PluginTrustStore(appContext).revoke(plugin.packageName)
+        unbindPlugin(appContext, plugin.packageName)
+        errors.remove(plugin.packageName)
+        publishStatuses(PluginDiscovery.discover(appContext))
+    }
+
+    /** 主页卡片点击：转发给对应插件进程。 */
+    fun onCardClicked(pluginPackage: String, cardId: String) {
+        val connection = synchronized(this) { connections[pluginPackage] } ?: return
+        connection.send(ZyNovaPluginApi.MSG_CARD_CLICKED, Bundle().apply {
+            putString(ZyNovaPluginApi.KEY_CARD_ID, cardId)
+        })
+    }
+
+    /** 打开插件全屏页面（插件声明了 EXTENSION_PAGE Activity 时）。 */
+    fun openPluginPage(context: Context, plugin: DiscoveredPlugin): Boolean {
+        if (plugin.pageClass.isEmpty()) return false
+        return try {
+            val intent = Intent(ZyNovaPluginApi.ACTION_EXTENSION_PAGE).apply {
+                component = ComponentName(plugin.packageName, plugin.pageClass)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            true
+        } catch (t: Throwable) {
+            Logger.warning(TAG, "打开插件页面失败：${plugin.packageName}", t)
+            false
+        }
+    }
+
+    /** 向订阅了该事件的已绑定插件分发宿主事件。 */
+    fun emitEvent(event: String, instance: String? = null) {
+        val targets = synchronized(this) { connections.values.toList() }
+        for (connection in targets) {
+            if (event !in connection.subscribedEvents) continue
+            connection.send(ZyNovaPluginApi.MSG_EVENT, Bundle().apply {
+                putString(ZyNovaPluginApi.KEY_EVENT, event)
+                instance?.let { putString(ZyNovaPluginApi.KEY_INSTANCE, it) }
+            })
+        }
+    }
+
+    private fun watchInstanceChanges() {
+        scope.launch {
+            var first = true
+            VersionsManager.currentVersion.collect { version ->
+                if (first) {
+                    first = false
+                    return@collect
+                }
+                emitEvent(
+                    ZyNovaPluginApi.EVENT_INSTANCE_CHANGED,
+                    version?.getVersionName()
+                )
+            }
+        }
     }
 
     private fun statusOf(plugin: DiscoveredPlugin): PluginStatus {
@@ -147,7 +226,7 @@ object PluginManager {
         return PluginStatus(
             plugin = plugin,
             state = when {
-                loaded.containsKey(plugin.packageName) -> PluginLoadState.LOADED
+                connections.containsKey(plugin.packageName) -> PluginLoadState.LOADED
                 error != null -> PluginLoadState.FAILED
                 else -> PluginLoadState.DISABLED
             },
@@ -159,142 +238,232 @@ object PluginManager {
         _statuses.value = discovered.map { statusOf(it) }
     }
 
-    /**
-     * 用 DexClassLoader 加载插件 APK 并实例化入口类。
-     * 父加载器是宿主类加载器，插件看到的 com.zynova.plugin.api 与
-     * 宿主是同一份类；插件若把 API 类打包进自己的 APK，会因类身份
-     * 不一致在强转时失败并被捕获为加载错误。
-     */
-    private fun loadPlugin(context: Context, plugin: DiscoveredPlugin) {
+    private fun bindPlugin(context: Context, plugin: DiscoveredPlugin) {
         try {
-            require(plugin.entryClass.isNotEmpty()) {
-                "meta-data 缺少 ${ZyNovaPluginApi.META_ENTRY_CLASS}"
-            }
             require(plugin.apiVersion in 1..ZyNovaPluginApi.API_VERSION) {
                 "插件 API 版本 ${plugin.apiVersion} 不受支持（宿主支持 1..${ZyNovaPluginApi.API_VERSION}）"
             }
-            require(plugin.apkPath.isNotEmpty() && File(plugin.apkPath).exists()) {
-                "插件 APK 路径不存在：${plugin.apkPath}"
+            require(plugin.serviceClass.isNotEmpty()) {
+                "未找到插件 Service（intent-filter action ${ZyNovaPluginApi.ACTION_EXTENSION}）"
             }
-            val optimizedDir = File(context.codeCacheDir, "plugin_dex/${plugin.packageName}")
-            optimizedDir.mkdirs()
-            val classLoader = DexClassLoader(
-                plugin.apkPath,
-                optimizedDir.absolutePath,
-                plugin.nativeLibraryDir,
-                javaClass.classLoader
-            )
-            val entryClass = classLoader.loadClass(plugin.entryClass)
-            val instance = entryClass.getDeclaredConstructor().newInstance()
-            val pluginInstance = instance as? ZyNovaPlugin
-                ?: throw IllegalStateException(
-                    "入口类 ${plugin.entryClass} 未实现 com.zynova.plugin.api.ZyNovaPlugin" +
-                        "（注意不要把 API 类打包进插件 APK）"
-                )
-            pluginInstance.onLoad(HostPluginContext(context, plugin))
-            loaded[plugin.packageName] = pluginInstance
+            val connection = PluginConnection(context, plugin)
+            val intent = Intent(ZyNovaPluginApi.ACTION_EXTENSION).apply {
+                component = ComponentName(plugin.packageName, plugin.serviceClass)
+            }
+            val bound = context.bindService(intent, connection, Context.BIND_AUTO_CREATE)
+            if (!bound) {
+                throw IllegalStateException("绑定插件 Service 失败：${plugin.serviceClass}")
+            }
+            connections[plugin.packageName] = connection
             errors.remove(plugin.packageName)
-            Logger.info(
-                TAG,
-                "插件已加载：${plugin.label} (${plugin.packageName}) " +
-                    if (plugin.reviewed) "[已审核]" else "[未审核·私下使用]"
-            )
+            Logger.info(TAG, "插件已绑定：${plugin.label} (${plugin.packageName})")
         } catch (t: Throwable) {
-            //回滚半成品注册，记录错误，宿主继续运行
             PluginRegistry.removePlugin(plugin.packageName)
-            loaded.remove(plugin.packageName)
-            val message = generateSequence(t) { it.cause }
-                .joinToString(" <- ") { cause ->
-                    "${cause.javaClass.simpleName}: ${cause.message ?: ""}"
-                }
-            errors[plugin.packageName] = message
-            Logger.error(TAG, "插件加载失败：${plugin.packageName}，$message", t)
+            connections.remove(plugin.packageName)
+            errors[plugin.packageName] = "${t.javaClass.simpleName}: ${t.message ?: ""}"
+            Logger.error(TAG, "插件绑定失败：${plugin.packageName}", t)
         }
     }
 
-    private fun unloadPlugin(packageName: String) {
-        loaded.remove(packageName)?.let { instance ->
+    private fun unbindPlugin(context: Context, packageName: String) {
+        connections.remove(packageName)?.let { connection ->
+            connection.send(ZyNovaPluginApi.MSG_DISABLE, Bundle())
             try {
-                instance.onUnload()
+                context.unbindService(connection)
             } catch (t: Throwable) {
-                Logger.warning(TAG, "插件 $packageName onUnload 异常", t)
+                Logger.warning(TAG, "插件 $packageName 解绑异常", t)
             }
         }
         PluginRegistry.removePlugin(packageName)
     }
 
-    /** 宿主侧 PluginContext 实现，按插件包名隔离注册与偏好。 */
-    private class HostPluginContext(
-        private val context: Context,
-        private val plugin: DiscoveredPlugin
-    ) : PluginContext {
-
-        override val packageName: String get() = plugin.packageName
-
-        override fun registerHomeCard(card: PluginHomeCard) {
-            PluginRegistry.registerCard(plugin, card)
-        }
-
-        override fun unregisterHomeCard(cardId: String) {
-            PluginRegistry.unregisterCard(plugin.packageName, cardId)
-        }
-
-        override fun registerThemeOverride(override: PluginThemeOverride) {
-            PluginRegistry.registerTheme(plugin.packageName, override)
-        }
-
-        override fun clearThemeOverride() {
-            PluginRegistry.clearTheme(plugin.packageName)
-        }
-
-        override fun preferences(): PluginPreferences =
-            HostPluginPreferences(context, plugin.packageName)
-
-        override fun log(tag: String, message: String) {
-            Logger.info("Plugin:${plugin.packageName}:$tag", message)
+    /** 非敏感状态快照：当前实例 / MC 版本 / 是否已登录 / 最近世界名。 */
+    private fun stateBundle(recentWorlds: List<String>): Bundle {
+        val current = VersionsManager.currentVersion.value
+        return Bundle().apply {
+            putInt(ZyNovaPluginApi.KEY_API_VERSION, ZyNovaPluginApi.API_VERSION)
+            current?.getVersionName()?.let {
+                putString(ZyNovaPluginApi.STATE_CURRENT_INSTANCE, it)
+            }
+            current?.getVersionInfo()?.minecraftVersion?.let {
+                putString(ZyNovaPluginApi.STATE_MINECRAFT_VERSION, it)
+            }
+            //只给布尔：账号标识与令牌永不进入协议
+            putBoolean(
+                ZyNovaPluginApi.STATE_LOGGED_IN,
+                AccountsManager.currentAccountFlow.value != null
+            )
+            putStringArrayList(
+                ZyNovaPluginApi.STATE_RECENT_WORLDS,
+                ArrayList(recentWorlds.take(4))
+            )
         }
     }
 
-    /** 插件私有偏好：宿主 SharedPreferences 按包名分文件隔离。 */
-    private class HostPluginPreferences(
-        context: Context,
-        pluginPackage: String
-    ) : PluginPreferences {
+    private fun sendState(connection: PluginConnection, what: Int) {
+        scope.launch {
+            val recent = runCatching {
+                HomeDataProvider.allWorlds()
+                    .sortedByDescending { it.lastPlayedMillis }
+                    .take(4)
+                    .map { it.name }
+            }.getOrDefault(emptyList())
+            connection.send(what, stateBundle(recent))
+        }
+    }
 
-        private val prefs = context.applicationContext.getSharedPreferences(
-            "zynova_plugin_prefs_$pluginPackage",
-            Context.MODE_PRIVATE
+    /**
+     * 单个插件的跨进程连接。宿主侧 Messenger 的 Handler 只处理
+     * 这一个插件的消息，归属由连接决定，无法冒充。
+     */
+    private inner class PluginConnection(
+        private val context: Context,
+        val plugin: DiscoveredPlugin
+    ) : ServiceConnection {
+
+        @Volatile
+        private var remote: Messenger? = null
+
+        @Volatile
+        var subscribedEvents: Set<String> = emptySet()
+            private set
+
+        private val hostMessenger = Messenger(
+            Handler(Looper.getMainLooper()) { message ->
+                handlePluginMessage(message)
+                true
+            }
         )
 
-        override fun getString(key: String, defaultValue: String?): String? =
-            prefs.getString(key, defaultValue)
-
-        override fun putString(key: String, value: String?) {
-            prefs.edit().apply {
-                if (value == null) remove(key) else putString(key, value)
-            }.apply()
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+            remote = service?.let { Messenger(it) }
+            //打招呼并把宿主 Messenger 交给插件（replyTo），附非敏感状态
+            scope.launch {
+                val recent = runCatching {
+                    HomeDataProvider.allWorlds()
+                        .sortedByDescending { it.lastPlayedMillis }
+                        .take(4)
+                        .map { it.name }
+                }.getOrDefault(emptyList())
+                send(ZyNovaPluginApi.MSG_HOST_HELLO, stateBundle(recent), withReplyTo = true)
+            }
         }
 
-        override fun getBoolean(key: String, defaultValue: Boolean): Boolean =
-            prefs.getBoolean(key, defaultValue)
-
-        override fun putBoolean(key: String, value: Boolean) {
-            prefs.edit().putBoolean(key, value).apply()
+        override fun onServiceDisconnected(name: ComponentName?) {
+            remote = null
+            Logger.warning(TAG, "插件进程断开：${plugin.packageName}")
+            synchronized(this@PluginManager) {
+                errors[plugin.packageName] = "插件进程已断开"
+                PluginRegistry.removePlugin(plugin.packageName)
+                appContextRef?.let { publishStatuses(PluginDiscovery.discover(it)) }
+            }
         }
 
-        override fun getInt(key: String, defaultValue: Int): Int =
-            prefs.getInt(key, defaultValue)
-
-        override fun putInt(key: String, value: Int) {
-            prefs.edit().putInt(key, value).apply()
+        fun send(what: Int, data: Bundle, withReplyTo: Boolean = false) {
+            val target = remote ?: return
+            try {
+                val message = Message.obtain(null, what).apply {
+                    this.data = data
+                    if (withReplyTo) replyTo = hostMessenger
+                }
+                target.send(message)
+            } catch (t: Throwable) {
+                Logger.warning(TAG, "向插件 ${plugin.packageName} 发送消息失败 what=$what", t)
+            }
         }
 
-        override fun remove(key: String) {
-            prefs.edit().remove(key).apply()
+        private fun handlePluginMessage(message: Message) {
+            val data = message.data ?: Bundle()
+            try {
+                when (message.what) {
+                    ZyNovaPluginApi.MSG_REGISTER_CARD -> {
+                        val cardId = data.getString(ZyNovaPluginApi.KEY_CARD_ID)
+                            ?.takeIf { it.isNotEmpty() } ?: return
+                        val title = data.getString(ZyNovaPluginApi.KEY_TITLE)
+                            ?.takeIf { it.isNotEmpty() } ?: return
+                        PluginRegistry.registerCard(
+                            plugin,
+                            PluginHomeCard(
+                                id = cardId,
+                                title = title,
+                                subtitle = data.getString(ZyNovaPluginApi.KEY_SUBTITLE),
+                                accentColorArgb = if (data.containsKey(ZyNovaPluginApi.KEY_ACCENT_ARGB)) {
+                                    data.getLong(ZyNovaPluginApi.KEY_ACCENT_ARGB)
+                                } else {
+                                    null
+                                }
+                            )
+                        )
+                    }
+                    ZyNovaPluginApi.MSG_UNREGISTER_CARD -> {
+                        data.getString(ZyNovaPluginApi.KEY_CARD_ID)?.let { cardId ->
+                            PluginRegistry.unregisterCard(plugin.packageName, cardId)
+                        }
+                    }
+                    ZyNovaPluginApi.MSG_REGISTER_THEME -> {
+                        PluginRegistry.registerTheme(
+                            plugin.packageName,
+                            PluginThemeOverride(
+                                primaryArgb = data.longOrNull(ZyNovaPluginApi.KEY_PRIMARY_ARGB),
+                                secondaryArgb = data.longOrNull(ZyNovaPluginApi.KEY_SECONDARY_ARGB),
+                                tertiaryArgb = data.longOrNull(ZyNovaPluginApi.KEY_TERTIARY_ARGB)
+                            )
+                        )
+                    }
+                    ZyNovaPluginApi.MSG_CLEAR_THEME -> {
+                        PluginRegistry.clearTheme(plugin.packageName)
+                    }
+                    ZyNovaPluginApi.MSG_SUBSCRIBE_EVENTS -> {
+                        subscribedEvents = data.getString(ZyNovaPluginApi.KEY_EVENTS)
+                            ?.split(',', ';', ' ')
+                            ?.map { it.trim() }
+                            ?.filter { it.isNotEmpty() }
+                            ?.toSet()
+                            ?: emptySet()
+                    }
+                    ZyNovaPluginApi.MSG_REQUEST_STATE -> {
+                        sendState(this, ZyNovaPluginApi.MSG_STATE)
+                    }
+                    ZyNovaPluginApi.MSG_REQUEST_ACTION -> {
+                        val action = data.getString(ZyNovaPluginApi.KEY_ACTION).orEmpty()
+                        val ok = handleAction(
+                            action = action,
+                            instance = data.getString(ZyNovaPluginApi.KEY_INSTANCE),
+                            target = data.getString(ZyNovaPluginApi.KEY_TARGET)
+                        )
+                        send(ZyNovaPluginApi.MSG_ACTION_RESULT, Bundle().apply {
+                            putString(ZyNovaPluginApi.KEY_ACTION, action)
+                            putBoolean(ZyNovaPluginApi.KEY_OK, ok)
+                            if (!ok) putString(ZyNovaPluginApi.KEY_MESSAGE, "宿主未受理该动作")
+                        })
+                    }
+                    ZyNovaPluginApi.MSG_LOG -> {
+                        Logger.info(
+                            "Plugin:${plugin.packageName}:${data.getString(ZyNovaPluginApi.KEY_TAG) ?: ""}",
+                            data.getString(ZyNovaPluginApi.KEY_MESSAGE) ?: ""
+                        )
+                    }
+                    else -> Logger.warning(
+                        TAG,
+                        "插件 ${plugin.packageName} 发来未知消息 what=${message.what}，已忽略"
+                    )
+                }
+            } catch (t: Throwable) {
+                Logger.warning(TAG, "处理插件 ${plugin.packageName} 消息异常 what=${message.what}", t)
+            }
         }
 
-        override fun clear() {
-            prefs.edit().clear().apply()
+        private fun handleAction(action: String, instance: String?, target: String?): Boolean {
+            return when (action) {
+                ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE -> openPluginPage(context, plugin)
+                ZyNovaPluginApi.ACTION_LAUNCH_INSTANCE,
+                ZyNovaPluginApi.ACTION_OPEN_SETTINGS ->
+                    actionHandler?.invoke(plugin, action, instance, target) ?: false
+                else -> false
+            }
         }
+
+        private fun Bundle.longOrNull(key: String): Long? =
+            if (containsKey(key)) getLong(key) else null
     }
 }
