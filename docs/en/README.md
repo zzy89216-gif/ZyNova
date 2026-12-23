@@ -134,7 +134,7 @@ Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [Theme and appearance](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/theme.md) |
 | [Glass material](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/glass.md) |
 | [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md) |
-| [Plugins (extension apps)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/plugin.md) |
+| [Plugins (experimental, extension apps)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/plugin.md) |
 | [Language](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/language.md) |
 | [Task panel](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/task-panel.md) |
 

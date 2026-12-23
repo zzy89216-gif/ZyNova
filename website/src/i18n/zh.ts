@@ -33,7 +33,7 @@ export const zh = {
     product: { k: '产品', t: 'ZyNova Launcher', d: '面向 Android 的 Minecraft: Java Edition 启动器，基于 ZalithLauncher2 深度修改并独立维护。' },
     download: { k: '下载', t: '获取 ZyNova', d: '官方构建只发布于 GitHub Releases；当前为通用 APK，适用于 Android 8.0 及以上。' },
     changelog: { k: '更新日志', t: '版本记录', d: '来源：GitHub Releases。完整条目见仓库 CHANGELOG.md。' },
-    docs: { k: '文档', t: '使用指南', d: '中文用户文档与英文文档各 78 篇，覆盖安装、联机、故障排查与 AI 功能。' },
+    docs: { k: '文档', t: '使用指南', d: '中文用户文档与英文文档各 81 篇，覆盖安装、联机、故障排查、AI 功能与实验性插件。' },
     community: { k: '社区', t: '与我们联系', d: '反馈问题、提出想法，或只是看看项目进展。' },
     about: { k: '关于', t: '项目定位', d: '基于 ZalithLauncher2 开源代码深度修改、独立维护、独立发布的 Minecraft: Java Edition Android 启动器。' },
   },
@@ -78,7 +78,7 @@ export const zh = {
     },
     features: {
       eyebrow: '核心能力', title: '功能清单',
-      lead: '以下七项与仓库 README 一致；AI 需自备 API Key，PCL 与红石联机为实验性。',
+      lead: '以下八项与仓库 README 一致；AI 需自备 API Key，PCL 与红石联机、插件系统为实验性（插件仅预发行版包含）。',
       items: [
         { t: 'AI Agent', d: '默认接入 DeepSeek，内置 53 个工具：安装游戏 / 整合包 / 模组、修改设置、查看日志、启动游戏与控制音乐。', chips: ['53 个工具', 'DeepSeek'] },
         { t: '一键安装', d: '资源与整合包一步装完，自动解析并下载必需前置，少一步选择，多一步直达。' },
@@ -87,6 +87,7 @@ export const zh = {
         { t: '内容与联机', d: '收藏与本地归档、音乐播放器、最近游玩世界与自定义卡片；陶瓦 / PCL / 红石 / 樱花联机。', chips: ['陶瓦', 'PCL', '红石', '樱花'] },
         { t: '数据与网络', d: '游戏数据保存在公共目录，日志在 /ZyNova/logs；国内网络按需走镜像，缺文件自动回退官方。' },
         { t: '资源与崩溃分析', d: 'Modrinth / CurseForge 搜索与安装；内置崩溃分析器与日志查看，帮助定位模组、Java、渲染器与内存问题。' },
+        { t: '插件（实验性）', d: '28.7.8 预发行起：独立进程扩展 APP，主页卡片、主题、独立页面与事件；启用需警告 + 锁屏验密，碰不到账号令牌与 API 密钥。工坊在设置 → 插件左上角，协议未冻结，请谨慎启用第三方插件。', chips: ['实验性', '仅预发行'] },
       ] as { t: string; d: string; chips?: string[] }[],
     },
     ai: {
@@ -130,6 +131,7 @@ export const zh = {
       ['数据与网络', '游戏数据在公共目录、日志在 /ZyNova/logs；国内网络按需走镜像，缺文件自动回退官方。'],
       ['资源与下载', 'Modrinth / CurseForge 搜索、依赖解析、下载校验与安装；支持导入整合包、资源包、光影与世界。'],
       ['崩溃分析', '内置崩溃分析器与日志查看，帮助定位模组、Java、渲染器与内存问题。'],
+      ['插件（实验性）', '28.7.8 预发行起（正式版暂未包含）：独立进程扩展 APP，主页卡片、主题、独立页面与事件；设置里只有一个启用开关，启用需警告 + 锁屏验密；工坊一插件一 JSON、PR 上架。协议未冻结，请谨慎启用第三方插件。'],
       ['平台与合规', 'Android 8.0+（minSdk 26），GPL-3.0 + 附加条款；非官方项目，与上游无隶属关系。'],
     ] as [string, string][],
     note: '以上内容与仓库 README 一致；更完整的说明见',
@@ -141,7 +143,7 @@ export const zh = {
   },
   download: {
     latest: { eyebrow: '最新正式版', lead: '需要自备 Minecraft: Java Edition。安装后按提示完成地区检查、存储权限、三份声明与年龄选择。', note: '请只从本仓库 Releases 下载；其他来源的安装包不是 ZyNova。', github: 'GitHub Releases' },
-    pre: { title: '预发行版', text: '最新的预发行版本是 {v}（{d}）。预发行版用于提前验证修复，可能不稳定。', none: '目前没有已确认的预发行版本。', cta: '在 Releases 中查看' },
+    pre: { title: '预发行版', text: '最新的预发行版本是 {v}（{d}），含实验性插件系统与工坊（正式版暂未包含，协议未冻结）。预发行版用于提前验证，可能不稳定；28.7.6 / 28.7.7 工坊已失效，请用最新预发行。', none: '目前没有已确认的预发行版本。', cta: '在 Releases 中查看' },
     single: { title: '为什么只有一个 APK', text: '自 28.1.1 起不再发布按架构拆分的体积优化包，统一发布通用版 APK，避免下错架构。' },
     launch: { title: '首次启动', text: '直接安装 APK（Android 8.0+），按屏幕提示完成地区检查、存储权限、三份声明与年龄选择。' },
     verify: { title: '校验安装包', intro: 'Release APK 长期由同一张证书签名，用以下命令核对证书 SHA-256（无 SDK 时用第二行）：', label: '证书指纹：', note: '指纹不符请不要安装，请回到', releasesLink: 'Releases' },
@@ -158,6 +160,7 @@ export const zh = {
       { t: '联机', d: '陶瓦、PCL、红石与樱花。', links: [['联机说明', 'terracotta.md'], ['frp 内网穿透', 'frp.md']] },
       { t: '故障排查', d: '崩溃、日志与常见问题。', links: [['崩溃分析', 'crash-analyzer.md'], ['常见问题', 'faq.md']] },
       { t: '数据与隐私', d: '文件位置与数据管理。', links: [['数据位置', 'data-locations.md'], ['备份', 'backup.md']] },
+      { t: '插件（实验性）', d: '独立进程扩展 APP 与插件工坊；协议未冻结，谨慎启用第三方插件。', links: [['插件说明', 'plugin.md']] },
     ] as { t: string; d: string; links: [string, string][] }[],
     zhIndex: '中文文档索引', enIndex: 'English docs', readme: '仓库 README',
   },

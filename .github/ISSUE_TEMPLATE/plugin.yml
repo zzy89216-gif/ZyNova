@@ -1,5 +1,5 @@
-name: "🧩 插件投稿 / 工坊"
-description: "插件工坊投稿咨询、插件开发问题、对插件系统的建议——选这个。"
+name: "🧩 插件投稿 / 工坊（实验性）"
+description: "插件系统为实验性功能（协议未冻结）。插件工坊投稿咨询、插件开发问题、对插件系统的建议——选这个。"
 title: "[Plugin] "
 labels: [question]
 body:

@@ -34,7 +34,7 @@ export const en: Dict = {
     product: { k: 'Product', t: 'ZyNova Launcher', d: 'A Minecraft: Java Edition launcher for Android, deeply modified from ZalithLauncher2 and maintained independently.' },
     download: { k: 'Download', t: 'Get ZyNova', d: 'Official builds are published only on GitHub Releases; the current build is a universal APK for Android 8.0 and later.' },
     changelog: { k: 'Changelog', t: 'Release history', d: 'Source: GitHub Releases. The full list is in the repository CHANGELOG.md.' },
-    docs: { k: 'Docs', t: 'User guides', d: '78 Chinese articles and 78 English articles covering installation, multiplayer, troubleshooting and AI features.' },
+    docs: { k: 'Docs', t: 'User guides', d: '81 Chinese articles and 81 English articles covering installation, multiplayer, troubleshooting, AI features and experimental plugins.' },
     community: { k: 'Community', t: 'Get in touch', d: 'Report problems, share ideas, or just follow the project.' },
     about: { k: 'About', t: 'What this project is', d: 'A Minecraft: Java Edition launcher for Android, deeply modified from the ZalithLauncher2 open-source code, maintained and released independently.' },
   },
@@ -79,7 +79,7 @@ export const en: Dict = {
     },
     features: {
       eyebrow: 'Capabilities', title: 'Feature list',
-      lead: 'The seven items below match the repository README; AI needs your own API key, PCL and Hongshi multiplayer are experimental.',
+      lead: 'The eight items below match the repository README; AI needs your own API key, and PCL / Hongshi multiplayer and the plugin system are experimental (plugins are prerelease-only for now).',
       items: [
         { t: 'AI Agent', d: 'DeepSeek by default, with 53 tools: install games / modpacks / mods, change settings, read logs, launch the game and control music.', chips: ['53 tools', 'DeepSeek'] },
         { t: 'One-tap install', d: 'Resources and modpacks install in one step; required dependencies are resolved and downloaded automatically.' },
@@ -88,6 +88,7 @@ export const en: Dict = {
         { t: 'Content & multiplayer', d: 'Favorites and local archives, music player, recently played worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer.', chips: ['Terracotta', 'PCL', 'Hongshi', 'Sakura'] },
         { t: 'Data & network', d: 'Game data lives in the public directory, logs in /ZyNova/logs; mirrors are used on demand, missing files fall back to official sources.' },
         { t: 'Resources & crash analysis', d: 'Modrinth / CurseForge search and install; built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.' },
+        { t: 'Plugins (experimental)', d: 'Since the 28.7.8 prerelease: separate-process extension apps with home cards, themes, own pages and events; enabling needs warning + lock-screen verification, and plugins never see account tokens or API keys. The workshop sits at the top-left of Settings → Plugins; the protocol is not frozen, so enable third-party plugins with care.', chips: ['Experimental', 'Prerelease only'] },
       ] as { t: string; d: string; chips?: string[] }[],
     },
     ai: {
@@ -131,6 +132,7 @@ export const en: Dict = {
       ['Data & network', 'Game data in the public directory, logs in /ZyNova/logs; mirrors on demand, missing files fall back to official sources.'],
       ['Resources & downloads', 'Modrinth / CurseForge search, dependency resolution, checksum verification and install; import modpacks, resource packs, shaders and worlds.'],
       ['Crash analysis', 'Built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.'],
+      ['Plugins (experimental)', 'Since the 28.7.8 prerelease (not yet in stable): separate-process extension apps with home cards, themes, own pages and events; Settings only has an enable switch and enabling needs warning + lock-screen verification; the workshop lists one JSON per plugin via PR. The protocol is not frozen — enable third-party plugins with care.'],
       ['Platform & licensing', 'Android 8.0+ (minSdk 26), GPL-3.0 + Additional Terms; unofficial project, not affiliated with upstream.'],
     ] as [string, string][],
     note: 'This page matches the repository README; see',
@@ -142,7 +144,7 @@ export const en: Dict = {
   },
   download: {
     latest: { eyebrow: 'Latest stable', lead: 'Minecraft: Java Edition is required. After installation, follow the prompts for region check, storage permission, the three notices and age selection.', note: "Download only from this repository's Releases; installers from other sources are not ZyNova.", github: 'GitHub Releases' },
-    pre: { title: 'Pre-release', text: 'The latest pre-release is {v} ({d}). Pre-releases validate fixes early and may be unstable.', none: 'No confirmed pre-release at the moment.', cta: 'View in Releases' },
+    pre: { title: 'Pre-release', text: 'The latest pre-release is {v} ({d}), with the experimental plugin system and workshop (not yet in stable; protocol not frozen). Pre-releases validate changes early and may be unstable; the workshop in 28.7.6 / 28.7.7 no longer works — use the latest pre-release.', none: 'No confirmed pre-release at the moment.', cta: 'View in Releases' },
     single: { title: 'Why only one APK', text: 'Since 28.1.1 there are no per-architecture size-optimized builds; a single universal APK is published so nobody picks the wrong architecture.' },
     launch: { title: 'First launch', text: 'Install the APK (Android 8.0+), then follow the on-screen prompts: region check, storage permission, three notices and age selection.' },
     verify: { title: 'Verify the package', intro: 'Release APKs are signed by the same certificate; verify the certificate SHA-256 with the commands below (use the second line without the SDK):', label: 'Certificate fingerprint:', note: 'If the fingerprint does not match, do not install; go back to', releasesLink: 'Releases' },
@@ -159,6 +161,7 @@ export const en: Dict = {
       { t: 'Multiplayer', d: 'Terracotta, PCL, Hongshi and Sakura.', links: [['Multiplayer', 'terracotta.md'], ['frp tunneling', 'frp.md']] },
       { t: 'Troubleshooting', d: 'Crashes, logs and FAQ.', links: [['Crash analyzer', 'crash-analyzer.md'], ['FAQ', 'faq.md']] },
       { t: 'Data & privacy', d: 'File locations and data management.', links: [['Data locations', 'data-locations.md'], ['Backup', 'backup.md']] },
+      { t: 'Plugins (experimental)', d: 'Separate-process extension apps and the plugin workshop; protocol not frozen, enable third-party plugins with care.', links: [['Plugins', 'plugin.md']] },
     ] as { t: string; d: string; links: [string, string][] }[],
     zhIndex: '中文文档索引', enIndex: 'English docs', readme: 'Repository README',
   },

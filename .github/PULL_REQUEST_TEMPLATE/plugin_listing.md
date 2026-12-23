@@ -1,6 +1,6 @@
 ---
-name: 插件工坊上架 / 更新
-about: 在 plugins/listings/ 新增或更新一个插件的记录文件（<插件名>.json）
+name: 插件工坊上架 / 更新（实验性）
+about: 插件系统为实验性功能（协议未冻结）。在 plugins/listings/ 新增或更新一个插件的记录文件（<插件名>.json）
 title: "[插件工坊] "
 ---
 

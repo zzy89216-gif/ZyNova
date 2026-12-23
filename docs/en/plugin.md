@@ -1,4 +1,6 @@
-# Plugins (extension apps)
+# Plugins (experimental, extension apps)
+
+> **Experimental** (since the 28.7.8 prerelease; not yet in stable): it works and has been verified on a real device, but the protocol is not frozen and the interface may change in later versions. Enable third-party plugins with care, and only install ones from sources you trust.
 
 
 > Chinese is the primary edition of this page; this English text is a translation. If they differ, the Chinese version wins.
