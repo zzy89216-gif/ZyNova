@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-24 更新至 28.7.8（预发布））。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-24 更新至 28.7.9（预发布））。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.7.9",
+    channel: "pre",
+    date: "2026-12-24",
+    notes: ["测试版（预发布）：全面审查修复——插件换签名重装不再绕过警告验密、工坊 CI 防篡改、整合包与 JRE 解压穿越修复、令牌加密落盘。", "插件卸载按钮修复，卡片紧凑化双列、按钮拉开间距，插件页标注实验性。正式版仍为 28.7.5。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.9",
+  },
   {
     version: "28.7.8",
     channel: "pre",

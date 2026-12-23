@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.8** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.9** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.8-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.8)
+[![Release](https://img.shields.io/badge/Prerelease-28.7.9-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.9)
 
 Launcher **Minecraft: Java Edition** na Androida, rozwijany niezależnie na bazie kodu ZalithLauncher2. To nie jest oficjalna kompilacja.
 
@@ -33,7 +33,7 @@ Android 8.0 lub nowszy; zainstaluj APK bezpośrednio, a przy pierwszym uruchomie
 - **Rdzeń zasobów**: wyszukiwanie Modrinth / CurseForge, rozwiązywanie zależności, pobieranie, weryfikacja, instalacja
 - **Ulubione i archiwum**: ulubione online + prywatne archiwum z deduplikacją SHA-256
 - **Ochrona API Fabric**: Fabric API / Quilted Fabric API / Legacy Fabric API dodaje instalator — nie da się ich zdublować, wyszukać ani usunąć
-- **Wtyczki (eksperymentalne, od wersji wstępnej 28.7.8; jeszcze nie w stabilnej)**: osobno instalowane aplikacje rozszerzeń we własnym procesie — karty ekranu głównego, kolory motywu, własna strona i zdarzenia launchera; włączenie wymaga ostrzeżenia + weryfikacji ekranu blokady i nigdy nie mają dostępu do tokenów konta ani kluczy API. Interfejs nie jest zamrożony i może się zmienić; włączaj wtyczki innych firm ostrożnie.
+- **Wtyczki (eksperymentalne, od wersji wstępnej 28.7.9; jeszcze nie w stabilnej)**: osobno instalowane aplikacje rozszerzeń we własnym procesie — karty ekranu głównego, kolory motywu, własna strona i zdarzenia launchera; włączenie wymaga ostrzeżenia + weryfikacji ekranu blokady i nigdy nie mają dostępu do tokenów konta ani kluczy API. Interfejs nie jest zamrożony i może się zmienić; włączaj wtyczki innych firm ostrożnie.
 
 ## Weryfikacja pakietu
 

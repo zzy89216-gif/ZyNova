@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.8** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.9** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.8-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.8)
+[![Release](https://img.shields.io/badge/Prerelease-28.7.9-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.9)
 
 Android ke liye **Minecraft: Java Edition** launcher. ZalithLauncher2 ke code se mustaqil tor par banaya aur release kiya jata hai; ye official build nahi hai.
 
@@ -33,7 +33,7 @@ Android 8.0 ya us se naya; APK seedha install karein aur pehli baar kholne par s
 - **Resource core**: Modrinth / CurseForge search, dependency resolution, download, verify, install
 - **Favourites aur archive**: online favourites + private archive, SHA-256 dedupe
 - **Fabric API guard**: sirf install flow se add hoti hain — duplicate, search ya delete nahi ho sakti
-- **Plugins (tajribati, 28.7.8 prerelease se; stable mein abhi nahi)**: alag se install honay wali extension apps apnay process mein chalti hain — home cards, theme rang, apna page aur launcher events; enable karnay ke liye warning + lock-screen tasdeeq lazmi hai, aur account tokens ya API keys tak kabhi rasai nahi milti. Interface abhi frozen nahi, badal sakta hai; third-party plugins ehtiyat se enable karein.
+- **Plugins (tajribati, 28.7.9 prerelease se; stable mein abhi nahi)**: alag se install honay wali extension apps apnay process mein chalti hain — home cards, theme rang, apna page aur launcher events; enable karnay ke liye warning + lock-screen tasdeeq lazmi hai, aur account tokens ya API keys tak kabhi rasai nahi milti. Interface abhi frozen nahi, badal sakta hai; third-party plugins ehtiyat se enable karein.
 
 ## Install package ki tasdeeq
 

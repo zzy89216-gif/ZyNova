@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.8** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.9** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.8-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.8)
+[![Release](https://img.shields.io/badge/Prerelease-28.7.9-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.9)
 
 Un lanzador de **Minecraft: Java Edition** para Android, mantenido de forma independiente a partir del código de ZalithLauncher2. No es una compilación oficial.
 
@@ -33,7 +33,7 @@ Android 8.0 o superior; instala el APK directamente y en el primer inicio sigue 
 - **Núcleo de recursos**: búsqueda en Modrinth / CurseForge, resolución de dependencias, descarga, verificación e instalación
 - **Favoritos y archivo**: favoritos en línea más archivo privado con deduplicación SHA-256
 - **Protección de la API de Fabric**: Fabric API / Quilted Fabric API / Legacy Fabric API los añade el instalador; no se pueden duplicar, buscar ni borrar
-- **Complementos (experimental, desde la versión preliminar 28.7.8; aún no en la estable)**: aplicaciones de extensión instaladas por separado en su propio proceso: tarjetas de inicio, colores de tema, página propia y eventos del lanzador; activarlos exige aviso + verificación de pantalla de bloqueo y nunca acceden a tokens de cuenta ni claves API. La interfaz no está congelada y puede cambiar; activa complementos de terceros con cuidado.
+- **Complementos (experimental, desde la versión preliminar 28.7.9; aún no en la estable)**: aplicaciones de extensión instaladas por separado en su propio proceso: tarjetas de inicio, colores de tema, página propia y eventos del lanzador; activarlos exige aviso + verificación de pantalla de bloqueo y nunca acceden a tokens de cuenta ni claves API. La interfaz no está congelada y puede cambiar; activa complementos de terceros con cuidado.
 
 ## Verificar el APK
 

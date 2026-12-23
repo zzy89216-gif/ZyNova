@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.8** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.9** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.8-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.8)
+[![Release](https://img.shields.io/badge/Prerelease-28.7.9-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.9)
 
 夫 ZyNova 者，Android 之上 **Minecraft: Java Edition** 之啟動器也。本 ZalithLauncher2 之源，別加修治而自布之，非官物也。
 
@@ -33,7 +33,7 @@ Android 8.0 以上；下 APK 即裝，初啟循其提示。
 - **資源之核**：Modrinth / CurseForge 搜求、依賴解析、下載、校驗、安裝。
 - **收藏與封存**：線上收藏 + 私有目錄封存，以 SHA-256 別其重。
 - **前置 API 防誤**：Fabric API / Quilted Fabric API / Legacy Fabric API，皆由安裝之序自附，不可重裝、不可搜得、亦不可刪。
-- **插件（試行，28.7.8 預行版始有，正式版未載）**：別裝之擴展應用，自行其程——主頁卡片、主題之色、自有頁面、啟動器事件；啟用須經警告與鎖屏驗證，終不得觸帳號令牌與 API 密鑰。接口未定，或有更易，啟用第三方插件宜慎。
+- **插件（試行，28.7.9 預行版始有，正式版未載）**：別裝之擴展應用，自行其程——主頁卡片、主題之色、自有頁面、啟動器事件；啟用須經警告與鎖屏驗證，終不得觸帳號令牌與 API 密鑰。接口未定，或有更易，啟用第三方插件宜慎。
 
 ## 驗安裝之包
 

@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.8** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.9** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.8-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.8)
+[![Release](https://img.shields.io/badge/Prerelease-28.7.9-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.9)
 
 Android için **Minecraft: Java Edition** başlatıcısı. ZalithLauncher2 kaynağından bağımsız olarak geliştirilip yayımlanıyor; resmî bir yapı değil.
 
@@ -33,7 +33,7 @@ Android 8.0 veya üzeri; APK'yı doğrudan kurun ve ilk açılışta ekrandaki y
 - **Kaynak çekirdeği**: Modrinth / CurseForge araması, bağımlılık çözümleme, indirme, doğrulama, kurulum
 - **Favoriler ve arşiv**: çevrim içi favoriler + özel arşiv, SHA-256 ile tekilleştirme
 - **Fabric API koruması**: Fabric API / Quilted Fabric API / Legacy Fabric API yalnızca kurulum akışıyla eklenir — çoğaltılamaz, aranamaz, silinemez
-- **Eklentiler (deneysel, 28.7.8 ön sürümünden itibaren; kararlı sürümde henüz yok)**: kendi sürecinde çalışan, ayrıca kurulan uzantı uygulamaları — ana ekran kartları, tema renkleri, kendi sayfası ve başlatıcı olayları; etkinleştirmek uyarı + kilit ekranı doğrulaması gerektirir ve hesap belirteçlerine ya da API anahtarlarına asla erişemezler. Arayüz dondurulmamıştır ve değişebilir; üçüncü taraf eklentileri dikkatle etkinleştirin.
+- **Eklentiler (deneysel, 28.7.9 ön sürümünden itibaren; kararlı sürümde henüz yok)**: kendi sürecinde çalışan, ayrıca kurulan uzantı uygulamaları — ana ekran kartları, tema renkleri, kendi sayfası ve başlatıcı olayları; etkinleştirmek uyarı + kilit ekranı doğrulaması gerektirir ve hesap belirteçlerine ya da API anahtarlarına asla erişemezler. Arayüz dondurulmamıştır ve değişebilir; üçüncü taraf eklentileri dikkatle etkinleştirin.
 
 ## Kurulum paketini doğrulama
 

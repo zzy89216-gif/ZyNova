@@ -21,7 +21,7 @@ Languages: <a href="README.md">简体中文</a> · <b>English</b> · <a href="i1
 </p>
 
 <p align="center"><sub>
-Latest stable <b>28.7.5</b> · Testing <a href="https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.8">28.7.8 (prerelease)</a> · Android 8.0+ · universal APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
+Latest stable <b>28.7.5</b> · Testing <a href="https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.9">28.7.9 (prerelease)</a> · Android 8.0+ · universal APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
 </sub></p>
 
 <p align="center">
@@ -55,7 +55,7 @@ Latest stable <b>28.7.5</b> · Testing <a href="https://github.com/zzy89216-gif/
   vivo / iQOO Game Cube, Xiaomi Game Turbo, OPPO / OnePlus / realme Game Space, Huawei / Honor Game Assistant,
   Samsung Game Booster, RedMagic / nubia Game Space and ASUS ROG Armoury Crate
 - **Content and multiplayer**: favourites with local archive, music player, recent worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental)
-- **Plugins (experimental, since the 28.7.8 prerelease; not yet in stable)**: separately installed extension apps running in their own process — home cards, theme colors, own page and launcher events; Settings only has an enable switch, configuration lives in the plugin's own page, and enabling requires warning + lock-screen verification; they can never access account tokens or API keys. The plugin workshop opens from the small card at the top-left of Settings → Plugins; authors list via PR per [`plugins/README.md`](plugins/README.md) (one JSON per plugin). Verified on a real device, but the protocol is not frozen and may change — enable third-party plugins with care
+- **Plugins (experimental, since the 28.7.9 prerelease; not yet in stable)**: separately installed extension apps running in their own process — home cards, theme colors, own page and launcher events; Settings only has an enable switch, configuration lives in the plugin's own page, and enabling requires warning + lock-screen verification; they can never access account tokens or API keys. The plugin workshop opens from the small card at the top-left of Settings → Plugins; authors list via PR per [`plugins/README.md`](plugins/README.md) (one JSON per plugin). Verified on a real device, but the protocol is not frozen and may change — enable third-party plugins with care
 - **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors are used on demand and fall back to the official source
 
 ## Verify the APK

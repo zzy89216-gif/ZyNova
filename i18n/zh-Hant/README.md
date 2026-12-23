@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.8** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.9** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.8-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.8)
+[![Release](https://img.shields.io/badge/Prerelease-28.7.9-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.9)
 
 Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原始碼獨立開發與發佈，不是官方版本。
 
@@ -33,7 +33,7 @@ Android 8.0 以上；下載 APK 後直接安裝，首次啟動依畫面提示操
 - **資源核心**：Modrinth / CurseForge 搜尋、依賴解析、下載、校驗、安裝
 - **收藏與封存**：線上收藏 + 私有目錄封存，以 SHA-256 去重
 - **前置 API 防呆**：Fabric API / Quilted Fabric API / Legacy Fabric API 由安裝流程自動加入，無法重複安裝、搜尋不到、也刪不掉
-- **插件（實驗性，28.7.8 預發行起，正式版暫未包含）**：獨立安裝的擴展 APP，在自己的程序運行——主頁卡片、主題顏色、獨立頁面與啟動器事件，啟用需警告 + 鎖屏驗證；永遠碰不到帳號令牌與 API 金鑰。介面未凍結、可能調整，請謹慎啟用第三方插件。
+- **插件（實驗性，28.7.9 預發行起，正式版暫未包含）**：獨立安裝的擴展 APP，在自己的程序運行——主頁卡片、主題顏色、獨立頁面與啟動器事件，啟用需警告 + 鎖屏驗證；永遠碰不到帳號令牌與 API 金鑰。介面未凍結、可能調整，請謹慎啟用第三方插件。
 
 ## 驗證安裝包
 

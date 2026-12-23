@@ -12,10 +12,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.8** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.9** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.8-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.8)
+[![Release](https://img.shields.io/badge/Prerelease-28.7.9-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.9)
 
 مشغّل **Minecraft: Java Edition** لأندرويد، يُطوَّر ويُنشر باستقلال انطلاقًا من شيفرة ZalithLauncher2. ليس إصدارًا رسميًا.
 
@@ -34,7 +34,7 @@
 - **نواة الموارد**: البحث في Modrinth / CurseForge، وحل الاعتماديات، والتنزيل، والتحقق، والتثبيت
 - **المفضلة والأرشيف**: مفضلة عبر الإنترنت + أرشيف خاص، مع إزالة التكرار بـ SHA-256
 - **حماية Fabric API**: تُضاف Fabric API / Quilted Fabric API / Legacy Fabric API عبر مسار التثبيت فقط — لا تكرار ولا بحث ولا حذف
-- **الإضافات (تجريبية، منذ الإصدار التجريبي 28.7.8؛ ليست في الإصدار المستقر بعد)**: تطبيقات امتداد تُثبَّت منفصلة وتعمل في عمليتها الخاصة — بطاقات رئيسية وألوان سمة وصفحة خاصة وأحداث المشغّل؛ يتطلب التفعيل تحذيرًا + تحققًا من شاشة القفل، ولا تصل أبدًا إلى رموز الحساب أو مفاتيح API. الواجهة غير مجمّدة وقد تتغير؛ فعّل إضافات الطرف الثالث بحذر.
+- **الإضافات (تجريبية، منذ الإصدار التجريبي 28.7.9؛ ليست في الإصدار المستقر بعد)**: تطبيقات امتداد تُثبَّت منفصلة وتعمل في عمليتها الخاصة — بطاقات رئيسية وألوان سمة وصفحة خاصة وأحداث المشغّل؛ يتطلب التفعيل تحذيرًا + تحققًا من شاشة القفل، ولا تصل أبدًا إلى رموز الحساب أو مفاتيح API. الواجهة غير مجمّدة وقد تتغير؛ فعّل إضافات الطرف الثالث بحذر.
 
 ## التحقق من حزمة التثبيت
 

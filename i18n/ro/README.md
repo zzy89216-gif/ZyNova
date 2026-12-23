@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.8** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.9** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.8-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.8)
+[![Release](https://img.shields.io/badge/Prerelease-28.7.9-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.9)
 
 Un launcher **Minecraft: Java Edition** pentru Android, întreținut independent pe baza codului ZalithLauncher2. Nu este o versiune oficială.
 
@@ -33,7 +33,7 @@ Android 8.0 sau mai nou; instalați APK-ul direct, iar la prima pornire urmați 
 - **Nucleul de resurse**: căutare Modrinth / CurseForge, rezolvarea dependențelor, descărcare, verificare, instalare
 - **Favorite și arhivă**: favorite online + arhivă privată, deduplicare SHA-256
 - **Protecția API Fabric**: Fabric API / Quilted Fabric API / Legacy Fabric API sunt adăugate de instalare — nu pot fi duplicate, căutate sau șterse
-- **Pluginuri (experimental, din pre-lansarea 28.7.8; încă nu în versiunea stabilă)**: aplicații de extensie instalate separat, în propriul proces — carduri pe ecranul principal, culori de temă, pagină proprie și evenimente ale lansatorului; activarea cere avertisment + verificare pe ecranul de blocare și nu au niciodată acces la tokenuri de cont sau chei API. Interfața nu este înghețată și se poate schimba; activați pluginurile terțe cu prudență.
+- **Pluginuri (experimental, din pre-lansarea 28.7.9; încă nu în versiunea stabilă)**: aplicații de extensie instalate separat, în propriul proces — carduri pe ecranul principal, culori de temă, pagină proprie și evenimente ale lansatorului; activarea cere avertisment + verificare pe ecranul de blocare și nu au niciodată acces la tokenuri de cont sau chei API. Interfața nu este înghețată și se poate schimba; activați pluginurile terțe cu prudență.
 
 ## Verificarea pachetului
 
