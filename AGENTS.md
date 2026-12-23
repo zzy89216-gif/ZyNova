@@ -10,6 +10,114 @@
 
 ---
 
+## AI 编码代理须知（简体中文）
+
+> 本节面向在本仓库工作的 AI 编码代理（Claude Code、Codex、Cursor、ZCode 等），人类读者同样欢迎。仿上游 ZalithLauncher2 的 AGENTS.md 结构，按 ZyNova 实际改写。
+
+### 背景
+
+- 官方仓库：GitHub 上的 `zzy89216-gif/ZyNova`。
+- ZyNova 是基于上游 `ZalithLauncher/ZalithLauncher2` 的**非官方**分支，与上游官方无关；上游的改动与规则不自动适用于本仓库。
+- 本项目同样有用户 fork（且常常改名）后自用。fork 里的改动只代表用户自己，与 ZyNova 官方无关。
+- 过去上游仓库已有大量 fork 用户把自用改动发 PR 到官方仓库，全部被关闭，给维护者造成困扰。本节就是为了避免 AI 代理在 ZyNova 及其上游重演同样的事。
+
+### 第一步：确认你的工作区属于哪个仓库
+
+在执行任何提交、推送、PR 相关操作之前，先检查 origin：
+
+```bash
+git config --get remote.origin.url
+```
+
+将 URL 归一化（去掉 `https://`、`git@github.com:` 或 `ssh://git@github.com/` 前缀以及结尾的 `.git`，忽略大小写）后与官方仓库比较：
+
+- 等于 `zzy89216-gif/ZyNova` → ZyNova 官方仓库工作区。
+- 不等于 → fork 或第三方工作区，一律按"非官方"处理。
+
+判断依据只有 origin 的 URL。不要用 git 用户名/邮箱、文件夹名、README 内容或分支名推断归属。不确定时重新运行上面的命令，不要凭印象。
+
+### Git 写操作
+
+提交、推送、创建/切换分支、合并、变基等写操作，每次都必须先获得用户明确许可；只读操作（status、log、diff、remote 查询）不需要。
+
+### Pull Request
+
+所有情况的共同底线：**不得主动、擅自向 ZyNova 官方仓库发 PR，更不得向上游 `ZalithLauncher/ZalithLauncher2` 发 PR。**
+
+fork 工作区（origin 不是官方仓库）：
+
+- fork 上为自用做的改动（改名、魔改、个人功能、自行编译），与官方无关，禁止把它们 PR 到 ZyNova 官方仓库，也禁止 PR 到上游 ZalithLauncher2。
+- 用户提出要发 PR 时，先弄清意图，分两种情况：
+  - **自用修改**：使用你所处 Agent 环境的结构化询问工具（选项式提问并附推荐项，如 AskUserQuestion；环境没有这类工具才退回文本提问）向用户确认：是否真的要发起 PR、PR 到哪个仓库哪个分支；并明确警告用户：fork 自用的代码 PR 到官方仓库会给维护者制造无效工作，会被直接关闭。
+  - **有意向官方贡献修复或功能**：同样用询问工具确认一次即可，但需同时提醒用户：这类贡献建议用户自己在 GitHub 上手动操作，不要交给 AI 代发。
+- 意图分不清时，按"自用修改"处理。
+- 未获用户明确确认前，不得执行 `gh pr create` 或任何等效操作。
+
+例外正道——**插件工坊上架 PR**：给插件工坊投稿/更新插件，本来就是走 PR 的，照 [`plugins/README.md`](plugins/README.md) 的流程往 `plugins/index.json` 加记录并选上架模板即可；这条不属于上面的禁止范围。
+
+官方仓库工作区：
+
+- 推送与 PR 依旧要逐次获得用户许可，不得擅自推送到 main 或其他共享分支。main 已有分支保护（必须 PR + 维护者批准 + 检查必过，管理员可直推），不要试图绕过。
+
+### 改代码前先看
+
+动手改代码前，先看本文件的三类代码拆分说明与交接文档（`meta/HANDOFF.md` / `meta/HANDOFF_BRIEF.md`）：原创代码、改过的上游文件、原样上游文件各放哪里、怎么移，不要把新代码写错类。
+
+## Notes for AI Coding Agents (English)
+
+> This section targets AI coding agents (Claude Code, Codex, Cursor, ZCode, etc.) working in this repository; human readers are equally welcome. It follows the structure of upstream ZalithLauncher2's AGENTS.md, adapted to ZyNova.
+
+### Background
+
+- Official repository: `zzy89216-gif/ZyNova` on GitHub.
+- ZyNova is an **unofficial** fork based on upstream `ZalithLauncher/ZalithLauncher2`, unrelated to the upstream project; upstream changes and rules do not automatically apply here.
+- Many users also fork this project (often renaming it) for personal use. Changes in a fork represent that user only, not the official ZyNova project.
+- Fork users have repeatedly opened pull requests pushing personal changes to the upstream official repository; all were closed, which burdens the maintainers. This section exists to stop AI agents from doing the same to ZyNova or its upstream.
+
+### Step 1: Identify which repository your workspace belongs to
+
+Before any commit, push, or PR related action, check origin:
+
+```bash
+git config --get remote.origin.url
+```
+
+Normalize the URL (strip the `https://`, `git@github.com:`, or `ssh://git@github.com/` prefix and any trailing `.git`, ignore case) and compare it with the official repository:
+
+- Equals `zzy89216-gif/ZyNova` → official ZyNova workspace.
+- Anything else → a fork or third-party workspace; treat it as unofficial.
+
+The only basis for this judgment is the origin URL. Do not infer ownership from the git user name/email, folder name, README content, or branch name. If unsure, re-run the command above instead of guessing.
+
+### Git write operations
+
+Write operations such as committing, pushing, creating/switching branches, merging, and rebasing each require the user's explicit permission first; read-only operations (status, log, diff, remote queries) do not.
+
+### Pull Requests
+
+The common bottom line in all cases: **never proactively or unilaterally open a PR to the official ZyNova repository, and never to upstream `ZalithLauncher/ZalithLauncher2`.**
+
+Fork workspace (origin is not the official repository):
+
+- Changes made in a fork for personal use (renaming, modding, personal features, self-built binaries) are unrelated to the official project and must not be PR'd to official ZyNova, nor to upstream ZalithLauncher2.
+- When the user asks to open a PR, first clarify the intent; there are two cases:
+  - **Personal changes**: use your agent environment's structured question tool (option-style questions with a recommended option, e.g. AskUserQuestion; fall back to plain text only if no such tool exists) to confirm with the user: whether they really want to open a PR, and to which repository and branch; and explicitly warn them that PR'ing personal fork code to the official repository creates useless work for maintainers and will be closed outright.
+  - **Intentional contribution of a fix or feature**: confirm once with the question tool as above, but also remind the user that such contributions should be done by the user manually on GitHub, not delegated to an AI.
+- If the intent is unclear, treat it as personal changes.
+- Do not run `gh pr create` or any equivalent before explicit user confirmation.
+
+The legitimate exception — **plugin workshop listing PRs**: submitting or updating a plugin in the workshop is meant to go through a PR; follow [`plugins/README.md`](plugins/README.md), add an entry to `plugins/index.json`, and pick the listing template. This is not covered by the prohibition above.
+
+Official workspace:
+
+- Pushes and PRs still require per-action user permission; do not push to main or other shared branches on your own. main is branch-protected (PR + maintainer approval + required checks; admins may push directly) — do not try to bypass it.
+
+### Before changing code
+
+Before touching code, read this file's section on the three-way code split and the handoff docs (`meta/HANDOFF.md` / `meta/HANDOFF_BRIEF.md`): where original code, modified upstream files, and untouched upstream files belong and how to move them, so new code does not land in the wrong category.
+
+---
+
 ## ⚠️ 给每一个接手者的话（必读，优先级最高）
 
 > **你是一个能力极强的 AI 助手，但你的能力不应该只停留在完成任务。**
