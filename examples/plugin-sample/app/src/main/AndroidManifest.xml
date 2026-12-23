@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:label="ZyNova 示例插件"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <!-- 插件 Service：宿主绑定它并通过 Messenger 通信 -->
+        <service
+            android:name=".PluginService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.zynova.plugin.EXTENSION" />
+            </intent-filter>
+            <meta-data
+                android:name="com.zynova.plugin.API_VERSION"
+                android:value="1" />
+            <meta-data
+                android:name="com.zynova.plugin.CAPABILITIES"
+                android:value="home_card,theme,page,events" />
+        </service>
+
+        <!-- 插件全屏页面 -->
+        <activity
+            android:name=".PluginPageActivity"
+            android:exported="true"
+            android:label="ZyNova 示例插件">
+            <intent-filter>
+                <action android:name="com.zynova.plugin.EXTENSION_PAGE" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

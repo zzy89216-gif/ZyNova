@@ -55,6 +55,7 @@ Current release <b>28.7.5</b> · Android 8.0+ · universal APK · <a href="https
   vivo / iQOO Game Cube, Xiaomi Game Turbo, OPPO / OnePlus / realme Game Space, Huawei / Honor Game Assistant,
   Samsung Game Booster, RedMagic / nubia Game Space and ASUS ROG Armoury Crate
 - **Content and multiplayer**: favourites with local archive, music player, recent worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental)
+- **Plugins**: separately installed extension apps running in their own process — home cards, theme colors, own page and launcher events, with warning + lock-screen verification to enable; they can never access account tokens or API keys
 - **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors are used on demand and fall back to the official source
 
 ## Verify the APK

@@ -3895,3 +3895,28 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
 - 预设命中判定改为忽略 GL 版本（`matchesIgnoringGlVersion`），
   「Default + 3.3」仍显示命中 Default，而不是「已自定义」
 - UI 摘要明确写出「预设只改其它开关，GL 版本不会被预设改写」
+
+## 插件系统（2026-12-24，未发布）
+
+- 形态：独立安装的扩展 APP，**自己进程运行**；宿主绑定插件 Service
+  （intent-filter `com.zynova.plugin.EXTENSION`），Messenger + Bundle 通信，
+  协议常量唯一定义在 `com.zynova.plugin.api.ZyNovaPluginApi`。
+- 能力面：主页卡片（声明式，点击转发）、主题颜色覆盖、独立全屏页面
+  （`com.zynova.plugin.EXTENSION_PAGE`）、事件订阅（game_launched /
+  game_exited / instance_changed / download_finished）、非敏感状态
+  （当前实例 / MC 版本 / 是否已登录布尔 / 最近世界名）、代办动作
+  （launch_instance / open_settings / open_plugin_page，宿主执行）。
+- 安全红线：账号令牌、AI API Key、签名永不进入接口；插件读不到宿主
+  私有目录；每条连接消息归属由连接决定，防冒充。删除了早期同进程
+  DexClassLoader 方案与中央审核名单，不要加回。
+- 启用门槛：无中央审核。警告弹窗 + BiometricPrompt DEVICE_CREDENTIAL
+  锁屏验密（androidx.biometric 1.1.0）；批准绑定签名 SHA-256 指纹，
+  签名变化重新验密；未设锁屏密码明确提示、不可启用。
+- 代码：`modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/`
+  （Discovery/Manager/Registry/TrustStore/Auth/Models）+ 管理页
+  `ui/screens/content/settings/PluginSettingsScreen.kt`（设置左侧栏「插件」）
+  + 主页卡片区 `CardHomePage.PluginCardsSection` + 主题接入 `Theme.kt`。
+- 文档 `docs/zh|en/plugin.md`（中英成对，79 篇），示例 `examples/plugin-sample/`
+  （不纳入主构建）。README 中英已加一行，23 语言介绍页未同步。
+- 未验证：真机绑定 / 验密 / 卡片点击 / 主题覆盖 / 事件分发；
+  game_exited 与 download_finished 协议已定义、宿主钩子未接。

@@ -38,6 +38,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - 五种渲染器、分辨率缩放、多人联机（陶瓦 / PCL / 红石 / 樱花，后两者未经双端真机互通验证，
   文档与文案不得写成「已验证可用」）。
 - 液态玻璃 UI、自定义主题、23+ 语言介绍页、中英双语用户文档（`docs/zh` + `docs/en` 成对）。
+- 插件系统（未发布，2026-12-24）：独立进程扩展 APP，Messenger 协议，能力面给满（主页卡片/主题/独立页面/事件/非敏感状态/代办动作），密钥永不进接口；无中央审核，启用=警告+锁屏验密，批准绑定签名指纹。代码在 `modules/ZyNova/.../plugin/` 与 `com.zynova.plugin.api`，管理页设置→插件，文档 `docs/zh|en/plugin.md`，示例 `examples/plugin-sample/`。真机未验证（绑定/验密/卡片点击/主题）。
 - 官网（2026-12-22 改版为高级简约风深色沉浸，星星巡游一镜到底 + 手机框 4 张真实截图，纯色无渐变毛玻璃，下载常驻）：主站 <https://zzy89216-gif.github.io/ZyNova/>，国内镜像 <https://zynova-launcher.pages.dev/>，
   同一份 `website/` 源码由 `website.yml` 双站部署；APK 下载统一指向 GitHub Releases。
 
@@ -77,4 +78,4 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - 28.7.5 真机验收：老用户初始三页重走、年龄状态保留、已确认用户不弹窗。
 - 联机 PCL / 红石双端真机互通未验证。
 
-*最后更新：2026-12-22（版本 28.7.5 / GPL-3.0 + 第七条附加条款）。*
+*最后更新：2026-12-24（版本 28.7.5 / GPL-3.0 + 第七条附加条款；插件系统未发布）。*
