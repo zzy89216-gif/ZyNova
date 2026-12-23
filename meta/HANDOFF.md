@@ -35,10 +35,10 @@
 
 ---
 
-- **代码物理分离（2026-12-22）**：modules 下 1123 个 .kt/.java 按与上游 ZalithLauncher2
+- **代码物理分离（2026-12-22）**：modules 下 1132 个 .kt/.java 按与上游 ZalithLauncher2
   对应文件比对分三类存放于 modules 层 `modules/<类别>/<模块>/java|kotlin/<包路径>`
   （类别为 ZalithLauncher2-Original/ZyNova/ZalithLauncher2-Modified，单测为 ZalithLauncher-test）：
-  上游原样 82、原创新增 301、上游修改 740（清单与方法见 `meta/CODE_PROVENANCE.md`）。
+  上游原样 82、原创新增 310、上游修改 740（清单与方法见 `meta/CODE_PROVENANCE.md`）。
   每文件头标注来源类别/版权/许可证范围；Gradle 源集包含三类目录，包名不变。
   资源/原生库/jar 不移动。比对基准为上游当前 HEAD，含仅文件头差异者。
 
@@ -3934,3 +3934,181 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   代码 `plugin/PluginWorkshop.kt` + 管理页工坊页签。未验证：真机
   拉索引/下载/校验/安装全链路（索引当前为空，无真实条目可测）。
 - 联机文档补齐（2026-12-24）：新增 `docs/zh|en/pcl.md` 与 `docs/zh|en/hongshi.md`（实验性、未双端真机验证），四种联机（陶瓦/PCL/红石/樱花）文档齐全，索引与篇数计数同步为各 81 篇。
+
+## 维护者手册：插件工坊 PR 怎么处理（照着做）
+
+有人提交工坊 PR（改 `plugins/index.json`）时，维护者只做三步：
+
+### 第一步：看 CI 校验绿没绿
+
+- PR 页面底部找 **Plugin Index Check**，结果也会自动评论在 PR 里。
+- **红了不用管**：在 PR 里留言让作者按日志改（字段缺失、直链不可达、
+  包名/指纹与 APK 不一致、直链不是 GitHub Release、已有条目指纹
+  变化未放行等），作者改完推同一分支会自动重跑。不要替作者改索引。
+- **绿了**再进第二步。注意：CI 绿只证明「索引与 APK 对得上」，
+  不证明插件功能真实、不好用——那是第二步扫的。
+
+### 第二步：扫内容三样
+
+1. **名称简介是否真实**：看 PR 模板里的截图与测试证据（机型、系统、
+   ZyNova 版本、启用结果），与 `description` 对不对得上；冒充官方、
+   仿冒其他插件名称图标的直接关 PR。
+2. **作者仓库与 Release 是否对应**：`downloadUrl` 的 GitHub 仓库应与
+   PR 作者或其声明的仓库一致，Release 里的 APK 就是索引这条；
+   仓库是新建空壳、Release 与插件无关的要警惕。
+3. **有无索取账号密钥违规**：简介、截图、PR 说明里出现索取微软账号、
+   令牌、AI API Key 的，一律关 PR 并说明原因（接口本身不提供，
+   索取即违规）。
+
+### 第三步：合并
+
+- 三样没问题就合并。合并后用户侧效果：启动器工坊刷新索引即可看到
+  新插件，下载时启动器校验包名+指纹一致才调系统安装器，启用仍需
+  警告 + 锁屏验密。维护者不需要发新版启动器。
+- 合并前确认 PR 只改了作者自己那一条记录，没动别人的条目与格式。
+
+### 有问题怎么处理
+
+- **小问题**（简介夸大、截图缺失、字段写错）：PR 里留言让改，
+  作者改完 CI 重跑，绿了再合并。
+- **大问题**（投毒、冒充、索取密钥、直链偷换）：直接关 PR 并说明原因，
+  不要合并后再处理。
+- **已上架下架**：直接删 `plugins/index.json` 里该条记录并推送
+  （维护者直推不受分支保护影响）；用户侧刷新工坊后该插件消失，
+  已安装的不受影响。作者修复后可重新提 PR。
+
+### 插件更新 PR 怎么看
+
+- 正常更新：只变 `versionName` / `versionCode`（必须递增）/
+  `downloadUrl`，**指纹不变**。CI 绿 + 扫一眼更新说明即可合并。
+- **指纹变了要警惕**：CI 默认拦截已有条目指纹变化。先看作者在 PR
+  备注里有没有显式说明换签名原因（丢密钥、换主体等），再核对新 APK
+  实际签名与新指纹一致、仓库还是原来那个；确认无误后给 PR 加
+  `cert-change-approved` 标签，CI 重跑放行再合并。说不清原因的关 PR。
+  换签名后老用户启用时要重新警告 + 锁屏验密，属正常现象。
+
+### 开发者怎么做插件（四步摘要）
+
+1. **复制示例工程**：`examples/plugin-sample/` 整个复制改名，
+   协议常量文件 `ZyNovaPlugin.kt` 已附在示例里，不依赖宿主类。
+2. **manifest 声明**：exported Service + intent-filter
+   `com.zynova.plugin.EXTENSION` + meta-data API 版本/能力；
+   可选 exported Activity + `com.zynova.plugin.EXTENSION_PAGE` 做全屏页。
+3. **协议消息**：宿主绑定后发 1001（replyTo 为宿主 Messenger），
+   插件回 2001 卡片 / 2003 主题 / 2005 订阅事件 / 2006 查状态 /
+   2007 代办动作 / 2008 日志；宿主推 1002 点击 / 1003 事件 /
+   1004 状态 / 1005 动作结果 / 1006 禁用。
+4. **打包发布与上架**：固定签名编译 APK，发到自己仓库 Release，
+   fork 本仓库往 `plugins/index.json` 加一条记录提 PR（见上）。
+
+完整协议、字段与安全边界见 `docs/zh/plugin.md`；上架字段格式见
+`plugins/README.md`。
+
+### 分支保护规则（2026-12-24 已开启）
+
+main 分支保护：必须经 PR 合并、至少 1 个批准、CODEOWNERS 评审
+（`plugins/` 归维护者）、旧批准在新推送后失效、Commit Check 必过
+且分支须与 main 同步、评论全解决才能合并、禁强推、禁删分支。
+管理员可绕过，维护者直推 main 不受影响；外部贡献者与工坊 PR
+走完整流程。改保护规则在 GitHub 仓库 Settings → Branches。
+
+### 插件安全审计结论（2026-12-24）
+
+- IPC 输入校验：卡片 ID 字符集+长度、标题/副标题/日志/实例/目标
+  长度上限、颜色 32 位 ARGB 范围、每插件卡片上限 8、事件与动作
+  白名单、未知消息忽略。全部消息限流 60 条/10 秒/插件。
+- 事件隔离：订阅只接受协议四类事件，分发只推订阅者。
+- 代办授权：白名单三动作 + 2 秒最小间隔 + 相同动作 5 秒去重；
+  启动实例过未成年时间锁、游戏运行中只切回不重复启动；
+  open_settings 目标白名单。启动实例不另加用户确认弹窗——启用插件
+  本身已过警告+锁屏验密，且动作有节流与时间锁；残留风险是已启用
+  插件可在用户不知情时拉起游戏，靠禁用插件解决，文档已写明。
+- 生命周期：Binder 死亡回调 + onBindingDied/onNullBinding 清理
+  卡片/主题/订阅，解绑撤销全部注册，重复 enable 幂等。
+- 工坊供应链：CI 校验指纹与 APK 一致 + 已有条目指纹变更默认拦截
+  （维护者标签放行）+ 直链只许 GitHub Release + CODEOWNERS 评审
+  + 分支保护。残留风险：作者仓库被盗后发恶意新版（指纹不变时 CI
+  拦不住），靠维护者扫更新说明与用户侧启用验密兜底。
+
+## 代码拆分三类文件使用指南（照着做）
+
+modules 层三类目录（2026-12-24 现状，清单见 `meta/CODE_PROVENANCE.md`）：
+
+| 类别 | 路径 | 数量 | 是什么 |
+|---|---|---|---|
+| 原创新增 | `modules/ZyNova/` | 310 | ZyNova 自己写的新代码，上游无对应文件 |
+| 上游修改 | `modules/ZalithLauncher2-Modified/` | 740 | 基于上游 ZalithLauncher2 对应文件改过（含仅文件头/品牌差异） |
+| 上游原样 | `modules/ZalithLauncher2-Original/` | 82 | 与上游对应文件内容一致（除 Provenance 头） |
+
+合计 1132 个 .kt/.java。类别目录内按模块归属分子目录
+（如 `modules/ZyNova/ZalithLauncher/java/<包路径>`），包名不变，
+Gradle 源集已指向三类目录。资源、原生库、jar/aar 等非源码仍在
+各模块 `src/main/` 下，不进三类目录。
+
+### 怎么判断一个文件属于哪类
+
+看文件头第一段 `Provenance:` 行，三种写法：
+
+- `Provenance: ZyNova （原创新增）` → 原创新增，版权 ZyNova contributors，
+  GPL-3.0 + 第七条附加条款。
+- `Provenance: ZalithLauncher2-Modified （上游修改）` → 上游修改，
+  上游部分版权归上游作者、GPL-3.0；ZyNova 修改部分 GPL-3.0 +
+  第七条附加条款。文件头另注改动说明或「详见 git 历史」。
+- `Provenance: ZalithLauncher2-Original （上游原样）` → 上游原样，
+  版权上游作者，GPL-3.0，**ZyNova 附加条款不适用于该文件**。
+
+判断依据是与上游仓库对应路径文件逐个比对：无对应文件=原创，
+内容一致=原样，内容不同=修改。拿不准时查 `meta/CODE_PROVENANCE.md`
+清单，或与上游对应文件 diff。
+
+### 新增文件放哪类
+
+- **新功能、新文件**（上游没有的）：放 `modules/ZyNova/<模块>/...`，
+  带原创新增文件头（照抄同类文件头，改 Source 说明）。
+- **改上游已有文件**：文件已经在 Modified 里就直接改；
+  文件在 Original 里，见下条。
+- 不要把新文件放进 Modified/Original 冒充上游文件，也不要把
+  上游文件复制进 ZyNova 目录改名使用——归属会乱，许可证口径会错。
+
+### 改上游文件时怎么处理
+
+1. 文件在 **Modified**：直接改，文件头保持上游修改写法；
+   改动较大时在文件头 Changes 处补一句说明。
+2. 文件在 **Original**：一旦改动就不再是原样——把文件**移到**
+   `modules/ZalithLauncher2-Modified/` 下对应模块与包路径，
+   文件头改成上游修改写法（Source/版权/许可证三行一起改，
+   照抄 Modified 同类文件头），Original 目录里删掉原文件。
+3. 移完同步计数：`meta/CODE_PROVENANCE.md` 清单里把该文件从
+   Original 节移到 Modified 节，更新三类数量与合计；
+   HANDOFF 双份里写的数量一并改（冲突以主交接为准）。
+4. 包名与类名不要改，Gradle 源集自动覆盖三类目录，不用改构建脚本。
+
+### 合上游更新时怎么操作
+
+1. **Original**：上游对应文件直接替换进来（保留 Provenance 头），
+   替换后仍与上游一致就留在 Original；上游删了的文件同步删除，
+   计数与清单更新。
+2. **Modified**：逐个文件三方合并（上游新版 / 我们的修改 / 旧上游），
+   冲突逐个解；解完确认 ZyNova 的改动还在、文件头仍是上游修改写法。
+   上游新增文件若要引入：原样引入放 Original，引入后要改的放 Modified。
+3. **ZyNova**：原创代码不受上游更新影响，只需检查它调用的上游
+   接口有没有变（编译与单测会报）。
+4. 合完跑 Code Check + 单测，真机冒烟后再发版；计数与
+   `meta/CODE_PROVENANCE.md` 清单同步到合并后现状。
+
+### 许可证归属与署名要求
+
+- 原创文件：GPL-3.0 + 第七条附加条款，商标保留（TRADEMARK.md）。
+- 上游原样文件：GPL-3.0，附加条款不适用，不要给它加上附加条款声明。
+- 上游修改文件：上游部分 GPL-3.0、ZyNova 修改部分 GPL-3.0 +
+  附加条款；保留上游原文件头与作者署名，不要删。
+- 新增文件必须带对应类别文件头；没有文件头的源码不要提交。
+
+### 发版前检查清单（代码分类相关）
+
+- [ ] 三类数量与 `meta/CODE_PROVENANCE.md` 清单一致
+      （`find modules/<类别> -name '*.kt' -o -name '*.java' | wc -l` 逐类核）
+- [ ] 每个 .kt/.java 都有 Provenance 文件头且类别与所在目录一致
+- [ ] Original 目录里没有被改过的文件（改过的已移 Modified）
+- [ ] HANDOFF 双份、AGENTS 里写的数量口径与现状一致
+- [ ] CI 全绿（Code/Docs/Commit Check，必要时 Build APK）

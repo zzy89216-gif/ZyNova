@@ -8,9 +8,9 @@
 及本仓库 git 历史为准。
 
 - 上游原样：82 个
-- 原创新增：301 个
+- 原创新增：310 个（2026-12-24 插件系统新增 9 个）
 - 上游修改：740 个
-- 合计（modules 下 .kt/.java）：1123 个
+- 合计（modules 下 .kt/.java）：1132 个
 
 物理布局：三类类别目录位于 `modules/` 层，打开 modules 一眼可见：
 `modules/ZalithLauncher2-Original/`（上游原样）、`modules/ZyNova/`（原创新增）、
@@ -110,7 +110,7 @@
 - `modules/ZalithLauncher2-Original/ZalithLauncher/java/org/libsdl/app/HIDDevice.java`
 - `modules/ZalithLauncher2-Original/ZalithLauncher/java/org/libsdl/app/SDLSensorManager.java`
 
-## ZyNova（301）
+## ZyNova（310）
 
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/download/engine/AdaptiveSourceSelectionTest.kt`
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/download/engine/DownloadEngineBench.kt`
@@ -413,6 +413,16 @@
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/viewmodel/AIChatViewModel.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/viewmodel/BackgroundVideoController.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/viewmodel/HomePageViewModel.kt`
+
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginAuth.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginDiscovery.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginManager.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginModels.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginRegistry.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginTrustStore.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginWorkshop.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/content/settings/PluginSettingsScreen.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/zynova/plugin/api/ZyNovaPlugin.kt`
 
 ## ZalithLauncher2-Modified（740）
 

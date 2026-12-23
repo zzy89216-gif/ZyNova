@@ -24,10 +24,10 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
   新用户三页 + 年龄验证；已确认用户不弹窗。
 - 只发一个通用版 APK：`ZyNova-<版本>.apk` + `mapping.universal.zip`；预发行版保留不删。
 
-- **代码物理分离（2026-12-22）**：modules 下 1123 个 .kt/.java 按与上游 ZalithLauncher2
+- **代码物理分离（2026-12-22）**：modules 下 1132 个 .kt/.java 按与上游 ZalithLauncher2
   对应文件比对分三类存放于 modules 层 `modules/<类别>/<模块>/java|kotlin/<包路径>`
   （类别为 ZalithLauncher2-Original/ZyNova/ZalithLauncher2-Modified，单测为 ZalithLauncher-test）：
-  上游原样 82、原创新增 301、上游修改 740（清单与方法见 `meta/CODE_PROVENANCE.md`）。
+  上游原样 82、原创新增 310、上游修改 740（清单与方法见 `meta/CODE_PROVENANCE.md`）。
   每文件头标注来源类别/版权/许可证范围；Gradle 源集包含三类目录，包名不变。
   资源/原生库/jar 不移动。比对基准为上游当前 HEAD，含仅文件头差异者。
 
@@ -72,6 +72,31 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 3. 改功能先查对应 `docs/` 与代码，改完同步中英文档与两份交接文档。
 4. 发版严格按 AGENTS.md 第四节，不跳步。
 5. 拿不准先问维护者，不要猜着改历史 / 改 tag。
+
+## 维护者手册（摘要，详细版见 HANDOFF.md 对应章节）
+
+- **工坊 PR 三步**：看 Plugin Index Check 绿没绿（红了留言让作者改，
+  不替改）→ 扫三样（名称简介真实+截图测试证据、作者仓库与 Release
+  对应、无索取账号密钥）→ 合并即上架，用户刷新工坊可见，启用仍走
+  警告+锁屏验密。更新 PR 看版本号递增、指纹不变才正常；指纹变了
+  CI 默认拦截，核对原因后加 `cert-change-approved` 标签放行。
+  下架：删 `plugins/index.json` 该条推送即可。
+- **开发者做插件四步**：复制 `examples/plugin-sample/` → manifest 声明
+  Service（`com.zynova.plugin.EXTENSION`）→ 协议消息（1001 握手，
+  2001 卡片/2003 主题/2005 事件/2006 状态/2007 代办/2008 日志）→
+  固定签名打包发自己 Release，PR 上架工坊。详见 `docs/zh/plugin.md`。
+- **分支保护**：main 必须 PR+1 批准+CODEOWNERS 评审、旧批准新推送
+  后失效、Commit Check 必过且与 main 同步、评论全解决、禁强推禁删
+  分支；管理员可绕过，维护者直推不受影响。
+- **插件安全**：IPC 校验+限流（60 条/10 秒）、代办节流（2 秒间隔+
+  相同动作 5 秒去重）、事件白名单隔离、Binder 死亡清理、工坊指纹
+  变更拦截+直链只许 GitHub Release。残留风险见 HANDOFF.md。
+- **代码三类**：`modules/ZyNova/` 原创 310、`ZalithLauncher2-Modified/`
+  上游修改 740、`ZalithLauncher2-Original/` 上游原样 82，合计 1132。
+  看文件头 `Provenance:` 行判断类别；新文件放 ZyNova 带原创头；
+  改 Original 的文件要移到 Modified 并改文件头、同步计数与
+  `meta/CODE_PROVENANCE.md`；合上游时 Original 直接替换、Modified
+  逐个合并、ZyNova 只查接口变化。发版前核计数、文件头覆盖、口径同步。
 
 ## 待验证事项
 
