@@ -815,8 +815,14 @@ def run_tool(argv):
         return e
 
 
-def apk_package_name(apk_path):
-    """返回 (包名, 错误说明, 是否工具缺失)。fail-closed 由调用方决定。"""
+def apk_badging(apk_path):
+    """返回 (dict{package,version_code,version_name,declares_extension},
+    错误说明, 是否工具缺失)。fail-closed 由调用方决定。
+
+    M-13：除包名外一并核对 versionCode/versionName 与记录一致，
+    并从 AndroidManifest.xml 确认声明了插件 EXTENSION action 与
+    API_VERSION meta-data（aapt dump xmltree 输出里查字符串）。
+    """
     found_any = False
     failures = []
     for tool_name in ("aapt2", "aapt"):
@@ -828,14 +834,40 @@ def apk_package_name(apk_path):
         if isinstance(proc, Exception):
             failures.append(f"{tool_name} 执行失败: {proc}")
             continue
-        match = re.search(r"package: name='([^']+)'", proc.stdout)
-        if proc.returncode == 0 and match:
-            return match.group(1), None, False
-        failures.append(
-            f"{tool_name} 退出码 {proc.returncode}，输出无法解析包名: "
-            f"{safe((proc.stderr or proc.stdout).strip(), 200)}")
+        match = re.search(
+            r"package: name='([^']+)' versionCode='([^']*)' versionName='([^']*)'",
+            proc.stdout)
+        if proc.returncode != 0 or not match:
+            failures.append(
+                f"{tool_name} 退出码 {proc.returncode}，输出无法解析包名/版本: "
+                f"{safe((proc.stderr or proc.stdout).strip(), 200)}")
+            continue
+        # aapt2: dump xmltree <apk> --file AndroidManifest.xml
+        # aapt : dump xmltree <apk> AndroidManifest.xml
+        xml_args = [tool, "dump", "xmltree", apk_path]
+        if tool_name == "aapt2":
+            xml_args += ["--file", "AndroidManifest.xml"]
+        else:
+            xml_args += ["AndroidManifest.xml"]
+        xml = run_tool(xml_args)
+        if isinstance(xml, Exception) or xml.returncode != 0:
+            failures.append(f"{tool_name} 读取 AndroidManifest.xml 失败")
+            continue
+        declares = ("com.zynova.plugin.EXTENSION" in xml.stdout
+                    and "com.zynova.plugin.API_VERSION" in xml.stdout)
+        try:
+            version_code = int(match.group(2))
+        except ValueError:
+            failures.append(f"{tool_name} versionCode 不是整数: {match.group(2)}")
+            continue
+        return {
+            "package": match.group(1),
+            "version_code": version_code,
+            "version_name": match.group(3),
+            "declares_extension": declares,
+        }, None, False
     if not found_any:
-        return None, "未找到 aapt2/aapt，无法核对包名", True
+        return None, "未找到 aapt2/aapt，无法核对包名/版本", True
     return None, "；".join(failures), False
 
 
@@ -881,17 +913,27 @@ def check_entry_network(entry, file_name, max_apk_bytes, budget):
         print(f"OK: {label} APK 已下载（{size} 字节）")
 
         allow_missing = env_flag("PLUGIN_INDEX_ALLOW_MISSING_TOOLS")
-        actual_package, problem, missing = apk_package_name(apk_path)
+        badging, problem, missing = apk_badging(apk_path)
         if problem:
             if missing and allow_missing:
                 warn(f"{label}: {problem}（本地宽松模式跳过，CI 不得如此）")
             else:
-                error(f"{label}: 包名核对失败（fail-closed）: {problem}")
-        elif actual_package != entry.get("packageName"):
-            error(f"{label}: APK 包名 {safe(actual_package)} 与记录 "
-                  f"{safe(entry.get('packageName'))} 不一致")
+                error(f"{label}: 包名/版本核对失败（fail-closed）: {problem}")
         else:
-            print(f"OK: {label} 包名一致")
+            if badging["package"] != entry.get("packageName"):
+                error(f"{label}: APK 包名 {safe(badging['package'])} 与记录 "
+                      f"{safe(entry.get('packageName'))} 不一致")
+            elif badging["version_code"] != entry.get("versionCode"):
+                error(f"{label}: APK versionCode {badging['version_code']} 与记录 "
+                      f"{entry.get('versionCode')} 不一致（M-13 钉版本）")
+            elif badging["version_name"] != entry.get("versionName"):
+                error(f"{label}: APK versionName {safe(badging['version_name'])} 与记录 "
+                      f"{safe(entry.get('versionName'))} 不一致（M-13 钉版本）")
+            elif not badging["declares_extension"]:
+                error(f"{label}: APK 未声明 com.zynova.plugin.EXTENSION / "
+                      f"API_VERSION，不是 ZyNova 插件（M-13）")
+            else:
+                print(f"OK: {label} 包名/版本/插件声明一致")
 
         actual_certs, problem, missing = apk_cert_sha256_set(apk_path)
         if problem:

@@ -2285,4 +2285,5 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="plugin_workshop_install_permission">Allow installing apps from ZyNova in system settings first, then download again.</string>
     <string name="plugin_workshop_download_failed">Download or verification failed: %1$s</string>
     <string name="plugin_workshop_partial_failed">⚠ %1$d of %2$d listings failed to load; the list may be incomplete. Refresh to retry.</string>
+    <string name="plugin_workshop_signature_mismatch">Installed version has a different signature than the workshop listing. Uninstall it first.</string>
 </resources>

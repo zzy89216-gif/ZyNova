@@ -934,9 +934,8 @@ private fun WorkshopCard(
                         )
                         //同包名不同签名（M-13）：不误报已安装/可更新，
                         //系统拒绝覆盖安装，先卸载已装版本才能装工坊版。
-                        //TODO(i18n): 抽成 plugin_workshop_signature_mismatch 字符串
                         installState == WorkshopInstallState.SIGNATURE_MISMATCH -> Text(
-                            text = "已装版本签名与工坊记录不一致，需先卸载",
+                            text = stringResource(R.string.plugin_workshop_signature_mismatch),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                             maxLines = 2,
