@@ -1698,7 +1698,10 @@
     <string name="plugin_none">还没有发现插件。安装一个声明了 ZyNova 插件接口的扩展 APP，它就会出现在这里。</string>
     <string name="plugin_enabled">已启用</string>
     <string name="plugin_disabled">已禁用</string>
+    <string name="plugin_connecting">连接中</string>
+    <string name="plugin_reconnecting">重连中</string>
     <string name="plugin_load_failed">连接失败</string>
+    <string name="plugin_no_description">暂无简介</string>
     <string name="plugin_enable">启用</string>
     <string name="plugin_disable">禁用</string>
     <string name="plugin_cert">签名证书</string>

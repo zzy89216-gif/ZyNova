@@ -1150,6 +1150,8 @@ class MainActivity : BaseAppCompatActivity() {
     override fun onResume() {
         super.onResume()
         ControlManager.checkDefaultAndRefresh(this@MainActivity)
+        //回到前台：已启用但后台被杀断开的插件立即重连，不等退避计时
+        PluginManager.onHostForeground(this@MainActivity)
 
         //回到前台重新核对一次「所有文件访问」：用户可能刚从系统设置里关掉或打开
         val granted = com.movtery.zalithlauncher.utils.isStorageReady(this)

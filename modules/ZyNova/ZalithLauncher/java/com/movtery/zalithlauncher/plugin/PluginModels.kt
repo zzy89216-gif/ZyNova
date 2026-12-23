@@ -32,6 +32,7 @@ package com.movtery.zalithlauncher.plugin
  * @param pageClass 插件全屏页面 Activity 类全名，无页面为空串
  * @param capabilities meta-data 声明的能力集合（home_card / theme / settings）
  * @param certSha256 签名证书 SHA-256 指纹（大写冒号分隔），取不到为空串
+ * @param description meta-data 声明的一句话简介，未声明为空串
  */
 data class DiscoveredPlugin(
     val packageName: String,
@@ -43,6 +44,7 @@ data class DiscoveredPlugin(
     val pageClass: String,
     val capabilities: Set<String>,
     val certSha256: String,
+    val description: String = "",
 ) {
     /** 指纹短码（前 8 + 后 4 个十六进制字符），管理页展示用。 */
     val certShort: String
@@ -61,10 +63,19 @@ enum class PluginLoadState {
     /** 未启用（默认状态；警告 + 锁屏验密通过前停在这里）。 */
     DISABLED,
 
+    /** 用户已启用，正在首次绑定插件进程。 */
+    CONNECTING,
+
     /** 已启用且已绑定插件进程。 */
     LOADED,
 
-    /** 已启用但绑定 / 通信失败，已记录错误。 */
+    /**
+     * 用户已启用但连接暂时断开（插件进程被系统 / OEM 后台杀掉等），
+     * 宿主正在自动重连。启用意愿不变，开关保持开。
+     */
+    RECONNECTING,
+
+    /** 已启用但存在无法靠重连解决的错误（如 API 版本不受支持）。 */
     FAILED
 }
 
@@ -74,5 +85,12 @@ data class PluginStatus(
     val state: PluginLoadState,
     val error: String? = null
 ) {
-    val enabled: Boolean get() = state == PluginLoadState.LOADED
+    /**
+     * 用户启用意愿：连接中 / 已连接 / 重连中都算已启用。
+     * 断开不等于禁用，开关不能因为进程被杀就自己关掉。
+     */
+    val enabled: Boolean
+        get() = state == PluginLoadState.LOADED ||
+            state == PluginLoadState.CONNECTING ||
+            state == PluginLoadState.RECONNECTING
 }

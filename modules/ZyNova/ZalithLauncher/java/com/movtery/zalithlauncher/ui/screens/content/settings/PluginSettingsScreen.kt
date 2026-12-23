@@ -291,13 +291,16 @@ private fun PluginCard(
                     )
                 }
                 Switch(
-                    checked = status.state == PluginLoadState.LOADED,
+                    //开关认用户启用意愿：重连中也保持开，不因进程被杀自己关掉
+                    checked = status.enabled,
                     onCheckedChange = onToggle
                 )
             }
             Spacer(Modifier.height(8.dp))
             val stateText = when (status.state) {
                 PluginLoadState.LOADED -> stringResource(R.string.plugin_enabled)
+                PluginLoadState.CONNECTING -> stringResource(R.string.plugin_connecting)
+                PluginLoadState.RECONNECTING -> stringResource(R.string.plugin_reconnecting)
                 PluginLoadState.FAILED -> stringResource(R.string.plugin_load_failed)
                 PluginLoadState.DISABLED -> stringResource(R.string.plugin_disabled)
             }
@@ -312,19 +315,16 @@ private fun PluginCard(
                     MaterialTheme.colorScheme.onSurfaceVariant
                 }
             )
+            //简介（插件 meta-data 声明）；能力与签名指纹是技术信息，
+            //不在卡片展示。没声明简介的插件显示「暂无简介」。
+            Spacer(Modifier.height(4.dp))
             Text(
-                text = stringResource(R.string.plugin_cert) + " " + plugin.certShort,
-                style = MaterialTheme.typography.bodySmall,
+                text = plugin.description.ifEmpty {
+                    stringResource(R.string.plugin_no_description)
+                },
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (plugin.capabilities.isNotEmpty()) {
-                Text(
-                    text = stringResource(R.string.plugin_capabilities) + " " +
-                        plugin.capabilities.joinToString(", "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
             status.error?.let { error ->
                 Spacer(Modifier.height(4.dp))
                 Text(

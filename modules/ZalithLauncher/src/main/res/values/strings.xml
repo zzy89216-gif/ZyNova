@@ -1727,7 +1727,10 @@
     <string name="plugin_none">No plugins found. Install an extension app that declares the ZyNova plugin interface and it will appear here.</string>
     <string name="plugin_enabled">Enabled</string>
     <string name="plugin_disabled">Disabled</string>
+    <string name="plugin_connecting">Connecting</string>
+    <string name="plugin_reconnecting">Reconnecting</string>
     <string name="plugin_load_failed">Failed to connect</string>
+    <string name="plugin_no_description">No description</string>
     <string name="plugin_enable">Enable</string>
     <string name="plugin_disable">Disable</string>
     <string name="plugin_cert">Certificate</string>
