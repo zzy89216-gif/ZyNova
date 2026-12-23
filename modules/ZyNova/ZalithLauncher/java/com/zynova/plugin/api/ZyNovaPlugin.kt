@@ -55,6 +55,9 @@ object ZyNovaPluginApi {
     const val META_API_VERSION: String = "com.zynova.plugin.API_VERSION"
     const val META_CAPABILITIES: String = "com.zynova.plugin.CAPABILITIES"
 
+    /** 可选：一句话插件简介（字面量或 @string 资源），管理页卡片展示。 */
+    const val META_DESCRIPTION: String = "com.zynova.plugin.DESCRIPTION"
+
     const val CAPABILITY_HOME_CARD: String = "home_card"
     const val CAPABILITY_THEME: String = "theme"
     const val CAPABILITY_PAGE: String = "page"

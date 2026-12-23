@@ -18,6 +18,10 @@
             <meta-data
                 android:name="com.zynova.plugin.CAPABILITIES"
                 android:value="home_card,theme,page,events" />
+            <!-- 可选：一句话简介，显示在 ZyNova 插件管理页卡片里 -->
+            <meta-data
+                android:name="com.zynova.plugin.DESCRIPTION"
+                android:value="演示主页卡片、主题覆盖与事件订阅的官方示例插件" />
         </service>
 
         <!-- 插件全屏页面 -->

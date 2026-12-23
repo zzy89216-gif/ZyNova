@@ -116,9 +116,38 @@ object PluginDiscovery {
             serviceClass = serviceClass,
             pageClass = pageClass,
             capabilities = capabilities,
-            certSha256 = signingCertSha256(pkgInfo)
+            certSha256 = signingCertSha256(pkgInfo),
+            description = readDescription(pm, packageName, serviceMeta, appInfo.metaData)
         )
     }
+
+    /**
+     * 读一句话简介：service meta-data 优先，缺失回退 application 级。
+     * 支持字面量与 @string 资源引用；截断到 120 字防卡片被刷爆。
+     */
+    private fun readDescription(
+        pm: PackageManager,
+        packageName: String,
+        serviceMeta: android.os.Bundle?,
+        appMeta: android.os.Bundle?
+    ): String {
+        for (meta in listOf(serviceMeta, appMeta)) {
+            if (meta == null || !meta.containsKey(ZyNovaPluginApi.META_DESCRIPTION)) continue
+            meta.getString(ZyNovaPluginApi.META_DESCRIPTION)
+                ?.trim()?.takeIf { it.isNotEmpty() }
+                ?.let { return it.take(MAX_DESCRIPTION_LENGTH) }
+            val resId = meta.getInt(ZyNovaPluginApi.META_DESCRIPTION, 0)
+            if (resId != 0) {
+                val text = runCatching {
+                    pm.getResourcesForApplication(packageName).getString(resId)
+                }.getOrNull()?.trim()
+                if (!text.isNullOrEmpty()) return text.take(MAX_DESCRIPTION_LENGTH)
+            }
+        }
+        return ""
+    }
+
+    private const val MAX_DESCRIPTION_LENGTH = 120
 
     private fun getPackageInfoCompat(pm: PackageManager, packageName: String): PackageInfo? {
         val flags = PackageManager.GET_META_DATA or
