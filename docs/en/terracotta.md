@@ -73,10 +73,10 @@ Logs: **View log** in the Terracotta section of the Multiplayer page; to report 
 
 The Multiplayer page also has two more modes in its bottom switcher:
 
-- **PCL multiplayer**: shares the Terracotta EasyTier + Scaffolding core and accepts PCL-CE 3.0 Scaffolding
+- **[PCL multiplayer](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/pcl.md)**: shares the Terracotta EasyTier + Scaffolding core and accepts PCL-CE 3.0 Scaffolding
   room codes `U/XXXX-XXXX-XXXX-XXXX`. The flow matches Terracotta: switch to **PCL** on the same page and
   follow the host or guest prompts; hosting still requires opening the world to LAN first.
-- **Hongshi multiplayer**: a Hongshi public relay tunnel. The host picks a node, enters the local Minecraft LAN
+- **[Hongshi multiplayer](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/hongshi.md)**: a Hongshi public relay tunnel. The host picks a node, enters the local Minecraft LAN
   port (25565 by default) and creates the tunnel, then sends `<node>:<port>` to guests; guests paste that
   address into **Multiplayer → Direct Connection** in the game.
 

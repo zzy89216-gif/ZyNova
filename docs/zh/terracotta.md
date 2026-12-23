@@ -60,10 +60,10 @@
 
 「多人联机」页底部还有 PCL / 红石两种联机方式，和陶瓦共用同一个页面：
 
-- **PCL 联机**：与陶瓦共用同一套 EasyTier + Scaffolding 内核，支持 PCL-CE 3.0 的 Scaffolding 房间码
+- **[PCL 联机](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/pcl.md)**：与陶瓦共用同一套 EasyTier + Scaffolding 内核，支持 PCL-CE 3.0 的 Scaffolding 房间码
   `U/XXXX-XXXX-XXXX-XXXX`。流程与陶瓦一致：同一页切到「PCL」，房主 / 房客按提示操作；
   房主侧同样需要先把存档「对局域网开放」。
-- **红石联机**：Hongshi 公共 relay 隧道。房主选一个节点、填本地 Minecraft 局域网端口（默认 25565），
+- **[红石联机](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/hongshi.md)**：Hongshi 公共 relay 隧道。房主选一个节点、填本地 Minecraft 局域网端口（默认 25565），
   建隧道后把 `<节点>:<端口>` 发给访客；访客在游戏「多人游戏 → 直接连接」里粘贴这个地址。
 
 两种方式都是**实验性**：协议按公开实现对齐，但跨端互通还没有经过双端真机验证；遇到失败请把现象和日志反馈。

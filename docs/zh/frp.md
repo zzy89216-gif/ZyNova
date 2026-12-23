@@ -5,8 +5,8 @@ ZyNova 提供多种联机方式（陶瓦、PCL、红石、樱花），按场景�
 | 方式 | 原理 | 需要 | 适合 |
 |---|---|---|---|
 | [陶瓦联机](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/terracotta.md) | P2P 组网（EasyTier），双方进入同一虚拟局域网 | 双方都装 ZyNova | 熟人开黑、不想开端口 |
-| PCL 联机（实验性） | 与陶瓦共用 EasyTier + Scaffolding 内核，支持 PCL-CE / Scaffolding 房间码 | 双方都装 ZyNova | 与 PCL-CE 3.0 用户互通 |
-| 红石联机（实验性） | Hongshi 公共 relay 隧道，房主建隧道、访客直连地址 | 房主能开本地端口 | 临时开黑、不想装陶瓦 |
+| [PCL 联机（实验性）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/pcl.md) | 与陶瓦共用 EasyTier + Scaffolding 内核，支持 PCL-CE / Scaffolding 房间码 | 双方都装 ZyNova | 与 PCL-CE 3.0 用户互通 |
+| [红石联机（实验性）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/hongshi.md) | Hongshi 公共 relay 隧道，房主建隧道、访客直连地址 | 房主能开本地端口 | 临时开黑、不想装陶瓦 |
 | 樱花内网穿透 | 把本机端口映射到公网节点（frp） | 一个樱花账号 + 访问密钥 | 对方用电脑客户端、或不想装陶瓦 |
 
 入口：顶部「多人联机」，然后在**屏幕中下方的悬浮菜单**里点「SakuraFrp tunnel / 樱花穿透」——

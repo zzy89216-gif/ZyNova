@@ -3916,7 +3916,7 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   （Discovery/Manager/Registry/TrustStore/Auth/Models）+ 管理页
   `ui/screens/content/settings/PluginSettingsScreen.kt`（设置左侧栏「插件」）
   + 主页卡片区 `CardHomePage.PluginCardsSection` + 主题接入 `Theme.kt`。
-- 文档 `docs/zh|en/plugin.md`（中英成对，79 篇），示例 `examples/plugin-sample/`
+- 文档 `docs/zh|en/plugin.md`（中英成对，现各 81 篇），示例 `examples/plugin-sample/`
   （不纳入主构建）。README 中英已加一行，23 语言介绍页未同步。
 - 事件钩子：game_launched（MainActivity 两处启动入口）、instance_changed
   （PluginManager 监听 VersionsManager）、game_exited（GameLauncher.onExit
@@ -3933,3 +3933,4 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   已安装/可更新按 versionCode 比对；启用仍走警告+锁屏验密。
   代码 `plugin/PluginWorkshop.kt` + 管理页工坊页签。未验证：真机
   拉索引/下载/校验/安装全链路（索引当前为空，无真实条目可测）。
+- 联机文档补齐（2026-12-24）：新增 `docs/zh|en/pcl.md` 与 `docs/zh|en/hongshi.md`（实验性、未双端真机验证），四种联机（陶瓦/PCL/红石/樱花）文档齐全，索引与篇数计数同步为各 81 篇。
