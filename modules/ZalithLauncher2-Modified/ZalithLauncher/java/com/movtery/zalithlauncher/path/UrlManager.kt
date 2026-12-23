@@ -116,6 +116,9 @@ const val URL_TERRACOTTA_SOURCE: String = "https://github.com/burningtnt/Terraco
 const val URL_ZY_NOVA_RELEASES: String = "$URL_PROJECT/releases"
 const val URL_ZY_NOVA_RELEASE_LATEST: String = "https://api.github.com/repos/zzy89216-gif/ZyNova/releases/latest"
 
+/** Releases 列表（含 prerelease）：当前版本高于最新正式版时查这里，见 LauncherUpgradeViewModel */
+const val URL_ZY_NOVA_RELEASES_LIST: String = "https://api.github.com/repos/zzy89216-gif/ZyNova/releases?per_page=30"
+
 /**
  * ZyNova 自己的赞助入口（爱发电）
  *
@@ -138,24 +141,29 @@ const val URL_CLOUD_DRIVE_DRIVER_PLUGINS = "https://www.123865.com/s/YLIUVv-3ae0
 const val URL_CLOUD_NATIVE_LIB_PLUGINS = "https://www.123865.com/s/YLIUVv-Hae0v"
 
 /**
- * An [Interceptor] for CurseForge API requests.
+ * CurseForge API Key 注入拦截器。
  *
- * It automatically injects the `x-api-key` header when the request host matches
- * [HOST_CURSEFORGE_API] or [HOST_CURSEFORGE_EDGE], provided the API key is not blank.
+ * 必须注册为**网络拦截器**（addNetworkInterceptor）：它在每次重定向的每一跳
+ * 都会执行。低危汇总指出旧实现是应用拦截器，只在首跳注入，
+ * OkHttp 跟随跨 host 重定向时只摘 Authorization、不摘 x-api-key，
+ * 内置 Key 会被带去第三方 host。现在每一跳都重新判断：
+ * - 目标是 CurseForge 官方 host 且 https → 注入；
+ * - 其它 host（含跨 host 重定向、降级 http）→ 若带着我们的 Key 就摘掉。
+ * Ktor 管线里那份注入（GLOBAL_CLIENT）只负责首跳，最终以这里为准。
  */
 private val CURSEFORGE_INTERCEPTOR = Interceptor { chain ->
     val request = chain.request()
     val host = request.url.host
-    if (host == HOST_CURSEFORGE_API || host == HOST_CURSEFORGE_EDGE) {
-        val apiKey = BuildKeys.CURSEFORGE_API
-        if (apiKey.isNotBlank()) {
-            val newRequest = request.newBuilder()
-                .header("x-api-key", apiKey)
-                .build()
-            return@Interceptor chain.proceed(newRequest)
-        }
+    val isCurseForgeHost = host == HOST_CURSEFORGE_API || host == HOST_CURSEFORGE_EDGE
+    val apiKey = BuildKeys.CURSEFORGE_API
+    val newRequest = when {
+        isCurseForgeHost && request.url.scheme == "https" && apiKey.isNotBlank() ->
+            request.newBuilder().header("x-api-key", apiKey).build()
+        apiKey.isNotBlank() && request.header("x-api-key") == apiKey ->
+            request.newBuilder().removeHeader("x-api-key").build()
+        else -> request
     }
-    chain.proceed(request)
+    chain.proceed(newRequest)
 }
 
 /**
@@ -230,7 +238,7 @@ fun createOkHttpClientBuilder(action: (OkHttpClient.Builder) -> Unit = { }): OkH
         .dns(ResilientDns) //系统 DNS 解析失败时，自动回退到 DoH 解析
         .protocols(listOf(Protocol.HTTP_1_1))
         .callTimeout(TIME_OUT, TimeUnit.MILLISECONDS)
-        .addInterceptor(CURSEFORGE_INTERCEPTOR)
+        .addNetworkInterceptor(CURSEFORGE_INTERCEPTOR)
         .addInterceptor(USER_AGENT_INTERCEPTOR)
         .apply(action)
 }
@@ -302,7 +310,7 @@ private fun buildDownloadClient(
         .readTimeout(readTimeoutMillis, TimeUnit.MILLISECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true)
-        .addInterceptor(CURSEFORGE_INTERCEPTOR)
+        .addNetworkInterceptor(CURSEFORGE_INTERCEPTOR)
         .addInterceptor(USER_AGENT_INTERCEPTOR)
         .build()
         // 注意：不设置 callTimeout，因为文件大小差异极大

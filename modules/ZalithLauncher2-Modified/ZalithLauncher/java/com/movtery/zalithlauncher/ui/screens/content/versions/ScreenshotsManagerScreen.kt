@@ -105,7 +105,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -134,6 +133,7 @@ import com.movtery.zalithlauncher.ui.screens.content.versions.layouts.VersionChu
 import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
+import com.movtery.zalithlauncher.utils.file.fileProviderUriOrCopyToCache
 import com.movtery.zalithlauncher.utils.animation.swapAnimateDpAsState
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.string.getMessageOrToString
@@ -753,11 +753,10 @@ private fun ScreenshotGrid(
                         onOpen = {
                             try {
                                 // 唤起系统看图软件打开该图片
-                                val uri = FileProvider.getUriForFile(
-                                    context,
-                                    "${context.packageName}.provider",
-                                    info.file
-                                )
+                                //provider_paths 已收窄：自定义游戏目录的截图
+                                //不在范围内时自动复制到 cache 再打开
+                                val uri = fileProviderUriOrCopyToCache(context, info.file)
+                                    ?: throw IllegalStateException("Cannot create uri for screenshot")
                                 val intent = Intent(Intent.ACTION_VIEW).apply {
                                     setDataAndType(uri, "image/png")
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

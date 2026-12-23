@@ -40,6 +40,7 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.FileProvider
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.string.naturalCompare
@@ -287,12 +288,35 @@ fun InputStream.readString(): String {
     }
 }
 
+/**
+ * 取文件的 FileProvider Uri；文件不在 provider_paths 配置范围内时
+ * （provider_paths 已收窄到应用目录 + 公共 ZyNova 目录，低危汇总），
+ * 先复制一份到 cache/shared 再取 Uri，保证文件管理器分享任意文件、
+ * 自定义游戏目录里的截图等既有功能不断。超大文件不复制（防卡 UI/爆缓存），
+ * 返回 null 由调用方提示失败。
+ */
+fun fileProviderUriOrCopyToCache(context: Context, file: File): Uri? {
+    val authority = "${context.packageName}.provider"
+    runCatching { return FileProvider.getUriForFile(context, authority, file) }
+    if (!file.isFile || file.length() > 256L * 1024 * 1024) return null
+    return runCatching {
+        val sharedDir = File(context.cacheDir, "shared").apply { mkdirs() }
+        val copy = sharedDir.childWithinOrNull(file.name.toSafeFileNameOrNull() ?: "shared_file")
+            ?: return null
+        file.copyTo(copy, overwrite = true)
+        FileProvider.getUriForFile(context, authority, copy)
+    }.getOrNull()
+}
+
 fun shareFile(
     context: Context,
     file: File,
     cantProcess: () -> Unit = {}
 ) {
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
+    val uri = fileProviderUriOrCopyToCache(context, file) ?: run {
+        cantProcess()
+        return
+    }
 
     val shareIntent = Intent(Intent.ACTION_SEND).apply {
         type = "*/*"

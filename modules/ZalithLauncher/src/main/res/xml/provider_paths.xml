@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  FileProvider 共享范围（低危汇总收窄）：
+  以前 external-path path="." 等于整个共享存储都能被授 Uri，
+  现在只保留真正需要分享出去的目录：
+  - external-files / external-cache / cache：应用自己的目录
+    （插件工坊下载的 APK 在 cacheDir/plugin-workshop，cache-path 已覆盖，
+     插件批如改下载目录需同步评估这里）；
+  - external-path 只放行公共 ZyNova 目录（游戏数据、截图、日志）。
+  范围外的文件（文件管理器分享任意文件、自定义游戏目录截图）由
+  FileUtils.fileProviderUriOrCopyToCache 先复制到 cache/shared 再分享，
+  功能不断、授权面不放大。
+-->
 <paths>
     <external-files-path name="external_files_path" path="." />
     <external-cache-path name="external_cache_path" path="." />
     <cache-path name="cache" path="." />
-    <external-path name="external" path="." />
+    <external-path name="zynova_public" path="ZyNova/" />
 </paths>
