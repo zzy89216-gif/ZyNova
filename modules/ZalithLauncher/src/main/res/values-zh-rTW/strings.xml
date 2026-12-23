@@ -432,6 +432,9 @@
     <string name="account_add_new_account">新增帳號</string>
     <string name="account_label_username">填寫使用者名稱</string>
     <string name="account_label_server_url">填寫伺服器位址</string>
+    <string name="insecure_http_auth_warning">http 明文位址：登入密碼與權杖會以明文傳送，同一網路下可被竊聽。優先使用 https 位址；僅在你信任該伺服器與目前網路時繼續。</string>
+    <string name="insecure_http_ai_warning">http 明文位址：API Key 會以明文傳送（Bearer），同一網路下可被竊聽盜用。優先使用 https 轉送位址。</string>
+    <string name="insecure_http_download_warning">http 明文位址：內容可被中間人竄改（清單/鏡像被餵假資料）。優先使用 https。</string>
     <string name="account_label_email">填寫電子郵件或使用者名稱</string>
     <string name="account_label_password">填寫密碼</string>
     <string name="account_change_skin">更換皮膚</string>

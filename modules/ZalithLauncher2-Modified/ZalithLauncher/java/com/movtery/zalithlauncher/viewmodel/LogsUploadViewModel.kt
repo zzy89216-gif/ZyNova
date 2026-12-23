@@ -48,6 +48,7 @@ import com.movtery.zalithlauncher.crashlogs.platform.MCLogsAPI
 import com.movtery.zalithlauncher.crashlogs.platform.MirroredAPI
 import com.movtery.zalithlauncher.ui.screens.main.crashlogs.ShareLinkOperation
 import com.movtery.zalithlauncher.utils.isChinaMainland
+import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.isInterruptedIOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -147,8 +148,9 @@ class LogsUploadViewModel: ViewModel() {
         uploadJob = viewModelScope.launch(Dispatchers.IO) {
             if (logFile.exceeds2MB()) return@launch
 
-            //读取内容并尝试上传
-            val content = logFile.readText()
+            //读取内容并尝试上传。M-26：游戏日志是 JVM/模组原样输出，
+            //可能含 --accessToken、令牌、Key，上传到公开日志站前必须全文脱敏
+            val content = Logger.redactSecrets(logFile.readText())
 
             val apiList = if (isChinaMainland()) {
                 listOf(MirroredAPI, MCLogsAPI)

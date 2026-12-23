@@ -201,9 +201,20 @@ object AISettings : SettingsRegistry() {
     fun saveKey(value: String) =
         writeSecretKey(value, { apiKey.save(it) }, "AI API key")
 
-    /** 保存 Base URL（留空则回退到默认值） */
+    /**
+     * 保存 Base URL（留空则回退到默认值）。
+     * 没写 scheme 时默认补 https（M-25：不让「填个域名」悄悄变成明文或不可用地址）；
+     * 用户明确写 http:// 时保留原样，由设置页警告提示明文风险。
+     */
     fun saveBaseUrl(value: String) {
-        baseUrl.save(value.trim().trimEnd('/').ifEmpty { DEFAULT_BASE_URL })
+        val trimmed = value.trim().trimEnd('/')
+        val withScheme = when {
+            trimmed.isEmpty() -> DEFAULT_BASE_URL
+            trimmed.startsWith("http://", ignoreCase = true) ||
+                trimmed.startsWith("https://", ignoreCase = true) -> trimmed
+            else -> "https://$trimmed"
+        }
+        baseUrl.save(withScheme)
     }
 
     /** 是否已填 API Key */

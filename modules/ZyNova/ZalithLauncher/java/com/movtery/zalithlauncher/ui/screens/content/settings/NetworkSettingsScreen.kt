@@ -76,6 +76,7 @@ import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.IntSliderS
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.ListSettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCardColumn
+import com.movtery.zalithlauncher.utils.network.isInsecureHttpUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -341,6 +342,8 @@ private fun UrlOverrideCard(
 ) {
     val value = unit.state
     val invalid = value.isNotBlank() && !DownloadUrls.isValid(value)
+    //M-25：自填 http 清单/镜像时警告中间人篡改（不拦截，自建镜像可能是 http）
+    val insecureHttp = !invalid && value.isInsecureHttpUrl()
 
     SettingsCard(
         modifier = Modifier.fillMaxWidth(),
@@ -373,11 +376,13 @@ private fun UrlOverrideCard(
             ) {
                 Text(
                     modifier = Modifier.weight(1f),
-                    text = if (invalid) {
-                        stringResource(R.string.settings_network_modifier_invalid)
-                    } else hint,
+                    text = when {
+                        invalid -> stringResource(R.string.settings_network_modifier_invalid)
+                        insecureHttp -> stringResource(R.string.insecure_http_download_warning)
+                        else -> hint
+                    },
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (invalid) {
+                    color = if (invalid || insecureHttp) {
                         MaterialTheme.colorScheme.error
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant

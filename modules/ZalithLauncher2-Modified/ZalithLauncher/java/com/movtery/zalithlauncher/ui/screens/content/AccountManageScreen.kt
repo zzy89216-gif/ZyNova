@@ -80,6 +80,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.utils.network.isInsecureHttpUrl
 import com.movtery.zalithlauncher.context.COPY_LABEL_ACCOUNT_UUID
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.account.AccountsManager
@@ -661,6 +662,15 @@ private fun ServerTypeOperation(
                 value = serverUrl,
                 onValueChange = { serverUrl = it.trim() },
                 label = { Text(text = stringResource(R.string.account_label_server_url)) },
+                //M-25：自填 http 认证服务器时明确警告密码/令牌明文（不拦截，用户自决）
+                supportingText = if (serverUrl.isInsecureHttpUrl()) {
+                    {
+                        Text(
+                            text = stringResource(R.string.insecure_http_auth_warning),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                } else null,
                 singleLine = true,
                 onDismissRequest = {
                     actions.onIntent(

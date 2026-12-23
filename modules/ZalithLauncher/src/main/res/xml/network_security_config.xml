@@ -1,6 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  明文流量策略（安全审计 M-25）
+
+  base-config 仍允许明文，不是疏忽，是砍不掉的现有功能：
+  - 用户自填的外置登录服务器 / AI 中转 / 自建镜像有真实的 http 部署
+    （含局域网地址），NSC 不能按用户填写的域名动态放行；
+  - 整合包清单、皮肤纹理 URL、LiteLoader（dl.liteloader.com）等
+    第三方数据里存在 http 地址，全局禁明文会直接断掉这些下载/登录。
+  替代收紧方式：
+  - 下面把官方与敏感端点逐域名钉死为禁明文，https 被重定向降级到 http
+    时在这些域名上会被系统拦截；
+  - 用户自填 http 的三处（认证服务器 / AI Base URL / 自定义清单与镜像）
+    在填写界面明确警告明文风险，由用户决定；
+  - 没写 scheme 的自填地址默认补 https（认证服务器、AI Base URL）。
+  联机 frp / Terracotta 走原生进程与 VPN，不受 NSC 管辖，也不在此收紧范围。
+-->
 <network-security-config xmlns:tools="http://schemas.android.com/tools">
     <base-config
         cleartextTrafficPermitted="true"
         tools:ignore="InsecureBaseConfiguration" />
+    <!-- 账号与令牌相关：微软登录、Minecraft 服务、Xbox、常用外置登录 -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">login.microsoftonline.com</domain>
+        <domain includeSubdomains="false">login.live.com</domain>
+        <domain includeSubdomains="false">api.minecraftservices.com</domain>
+        <domain includeSubdomains="false">sessionserver.mojang.com</domain>
+        <domain includeSubdomains="false">user.auth.xboxlive.com</domain>
+        <domain includeSubdomains="false">xsts.auth.xboxlive.com</domain>
+        <domain includeSubdomains="false">littleskin.cn</domain>
+        <domain includeSubdomains="false">auth.mc-user.com</domain>
+        <domain includeSubdomains="false">login.mc-user.com</domain>
+    </domain-config>
+    <!-- 官方下载与清单：Mojang / 镜像 / 平台 API（内置 Key 与清单完整性） -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">piston-meta.mojang.com</domain>
+        <domain includeSubdomains="false">piston-data.mojang.com</domain>
+        <domain includeSubdomains="false">launchermeta.mojang.com</domain>
+        <domain includeSubdomains="false">launcher.mojang.com</domain>
+        <domain includeSubdomains="false">libraries.minecraft.net</domain>
+        <domain includeSubdomains="false">resources.download.minecraft.net</domain>
+        <domain includeSubdomains="false">bmclapi2.bangbang93.com</domain>
+        <domain includeSubdomains="false">mod.mcimirror.top</domain>
+        <domain includeSubdomains="false">api.curseforge.com</domain>
+        <domain includeSubdomains="false">edge.forgecdn.net</domain>
+        <domain includeSubdomains="false">mediafilez.forgecdn.net</domain>
+        <domain includeSubdomains="false">api.modrinth.com</domain>
+        <domain includeSubdomains="false">cdn.modrinth.com</domain>
+    </domain-config>
+    <!-- 更新检查与 AI 官方端点 -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">api.github.com</domain>
+        <domain includeSubdomains="false">github.com</domain>
+        <domain includeSubdomains="false">api.deepseek.com</domain>
+    </domain-config>
 </network-security-config>

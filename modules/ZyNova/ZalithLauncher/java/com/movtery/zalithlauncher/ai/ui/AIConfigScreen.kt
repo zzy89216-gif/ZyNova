@@ -91,6 +91,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ai.audit.AIAuditLog
 import com.movtery.zalithlauncher.ai.audit.AIAuditRecord
 import com.movtery.zalithlauncher.utils.file.shareFile
+import com.movtery.zalithlauncher.utils.network.isInsecureHttpUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.movtery.zalithlauncher.ai.AIModelRepository
@@ -218,6 +219,14 @@ fun AIConfigContent(
                     shape = MaterialTheme.shapes.large
                 )
                 HintText(stringResource(R.string.settings_ai_base_url_hint))
+                //M-25：自填 http 中转时明确警告 API Key 明文（不拦截，用户自决）
+                if (baseUrl.isInsecureHttpUrl()) {
+                    Text(
+                        text = stringResource(R.string.insecure_http_ai_warning),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
 
             Spacer(Modifier.height(8.dp))

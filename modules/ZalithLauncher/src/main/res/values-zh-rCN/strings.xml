@@ -557,6 +557,9 @@
     <string name="account_add_new_account">添加账号</string>
     <string name="account_label_username">填写用户名</string>
     <string name="account_label_server_url">填写服务器地址</string>
+    <string name="insecure_http_auth_warning">http 明文地址：登录密码与令牌会以明文发送，同一网络下可被窃听。优先使用 https 地址；仅在你信任该服务器与当前网络时继续。</string>
+    <string name="insecure_http_ai_warning">http 明文地址：API Key 会以明文发送（Bearer），同一网络下可被窃听盗用。优先使用 https 中转地址。</string>
+    <string name="insecure_http_download_warning">http 明文地址：内容可被中间人篡改（清单/镜像被喂假数据）。优先使用 https。</string>
     <string name="account_label_email">填写邮箱或用户名</string>
     <string name="account_label_password">填写密码</string>
     <string name="account_change_skin">更换皮肤</string>
