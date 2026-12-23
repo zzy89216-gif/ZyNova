@@ -88,7 +88,7 @@ export const en: Dict = {
         { t: 'Content & multiplayer', d: 'Favorites and local archives, music player, recently played worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer.', chips: ['Terracotta', 'PCL', 'Hongshi', 'Sakura'] },
         { t: 'Data & network', d: 'Game data lives in the public directory, logs in /ZyNova/logs; mirrors are used on demand, missing files fall back to official sources.' },
         { t: 'Resources & crash analysis', d: 'Modrinth / CurseForge search and install; built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.' },
-        { t: 'Plugins (experimental)', d: 'Since the 28.7.8 prerelease: separate-process extension apps with home cards, themes, own pages and events; enabling needs warning + lock-screen verification, and plugins never see account tokens or API keys. The workshop sits at the top-left of Settings → Plugins; the protocol is not frozen, so enable third-party plugins with care.', chips: ['Experimental', 'Prerelease only'] },
+        { t: 'Plugins (experimental)', d: 'In prerelease builds: separate-process extension apps with home cards, themes, own pages and events; enabling needs warning + lock-screen verification, and plugins never see account tokens or API keys. The workshop sits at the top-left of Settings → Plugins; the protocol is not frozen, so enable third-party plugins with care.', chips: ['Experimental', 'Prerelease only'] },
       ] as { t: string; d: string; chips?: string[] }[],
     },
     ai: {
@@ -132,7 +132,7 @@ export const en: Dict = {
       ['Data & network', 'Game data in the public directory, logs in /ZyNova/logs; mirrors on demand, missing files fall back to official sources.'],
       ['Resources & downloads', 'Modrinth / CurseForge search, dependency resolution, checksum verification and install; import modpacks, resource packs, shaders and worlds.'],
       ['Crash analysis', 'Built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.'],
-      ['Plugins (experimental)', 'Since the 28.7.8 prerelease (not yet in stable): separate-process extension apps with home cards, themes, own pages and events; Settings only has an enable switch and enabling needs warning + lock-screen verification; the workshop lists one JSON per plugin via PR. The protocol is not frozen — enable third-party plugins with care.'],
+      ['Plugins (experimental)', 'In prerelease builds (not yet in stable): separate-process extension apps with home cards, themes, own pages and events; Settings only has an enable switch and enabling needs warning + lock-screen verification; the workshop lists one JSON per plugin via PR. The protocol is not frozen — enable third-party plugins with care.'],
       ['Platform & licensing', 'Android 8.0+ (minSdk 26), GPL-3.0 + Additional Terms; unofficial project, not affiliated with upstream.'],
     ] as [string, string][],
     note: 'This page matches the repository README; see',

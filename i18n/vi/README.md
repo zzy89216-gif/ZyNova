@@ -33,7 +33,7 @@ Android 8.0 trở lên; cài trực tiếp APK và trong lần mở đầu tiên
 - **Lõi tài nguyên**: tìm trên Modrinth / CurseForge, phân giải phụ thuộc, tải, kiểm tra, cài đặt
 - **Yêu thích và lưu trữ**: yêu thích trực tuyến + kho riêng, chống trùng bằng SHA-256
 - **Bảo vệ API Fabric**: Fabric API / Quilted Fabric API / Legacy Fabric API do trình cài thêm — không nhân bản, không tìm thấy, không xoá được
-- **Plugin (thử nghiệm, từ bản tiền phát hành 28.7.9; chưa có trong bản ổn định)**: ứng dụng mở rộng cài riêng, chạy trong tiến trình riêng — thẻ trang chủ, màu giao diện, trang riêng và sự kiện của trình khởi chạy; bật cần cảnh báo + xác thực màn hình khóa và không bao giờ truy cập token tài khoản hay khóa API. Giao diện chưa cố định và có thể thay đổi; hãy thận trọng khi bật plugin của bên thứ ba.
+- **Plugin (thử nghiệm, từ bản tiền phát hành 28.7.6; chưa có trong bản ổn định)**: ứng dụng mở rộng cài riêng, chạy trong tiến trình riêng — thẻ trang chủ, màu giao diện, trang riêng và sự kiện của trình khởi chạy; bật cần cảnh báo + xác thực màn hình khóa và không bao giờ truy cập token tài khoản hay khóa API. Giao diện chưa cố định và có thể thay đổi; hãy thận trọng khi bật plugin của bên thứ ba.
 
 ## Xác minh gói cài đặt
 
