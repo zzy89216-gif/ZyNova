@@ -231,6 +231,7 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.biometric)
     implementation(libs.androidx.webkit)
     implementation(libs.documentfile)
     implementation(libs.coil.compose)

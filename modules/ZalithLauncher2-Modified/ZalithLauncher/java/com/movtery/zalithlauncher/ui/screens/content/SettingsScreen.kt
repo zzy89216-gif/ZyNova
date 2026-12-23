@@ -88,6 +88,7 @@ import com.movtery.zalithlauncher.ui.screens.content.settings.LTWAdvancedSetting
 import com.movtery.zalithlauncher.ui.screens.content.settings.MobileGluesAdvancedSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.settings.Gl4esAdvancedSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.settings.NetworkSettingsScreen
+import com.movtery.zalithlauncher.ui.screens.content.settings.PluginSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.settings.RendererSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.navigateOnce
 import com.movtery.zalithlauncher.ui.screens.navigateTo
@@ -165,6 +166,7 @@ private val settingItems = listOf(
     CategoryItem(NormalNavKey.Settings.Network, { CategoryIcon(R.drawable.ic_download_2_filled, R.string.settings_tab_network) }, R.string.settings_tab_network),
     CategoryItem(NormalNavKey.Settings.AI, { CategoryIcon(R.drawable.ic_ai_filled, R.string.settings_tab_ai) }, R.string.settings_tab_ai),
     CategoryItem(NormalNavKey.Settings.Advanced, { CategoryIcon(R.drawable.ic_build_outlined, R.string.settings_tab_advanced) }, R.string.settings_tab_advanced, division = true),
+    CategoryItem(NormalNavKey.Settings.Plugins, { CategoryIcon(R.drawable.ic_extension_outlined, R.string.settings_tab_plugins) }, R.string.settings_tab_plugins),
     CategoryItem(NormalNavKey.Settings.AboutInfo, { CategoryIcon(R.drawable.ic_info_outlined, R.string.settings_tab_info_about) }, R.string.settings_tab_info_about)
 )
 
@@ -349,6 +351,13 @@ private fun NavigationUI(
                 }
                 entry<NormalNavKey.Settings.ControlManager> {
                     ControlManageScreen(key, settingsScreenKey, mainScreenKey, eventViewModel, submitError)
+                }
+                entry<NormalNavKey.Settings.Plugins> {
+                    PluginSettingsScreen(
+                        key = key,
+                        settingsScreenKey = settingsScreenKey,
+                        mainScreenKey = mainScreenKey,
+                    )
                 }
                 entry<NormalNavKey.Settings.AboutInfo> {
                     AboutInfoScreen(
