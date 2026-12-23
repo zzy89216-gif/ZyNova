@@ -45,6 +45,7 @@ import androidx.annotation.RawRes
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.utils.file.ensureParentDirectory
 import com.movtery.zalithlauncher.utils.file.readString
+import com.movtery.zalithlauncher.utils.file.toSafeFileNameOrNull
 import com.movtery.zalithlauncher.utils.logging.Logger
 import org.apache.commons.io.FileUtils
 import java.io.File
@@ -65,7 +66,9 @@ fun Context.readAssetFile(filePath: String): String {
 }
 
 fun Context.getFileName(uri: Uri): String? {
-    return runCatching {
+    //DISPLAY_NAME 由外部提供者给出、调用方都拿它拼落盘路径：
+    //在源头清洗成单个文件名，防 `../../` 穿越（低危汇总：通用导入 DISPLAY_NAME）
+    val raw = runCatching {
         contentResolver.query(uri, null, null, null, null)?.use { cursor ->
             if (!cursor.moveToFirst()) return@use null
 
@@ -74,6 +77,7 @@ fun Context.getFileName(uri: Uri): String? {
             }
         } ?: uri.lastPathSegment
     }.getOrNull() ?: uri.lastPathSegment
+    return raw?.toSafeFileNameOrNull()
 }
 
 @Throws(IOException::class)

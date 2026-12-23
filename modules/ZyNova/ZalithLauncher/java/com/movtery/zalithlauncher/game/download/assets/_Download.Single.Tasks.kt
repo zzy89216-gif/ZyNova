@@ -47,6 +47,7 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
+import com.movtery.zalithlauncher.utils.file.childWithinOrNull
 import com.movtery.zalithlauncher.utils.file.ensureParentDirectory
 import com.movtery.zalithlauncher.utils.file.formatFileSize
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -81,7 +82,14 @@ fun downloadSingleForVersions(
     onFileCancelled: (zip: File, folder: File) -> Unit = { _, _ -> },
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit
 ) {
-    val cacheFile = File(File(PathManager.DIR_CACHE, "assets"), version.platformSha1() ?: version.platformFileName())
+    //M-27：platformFileName/platformSha1 来自平台 API，是不可信输入，
+    //拼路径前必须 canonical 落在目标目录内，越界直接放弃这次下载
+    val cacheFile = File(PathManager.DIR_CACHE, "assets")
+        .childWithinOrNull(version.platformSha1() ?: version.platformFileName())
+        ?: run {
+            Logger.warning(TAG, "Illegal platform file name: ${version.platformFileName()}")
+            return
+        }
 
     downloadSingleFile(
         version = version,
@@ -90,10 +98,16 @@ fun downloadSingleForVersions(
             task.updateProgress(-1f)
             task.updateMessage(androidText(R.string.download_assets_install_progress_installing, version.platformFileName()))
             versions.forEach { ver ->
-                val targetFolder = File(ver.getGameDir(), folder)
-                val targetFile = File(targetFolder, version.platformFileName())
+                val targetFolder = ver.getGameDir().childWithinOrNull(folder)
+                    ?: return@forEach
+                val targetFile = targetFolder.childWithinOrNull(version.platformFileName())
+                    ?: run {
+                        Logger.warning(TAG, "Skip illegal platform file name: ${version.platformFileName()}")
+                        return@forEach
+                    }
                 //议题 #73：先写 `.part` 再改名，进程在复制途中被杀也不会留下半截文件
-                val tempFile = File(targetFolder, "${version.platformFileName()}.part")
+                val tempFile = targetFolder.childWithinOrNull("${version.platformFileName()}.part")
+                    ?: return@forEach
                 try {
                     cacheFile.copyTo(tempFile, overwrite = true)
                     if (targetFile.exists() && !targetFile.delete()) {
@@ -123,11 +137,14 @@ fun downloadSingleForVersions(
         onCancel = {
             FileUtils.deleteQuietly(cacheFile)
             versions.forEach { ver ->
-                val targetFolder = File(ver.getGameDir(), folder)
-                val targetFile = File(targetFolder, version.platformFileName())
+                val targetFolder = ver.getGameDir().childWithinOrNull(folder)
+                    ?: return@forEach
+                val targetFile = targetFolder.childWithinOrNull(version.platformFileName())
+                    ?: return@forEach
                 if (targetFile.exists()) FileUtils.deleteQuietly(targetFile)
-                //连带清掉可能残留的 .part
-                FileUtils.deleteQuietly(File(targetFolder, "${version.platformFileName()}.part"))
+                //连带清掉可能残留的 .part（同样只删目标目录内的）
+                targetFolder.childWithinOrNull("${version.platformFileName()}.part")
+                    ?.let { FileUtils.deleteQuietly(it) }
                 onFileCancelled(targetFile, targetFolder) //文件已取消回调
             }
         },

@@ -48,6 +48,7 @@ import com.movtery.zalithlauncher.game.version.mod.ModProject
 import com.movtery.zalithlauncher.game.version.mod.RemoteMod
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.androidText
+import com.movtery.zalithlauncher.utils.file.childWithinOrNull
 import com.movtery.zalithlauncher.utils.logging.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -291,15 +292,18 @@ class ModUpdater(
 
                         val oldFile = oldMod.file
                         val newFileName = newVersion.platformFileName()
-                        val cacheFile = File(tempModUpdaterDir, newFileName)
+                        //M-27 同族：平台 API 文件名拼路径前过 canonical 校验，
+                        //缓存与目标任一越界都跳过替换（旧文件保留，不删）
+                        val cacheFile = tempModUpdaterDir.childWithinOrNull(newFileName)
+                        val newFile = modsDir.childWithinOrNull(newFileName)
 
                         task.updateProgress((index + 1).toFloat() / totalCount)
                         task.updateMessage(androidText(oldFile.name))
 
                         //确保所有文件都有效
-                        if (modsDir.exists() && oldFile.exists() && cacheFile.exists()) {
+                        if (cacheFile != null && newFile != null &&
+                            modsDir.exists() && oldFile.exists() && cacheFile.exists()) {
                             FileUtils.deleteQuietly(oldFile)
-                            val newFile = File(modsDir, newFileName)
                             cacheFile.copyTo(target = newFile, overwrite = true)
                         }
                     }

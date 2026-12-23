@@ -52,7 +52,9 @@ import com.movtery.zalithlauncher.game.download.modpack.install.ModPackInfoTask
 import com.movtery.zalithlauncher.game.download.modpack.platform.PackPlatform
 import com.movtery.zalithlauncher.game.version.installed.VersionFolders
 import com.movtery.zalithlauncher.ui.androidText
+import com.movtery.zalithlauncher.utils.file.childWithinOrNull
 import com.movtery.zalithlauncher.utils.file.copyDirectoryContents
+import com.movtery.zalithlauncher.utils.file.isWithinOrSelf
 import com.movtery.zalithlauncher.utils.logging.Logger
 import java.io.File
 import java.io.FileNotFoundException
@@ -84,7 +86,15 @@ class CurseForgePack(
         //获取全部需要下载的模组文件
         val totalCount = manifest.files.size
         val files = manifest.files.mapIndexed { index, manifestFile ->
-            val modFile = if (manifestFile.fileName.isNullOrBlank() || manifestFile.getFileUrl() == null) {
+            //M-27：清单直给 fileName/url 的分支没有 sha1 可校验（清单格式本身不带），
+            //至少强制 https 且落盘路径 canonical 在 mods 目录内；
+            //不满足就退回走官方 API 分支（那边有 sha1 与权威文件名），而不是硬失败
+            val directFile = manifestFile.fileName
+                ?.takeIf { it.isNotBlank() }
+                ?.let { modsFolder.childWithinOrNull(it) }
+            val directUrl = manifestFile.getFileUrl()
+                ?.takeIf { it.startsWith("https://", ignoreCase = true) }
+            val modFile = if (directFile == null || directUrl == null) {
                 ModFile(
                     getFile = {
                         runCatching {
@@ -107,15 +117,18 @@ class CurseForgePack(
                                     projectID = manifestFile.projectID.toString()
                                 )
                             }.data
-                            //通过项目类型指定目标下载目录
+                            //通过项目类型指定目标下载目录（folderName 来自本地枚举映射，
+                            //fileName 来自平台 API，两者都过 canonical 校验）
                             val folder = project.getPlatformClassesOrNull()
                                 ?.versionFolder?.folderName
                                 ?.let { folderName ->
-                                    File(targetFolder, folderName)
+                                    targetFolder.childWithinOrNull(folderName)
                                 } ?: modsFolder
+                            val outputFile = folder.childWithinOrNull(fileName)
+                                ?: throw IOException("Illegal file name from CurseForge API: $fileName")
 
                             ModFile(
-                                outputFile = File(folder, fileName),
+                                outputFile = outputFile,
                                 downloadUrls = url.mapMCIMMirrorUrls(),
                                 sha1 = version.getSHA1()
                             )
@@ -130,8 +143,8 @@ class CurseForgePack(
                 )
             } else {
                 ModFile(
-                    outputFile = File(modsFolder, manifestFile.fileName),
-                    downloadUrls = listOf(manifestFile.getFileUrl()!!)
+                    outputFile = directFile,
+                    downloadUrls = listOf(directUrl)
                 )
             }
             task.updateProgress(
@@ -181,9 +194,12 @@ class CurseForgePack(
             task = task,
             targetFolder = versionFolder,
             extractFiles = { internal, out ->
+                //manifest.overrides 是包作者可控的：来源必须在解包根目录内，
+                //否则能把任意目录（如账号皮肤目录）复制进实例
                 val sourceDir = internal.takeIf { it.isNotBlank() }
-                    ?.let { File(root, it) }
-                    ?: root
+                    ?.let { root.childWithinOrNull(it) }
+                    ?.takeIf { it.isWithinOrSelf(root) }
+                    ?: return@readCurseForge
                 //提取文件
                 copyDirectoryContents(
                     from = sourceDir,

@@ -120,7 +120,9 @@ import com.movtery.zalithlauncher.upgrade.TooFrequentOperationException
 import com.movtery.zalithlauncher.utils.compareLangTag
 import com.movtery.zalithlauncher.utils.copyText
 import com.movtery.zalithlauncher.utils.festival.getTodayFestivals
+import com.movtery.zalithlauncher.utils.file.childWithinOrNull
 import com.movtery.zalithlauncher.utils.file.shareFile
+import com.movtery.zalithlauncher.utils.file.toSafeFileNameOrNull
 import com.movtery.zalithlauncher.utils.isChinese
 import com.movtery.zalithlauncher.context.copyLocalFile
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -1109,9 +1111,12 @@ class MainActivity : BaseAppCompatActivity() {
             intent.getParcelableExtra(EXTRA_IMPORT_URI)
         } ?: return false
 
-        val name = queryDisplayName(uri) ?: ("imported_" + System.currentTimeMillis())
+        //DISPLAY_NAME 是外部提供者可控的：清洗成单个文件名并 canonical 校验，
+        //防 `../../` 把导入文件写到 imported/ 之外覆盖已有文件
+        val name = queryDisplayName(uri)?.toSafeFileNameOrNull()
+            ?: ("imported_" + System.currentTimeMillis())
         val dir = java.io.File(PathManager.DIR_FILES_EXTERNAL, "imported").apply { mkdirs() }
-        val target = java.io.File(dir, name)
+        val target = dir.childWithinOrNull(name) ?: return false
         return runCatching {
             copyLocalFile(uri, target)
             Toast.makeText(this, getString(R.string.imported_to_private, target.absolutePath), Toast.LENGTH_LONG).show()
