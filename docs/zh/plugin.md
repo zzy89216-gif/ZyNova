@@ -20,6 +20,9 @@ ZyNova 插件是**独立安装的扩展 APP**：装上之后在设置里启用�
 - 接口里只有：主页卡片、主题颜色、事件通知（游戏启动 / 实例切换等）、非敏感状态（当前实例名、Minecraft 版本、是否已登录——只给是/否、最近世界名）、请求启动器代办动作（启动实例、打开设置页）。
 - **永不提供**：微软账号令牌、正版登录凭据、AI API 密钥、签名、其他插件的数据。插件也读不到启动器的私有目录。
 - 插件仍然可以：显示误导性卡片、把主题改得很丑、请求启动实例、用它自己的网络权限联网。所以只装你信任来源的插件；不想要了随时禁用或卸载。
+- 宿主对插件消息做输入校验与限流：卡片标题、日志等字段有长度上限，颜色值必须在 32 位 ARGB 范围内，事件与动作只认白名单；全部消息每插件 10 秒最多 60 条，代办动作最小间隔 2 秒且相同动作 5 秒内去重，超限直接拒绝并在结果里说明原因。
+- 代办动作的执行约束：启动实例仍过未成年时间锁，游戏已在运行时只切回游戏不重复启动；打开设置页只允许协议列出的目标页；插件无法借代办动作执行其他操作。
+- 多个插件同时注册主题时，最后注册主题的插件生效；禁用或清除后自动回退到上一个插件的主题。
 
 ## 开发者：怎么写插件
 
@@ -41,10 +44,10 @@ ZyNova 插件是**独立安装的扩展 APP**：装上之后在设置里启用�
 2. **声明页面**（可选）：一个 `exported=true` 的 Activity，action 为 `com.zynova.plugin.EXTENSION_PAGE`，就是插件自己的全屏页面，想怎么画怎么画。
 3. **通信协议**：宿主绑定 Service 后发 `MSG_HOST_HELLO`（1001），`replyTo` 是宿主的 Messenger，`data` 带非敏感状态。插件往 `replyTo` 发消息即可：
    - `2001` 注册主页卡片（card_id / title / subtitle / accent_argb），点击时宿主回 `1002`（带 card_id）
-   - `2003` 注册主题覆盖（primary_argb / secondary_argb / tertiary_argb），`2004` 清除
+   - `2003` 注册主题覆盖（primary_argb / secondary_argb / tertiary_argb），`2004` 清除。多插件同时注册主题时最后注册的生效，禁用/清除后回退到上一个
    - `2005` 订阅事件（events 逗号分隔：game_launched / game_exited / instance_changed / download_finished），宿主以 `1003` 推送
    - `2006` 查询状态，宿主以 `1004` 回复
-   - `2007` 请求代办动作（action=launch_instance 可带 instance；action=open_settings 带 target；action=open_plugin_page），宿主以 `1005` 回结果
+   - `2007` 请求代办动作（action=launch_instance 可带 instance；action=open_settings 带 target；action=open_plugin_page），宿主以 `1005` 回结果。代办动作有节流：每插件最小间隔 2 秒、相同动作 5 秒内去重，超限回 `ok=false` 并带原因
    - `2008` 写宿主日志（tag / message）
    - 宿主禁用插件时发 `1006`，随后解绑；插件应在此清理自己注册的内容（宿主也会自动撤销卡片与主题）。
 4. **协议常量**：把仓库 `modules/ZyNova/ZalithLauncher/java/com/zynova/plugin/api/ZyNovaPlugin.kt` 复制进你的工程即可，不需要依赖启动器的任何类。示例工程里已附一份。
@@ -53,7 +56,8 @@ ZyNova 插件是**独立安装的扩展 APP**：装上之后在设置里启用�
 
 ## 常见问题
 
-- **装了插件但列表里没有**：确认插件声明了 `com.zynova.plugin.EXTENSION` 的 Service 且 `exported=true`；回到插件管理页会自动刷新。
+- **装了插件但列表里没有**：宿主已在 manifest 的 `<queries>` 里声明两个插件 intent，Android 11+ 包可见性不用开发者操心；只需保证 Service `exported=true` 且 action 拼写正确，列表里没有先查这两项。回到插件管理页会自动刷新。
+- **两个插件都改主题，听谁的**：最后注册主题的插件生效；禁用它会自动回退到上一个插件的主题。
 - **启用时提示未设置锁屏密码**：先给手机设锁屏密码 / PIN / 图案，这是启用插件的硬性要求。
 - **插件更新后又要验密**：说明新版换了签名。确认来源可信再继续。
 

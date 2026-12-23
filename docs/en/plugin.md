@@ -20,6 +20,9 @@ A ZyNova plugin is a **separately installed extension app**. Once enabled in Set
 - The interface only carries: home cards, theme colors, event notifications (game launched, instance changed, etc.), non-sensitive state (current instance name, Minecraft version, whether an account is logged in as a boolean only, recent world names), and requests for the host to perform actions (launch an instance, open a settings page).
 - **Never provided**: Microsoft account tokens, login credentials, AI API keys, signing material, or other plugins' data. Plugins also cannot read the launcher's private directory.
 - A plugin can still show misleading cards, make the theme ugly, request an instance launch, and use its own network permission. Only install plugins from sources you trust, and disable or uninstall them at any time.
+- The host validates and rate-limits plugin messages: card titles, logs and other fields have length caps, colors must be 32-bit ARGB values, events and actions are allow-listed only. All messages are limited to 60 per plugin per 10 seconds; host actions have a 2-second minimum interval and identical actions are deduplicated within 5 seconds. Excess requests are refused with a reason in the result.
+- Host-action constraints: launching an instance still passes the minor time lock, and if the game is already running it only resumes instead of launching again; opening settings only allows the targets listed in the protocol. Plugins cannot use host actions for anything else.
+- If several plugins register a theme, the last one to register wins; disabling or clearing it falls back to the previous plugin's theme.
 
 ## For developers
 
@@ -41,10 +44,10 @@ A minimal sample project lives in `examples/plugin-sample/` in the repository. K
 2. **Declare a page** (optional): an `exported=true` Activity with action `com.zynova.plugin.EXTENSION_PAGE` is the plugin's own full-screen page.
 3. **Protocol**: after binding, the host sends `MSG_HOST_HELLO` (1001); `replyTo` is the host Messenger and `data` carries non-sensitive state. Send messages to `replyTo`:
    - `2001` register a home card (card_id / title / subtitle / accent_argb); clicks come back as `1002` with card_id
-   - `2003` register a theme override (primary_argb / secondary_argb / tertiary_argb), `2004` clears it
+   - `2003` register a theme override (primary_argb / secondary_argb / tertiary_argb), `2004` clears it. With several plugins, the last theme registered wins; disabling or clearing falls back to the previous one
    - `2005` subscribe to events (comma-separated: game_launched / game_exited / instance_changed / download_finished); the host pushes `1003`
    - `2006` request state; the host replies `1004`
-   - `2007` request a host action (action=launch_instance with optional instance; action=open_settings with target; action=open_plugin_page); the host replies `1005`
+   - `2007` request a host action (action=launch_instance with optional instance; action=open_settings with target; action=open_plugin_page); the host replies `1005`. Host actions are throttled: 2-second minimum interval per plugin and identical actions deduplicated within 5 seconds; excess requests return `ok=false` with a reason
    - `2008` write to the host log (tag / message)
    - When the user disables the plugin the host sends `1006` and unbinds; the host also revokes its cards and theme automatically.
 4. **Protocol constants**: copy `modules/ZyNova/ZalithLauncher/java/com/zynova/plugin/api/ZyNovaPlugin.kt` from the repository into your project; no launcher classes are needed. The sample already includes a copy.
@@ -53,7 +56,8 @@ A minimal sample project lives in `examples/plugin-sample/` in the repository. K
 
 ## FAQ
 
-- **Installed but not listed**: make sure the plugin declares an exported Service with action `com.zynova.plugin.EXTENSION`; reopening the plugin manager refreshes the list.
+- **Installed but not listed**: the host already declares both plugin intents in its manifest `<queries>`, so Android 11+ package visibility needs nothing from developers; just make sure the Service is `exported=true` and the action is spelled correctly — check those two first. Reopening the plugin manager refreshes the list.
+- **Two plugins both set a theme — which wins**: the last plugin to register its theme; disabling it falls back to the previous plugin's theme.
 - **"No lock-screen password set" when enabling**: set a lock-screen password, PIN or pattern first; it is a hard requirement.
 - **Asked to verify again after an update**: the new build has a different signature. Continue only if you trust the source.
 
