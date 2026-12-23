@@ -1,0 +1,78 @@
+name: "🧩 插件投稿 / 建议"
+description: "插件工坊投稿咨询、插件开发问题、对插件系统的建议——选这个。不要在置顶指南议题下留言咨询。"
+title: "[Plugin] "
+labels: [question]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: 类型
+      options:
+        - 工坊投稿咨询（想上架，先问问）
+        - 插件开发问题（接口 / 协议 / 示例工程）
+        - 插件系统建议
+        - 已上架插件的问题（失效链接 / 描述不符等）
+    validations:
+      required: true
+
+  - type: input
+    id: plugin_name
+    attributes:
+      label: 插件名称
+      placeholder: "例如：服务器状态卡片（建议类可留空）"
+    validations:
+      required: false
+
+  - type: input
+    id: package_name
+    attributes:
+      label: 包名
+      placeholder: "例如：com.example.zynova.plugin"
+    validations:
+      required: false
+
+  - type: input
+    id: repo_url
+    attributes:
+      label: 仓库链接
+      placeholder: "https://github.com/you/your-plugin"
+    validations:
+      required: false
+
+  - type: input
+    id: download_url
+    attributes:
+      label: Release APK 下载直链
+      placeholder: "https://github.com/you/your-plugin/releases/download/v1.0.0/plugin.apk"
+    validations:
+      required: false
+
+  - type: input
+    id: cert_sha256
+    attributes:
+      label: 签名证书 SHA-256 指纹
+      placeholder: "冒号分隔大写十六进制，apksigner verify --print-certs 可查"
+    validations:
+      required: false
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 功能简介 / 建议内容
+      description: "投稿咨询写清插件能做什么；建议写清场景与期望。"
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图 / 补充
+      description: "主页卡片、插件页面截图拖到这里；没有可留空。"
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        正式上架请按 `plugins/README.md` 提 PR 改 `plugins/index.json`，
+        CI 会自动校验；本议题只用于咨询与建议，不要在置顶指南议题下留言。
