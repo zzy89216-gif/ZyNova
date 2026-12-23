@@ -1,2 +1,9 @@
 # 插件工坊索引：上架 / 更新 / 下架 PR 必须经维护者评审
 /plugins/ @zzy89216-gif
+# 校验逻辑本身（审查 H-2）：改 workflow/脚本/CODEOWNERS/模板必须经
+# 维护者评审；CI 运行时取基线版本执行，PR 里的改动不影响本次校验，
+# 但合并后即成为新的校验逻辑，故评审不能省。
+/.github/workflows/ @zzy89216-gif
+/.github/scripts/ @zzy89216-gif
+/.github/CODEOWNERS @zzy89216-gif
+/.github/PULL_REQUEST_TEMPLATE/ @zzy89216-gif

@@ -1,67 +1,196 @@
 name: Plugin Index Check
 
-# 插件工坊上架校验：PR 改动 plugins/listings/（一个插件一个 <插件名>.json）
-# 时自动校验字段、文件名=插件名、直链可达，并下载 APK 核对包名与签名指纹
-# 与记录一致。绿灯即可合并上架。
+# 插件工坊上架校验（审查报告 H-2/H-3、M-18~M-20/M-23）。
+#
+# 安全模型：PR 校验用 pull_request_target，workflow 与校验脚本永远取
+# 基线（base）版本执行，PR 改脚本/workflow 也影响不了本次校验结果；
+# PR 内容只 sparse checkout plugins/listings/ 当纯数据读，绝不执行
+# PR 里的任何代码。代价：改校验脚本本身的 PR 不会被新脚本自测，
+# 维护者须人工看 diff + 本地跑样本，合并后 push 触发再验一遍。
+# pull_request_target 的 token 是基线仓库的，fork PR 评论可正常发出
+# （M-19）；权限只给 contents:read + pull-requests:write（评论/摘
+# 标签），checkout 一律 persist-credentials: false，actions 钉 SHA。
+#
+# 不设 paths 过滤：每个 PR 都跑（只做静态校验+变更条目下载，未动
+# listings 时秒级通过且不评论），这样 plugin-index 才能设为分支
+# 保护 required check 而不卡死无关 PR。维护者需在仓库设置里把
+# required check 设为 plugin-index 并开启 dismiss stale approvals。
+#
+# 标签放行（M-18）：cert-change-approved 放行指纹变更、
+# identity-change-approved 放行身份变更（改包名/author/download
+# 仓库/改名/降级/删改他人条目），各限一条。PR 有新 push
+# （synchronize）或重开（reopened）时，本 workflow 自动摘除两个
+# 标签且本次按未放行处理——维护者必须重新评审新 head 后再加标签，
+# 加标签（labeled）/摘标签（unlabeled）都会重跑校验。
 on:
-  pull_request:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
     paths:
       - "plugins/listings/**"
       - ".github/scripts/check_plugin_index.py"
       - ".github/workflows/plugin_index_check.yml"
-  push:
-    paths:
-      - "plugins/listings/**"
   workflow_dispatch:
+    inputs:
+      allow_cert_change:
+        description: "放行一条指纹变更（手动审计确认换签名时）"
+        type: boolean
+        default: false
+      allow_identity_change:
+        description: "放行一条身份变更/删除条目（手动审计确认时）"
+        type: boolean
+        default: false
+      download_all:
+        description: "下载全部条目 APK 全量核对（默认开；关则只核对与基线差异）"
+        type: boolean
+        default: true
+      max_total_mb:
+        description: "本次下载总字节上限 MB（全量审计条目多时调大）"
+        type: number
+        default: 1024
 
-permissions:
-  contents: read
-  pull-requests: write
+# 顶层不给任何权限，各 job 按需最小授权（M-20）。
+permissions: {}
+
+concurrency:
+  group: plugin-index-${{ github.event.pull_request.number || github.ref }}
+  # 新 push 取消旧校验；labeled/unlabeled 不取消在跑的校验，避免
+  # 摘标签触发的 unlabeled 把 synchronize 的结果冲掉。
+  cancel-in-progress: ${{ github.event.action == 'synchronize' || github.event.action == 'opened' }}
 
 jobs:
+  # job id 保持 plugin-index，分支保护 required check 名称不变。
   plugin-index:
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      ((github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
+       github.event.label.name == 'cert-change-approved' ||
+       github.event.label.name == 'identity-change-approved')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # 基线：脚本 + 基线 listings，只从 base SHA 取（H-2/H-3）。
+      - name: Checkout base (validator + baseline listings)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          fetch-depth: 0
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            .github/scripts
+            plugins/listings
 
-      - name: Prepare base listings for cert-change check
-        if: github.event_name == 'pull_request'
+      # PR head：只取 listings 当数据，工作区与 base 分离，不执行其中任何文件。
+      - name: Checkout PR listings (data only, never executed)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            plugins/listings
+
+      - name: Prepare directories
         run: |
-          mkdir -p /tmp/base-listings
-          for f in $(git ls-tree -r --name-only "${{ github.event.pull_request.base.sha }}" -- plugins/listings); do
-            git show "${{ github.event.pull_request.base.sha }}:$f" > "/tmp/base-listings/$(basename "$f")"
-          done
-          # 过渡期基线可能还是旧单文件索引，一并备好给脚本兼容读取
-          git show "${{ github.event.pull_request.base.sha }}:plugins/index.json" \
-            > /tmp/base-index.json 2>/dev/null || echo '{"version":1,"plugins":[]}' > /tmp/base-index.json
+          test -f base/.github/scripts/check_plugin_index.py
+          mkdir -p base/plugins/listings pr/plugins/listings
 
-      - name: Check plugin listings
-        id: check
+      # 变更文件清单给脚本做范围强制；synchronize/reopened 时摘除
+      # 放行标签（M-18）。本段代码来自基线 workflow，可信。
+      - name: Collect changed files and invalidate stale approval labels
+        id: prepare
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         env:
-          PLUGIN_LISTINGS_BASE_DIR: /tmp/base-listings
-          PLUGIN_INDEX_BASE_FILE: /tmp/base-index.json
-          # 维护者确认换签名后给 PR 加 cert-change-approved 标签才放行指纹变更
-          PLUGIN_INDEX_ALLOW_CERT_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'cert-change-approved') && '1' || '0' }}
-        run: |
-          set +e
-          python3 .github/scripts/check_plugin_index.py 2>&1 | tee /tmp/plugin-index-check.log
-          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
-
-      - name: Comment result on PR
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v7
+          PR_ACTION: ${{ github.event.action }}
         with:
           script: |
             const fs = require('fs');
-            const log = fs.readFileSync('/tmp/plugin-index-check.log', 'utf8');
-            const ok = '${{ steps.check.outputs.exit_code }}' === '0';
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              per_page: 100,
+            });
+            const changed = files.map(f => ({
+              filename: f.filename,
+              status: f.status,
+              previous_filename: f.previous_filename || null,
+            }));
+            fs.writeFileSync('/tmp/changed-files.json', JSON.stringify(changed));
+            core.setOutput('has_listing_changes',
+              changed.some(f => f.filename.startsWith('plugins/listings/')) ? 'true' : 'false');
+            if (process.env.PR_ACTION === 'synchronize' ||
+                process.env.PR_ACTION === 'reopened') {
+              const labels = await github.paginate(github.rest.issues.listLabelsOnIssue, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                per_page: 100,
+              });
+              for (const name of ['cert-change-approved', 'identity-change-approved']) {
+                if (labels.some(l => l.name === name)) {
+                  await github.rest.issues.removeLabel({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: context.issue.number,
+                    name,
+                  });
+                  core.notice(`PR 有新提交，已摘除放行标签 ${name}，须重新评审新 head 后再加`);
+                }
+              }
+            }
+
+      - name: Check plugin listings (base validator, PR data)
+        id: check
+        env:
+          PLUGIN_LISTINGS_DIR: ${{ github.workspace }}/pr/plugins/listings
+          PLUGIN_LISTINGS_BASE_DIR: ${{ github.workspace }}/base/plugins/listings
+          PLUGIN_CHANGED_FILES_FILE: /tmp/changed-files.json
+          PLUGIN_PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PLUGIN_REPO_OWNER: ${{ github.repository_owner }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # synchronize/reopened 恒不放行（标签已被摘除/即将摘除），
+          # 防止事件 payload 里残留的旧标签放行新内容（M-18）。
+          PLUGIN_INDEX_ALLOW_CERT_CHANGE: ${{ (github.event.action != 'synchronize' && github.event.action != 'reopened' && contains(github.event.pull_request.labels.*.name, 'cert-change-approved')) && '1' || '0' }}
+          PLUGIN_INDEX_ALLOW_IDENTITY_CHANGE: ${{ (github.event.action != 'synchronize' && github.event.action != 'reopened' && contains(github.event.pull_request.labels.*.name, 'identity-change-approved')) && '1' || '0' }}
+        run: |
+          set +e
+          echo "校验对象 head: $HEAD_SHA（基线 base: $BASE_SHA，校验脚本取基线版本）" \
+            | tee /tmp/plugin-index-check.log
+          python3 base/.github/scripts/check_plugin_index.py 2>&1 \
+            | tee -a /tmp/plugin-index-check.log
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      # 评论失败不掩盖校验结论（M-19）；日志剥反引号防 markdown
+      # 注入伪造通过（低危汇总），脚本侧 safe() 已先转义一层。
+      - name: Comment result on PR
+        if: steps.prepare.outputs.has_listing_changes == 'true'
+        continue-on-error: true
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          EXIT_CODE: ${{ steps.check.outputs.exit_code }}
+        with:
+          script: |
+            const fs = require('fs');
+            const log = fs.readFileSync('/tmp/plugin-index-check.log', 'utf8')
+              .replace(/`/g, "'")
+              .replace(/\r/g, '');
+            const ok = process.env.EXIT_CODE === '0';
             const body = [
               ok ? '✅ 插件工坊上架校验通过' : '❌ 插件工坊上架校验未通过',
               '',
-              '```',
+              `校验对象 head: ${process.env.HEAD_SHA.slice(0, 12)}（校验脚本取基线版本，PR 改脚本不影响结果；新 push 后放行标签自动失效，须重新评审）`,
+              '',
+              '```text',
               log.slice(-6000),
               '```',
             ].join('\n');
@@ -75,3 +204,33 @@ jobs:
       - name: Fail if check failed
         if: steps.check.outputs.exit_code != '0'
         run: exit 1
+
+  # push 到 main / 手动审计：代码已在 main（可信），基线取
+  # event.before 做指纹/身份比对（M-23），不再无基线放行。
+  # workflow_dispatch 只能由有写权限的维护者触发；从非 main 分支
+  # dispatch 会执行该分支的脚本，属维护者自担，默认请从 main 触发。
+  plugin-index-push:
+    if: github.event_name != 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          # 需要 event.before 提交做基线，故全历史；凭据不落盘。
+          fetch-depth: 0
+
+      - name: Check plugin listings (baseline = event.before)
+        env:
+          PLUGIN_BASE_GIT_REF: ${{ github.event_name == 'push' && github.event.before || '' }}
+          PLUGIN_REPO_DIR: ${{ github.workspace }}
+          PLUGIN_REPO_OWNER: ${{ github.repository_owner }}
+          PLUGIN_INDEX_ALLOW_CERT_CHANGE: ${{ inputs.allow_cert_change && '1' || '0' }}
+          PLUGIN_INDEX_ALLOW_IDENTITY_CHANGE: ${{ inputs.allow_identity_change && '1' || '0' }}
+          PLUGIN_INDEX_DOWNLOAD_ALL: ${{ github.event_name == 'workflow_dispatch' && inputs.download_all && '1' || '0' }}
+          PLUGIN_INDEX_MAX_TOTAL_MB: ${{ inputs.max_total_mb }}
+        run: python3 .github/scripts/check_plugin_index.py
