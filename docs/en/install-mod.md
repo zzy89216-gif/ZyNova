@@ -8,4 +8,6 @@
 
 You can also drop `.jar` files into the instance `mods/` folder, but the launcher cannot verify dependencies that way.
 
+Trust warning: mods run in the game process and share the launcher's trust domain — a malicious mod can read account tokens, AI API keys and other private app data, and the launcher cannot isolate it. Only install mods and modpacks from sources you trust; see [Data and privacy](data-and-privacy.md).
+
 With "Mod API lock" on (default), required APIs such as the Fabric API do not appear in search results and cannot be installed manually. Turn it off in Settings → Advanced settings to treat them like ordinary mods and search, install, delete or disable them yourself.
