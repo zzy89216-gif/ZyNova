@@ -25,6 +25,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -178,7 +179,34 @@ object PluginWorkshop {
             .build()
     }
 
-    private fun httpGet(url: String, accept: String? = null): String {
+    // ---- 列表拉取限额（M-16）----
+    /** 目录列表响应上限（jsDelivr flat 是全仓文件表，给足余量）。 */
+    private const val MAX_LIST_BYTES = 4L * 1024 * 1024
+
+    /** 单条记录文件上限（字段都有长度上限，64KiB 绰绰有余）。 */
+    private const val MAX_LISTING_BYTES = 64L * 1024
+
+    /** 工坊条目上限：超出部分截断并计入失败条数明示，不无限拉。 */
+    private const val MAX_LISTINGS = 200
+
+    /** 记录文件有限并发拉取，不再 N 条串行。 */
+    private const val FETCH_CONCURRENCY = 4
+
+    /** 列表缓存 TTL：回前台/重进页面在 TTL 内不重拉，省 GitHub 未授权配额。 */
+    private const val CACHE_TTL_MS = 5L * 60 * 1000
+
+    @Volatile
+    private var cachedIndex: Pair<Long, WorkshopFetchResult>? = null
+
+    /** 拉取单飞锁：并发调用串行化，后到者直接吃刚拉好的缓存。 */
+    private val fetchLock = Any()
+
+    /**
+     * 带大小上限的 GET（M-16）：响应超 [maxBytes] 直接抛异常，
+     * 不把无上限 body 读进内存。只许 https，最终落点也必须是 https。
+     */
+    private fun httpGet(url: String, maxBytes: Long, accept: String? = null): String {
+        require(url.startsWith("https://")) { "工坊请求只允许 https：$url" }
         val builder = Request.Builder()
             .url(url)
             .header("User-Agent", "ZyNova-Plugin-Workshop")
@@ -187,21 +215,71 @@ object PluginWorkshop {
             if (!response.isSuccessful) {
                 throw IllegalStateException("HTTP ${response.code} $url")
             }
-            return response.body?.string()
+            if (!response.request.url.isHttps) {
+                throw IllegalStateException("请求被重定向到非 https 地址：$url")
+            }
+            val body = response.body
                 ?: throw IllegalStateException("响应为空 $url")
+            if (body.contentLength() > maxBytes) {
+                throw IllegalStateException("响应超过大小上限 $url")
+            }
+            val out = ByteArrayOutputStream()
+            body.byteStream().use { input ->
+                val buffer = ByteArray(16 * 1024)
+                var total = 0L
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    total += read
+                    if (total > maxBytes) {
+                        throw IllegalStateException("响应超过大小上限 $url")
+                    }
+                    out.write(buffer, 0, read)
+                }
+            }
+            return out.toString(Charsets.UTF_8.name())
         }
     }
 
     /**
-     * 拉取工坊上架列表。主源失败（含 GitHub API 限流 403）自动切回退源；
-     * 单个记录文件失败只跳过该条，全部源都失败时抛最后一个异常，
-     * 由 UI 给重试入口。目录为空时返回空列表（不是错误）。
+     * 拉取工坊上架列表。TTL 内直接返回缓存（回前台/首帧重复触发
+     * 不再全量重拉烧 GitHub 60/h 未授权配额）；[forceRefresh] 为
+     * 用户手动刷新/重试时绕过缓存。主源失败（含 GitHub API 限流
+     * 403）自动切回退源；单个记录失败只跳过该条并计入
+     * [WorkshopFetchResult.failedCount] 由 UI 明示，全部源都失败
+     * 才抛最后一个异常，由 UI 给重试入口。目录为空时返回空列表
+     * （不是错误）。失败结果不进缓存，下次触发会重试。
      */
-    fun fetchIndex(): List<WorkshopPlugin> {
+    fun fetchIndex(forceRefresh: Boolean = false): WorkshopFetchResult {
+        if (!forceRefresh) {
+            cachedIndex?.let { (cachedAt, result) ->
+                if (SystemClock.elapsedRealtime() - cachedAt < CACHE_TTL_MS) {
+                    return result
+                }
+            }
+        }
+        synchronized(fetchLock) {
+            //等锁期间别人可能刚拉好：非强制刷新直接吃新缓存（单飞）
+            if (!forceRefresh) {
+                cachedIndex?.let { (cachedAt, result) ->
+                    if (SystemClock.elapsedRealtime() - cachedAt < CACHE_TTL_MS) {
+                        return result
+                    }
+                }
+            }
+            val result = fetchIndexUncached()
+            cachedIndex = SystemClock.elapsedRealtime() to result
+            return result
+        }
+    }
+
+    private fun fetchIndexUncached(): WorkshopFetchResult {
         var lastError: Throwable? = null
         for (source in listOf(::fetchFromGitHub, ::fetchFromJsDelivr)) {
             try {
                 return source()
+            } catch (e: CancellationException) {
+                throw e
             } catch (t: Throwable) {
                 Logger.warning(TAG, "工坊列表源失败，尝试下一个", t)
                 lastError = t
@@ -211,8 +289,11 @@ object PluginWorkshop {
     }
 
     /** 主源：GitHub contents 接口列目录，逐个拉 download_url（接口已编码，中文文件名直接用）。 */
-    private fun fetchFromGitHub(): List<WorkshopPlugin> {
-        val body = httpGet(GITHUB_LIST_URL, accept = "application/vnd.github+json")
+    private fun fetchFromGitHub(): WorkshopFetchResult {
+        val body = httpGet(
+            GITHUB_LIST_URL, MAX_LIST_BYTES,
+            accept = "application/vnd.github+json"
+        )
         val array = JSONArray(body)
         val files = mutableListOf<Pair<String, String>>() // 文件名 to 下载地址
         for (i in 0 until array.length()) {
@@ -220,7 +301,7 @@ object PluginWorkshop {
             val name = item.optString("name")
             val downloadUrl = item.optString("download_url")
             if (item.optString("type") == "file" && name.endsWith(".json") &&
-                downloadUrl.isNotEmpty()
+                downloadUrl.startsWith("https://")
             ) {
                 files.add(name to downloadUrl)
             }
@@ -229,9 +310,14 @@ object PluginWorkshop {
     }
 
     /** 回退源：jsDelivr flat 接口列全仓文件，筛 listings 下的 JSON 走 CDN 拉。 */
-    private fun fetchFromJsDelivr(): List<WorkshopPlugin> {
-        val body = httpGet(JSDELIVR_LIST_URL)
-        val array = JSONObject(body).optJSONArray("files") ?: JSONArray()
+    private fun fetchFromJsDelivr(): WorkshopFetchResult {
+        val body = httpGet(JSDELIVR_LIST_URL, MAX_LIST_BYTES)
+        val root = JSONObject(body)
+        //文件表被截断时列表必然不全：整源判失败，不拿残缺列表装完整（M-16）
+        if (root.optBoolean("truncated", false)) {
+            throw IllegalStateException("jsDelivr 文件表已截断（truncated），列表不完整")
+        }
+        val array = root.optJSONArray("files") ?: JSONArray()
         val prefix = "/$LISTINGS_DIR/"
         val files = mutableListOf<Pair<String, String>>()
         for (i in 0 until array.length()) {
@@ -246,28 +332,76 @@ object PluginWorkshop {
     }
 
     /**
-     * 逐个拉记录文件并解析。单个失败跳过该条；目录非空但一条都没拉成
-     * 时抛异常，让上层切回退源，而不是把空列表当成功展示。
+     * 有限并发拉记录文件并解析（M-16）。单个失败（网络/解析/校验/
+     * 包名重复）跳过该条并计入失败条数，UI 明示列表可能不完整；
+     * 超条目上限的截断部分同样计入。目录非空但一条都没拉成时
+     * 抛异常，让上层切回退源，而不是把空列表当成功展示。
      */
-    private fun fetchListings(files: List<Pair<String, String>>): List<WorkshopPlugin> {
+    private fun fetchListings(
+        files: List<Pair<String, String>>
+    ): WorkshopFetchResult {
+        val sorted = files.sortedBy { it.first }
+        val limited = sorted.take(MAX_LISTINGS)
+        var failedCount = sorted.size - limited.size
+        if (limited.isEmpty()) {
+            return WorkshopFetchResult(emptyList(), failedCount, sorted.size)
+        }
+        val pool = Executors.newFixedThreadPool(FETCH_CONCURRENCY)
         val result = mutableListOf<WorkshopPlugin>()
         val seenPackages = mutableSetOf<String>()
         var lastError: Throwable? = null
-        for ((fileName, url) in files) {
-            try {
-                val plugin = parseListing(httpGet(url), fileName.removeSuffix(".json"))
-                if (plugin != null && seenPackages.add(plugin.packageName)) {
-                    result.add(plugin)
-                }
-            } catch (t: Throwable) {
-                Logger.warning(TAG, "跳过拉取失败的工坊记录：$fileName", t)
-                lastError = t
+        try {
+            val futures = limited.map { (fileName, url) ->
+                pool.submit(Callable<WorkshopPlugin?> {
+                    try {
+                        parseListing(
+                            httpGet(url, MAX_LISTING_BYTES),
+                            fileName.removeSuffix(".json")
+                        )
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (t: Throwable) {
+                        Logger.warning(TAG, "跳过拉取失败的工坊记录：$fileName", t)
+                        null
+                    }
+                })
             }
+            for (future in futures) {
+                val plugin = try {
+                    future.get()
+                } catch (e: ExecutionException) {
+                    val cause = e.cause
+                    if (cause is CancellationException) throw cause
+                    Logger.warning(TAG, "工坊记录拉取任务失败", cause ?: e)
+                    lastError = cause ?: e
+                    null
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    throw CancellationException("工坊列表拉取已取消")
+                }
+                when {
+                    plugin == null -> failedCount++
+                    seenPackages.add(plugin.packageName) -> result.add(plugin)
+                    else -> {
+                        Logger.warning(
+                            TAG, "跳过包名重复的工坊记录：${plugin.packageName}"
+                        )
+                        failedCount++
+                    }
+                }
+            }
+        } finally {
+            pool.shutdownNow()
         }
-        if (files.isNotEmpty() && result.isEmpty()) {
-            throw lastError ?: IllegalStateException("工坊记录全部解析失败")
+        if (result.isEmpty()) {
+            throw lastError
+                ?: IllegalStateException("工坊记录全部拉取/解析失败")
         }
-        return result.sortedBy { it.name.lowercase() }
+        return WorkshopFetchResult(
+            plugins = result.sortedBy { it.name.lowercase() },
+            failedCount = failedCount,
+            totalCount = sorted.size
+        )
     }
 
     /**
