@@ -1,1 +1,16 @@
-{"plugins":[],"version":1}
+{
+  "version": 1,
+  "plugins": [
+    {
+      "name": "星野测试插件",
+      "description": "官方示例插件：主页卡片、主题覆盖、独立页面与事件订阅，用来验证插件全链路",
+      "author": "zzy89216-gif",
+      "packageName": "com.zynova.plugin.sample",
+      "versionName": "1.0",
+      "versionCode": 1,
+      "downloadUrl": "https://github.com/zzy89216-gif/ZyNova-Plugin-Sample/releases/download/v1.0/ZyNova-Plugin-Sample-1.0.apk",
+      "certSha256": "FD:A3:7A:0D:61:5A:3D:69:FB:AE:E4:B6:AB:07:5E:FB:65:5D:17:E8:BF:2C:AA:BF:FE:0A:2E:6C:F1:B2:78:8D",
+      "homepage": "https://github.com/zzy89216-gif/ZyNova-Plugin-Sample"
+    }
+  ]
+}
