@@ -65,6 +65,40 @@ object PluginManager {
 
     private const val TAG = "PluginManager"
 
+    // ---- IPC 输入校验上限（插件传来的 Bundle 一律不可信）----
+    private const val MAX_CARD_ID_LENGTH = 64
+    private const val MAX_TITLE_LENGTH = 80
+    private const val MAX_SUBTITLE_LENGTH = 160
+    private const val MAX_LOG_TAG_LENGTH = 32
+    private const val MAX_LOG_MESSAGE_LENGTH = 500
+    private const val MAX_INSTANCE_LENGTH = 128
+    private const val MAX_TARGET_LENGTH = 64
+    private const val MAX_CARDS_PER_PLUGIN = 8
+    private val CARD_ID_REGEX = Regex("^[A-Za-z0-9._-]{1,$MAX_CARD_ID_LENGTH}$")
+
+    /** 事件白名单：只允许协议定义的四类，未订阅 / 非白名单不推送。 */
+    private val ALLOWED_EVENTS = setOf(
+        ZyNovaPluginApi.EVENT_GAME_LAUNCHED,
+        ZyNovaPluginApi.EVENT_GAME_EXITED,
+        ZyNovaPluginApi.EVENT_INSTANCE_CHANGED,
+        ZyNovaPluginApi.EVENT_DOWNLOAD_FINISHED
+    )
+
+    /** 代办动作白名单。 */
+    private val ALLOWED_ACTIONS = setOf(
+        ZyNovaPluginApi.ACTION_LAUNCH_INSTANCE,
+        ZyNovaPluginApi.ACTION_OPEN_SETTINGS,
+        ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE
+    )
+
+    // ---- 频率限制 ----
+    /** 全部消息：每插件滑动窗口上限，防刷屏拖垮宿主主线程。 */
+    private const val MESSAGE_WINDOW_MS = 10_000L
+    private const val MESSAGE_MAX_PER_WINDOW = 60
+    /** 代办动作：最小间隔 + 相同动作去重窗口，防骚扰。 */
+    private const val ACTION_MIN_INTERVAL_MS = 2_000L
+    private const val ACTION_DEDUPE_MS = 5_000L
+
     private val _statuses = MutableStateFlow<List<PluginStatus>>(emptyList())
     val statuses: StateFlow<List<PluginStatus>> = _statuses.asStateFlow()
 
@@ -195,6 +229,7 @@ object PluginManager {
 
     /** 向订阅了该事件的已绑定插件分发宿主事件。 */
     fun emitEvent(event: String, instance: String? = null) {
+        if (event !in ALLOWED_EVENTS) return
         val targets = synchronized(this) { connections.values.toList() }
         for (connection in targets) {
             if (event !in connection.subscribedEvents) continue
@@ -268,6 +303,7 @@ object PluginManager {
     private fun unbindPlugin(context: Context, packageName: String) {
         connections.remove(packageName)?.let { connection ->
             connection.send(ZyNovaPluginApi.MSG_DISABLE, Bundle())
+            connection.close()
             try {
                 context.unbindService(connection)
             } catch (t: Throwable) {
@@ -328,6 +364,31 @@ object PluginManager {
         var subscribedEvents: Set<String> = emptySet()
             private set
 
+        @Volatile
+        private var closed = false
+
+        private var deathRecipient: IBinder.DeathRecipient? = null
+
+        //频率限制状态（只在宿主主线程 Handler 里访问）
+        private val messageTimestamps = ArrayDeque<Long>()
+        private var lastActionAt = 0L
+        private var lastActionKey: String? = null
+        private var lastActionKeyAt = 0L
+        private var rateLimitLogged = false
+
+        /** 解绑 / 禁用时清理：订阅、远端引用、死亡回调一律撤销，不残留。 */
+        fun close() {
+            closed = true
+            subscribedEvents = emptySet()
+            try {
+                deathRecipient?.let { remote?.binder?.unlinkToDeath(it, 0) }
+            } catch (t: Throwable) {
+                Logger.warning(TAG, "插件 ${plugin.packageName} 撤销死亡回调异常", t)
+            }
+            deathRecipient = null
+            remote = null
+        }
+
         private val hostMessenger = Messenger(
             Handler(Looper.getMainLooper()) { message ->
                 handlePluginMessage(message)
@@ -336,7 +397,16 @@ object PluginManager {
         )
 
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+            if (closed) return
             remote = service?.let { Messenger(it) }
+            //插件进程异常退出时立即清理注册，不等系统回调
+            try {
+                val recipient = IBinder.DeathRecipient { onPluginDied() }
+                deathRecipient = recipient
+                service?.linkToDeath(recipient, 0)
+            } catch (t: Throwable) {
+                Logger.warning(TAG, "插件 ${plugin.packageName} 注册死亡回调失败", t)
+            }
             //打招呼并把宿主 Messenger 交给插件（replyTo），附非敏感状态
             scope.launch {
                 val recent = runCatching {
@@ -350,13 +420,37 @@ object PluginManager {
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
-            remote = null
             Logger.warning(TAG, "插件进程断开：${plugin.packageName}")
+            onPluginDied()
+        }
+
+        override fun onBindingDied(name: ComponentName?) {
+            Logger.warning(TAG, "插件绑定已死亡：${plugin.packageName}")
+            onPluginDied()
+        }
+
+        override fun onNullBinding(name: ComponentName?) {
+            Logger.warning(TAG, "插件返回空绑定：${plugin.packageName}")
             synchronized(this@PluginManager) {
-                errors[plugin.packageName] = "插件进程已断开"
-                PluginRegistry.removePlugin(plugin.packageName)
-                appContextRef?.let { publishStatuses(PluginDiscovery.discover(it)) }
+                errors[plugin.packageName] = "插件 Service 返回空绑定"
+                cleanupAfterDeathLocked()
             }
+        }
+
+        /** 插件进程死亡 / 断开：撤销卡片、主题、订阅，状态置失败。幂等。 */
+        private fun onPluginDied() {
+            synchronized(this@PluginManager) {
+                if (closed) return
+                errors[plugin.packageName] = "插件进程已断开"
+                cleanupAfterDeathLocked()
+            }
+        }
+
+        private fun cleanupAfterDeathLocked() {
+            close()
+            connections.remove(plugin.packageName)
+            PluginRegistry.removePlugin(plugin.packageName)
+            appContextRef?.let { publishStatuses(PluginDiscovery.discover(it)) }
         }
 
         fun send(what: Int, data: Bundle, withReplyTo: Boolean = false) {
@@ -373,40 +467,58 @@ object PluginManager {
         }
 
         private fun handlePluginMessage(message: Message) {
+            if (closed) return
+            if (!checkMessageRate()) return
             val data = message.data ?: Bundle()
             try {
                 when (message.what) {
                     ZyNovaPluginApi.MSG_REGISTER_CARD -> {
                         val cardId = data.getString(ZyNovaPluginApi.KEY_CARD_ID)
-                            ?.takeIf { it.isNotEmpty() } ?: return
+                            ?.takeIf { CARD_ID_REGEX.matches(it) } ?: return
                         val title = data.getString(ZyNovaPluginApi.KEY_TITLE)
+                            ?.trim()?.take(MAX_TITLE_LENGTH)
                             ?.takeIf { it.isNotEmpty() } ?: return
+                        val existing = PluginRegistry.cards.value.count {
+                            it.pluginPackage == plugin.packageName
+                        }
+                        val isUpdate = PluginRegistry.cards.value.any {
+                            it.pluginPackage == plugin.packageName && it.card.id == cardId
+                        }
+                        if (!isUpdate && existing >= MAX_CARDS_PER_PLUGIN) return
                         PluginRegistry.registerCard(
                             plugin,
                             PluginHomeCard(
                                 id = cardId,
                                 title = title,
-                                subtitle = data.getString(ZyNovaPluginApi.KEY_SUBTITLE),
-                                accentColorArgb = if (data.containsKey(ZyNovaPluginApi.KEY_ACCENT_ARGB)) {
-                                    data.getLong(ZyNovaPluginApi.KEY_ACCENT_ARGB)
-                                } else {
-                                    null
-                                }
+                                subtitle = data.getString(ZyNovaPluginApi.KEY_SUBTITLE)
+                                    ?.trim()?.take(MAX_SUBTITLE_LENGTH)
+                                    ?.takeIf { it.isNotEmpty() },
+                                accentColorArgb = data.validColorOrNull(
+                                    ZyNovaPluginApi.KEY_ACCENT_ARGB
+                                )
                             )
                         )
                     }
                     ZyNovaPluginApi.MSG_UNREGISTER_CARD -> {
-                        data.getString(ZyNovaPluginApi.KEY_CARD_ID)?.let { cardId ->
-                            PluginRegistry.unregisterCard(plugin.packageName, cardId)
-                        }
+                        data.getString(ZyNovaPluginApi.KEY_CARD_ID)
+                            ?.takeIf { CARD_ID_REGEX.matches(it) }
+                            ?.let { cardId ->
+                                PluginRegistry.unregisterCard(plugin.packageName, cardId)
+                            }
                     }
                     ZyNovaPluginApi.MSG_REGISTER_THEME -> {
                         PluginRegistry.registerTheme(
                             plugin.packageName,
                             PluginThemeOverride(
-                                primaryArgb = data.longOrNull(ZyNovaPluginApi.KEY_PRIMARY_ARGB),
-                                secondaryArgb = data.longOrNull(ZyNovaPluginApi.KEY_SECONDARY_ARGB),
-                                tertiaryArgb = data.longOrNull(ZyNovaPluginApi.KEY_TERTIARY_ARGB)
+                                primaryArgb = data.validColorOrNull(
+                                    ZyNovaPluginApi.KEY_PRIMARY_ARGB
+                                ),
+                                secondaryArgb = data.validColorOrNull(
+                                    ZyNovaPluginApi.KEY_SECONDARY_ARGB
+                                ),
+                                tertiaryArgb = data.validColorOrNull(
+                                    ZyNovaPluginApi.KEY_TERTIARY_ARGB
+                                )
                             )
                         )
                     }
@@ -414,10 +526,12 @@ object PluginManager {
                         PluginRegistry.clearTheme(plugin.packageName)
                     }
                     ZyNovaPluginApi.MSG_SUBSCRIBE_EVENTS -> {
+                        //只接受白名单内的事件名，其余丢弃
                         subscribedEvents = data.getString(ZyNovaPluginApi.KEY_EVENTS)
+                            ?.take(256)
                             ?.split(',', ';', ' ')
                             ?.map { it.trim() }
-                            ?.filter { it.isNotEmpty() }
+                            ?.filter { it in ALLOWED_EVENTS }
                             ?.toSet()
                             ?: emptySet()
                     }
@@ -425,22 +539,31 @@ object PluginManager {
                         sendState(this, ZyNovaPluginApi.MSG_STATE)
                     }
                     ZyNovaPluginApi.MSG_REQUEST_ACTION -> {
-                        val action = data.getString(ZyNovaPluginApi.KEY_ACTION).orEmpty()
-                        val ok = handleAction(
-                            action = action,
-                            instance = data.getString(ZyNovaPluginApi.KEY_INSTANCE),
-                            target = data.getString(ZyNovaPluginApi.KEY_TARGET)
-                        )
+                        val action = data.getString(ZyNovaPluginApi.KEY_ACTION)
+                            ?.take(MAX_TARGET_LENGTH).orEmpty()
+                        val instance = data.getString(ZyNovaPluginApi.KEY_INSTANCE)
+                            ?.take(MAX_INSTANCE_LENGTH)
+                        val target = data.getString(ZyNovaPluginApi.KEY_TARGET)
+                            ?.take(MAX_TARGET_LENGTH)
+                        val rejectReason = actionRejectReason(action, instance, target)
+                        val ok = rejectReason == null &&
+                            handleAction(action = action, instance = instance, target = target)
                         send(ZyNovaPluginApi.MSG_ACTION_RESULT, Bundle().apply {
                             putString(ZyNovaPluginApi.KEY_ACTION, action)
                             putBoolean(ZyNovaPluginApi.KEY_OK, ok)
-                            if (!ok) putString(ZyNovaPluginApi.KEY_MESSAGE, "宿主未受理该动作")
+                            if (!ok) putString(
+                                ZyNovaPluginApi.KEY_MESSAGE,
+                                rejectReason ?: "宿主未受理该动作"
+                            )
                         })
                     }
                     ZyNovaPluginApi.MSG_LOG -> {
                         Logger.info(
-                            "Plugin:${plugin.packageName}:${data.getString(ZyNovaPluginApi.KEY_TAG) ?: ""}",
-                            data.getString(ZyNovaPluginApi.KEY_MESSAGE) ?: ""
+                            "Plugin:${plugin.packageName}:" +
+                                (data.getString(ZyNovaPluginApi.KEY_TAG)
+                                    ?.take(MAX_LOG_TAG_LENGTH) ?: ""),
+                            data.getString(ZyNovaPluginApi.KEY_MESSAGE)
+                                ?.take(MAX_LOG_MESSAGE_LENGTH) ?: ""
                         )
                     }
                     else -> Logger.warning(
@@ -453,6 +576,56 @@ object PluginManager {
             }
         }
 
+        /** 全部消息滑动窗口限流：超限丢弃，只记一次日志防日志刷屏。 */
+        private fun checkMessageRate(): Boolean {
+            val now = System.currentTimeMillis()
+            while (messageTimestamps.isNotEmpty() &&
+                now - messageTimestamps.first() > MESSAGE_WINDOW_MS
+            ) {
+                messageTimestamps.removeFirst()
+            }
+            if (messageTimestamps.size >= MESSAGE_MAX_PER_WINDOW) {
+                if (!rateLimitLogged) {
+                    rateLimitLogged = true
+                    Logger.warning(
+                        TAG,
+                        "插件 ${plugin.packageName} 消息频率超限（" +
+                            "${MESSAGE_WINDOW_MS / 1000} 秒内超过 $MESSAGE_MAX_PER_WINDOW 条），" +
+                            "超限消息已丢弃"
+                    )
+                }
+                return false
+            }
+            messageTimestamps.addLast(now)
+            return true
+        }
+
+        /**
+         * 代办动作节流与授权校验，返回拒绝原因（null 表示放行）：
+         * - 动作必须在白名单内；
+         * - 每插件最小间隔 [ACTION_MIN_INTERVAL_MS]；
+         * - 相同动作+参数 [ACTION_DEDUPE_MS] 内去重。
+         */
+        private fun actionRejectReason(
+            action: String,
+            instance: String?,
+            target: String?
+        ): String? {
+            if (action !in ALLOWED_ACTIONS) return "未知动作：$action"
+            val now = System.currentTimeMillis()
+            val key = "$action|${instance.orEmpty()}|${target.orEmpty()}"
+            if (key == lastActionKey && now - lastActionKeyAt < ACTION_DEDUPE_MS) {
+                return "相同动作过于频繁，已去重（${ACTION_DEDUPE_MS / 1000} 秒内只执行一次）"
+            }
+            if (now - lastActionAt < ACTION_MIN_INTERVAL_MS) {
+                return "代办动作过于频繁（最小间隔 ${ACTION_MIN_INTERVAL_MS / 1000} 秒）"
+            }
+            lastActionAt = now
+            lastActionKey = key
+            lastActionKeyAt = now
+            return null
+        }
+
         private fun handleAction(action: String, instance: String?, target: String?): Boolean {
             return when (action) {
                 ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE -> openPluginPage(context, plugin)
@@ -463,7 +636,11 @@ object PluginManager {
             }
         }
 
-        private fun Bundle.longOrNull(key: String): Long? =
-            if (containsKey(key)) getLong(key) else null
+        /** 颜色值校验：必须是 32 位 ARGB 范围，越界视为未提供。 */
+        private fun Bundle.validColorOrNull(key: String): Long? {
+            if (!containsKey(key)) return null
+            val value = getLong(key)
+            return value.takeIf { it in 0L..0xFFFF_FFFFL }
+        }
     }
 }
