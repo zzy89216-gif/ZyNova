@@ -97,6 +97,7 @@ import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -131,6 +132,8 @@ fun PluginSettingsScreen(
         mutableStateOf<WorkshopUiState>(WorkshopUiState.Loading)
     }
     var workshopTick by remember { mutableIntStateOf(0) }
+    //手动刷新/重试置 true 绕过工坊列表 TTL 缓存；回前台自动刷新走缓存（M-16）
+    var workshopForceRefresh by remember { mutableStateOf(false) }
     val verifyTitle = stringResource(R.string.plugin_verify_title)
     val verifySubtitle = stringResource(R.string.plugin_verify_subtitle)
     val verifyFailed = stringResource(R.string.plugin_verify_failed)
@@ -140,9 +143,19 @@ fun PluginSettingsScreen(
     //已安装发现结果 + 工坊上架列表。已有工坊列表时不闪 Loading。
     LaunchedEffect(resumeTick, workshopTick) {
         withContext(Dispatchers.IO) { PluginManager.refresh(context) }
+        val forceRefresh = workshopForceRefresh
+        workshopForceRefresh = false
         workshopState = try {
-            val plugins = withContext(Dispatchers.IO) { PluginWorkshop.fetchIndex() }
-            WorkshopUiState.Loaded(plugins)
+            val result = withContext(Dispatchers.IO) {
+                PluginWorkshop.fetchIndex(forceRefresh)
+            }
+            WorkshopUiState.Loaded(
+                plugins = result.plugins,
+                failedCount = result.failedCount,
+                totalCount = result.totalCount
+            )
+        } catch (e: CancellationException) {
+            throw e
         } catch (t: Throwable) {
             if (workshopState is WorkshopUiState.Loaded) workshopState
             else WorkshopUiState.Failed
@@ -249,7 +262,10 @@ fun PluginSettingsScreen(
                         PluginWorkshopSection(
                             state = workshopState,
                             installTick = packageTick + resumeTick,
-                            onRefresh = { workshopTick++ }
+                            onRefresh = {
+                                workshopForceRefresh = true
+                                workshopTick++
+                            }
                         )
                     } else {
                         //工坊小分区：左上角一张小玻璃卡片，点进去才是工坊列表；
@@ -570,7 +586,12 @@ private fun PluginCard(
 private sealed interface WorkshopUiState {
     data object Loading : WorkshopUiState
     data object Failed : WorkshopUiState
-    data class Loaded(val plugins: List<WorkshopPlugin>) : WorkshopUiState
+    data class Loaded(
+        val plugins: List<WorkshopPlugin>,
+        /** 拉取/解析失败被跳过的条数，>0 时明示列表可能不完整（M-16）。 */
+        val failedCount: Int,
+        val totalCount: Int
+    ) : WorkshopUiState
 }
 
 /**
@@ -624,6 +645,9 @@ private fun PluginWorkshopSection(
     val downloadFailedText = stringResource(R.string.plugin_workshop_download_failed)
 
     fun download(plugin: WorkshopPlugin) {
+        //下载单飞（M-15）：已有下载在跑时其他卡片按钮禁用，这里再守一道，
+        //不让并发下载互写缓存文件；后端 PluginWorkshop 同样单飞兜底。
+        if (downloading != null) return
         if (!PluginWorkshop.canRequestInstall(context)) {
             Toast.makeText(context, installPermissionText, Toast.LENGTH_LONG).show()
             PluginWorkshop.openInstallPermissionSettings(context)
@@ -634,10 +658,15 @@ private fun PluginWorkshopSection(
             try {
                 val file = withContext(Dispatchers.IO) {
                     PluginWorkshop.downloadAndVerify(context, plugin) { progress ->
-                        downloading = plugin.packageName to progress
+                        //进度回调在 IO 线程，只更新自己这条的状态
+                        if (downloading?.first == plugin.packageName) {
+                            downloading = plugin.packageName to progress
+                        }
                     }
                 }
                 PluginWorkshop.launchInstaller(context, file)
+            } catch (e: CancellationException) {
+                throw e
             } catch (t: Throwable) {
                 Toast.makeText(
                     context,
@@ -645,7 +674,9 @@ private fun PluginWorkshopSection(
                     Toast.LENGTH_LONG
                 ).show()
             } finally {
-                downloading = null
+                if (downloading?.first == plugin.packageName) {
+                    downloading = null
+                }
             }
         }
     }
@@ -696,6 +727,17 @@ private fun PluginWorkshopSection(
                 }
             }
             is WorkshopUiState.Loaded -> {
+                //部分条目失败明示（M-16）：不拿残缺列表装完整，
+                //用户可点右上角刷新重试。TODO(i18n): 抽字符串资源
+                if (current.failedCount > 0) {
+                    Text(
+                        text = "⚠ ${current.totalCount} 条记录中 " +
+                            "${current.failedCount} 条拉取失败，列表可能不完整，可刷新重试",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
                 if (current.plugins.isEmpty()) {
                     Text(
                         text = stringResource(R.string.plugin_workshop_empty),
@@ -714,6 +756,8 @@ private fun PluginWorkshopSection(
                         },
                         downloadProgress = downloading
                             ?.takeIf { it.first == plugin.packageName }?.second,
+                        //单飞：任一插件下载中，其他卡片的下载按钮禁用（M-15）
+                        downloadEnabled = downloading == null,
                         onDownload = { download(plugin) }
                     )
                 }
@@ -728,6 +772,7 @@ private fun WorkshopCard(
     plugin: WorkshopPlugin,
     installState: WorkshopInstallState,
     downloadProgress: Float?,
+    downloadEnabled: Boolean,
     onDownload: () -> Unit
 ) {
     val context = LocalContext.current
@@ -785,9 +830,22 @@ private fun WorkshopCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                        //同包名不同签名（M-13）：不误报已安装/可更新，
+                        //系统拒绝覆盖安装，先卸载已装版本才能装工坊版。
+                        //TODO(i18n): 抽成 plugin_workshop_signature_mismatch 字符串
+                        installState == WorkshopInstallState.SIGNATURE_MISMATCH -> Text(
+                            text = "已装版本签名与工坊记录不一致，需先卸载",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
-                plugin.homepage?.let { homepage ->
+                //homepage 解析时已只留 https（M-14），点击前再核一遍，
+                //任意 scheme（intent:// 深链等）绝不进 ACTION_VIEW
+                plugin.homepage?.takeIf { PluginWorkshop.isValidHttpsUrl(it) }
+                    ?.let { homepage ->
                     CompactCapsuleButton(
                         text = stringResource(R.string.plugin_workshop_homepage),
                         onClick = {
@@ -800,10 +858,12 @@ private fun WorkshopCard(
                     )
                 }
                 if (downloadProgress == null &&
-                    installState != WorkshopInstallState.INSTALLED
+                    installState != WorkshopInstallState.INSTALLED &&
+                    installState != WorkshopInstallState.SIGNATURE_MISMATCH
                 ) {
                     Button(
                         onClick = onDownload,
+                        enabled = downloadEnabled,
                         shape = RoundedCornerShape(percent = 50),
                         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 6.dp)
                     ) {
