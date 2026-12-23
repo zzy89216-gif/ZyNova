@@ -49,6 +49,11 @@ While playing, your IP / virtual network address is visible to players in the sa
   redacts common key formats, but do not rely on it);
 - Crash analysis happens on-device and uploads nothing.
 
+## Trust boundary: mods vs plugins
+
+- **Mods share the launcher's trust domain**: mods (including those inside modpacks) run in the game process under the launcher's own app identity, and the launcher cannot isolate them. A malicious mod could in principle read data in the app's private storage, including account tokens and AI API keys. The Android sandbox only keeps other apps out; it does not protect you from a mod you installed into an instance yourself. Only install mods and modpacks from sources you trust, and do not drop `.jar` files of unknown origin into `mods/`.
+- **Plugins are different**: a plugin is a separately installed extension app in its own process. Its interface never provides account tokens, AI API keys or other secrets, it cannot read the launcher's private directory, and enabling one requires a warning plus lock-screen verification. See [Plugins (experimental)](plugin.md) for that boundary.
+
 ## API keys
 
 - The AI API key is stored in private app settings;
