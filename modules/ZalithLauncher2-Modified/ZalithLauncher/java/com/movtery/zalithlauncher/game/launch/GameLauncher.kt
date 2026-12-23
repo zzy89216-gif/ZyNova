@@ -72,6 +72,7 @@ import com.movtery.zalithlauncher.game.version.installed.VersionInfoParser
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.game.versioninfo.models.GameManifest
 import com.movtery.zalithlauncher.path.LibPath
+import com.movtery.zalithlauncher.plugin.PluginManager
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.utils.GSON
@@ -81,6 +82,7 @@ import com.movtery.zalithlauncher.utils.file.ensureDirectorySilently
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.string.isBiggerTo
 import com.movtery.zalithlauncher.utils.string.isEqualTo
+import com.zynova.plugin.api.ZyNovaPluginApi
 import kotlinx.parcelize.Parcelize
 import org.lwjgl.glfw.CallbackBridge
 import java.io.File
@@ -108,6 +110,13 @@ class GameLauncher(
     //这里拿到的是真实退出结果；记录失败也绝不能影响游戏退出流程（见 recordLaunchResult）。
     onExit = { code, isSignal ->
         recordLaunchResult(config, code, isSignal)
+        //插件事件：游戏退出（失败绝不能影响退出流程）
+        runCatching {
+            PluginManager.emitEvent(
+                ZyNovaPluginApi.EVENT_GAME_EXITED,
+                config.version.getVersionName()
+            )
+        }
         onExit(code, isSignal)
     },
     openPath = openPath

@@ -3918,5 +3918,7 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   + 主页卡片区 `CardHomePage.PluginCardsSection` + 主题接入 `Theme.kt`。
 - 文档 `docs/zh|en/plugin.md`（中英成对，79 篇），示例 `examples/plugin-sample/`
   （不纳入主构建）。README 中英已加一行，23 语言介绍页未同步。
-- 未验证：真机绑定 / 验密 / 卡片点击 / 主题覆盖 / 事件分发；
-  game_exited 与 download_finished 协议已定义、宿主钩子未接。
+- 事件钩子：game_launched（MainActivity 两处启动入口）、instance_changed
+  （PluginManager 监听 VersionsManager）、game_exited（GameLauncher.onExit
+  包装层）、download_finished（游戏 / 整合包安装成功回调）均已接。
+- 未验证：真机绑定 / 验密 / 卡片点击 / 主题覆盖 / 事件分发。

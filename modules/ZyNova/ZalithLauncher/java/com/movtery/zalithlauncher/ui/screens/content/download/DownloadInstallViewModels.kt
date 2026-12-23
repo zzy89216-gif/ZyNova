@@ -52,10 +52,12 @@ import com.movtery.zalithlauncher.game.download.modpack.install.ModPackInfo
 import com.movtery.zalithlauncher.game.download.modpack.install.ModPackInstaller
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.notification.NotificationManager
+import com.movtery.zalithlauncher.plugin.PluginManager
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.screens.content.download.assets.elements.initAll
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.isUsingMobileData
+import com.zynova.plugin.api.ZyNovaPluginApi
 import com.movtery.zalithlauncher.viewmodel.ConfirmMobileDataOperation
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
@@ -338,6 +340,13 @@ class GameDownloadViewModel : ViewModel() {
                 completeSession(session)
                 VersionsManager.refresh("[DownloadGame] GameInstaller.onInstalled", version)
                 operations.add(GameInstallOperation.Success)
+                //插件事件：游戏下载/安装完成（失败绝不能影响安装收尾）
+                runCatching {
+                    PluginManager.emitEvent(
+                        ZyNovaPluginApi.EVENT_DOWNLOAD_FINISHED,
+                        version
+                    )
+                }
             },
             onError = { th ->
                 completeSession(session)
@@ -708,6 +717,13 @@ class ModPackViewModel : ViewModel() {
                 completeSession(session)
                 VersionsManager.refresh("[Modpack] ModPackInstaller.onInstalled", installedVersion)
                 operations.add(ModPackInstallOperation.Success)
+                //插件事件：整合包下载/安装完成（失败绝不能影响安装收尾）
+                runCatching {
+                    PluginManager.emitEvent(
+                        ZyNovaPluginApi.EVENT_DOWNLOAD_FINISHED,
+                        installedVersion
+                    )
+                }
             },
             onCancelled = {
                 completeSession(session)
