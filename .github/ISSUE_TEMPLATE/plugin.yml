@@ -1,5 +1,5 @@
-name: "🧩 插件投稿 / 建议"
-description: "插件工坊投稿咨询、插件开发问题、对插件系统的建议——选这个。不要在置顶指南议题下留言咨询。"
+name: "🧩 插件投稿 / 工坊"
+description: "插件工坊投稿咨询、插件开发问题、对插件系统的建议——选这个。"
 title: "[Plugin] "
 labels: [question]
 body:
@@ -75,4 +75,4 @@ body:
     attributes:
       value: |
         正式上架请按 `plugins/README.md` 提 PR 改 `plugins/index.json`，
-        CI 会自动校验；本议题只用于咨询与建议，不要在置顶指南议题下留言。
+        CI 会自动校验；本议题只用于咨询与建议。

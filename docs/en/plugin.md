@@ -76,5 +76,5 @@ maintainer merges and the plugin is listed. See `plugins/README.md` in the
 repository for the field format, review points and delisting rules.
 
 For submission questions, plugin development help and suggestions, please
-**open an issue** (choose the "🧩 插件投稿 / 建议" template) instead of
-commenting under the pinned guide issue; listing still goes through the PR flow.
+**open an issue** and choose the "🧩 插件投稿 / 工坊" template;
+listing still goes through the PR flow.
