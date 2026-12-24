@@ -88,6 +88,26 @@ class AnnouncementTest {
     }
 
     @Test
+    fun customFontParsedAndBadFontIgnored() {
+        val sha = "a".repeat(64)
+        val good = json(
+            extra = ",\"font\":{\"family\":\"MyFont\"," +
+                "\"url\":\"https://example.com/my.ttf\"," +
+                "\"sha256\":\"$sha\"}"
+        )
+        assertEquals("MyFont", parse(good)?.font?.family)
+        assertEquals(sha, parse(good)?.font?.sha256)
+        //字体不合规只忽略字体，公告本身照常弹
+        val bad = json(
+            extra = ",\"font\":{\"family\":\"MyFont\"," +
+                "\"url\":\"http://example.com/my.ttf\"," +
+                "\"sha256\":\"$sha\"}"
+        )
+        assertEquals("a1", parse(bad)?.id)
+        assertNull(parse(bad)?.font)
+    }
+
+    @Test
     fun httpsButtonKept() {
         val parsed = parse(
             json(extra = ""","buttonText":"详情","buttonUrl":"https://example.com/x"""")

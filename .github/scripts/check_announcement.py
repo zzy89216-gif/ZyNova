@@ -37,7 +37,7 @@ def main():
         fail("top level must be an object")
     allowed = {"id", "enabled", "mode", "title", "body", "buttonText",
                "buttonUrl", "startsAt", "endsAt",
-               "minVersionCode", "maxVersionCode"}
+               "minVersionCode", "maxVersionCode", "font"}
     unknown = set(data) - allowed
     if unknown:
         fail(f"unknown fields: {sorted(unknown)}")
@@ -47,7 +47,7 @@ def main():
         fail("enabled must be true/false")
     if data.get("mode", "once") not in ("always", "once"):
         fail("mode must be always or once")
-    for field, limit in [("title", 80), ("body", 2000), ("buttonText", 24)]:
+    for field, limit in [("title", 80), ("body", 16000), ("buttonText", 24)]:
         value = data.get(field, "")
         if not isinstance(value, str) or len(value) > limit:
             fail(f"{field} must be a string of at most {limit} chars")
@@ -72,6 +72,32 @@ def main():
         except ValueError:
             fail(f"{field} is not ISO-8601: {value!r} "
                  "(example 2026-12-25T00:00:00+08:00)")
+    body = data.get("body", "")
+    lowered = body.lower()
+    for danger in ("<script", "<iframe", "<object", "<embed", "<form",
+                   "<input", "javascript:", "data:text/html"):
+        if danger in lowered:
+            fail(f"body contains forbidden markup: {danger} "
+                 "(client strips it, but do not ship it)")
+    if re.search(r"\son[a-z]+\s*=", lowered):
+        fail("body contains on* event attribute (stripped by client; remove it)")
+    font = data.get("font")
+    if font is not None:
+        if not isinstance(font, dict) or set(font) - {"family", "url", "sha256"}:
+            fail("font must be null or {family, url, sha256}")
+        family = font.get("family", "")
+        url = font.get("url", "")
+        sha = str(font.get("sha256", "")).lower()
+        if not isinstance(family, str) or not family or len(family) > 64:
+            fail("font.family must be a non-empty string up to 64 chars")
+        if not isinstance(url, str) or not url.startswith("https://") \
+                or len(url) > 2048:
+            fail("font.url must be https")
+        ext = url.split("?")[0].rsplit(".", 1)[-1].lower()
+        if ext not in ("ttf", "otf", "woff2"):
+            fail("font.url must end with .ttf/.otf/.woff2")
+        if not re.fullmatch(r"[0-9a-f]{64}", sha):
+            fail("font.sha256 must be 64 hex chars")
     lo, hi = data.get("minVersionCode", 0), data.get("maxVersionCode", 0)
     if lo and hi and lo > hi:
         fail("minVersionCode must not exceed maxVersionCode")

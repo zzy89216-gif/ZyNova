@@ -115,19 +115,11 @@ fun AnnouncementHost() {
                 Spacer(Modifier.height(12.dp))
                 Column(
                     modifier = Modifier
-                        .heightIn(max = 360.dp)
+                        .heightIn(max = 420.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    //纯文本段落：按空行/换行分段，不渲染 HTML
-                    current.body.split("\n").forEach { paragraph ->
-                        if (paragraph.isNotBlank()) {
-                            Text(
-                                text = paragraph.trim(),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Spacer(Modifier.height(8.dp))
-                        }
-                    }
+                    //HTML 子集原生渲染（净化后），纯文本同样兼容
+                    AnnouncementBody(current)
                 }
                 Spacer(Modifier.height(8.dp))
                 if (current.buttonUrl != null) {

@@ -51,17 +51,27 @@ import java.util.concurrent.atomic.AtomicBoolean
  * - mode=once：只弹一次，用户点忽略、知道了、点空白处或返回键
  *   退出都按公告 id 记本地已读，永不再弹；维护者换新 id 才算新公告。
  *
- * 内容安全：只渲染纯文本段落与 https 链接按钮，不执行 HTML/脚本；
+ * 内容安全：body 支持 HTML 子集原生渲染（不用 WebView、无脚本面，
+ * 见 AnnouncementHtml 净化规则），链接/图片只许 https；
  * 标题/正文/按钮文字有长度限额，buttonUrl 只许 https。
+ * 可选 font{family,url,sha256} 自定义字体：https 下载限大小、
+ * 校验 sha256、本地缓存、失败回退系统字体。
  * startsAt/endsAt 时间窗口与 min/maxVersionCode 版本窗口可选过滤。
  */
+data class AnnouncementFont(
+    val family: String,
+    val url: String,
+    val sha256: String
+)
+
 data class Announcement(
     val id: String,
     val mode: String,
     val title: String,
     val body: String,
     val buttonText: String?,
-    val buttonUrl: String?
+    val buttonUrl: String?,
+    val font: AnnouncementFont? = null
 ) {
     val isAlways: Boolean get() = mode == MODE_ALWAYS
 
@@ -221,7 +231,7 @@ object AnnouncementManager {
         val title = obj.optString("title").trim()
         val body = obj.optString("body").trim()
         if (title.isEmpty() || title.length > 80) return null
-        if (body.isEmpty() || body.length > 2000) return null
+        if (body.isEmpty() || body.length > 16000) return null
         val buttonText = obj.optString("buttonText").trim()
             .takeIf { it.isNotEmpty() && it.length <= 24 }
         val buttonUrl = obj.optString("buttonUrl").trim()
@@ -244,8 +254,29 @@ object AnnouncementManager {
             title = title,
             body = body,
             buttonText = if (buttonUrl != null) buttonText else null,
-            buttonUrl = buttonUrl
+            buttonUrl = buttonUrl,
+            font = parseFont(obj.optJSONObject("font"))
         )
+    }
+
+    /**
+     * 自定义字体字段：family 供 body 的 font-family 引用，
+     * url 只许 https 字体文件（ttf/otf/woff2），sha256 必须
+     * 64 位十六进制。任一不合规整份字体忽略回退系统字体，
+     * 不因此吞掉公告本身。
+     */
+    private fun parseFont(obj: JSONObject?): AnnouncementFont? {
+        obj ?: return null
+        val family = obj.optString("family").trim()
+        val url = obj.optString("url").trim()
+        val sha256 = obj.optString("sha256").trim().lowercase()
+        if (family.isEmpty() || family.length > 64) return null
+        if (!url.startsWith("https://") || url.length > 2048) return null
+        val ext = url.substringBefore("?").substringAfterLast(".", "")
+            .lowercase()
+        if (ext !in setOf("ttf", "otf", "woff2")) return null
+        if (!Regex("[0-9a-f]{64}").matches(sha256)) return null
+        return AnnouncementFont(family, url, sha256)
     }
 
     /**
