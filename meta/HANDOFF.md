@@ -4252,8 +4252,8 @@ Gradle 源集已指向三类目录。资源、原生库、jar/aar 等非源码�
    成功落本地缓存，全源失败展示缓存并明示可能不是最新，
    报错带各源名称与原因。
 7. **文档推 GitHub 口径**：最详细文档走 docs-only 独立 worktree
-   基于 origin/main 提交 `e0753b6`（分支 docs/plugin-home-detailed，
-   16 文件：zh/en custom-home 改写、新增 custom-home-python/
+   基于 origin/main 提交 `e0753b6`+`f482d79`（分支 docs/plugin-home-detailed，
+   16+3 文件：zh/en custom-home 改写、新增 custom-home-python/
    plugin-development/announcement、plugin.md 同步、索引篇数
    81→84、check_docs 计数同步），中文最详细、英文核心，
    开头标注下一版实验性、正式版 28.7.5 不含。**推送 main 因
