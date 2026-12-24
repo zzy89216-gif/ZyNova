@@ -58,7 +58,8 @@ object PluginDiscovery {
         ZyNovaPluginApi.CAPABILITY_EVENTS,
         ZyNovaPluginApi.CAPABILITY_ACTIONS,
         ZyNovaPluginApi.CAPABILITY_STATE,
-        ZyNovaPluginApi.CAPABILITY_LOG
+        ZyNovaPluginApi.CAPABILITY_LOG,
+        ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT
     )
 
     /** 发现全部已安装插件。单个插件解析失败只跳过它，不影响其他插件。 */

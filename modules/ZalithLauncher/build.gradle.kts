@@ -296,6 +296,8 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     //Test
     testImplementation(libs.junit)
+    //本地单测里用真 org.json（android.jar 里的是 stub，方法全返回默认值）
+    testImplementation("org.json:json:20240303")
     testImplementation(libs.mockwebserver3)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

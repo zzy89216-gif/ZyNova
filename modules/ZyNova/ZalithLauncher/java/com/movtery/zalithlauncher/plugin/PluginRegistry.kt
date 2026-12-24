@@ -20,6 +20,7 @@
 
 package com.movtery.zalithlauncher.plugin
 
+import com.movtery.zalithlauncher.home.dsl.HomeDslStore
 import com.zynova.plugin.api.PluginHomeCard
 import com.zynova.plugin.api.PluginThemeOverride
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -117,6 +118,8 @@ object PluginRegistry {
     fun removePlugin(pluginPackage: String) {
         _cards.update { current -> current.filterNot { it.pluginPackage == pluginPackage } }
         themeByPlugin.remove(pluginPackage)
+        //编程模式主页布局随插件撤销一起清，回退用户布局/默认主页
+        HomeDslStore.clearPluginLayout(pluginPackage)
         publishTheme()
     }
 

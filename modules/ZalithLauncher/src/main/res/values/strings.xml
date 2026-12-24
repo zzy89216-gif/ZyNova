@@ -2245,6 +2245,7 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="plugin_capability_actions">• Ask the launcher to launch an instance or open a settings page</string>
     <string name="plugin_capability_state">• Read non-sensitive state (current instance, Minecraft version, sign-in status, recent world names)</string>
     <string name="plugin_capability_log">• Write to the launcher log</string>
+    <string name="plugin_capability_home_layout">• Generate the home-screen layout from code (home/sidebar/launch button/top bar, experimental; home screen only, no access to accounts or keys)</string>
     <string name="plugin_capability_none">• None declared — none of the above will be granted</string>
     <string name="plugin_cert_unknown_title">Cannot verify this plugin</string>
     <string name="plugin_cert_unknown_message">ZyNova could not read this plugin\'s signing certificate, so approval cannot be bound to its signature and it cannot be enabled. Reinstalling it from its original source may help; if the problem persists, do not use this copy.</string>

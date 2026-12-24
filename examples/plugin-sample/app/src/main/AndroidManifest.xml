@@ -17,7 +17,7 @@
                 android:value="1" />
             <meta-data
                 android:name="com.zynova.plugin.CAPABILITIES"
-                android:value="home_card,theme,page,events,actions,state,log" />
+                android:value="home_card,theme,page,events,actions,state,log,home_layout" />
             <!-- 可选：一句话简介，显示在 ZyNova 插件管理页卡片里 -->
             <meta-data
                 android:name="com.zynova.plugin.DESCRIPTION"

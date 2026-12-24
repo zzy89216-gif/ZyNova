@@ -87,6 +87,15 @@ object ZyNovaPluginApi {
     /** 写宿主日志（MSG_LOG）。 */
     const val CAPABILITY_LOG: String = "log"
 
+    /**
+     * 编程模式自定义主页（实验性）：插件用代码动态生成主页布局
+     * （与用户 DSL 同构的 JSON，含 shell 外壳段），宿主校验后渲染；
+     * 按钮点击以 MSG_HOME_LAYOUT_BUTTON 回调插件。布局只是数据，
+     * 插件代码永不进入宿主进程，也碰不到令牌/密钥。
+     * 只改首界面，下载/设置等二级页面不受影响。
+     */
+    const val CAPABILITY_HOME_LAYOUT: String = "home_layout"
+
     // ---- 宿主 -> 插件 ----
     /** 绑定成功后宿主发的第一条：data 带 api_version 与非敏感状态；replyTo 是宿主 Messenger。 */
     const val MSG_HOST_HELLO: Int = 1001
@@ -100,6 +109,15 @@ object ZyNovaPluginApi {
     const val MSG_ACTION_RESULT: Int = 1005
     /** 插件被禁用，宿主即将解绑。 */
     const val MSG_DISABLE: Int = 1006
+    /**
+     * 请求主页布局（编程模式）：宿主在 HELLO 后向声明了 home_layout
+     * 的插件发送，data 带 request_id。插件以 MSG_REGISTER_HOME_LAYOUT
+     * 回复布局 JSON。宿主不阻塞等待：超时/不回就保持用户布局或默认
+     * 主页，迟到回复仍可生效（代次校验通过时）。
+     */
+    const val MSG_REQUEST_HOME_LAYOUT: Int = 1007
+    /** 主页布局按钮被点击：data 带 button_id（布局里按钮的 id）。 */
+    const val MSG_HOME_LAYOUT_BUTTON: Int = 1008
 
     // ---- 插件 -> 宿主 ----
     /** 注册 / 更新主页卡片：card_id / title / subtitle / accent_argb。 */
@@ -118,6 +136,15 @@ object ZyNovaPluginApi {
     const val MSG_REQUEST_ACTION: Int = 2007
     /** 写宿主日志：tag / message。 */
     const val MSG_LOG: Int = 2008
+    /**
+     * 注册/更新编程模式主页布局：layout_json 为与用户 DSL 同构的
+     * JSON 字符串（可含 shell 段），可选 request_id 回填请求号。
+     * 宿主校验通过才渲染，失败以 MSG_ACTION_RESULT 回 ok=false
+     * 与人话原因，主页保持原样不崩。
+     */
+    const val MSG_REGISTER_HOME_LAYOUT: Int = 2009
+    /** 清除编程模式主页布局，回退用户布局或默认主页。 */
+    const val MSG_CLEAR_HOME_LAYOUT: Int = 2010
 
     // ---- Bundle 键 ----
     const val KEY_API_VERSION: String = "api_version"
@@ -136,6 +163,9 @@ object ZyNovaPluginApi {
     const val KEY_OK: String = "ok"
     const val KEY_MESSAGE: String = "message"
     const val KEY_TAG: String = "tag"
+    const val KEY_LAYOUT_JSON: String = "layout_json"
+    const val KEY_BUTTON_ID: String = "button_id"
+    const val KEY_REQUEST_ID: String = "request_id"
 
     // ---- 非敏感状态键（MSG_HOST_HELLO / MSG_STATE 的 data）----
     /** 当前选中实例名，无则缺省。 */

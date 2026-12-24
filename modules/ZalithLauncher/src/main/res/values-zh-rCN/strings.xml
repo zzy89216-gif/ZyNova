@@ -2216,6 +2216,7 @@
     <string name="plugin_capability_actions">• 请求启动器启动实例 / 打开设置页</string>
     <string name="plugin_capability_state">• 读取非敏感状态（当前实例、MC 版本、是否已登录、最近世界名）</string>
     <string name="plugin_capability_log">• 写启动器日志</string>
+    <string name="plugin_capability_home_layout">• 用代码生成首界面布局（主页/侧边栏/启动按钮/顶栏，实验性；只改首界面，碰不到账号与密钥）</string>
     <string name="plugin_capability_none">• 未声明任何能力——上述事情都不会被放行</string>
     <string name="plugin_cert_unknown_title">无法验证这个插件</string>
     <string name="plugin_cert_unknown_message">读不到这个插件的签名证书，批准无法绑定到它的签名，因此不能启用。可以从原来源重新安装后再试；仍不行就不要用这一份。</string>

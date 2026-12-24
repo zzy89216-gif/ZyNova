@@ -57,6 +57,23 @@ class PluginService : Service() {
                 val instance = message.data?.getString(ZyNovaPluginApi.KEY_INSTANCE)
                 registerCard("事件：$event ${instance ?: ""}")
             }
+            ZyNovaPluginApi.MSG_REQUEST_HOME_LAYOUT -> {
+                //编程模式：用代码动态生成首界面布局（与用户 DSL 同构 JSON，
+                //可含 shell 段）。宿主校验后渲染，按钮点击回调 button_id。
+                //注意：启用本示例会接管首界面布局，禁用插件即回退。
+                registerHomeLayout(
+                    message.data?.getString(ZyNovaPluginApi.KEY_REQUEST_ID)
+                )
+            }
+            ZyNovaPluginApi.MSG_HOME_LAYOUT_BUTTON -> {
+                val buttonId = message.data
+                    ?.getString(ZyNovaPluginApi.KEY_BUTTON_ID)
+                if (buttonId == "sample_hello") {
+                    clickCount++
+                    registerCard("主页按钮已点 $clickCount 次")
+                    registerHomeLayout(null)
+                }
+            }
             ZyNovaPluginApi.MSG_DISABLE -> {
                 host = null
             }
@@ -72,6 +89,34 @@ class PluginService : Service() {
             putString(ZyNovaPluginApi.KEY_TITLE, "示例插件")
             putString(ZyNovaPluginApi.KEY_SUBTITLE, subtitle)
             putLong(ZyNovaPluginApi.KEY_ACCENT_ARGB, 0xFF6750A4)
+        })
+    }
+
+    private fun registerHomeLayout(requestId: String?) {
+        //布局只是数据：组件/动作白名单与用户 DSL 完全一致，
+        //设置入口护栏同样生效（这里侧边栏保留了 settings）。
+        val layoutJson = """
+            {
+              "name": "示例插件主页",
+              "shell": {
+                "sidebar": { "position": "bottom",
+                  "items": ["home", "instances", "download", "plugins", "settings"] },
+                "launchButton": { "position": "bottom_right", "text": "▶ 启动" },
+                "topBar": { "show": true, "title": "示例插件", "actions": ["settings"] }
+              },
+              "layout": [
+                { "type": "title", "text": "插件生成的主页" },
+                { "type": "text", "text": "这份布局由示例插件代码动态生成，已点 $clickCount 次。" },
+                { "type": "button", "text": "点我计数", "id": "sample_hello",
+                  "action": "plugin_callback" },
+                { "type": "recent", "count": 4, "showWhen": "has_recent" },
+                { "type": "instances", "count": 6, "columns": 3 }
+              ]
+            }
+        """.trimIndent()
+        send(ZyNovaPluginApi.MSG_REGISTER_HOME_LAYOUT, Bundle().apply {
+            putString(ZyNovaPluginApi.KEY_LAYOUT_JSON, layoutJson)
+            requestId?.let { putString(ZyNovaPluginApi.KEY_REQUEST_ID, it) }
         })
     }
 

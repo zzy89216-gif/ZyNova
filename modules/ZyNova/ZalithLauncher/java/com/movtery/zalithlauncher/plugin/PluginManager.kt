@@ -36,6 +36,8 @@ import android.os.Messenger
 import android.os.Parcel
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import com.movtery.zalithlauncher.home.dsl.HomeDsl
+import com.movtery.zalithlauncher.home.dsl.HomeDslStore
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.account.AccountsManager
 import com.movtery.zalithlauncher.game.home.HomeDataProvider
@@ -536,6 +538,20 @@ object PluginManager {
             unbindPlugin(packageName)
             publishStatuses()
         }
+    }
+
+    /** 编程模式主页按钮点击：把 button_id 转发给提供布局的插件进程。 */
+    fun onHomeLayoutButtonClicked(pluginPackage: String, buttonId: String) {
+        val connection = synchronized(lock) { connections[pluginPackage] } ?: return
+        if (!connection.isConnected()) {
+            connection.reconnectNow()
+            return
+        }
+        connection.sendMessage(
+            ZyNovaPluginApi.MSG_HOME_LAYOUT_BUTTON, Bundle().apply {
+                putString(ZyNovaPluginApi.KEY_BUTTON_ID, buttonId)
+            }
+        )
     }
 
     /** 主页卡片点击：转发给对应插件进程。 */
@@ -1413,6 +1429,21 @@ object PluginManager {
                     gen = gen
                 )
             }
+            //编程模式：声明了 home_layout 就请求一次布局。
+            //宿主不阻塞等待回复，超时/不回保持用户布局或默认主页，
+            //插件也可不等请求、主动发 MSG_REGISTER_HOME_LAYOUT。
+            if (ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT in plugin.capabilities) {
+                sendMessage(
+                    ZyNovaPluginApi.MSG_REQUEST_HOME_LAYOUT,
+                    Bundle().apply {
+                        putString(
+                            ZyNovaPluginApi.KEY_REQUEST_ID,
+                            SystemClock.elapsedRealtime().toString()
+                        )
+                    },
+                    gen = gen
+                )
+            }
         }
 
         fun sendMessage(
@@ -1684,6 +1715,78 @@ object PluginManager {
                     }
                     ZyNovaPluginApi.MSG_REQUEST_ACTION ->
                         handleActionRequest(gen, data)
+                    ZyNovaPluginApi.MSG_REGISTER_HOME_LAYOUT -> {
+                        //编程模式：插件代码动态生成布局 JSON，宿主校验后渲染。
+                        //布局只是数据，代码不进宿主进程；坏布局拒绝并回人话原因，
+                        //主页保持原样。未声明 home_layout 能力直接丢弃并回执。
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT)) {
+                            sendMessage(
+                                ZyNovaPluginApi.MSG_ACTION_RESULT, Bundle().apply {
+                                    putString(
+                                        ZyNovaPluginApi.KEY_ACTION,
+                                        "register_home_layout"
+                                    )
+                                    putBoolean(ZyNovaPluginApi.KEY_OK, false)
+                                    putString(
+                                        ZyNovaPluginApi.KEY_MESSAGE,
+                                        "未声明 home_layout 能力，布局已拒绝。" +
+                                            "请在 manifest CAPABILITIES 里加上 home_layout。"
+                                    )
+                                }, gen = gen
+                            )
+                            return
+                        }
+                        val json = data.getString(ZyNovaPluginApi.KEY_LAYOUT_JSON)
+                        val result = runCatching {
+                            require(!json.isNullOrBlank()) { "layout_json 是空的。" }
+                            require(
+                                json.toByteArray(Charsets.UTF_8).size <=
+                                    HomeDsl.MAX_BYTES
+                            ) { "布局太大了（上限 ${HomeDsl.MAX_BYTES / 1024}KB）。" }
+                            HomeDsl.parse(json)
+                        }
+                        result.onSuccess { layout ->
+                            HomeDslStore.setPluginLayout(
+                                plugin.packageName, plugin.label, json!!
+                            )
+                            sendMessage(
+                                ZyNovaPluginApi.MSG_ACTION_RESULT, Bundle().apply {
+                                    putString(
+                                        ZyNovaPluginApi.KEY_ACTION,
+                                        "register_home_layout"
+                                    )
+                                    putBoolean(ZyNovaPluginApi.KEY_OK, true)
+                                    putString(
+                                        ZyNovaPluginApi.KEY_MESSAGE,
+                                        (listOf("布局「${layout.name}」已生效。") +
+                                            layout.warnings).joinToString(" ")
+                                    )
+                                }, gen = gen
+                            )
+                        }.onFailure { e ->
+                            Logger.warning(
+                                TAG,
+                                "插件 ${plugin.packageName} 主页布局校验失败：${e.message}"
+                            )
+                            sendMessage(
+                                ZyNovaPluginApi.MSG_ACTION_RESULT, Bundle().apply {
+                                    putString(
+                                        ZyNovaPluginApi.KEY_ACTION,
+                                        "register_home_layout"
+                                    )
+                                    putBoolean(ZyNovaPluginApi.KEY_OK, false)
+                                    putString(
+                                        ZyNovaPluginApi.KEY_MESSAGE,
+                                        e.message ?: "布局校验失败。"
+                                    )
+                                }, gen = gen
+                            )
+                        }
+                    }
+                    ZyNovaPluginApi.MSG_CLEAR_HOME_LAYOUT -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT)) return
+                        HomeDslStore.clearPluginLayout(plugin.packageName)
+                    }
                     ZyNovaPluginApi.MSG_LOG -> {
                         if (!hasCapability(ZyNovaPluginApi.CAPABILITY_LOG)) return
                         val tag = PluginText.sanitize(

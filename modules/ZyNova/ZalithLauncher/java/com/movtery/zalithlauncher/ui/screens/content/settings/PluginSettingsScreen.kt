@@ -163,7 +163,9 @@ fun PluginSettingsScreen(
         ZyNovaPluginApi.CAPABILITY_STATE to
             stringResource(R.string.plugin_capability_state),
         ZyNovaPluginApi.CAPABILITY_LOG to
-            stringResource(R.string.plugin_capability_log)
+            stringResource(R.string.plugin_capability_log),
+        ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT to
+            stringResource(R.string.plugin_capability_home_layout)
     )
     val capabilityNoneText = stringResource(R.string.plugin_capability_none)
 
