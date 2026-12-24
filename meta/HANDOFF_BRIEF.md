@@ -39,6 +39,25 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
   文档与文案不得写成「已验证可用」）。
 - 液态玻璃 UI、自定义主题、23+ 语言介绍页、中英双语用户文档（`docs/zh` + `docs/en` 成对）。
 - 插件系统（**实验性**，28.7.6 测试版首发、28.7.9 最新预发行，2026-12-24）：独立进程扩展 APP，Messenger 协议，能力面给满（主页卡片/主题/独立页面/事件/非敏感状态/代办动作），密钥永不进接口；无中央审核，启用=警告+锁屏验密，批准绑定签名指纹。代码在 `modules/ZyNova/.../plugin/` 与 `com.zynova.plugin.api`，管理页设置→插件，文档 `docs/zh|en/plugin.md`，示例 `examples/plugin-sample/`。四类事件钩子均已接（启动/退出/实例切换/下载完成），但 `game_exited` 疑似空发、未真机验证，不要宣称已验证（文档已标已知限制）。示例插件真机验证通过（发现/启用批准/卡片/主题/事件）；28.7.9 包已产出可下，待真机复验全链路（通信底层重写）/重连/实时同步/卸载/工坊下载安装。项目主语言为中文：`README.md` 中文主版、`README_EN.md` 英文版，官网根路径默认中文。插件工坊：`plugins/listings/<插件名>.json` 一插件一记录（文件名=name，禁非法字符；旧 index.json 已删，28.7.6/28.7.7 工坊 404 须更新）+ PR 新增文件上架/改文件更新/删文件下架 + CI 自动校验（字段/文件名=name/包名不重复/直链/APK 包名与指纹/指纹变更拦截）+ 启动器列目录逐个拉取（GitHub API 主源、jsDelivr 回退、中文名编码）+ 左上角工坊小卡片进子页面下载校验安装，启用不绕过警告+验密；工坊已有「测试插件（官方示例）」1 条。文档口径（2026-12-24 审查对齐）：能力按 CAPABILITIES 声明门控；game_launched 只覆盖主启动入口与插件代办启动、提交请求后即发不代表成功，快速加入/存档/主页卡片 launch_game 不发；限流超限静默丢弃、只有代办回 1005 说明原因；1006 只在已连接时送达；API_VERSION 必填（FAQ 已补）；工坊基线按 packageName 比对、合并不只看绿灯（截图/测试证据必填）、下架只移目录不停用已安装且 CDN 缓存延迟、PR 模板需 ?template=plugin_listing.md、字段硬限制已入 plugins/README；模组与启动器同信任域已入 data-and-privacy/install-mod 中英。插件实验性标注保留。
+- **下一版在研（2026-12-24，未合并未发版）**：本地分支
+  `feature/custom-home-workshop`（提交 08cf799 工坊源链、5a50532
+  JSON DSL+shell、c90373d home_layout 协议、299e8f4 Python 切片、
+  bae6616 全 APK 对齐、26ca9c0 公告、3083884 公告 HTML/字体），
+  未推送未合并等维护者点头；正式版 28.7.5 与预发行 28.7.9 均不含。
+  定死口径：插件全部 APK 一种形态、工坊只上架 APK；JSON/Python 是
+  APK 插件内部生成首界面的两种写法，本地粘贴只作开发预览；
+  只开放首界面（侧边栏/启动按钮/顶栏/背景/主页布局），下载设置等
+  二级页面不开、导航只能跳转；护栏设置入口自动保留、坏布局保持
+  上次好布局、三连坏熔断、长按/禁用恢复。工坊源链已修：汇总索引
+  多镜像（pages.dev/GitHub Pages/jsDelivr 单文件/raw/GitHub API
+  兜底），旧 jsDelivr 数据接口恒 403 已移除，投稿不变、缓存兜底
+  明示。Python 解释器不进主包，官方支持插件独立 APK 内置 Chaquopy
+  （包体估算 +15~25MB 未实测），沙箱默认无文件无网络、联网单独
+  警告验密、ctx 非敏感且 download 非实时。公告系统见维护者手册。
+  最详细文档 docs-only 提交 e0753b6 在分支 docs/plugin-home-detailed
+  （中英各 84 篇，检查脚本通过），推 main 因 HTTPS 认证失败阻塞、
+  未用聊天密钥未重试，等安全入口；功能代码不随文档进 main。
+  本机无 Java，Gradle 编译/单测未跑；官网构建通过。
 - 官网（2026-12-22 改版为高级简约风深色沉浸，星星巡游一镜到底 + 手机框 4 张真实截图，纯色无渐变毛玻璃，下载常驻）：主站 <https://zzy89216-gif.github.io/ZyNova/>，国内镜像 <https://zynova-launcher.pages.dev/>，
   同一份 `website/` 源码由 `website.yml` 双站部署；APK 下载统一指向 GitHub Releases。官网视觉改版预览 2026-12-24 已撤回，保持定版不动，未经维护者重新拍板不要再推。
 
@@ -92,6 +111,31 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
   （如 `workshop/sample-plugin`）一律保留，合并后不清理、不建议删。
 - 连接稳定性（2026-12-24 真机反馈修复）：插件进程后台被杀断开时不改启用意愿、开关保持开、状态「重连中」，退避 2/5/15/30s 自动重连（回前台/刷新立即重试，宿主进程重启按持久化启用意愿恢复），断开期间保留卡片/主题防闪烁、重连 HELLO 后插件重注册覆盖；绑定 BIND_AUTO_CREATE|BIND_IMPORTANT，不做前台服务保活。管理页卡片不再展示能力/签名指纹，改展示 meta-data `com.zynova.plugin.DESCRIPTION` 一句话简介（未声明显示「暂无简介」）。
 - 插件页实时同步与布局（2026-12-24 真机反馈，随 28.7.7 预发行）：包安装/卸载/更新广播（PACKAGE_ADDED/REMOVED/REPLACED/FULLY_REMOVED）+ 回前台 ON_RESUME 自动刷新已安装列表、工坊上架列表与已安装/可更新状态，不用退出重进；真卸载（非更新替换）连批准/启用记录、连接、卡片与主题一并清理，宿主不在时被卸载的也在 initialize 时按包不存在清记录。布局改版：删大页签栏，默认已安装列表，左上角「插件工坊」小玻璃卡片（带已上架数量）点进工坊子页面（带返回与系统返回拦截），空状态引导点工坊卡片。已安装卡片加「卸载」错误色文字按钮，直接调系统卸载（ACTION_DELETE，系统确认框），不自制二次弹窗。玻璃卡全局统一：插件页卡片/工坊入口与全局同为 BackgroundCard，樱花联机 NoticeCard 由整块不透明 secondaryContainer 改 BackgroundCard；保留例外：下载小标签 secondaryContainer、红石公网地址 primaryContainer 强调块、文件管理器自有调色板、错误页 surfaceContainer（可读性），均为小面积/强调/独立场景。未真机验证：广播实时刷新、系统卸载全流程、工坊子页面返回、玻璃卡观感。
+- **公告操作（下一版实验性，全本见 HANDOFF.md 公告专章与
+  docs/zh/announcement.md）**：源文件仓库根目录 `announcement.json`
+  （初始 enabled=false 不弹），改完复制同一份到
+  `website/public/announcement.json`，先跑
+  `python3 .github/scripts/check_announcement.py` 再推送 main，
+  官网构建自动发布，客户端异步多镜像拉取不阻塞首屏、失败用缓存
+  或不弹。字段：id（换新公告必须换没用过的 id）、enabled
+  （false 停用）、mode、title（≤80）、body（≤16000，纯文本或
+  HTML 子集）、buttonText/buttonUrl（只许 https）、startsAt/endsAt
+  （ISO 带时区或 epoch 毫秒，空=不限）、min/maxVersionCode
+  （0=不限）、font{family,url,sha256} 或 null。模式区别：
+  always 每次打开都弹，点空白/返回键/关闭只关本次不记已读，
+  务必设 endsAt 或事后停用；once 只弹一次，忽略/知道了/空白/
+  返回键/链接任一按 id 记已读永不再弹。HTML 子集原生渲染不用
+  WebView：p/br/b/i/u/s/span/font/h1-h3/ul/ol/li/a(https)/
+  img(https 限高)/blockquote/code/pre/hr，style 白名单
+  color/background-color/font-size/font-family/font-weight/
+  font-style/text-align/line-height；script/iframe/on*/javascript:
+  等危险标记 CI 拦截+客户端净化剥离。特殊字体：font-family 填
+  系统名（sans-serif/serif/monospace/cursive）或公告 font 的
+  family，字体 https ttf/otf/woff2、限 8MB、sha256 必对、缓存、
+  失败回退系统字体。排错：enabled、id 被忽略过、时间/版本窗口、
+  两份文件一致、官网构建与镜像缓存、body 超长、链接 https、
+  字体哈希真值。示例五份（纯文本/彩色 HTML/特殊字体/always
+  维护/once 新功能）在主交接与公告文档页，两处一致。
 - **插件安全**：IPC 校验+限流（60 条/10 秒）、代办节流（2 秒间隔+
   相同动作 5 秒去重）、事件白名单隔离、Binder 死亡清理、工坊指纹
   变更拦截+直链只许 GitHub Release。残留风险见 HANDOFF.md。
@@ -105,7 +149,13 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 ## 待验证事项
 
 - 插件示例真机已验证（发现/批准/卡片/主题/事件）；28.7.9 APK 已产出可下（编译修复 `f78b71a` 后构建全绿、Release 重建打包成功），待真机复验全链路/重连/实时同步/卸载/工坊下载校验安装。已知尾巴：`game_exited` 疑似空发、工坊下载取消不能真中断。28.7.5 真机验收维护者已确认没问题，销账。
-- 联机 PCL / 红石双端真机互通未验证；四种联机文档已齐全（陶瓦/PCL/红石/樱花，中英成对，各 81 篇）。
+- 联机 PCL / 红石双端真机互通未验证；四种联机文档已齐全（陶瓦/PCL/红石/樱花，中英成对；文档分支已扩到各 84 篇待推送，main 现仍 81 篇）。
+- 下一版在研全量待真机：工坊源链各源/缓存明示、JSON 六预设与
+  shell 全位置/长按菜单不双触发/canvas/tabs、home_layout 注册回调
+  熔断、Python 支持插件打包运行/内嵌分发/包体实测、公告
+  always/once 空白退出/HTML 渲染/字体下载回退/窗口过滤/断网缓存。
+  Gradle 编译与单测未跑（本机无 Java），合并发版前先 CI 跑绿。
+  文档提交 e0753b6 推 main 认证阻塞，等安全入口，不要用聊天密钥。
 - 23 语言介绍页已补实验性插件条目（2026-12-24，翻译未逐字校对）。
 
-*最后更新：2026-12-24（版本 28.7.9 测试版/预发布、APK 待构建产出，正式版 28.7.5 / GPL-3.0 + 第七条附加条款；插件系统与工坊为实验性，示例插件真机已验证，28.7.9 全链路待复验）。*
+*最后更新：2026-12-24（正式版 28.7.5、预发行 28.7.9；下一版全 APK 首界面/工坊源链/公告在本地分支未合并未发版，文档提交 e0753b6 推 main 认证阻塞；插件系统实验性，示例插件真机已验证，下一版全量待真机与编译单测）。*

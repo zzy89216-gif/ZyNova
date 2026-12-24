@@ -4166,3 +4166,225 @@ Gradle 源集已指向三类目录。资源、原生库、jar/aar 等非源码�
 - [ ] Original 目录里没有被改过的文件（改过的已移 Modified）
 - [ ] HANDOFF 双份、AGENTS 里写的数量口径与现状一致
 - [ ] CI 全绿（Code/Docs/Commit Check，必要时 Build APK）
+
+## 下一版在研：全 APK 首界面自定义 + 工坊源链 + 公告系统（2026-12-24，未合并未发版）
+
+> 状态如实记录：以下全部在本地分支 `feature/custom-home-workshop`
+> （基于 main `0f3563c`，小步提交 `08cf799` 工坊源链、`5a50532`
+> JSON DSL+shell、`c90373d` home_layout 协议、`299e8f4` Python
+> 切片、`bae6616` 全 APK 对齐护栏、`26ca9c0` 公告系统、
+> `3083884` 公告 HTML/字体），**未推送、未合并 main、未发版**，
+> 等维护者点头。正式版仍 28.7.5、最新预发行 28.7.9，均不含本节能力；
+> 对外文案标注「下一版实验性」。本机无 Java/Android SDK，
+> **Gradle 编译与单测未运行**，只做了静态审查、Python 执行器实跑、
+> 模板 JSON 解析、工坊索引/公告校验脚本、官网构建（通过，
+> dist 含 announcement.json 与 plugins/index.json）。
+> 真机验证清单见本节末尾，不要把未验证写成已完成。
+> 所有分支永不删，包括本分支与文档分支。
+
+### 本轮定死的决定（不要再漂移）
+
+1. **插件全部 APK 一种形态**：工坊只上架 APK，取消 json_home /
+   python_home 独立上架类型，汇总索引与 CI 只校验 APK 记录
+   （包名、版本、签名指纹、下载直链）。JSON DSL 与 Python 不取消，
+   定位为 **APK 插件内部生成首界面的两种开发写法**；本地粘贴
+   JSON/Python 只作开发预览调试，正式分发打包 APK 走工坊。
+   `python_home` 能力仅官方 Python 支持插件当本地预览运行时专用，
+   普通插件内嵌 Python 用 `home_layout` 能力。
+2. **只开放首界面**：主页布局、侧边栏位置与导航排序、启动按钮、
+   顶栏、背景可改；下载、设置等二级页面一律不开，DSL/Python/
+   编程模式都改不了，导航只能跳转。外壳只在首界面生效，
+   进二级页面恢复官方布局。护栏：设置入口不能全藏（自动保留+
+   人话警告）、home_only 无启动动作警告、坏布局保持上次好布局
+   或默认、连续 3 次坏布局熔断提示更新/禁用、长按空白/禁用恢复。
+3. **DSL 表面简单、引擎内部可复杂**：JSON 顶层
+   name/background/shell/layout；组件
+   title/text/clock/button/row/column/grid/card/recent/instances/
+   favorites/search/spacer/divider/image/progress/canvas/tabs；
+   动作 launch_recent/launch_instance/open_instances/open_download/
+   open_settings/open_plugin_page/refresh/plugin_callback；
+   变量 {{version}}/{{instance_count}}/{{recent_name}}；
+   showWhen always/has_recent/has_instances/has_favorites。
+   shell.sidebar.position=left/right/top/bottom/hidden、items 可排序
+   增删混自定义按钮带 badge；launchButton.position=
+   bottom_right/bottom_left/bottom_center/sidebar/home_only，
+   带 longPressItems 长按菜单；topBar.show/title/actions；
+   background/backgroundImage/backgroundDim/backgroundBlur。
+   内置六套预设：极简启动页、游戏库、左侧栏经典、右侧栏、
+   底部导航、极简无侧栏。限额 256KB/200 节点/8 层/容器 50/
+   文本 500/图片只许 https，报错人话指出字段路径。
+4. **编程模式 = 独立进程协议扩展**：插件声明 `home_layout`
+   （别名 `home` 归一），宿主 HELLO 后与刷新时发
+   MSG_REQUEST_HOME_LAYOUT(1007，声明 state 附 ctx_json 非敏感数据），
+   插件以 MSG_REGISTER_HOME_LAYOUT(2009) 回 shell+layout JSON，
+   按钮 MSG_HOME_LAYOUT_BUTTON(1008) 回调，2010 清除。
+   绝不真内存注入，代码不进宿主进程，令牌/密钥不进协议。
+   代办动作增量扩展 launch_recent/open_instances/open_download
+   （actions 门控+节流不变）；注意布局动作 open_plugin_page 打开
+   设置插件页，代办动作 open_plugin_page 打开插件自己的页面。
+5. **Python 路线：解释器不进主包**。官方支持插件独立 APK 内置
+   Chaquopy CPython 3.12（arm64 约 +15~25MB 只进插件包，未实测），
+   主包零增长、签名升级不变；模板工程
+   `examples/python-home-support/` 双模式：1009 当本地预览运行时，
+   assets/home.py 存在时响应 1007 当内嵌分发插件。
+   API `from zynova import home, ui`：sidebar/launch_button/top_bar/
+   background/page/on_click/launch/launch_recent/open_*/toast
+   （仅本地预览）/refresh/store.get/set；ui 组件与 JSON 同构。
+   ctx：greeting/version/instances(id/name/version/loader/
+   last_played)/recent(≤12)/favorites(≤50)/download
+   （首版非实时，恒 active=false progress=0，不要编进度）。
+   沙箱：独立进程、无令牌密钥、默认无文件无网络、import 标准库
+   子集白名单（math/random/json/time/datetime/collections/
+   itertools/re/statistics/calendar/string/textwrap）、
+   联网本地预览须 `# zynova: network` 单独警告验密、内嵌分发须
+   清单 INTERNET+简介明说+模板开关；步数限额 200 万、宿主 5 秒
+   看门狗、报错带行号、store 64KB。带原生代码 pip 包不支持。
+   Chaquopy 真机集成未验证，包体为估算。
+6. **工坊源链修复**：旧回退 data.jsdelivr.com 数据接口因仓库超
+   50MB 恒 403 等于没回退，已移除。投稿不变（一插件一个
+   plugins/listings/<名>.json）；`build_plugin_index.py` 生成汇总
+   `plugins/index.json` + `website/public/plugins/index.json`
+   两份一致，官网构建自动刷新随双站发布，CI push 一致性检查。
+   客户端源链：pages.dev → GitHub Pages → jsDelivr 单文件 →
+   raw → GitHub API 列目录兜底；每条记录原校验全保留
+   （文件名=name、包名/版本/指纹、downloadUrl 只许 Release 直链、
+   homepage 只许 https、去重、上限 200，坏记录跳过）；
+   成功落本地缓存，全源失败展示缓存并明示可能不是最新，
+   报错带各源名称与原因。
+7. **文档推 GitHub 口径**：最详细文档走 docs-only 独立 worktree
+   基于 origin/main 提交 `e0753b6`（分支 docs/plugin-home-detailed，
+   16 文件：zh/en custom-home 改写、新增 custom-home-python/
+   plugin-development/announcement、plugin.md 同步、索引篇数
+   81→84、check_docs 计数同步），中文最详细、英文核心，
+   开头标注下一版实验性、正式版 28.7.5 不含。**推送 main 因
+   HTTPS 认证失败阻塞**（无凭据，未使用聊天里贴的密钥，
+   未反复重试），本地提交保留，等安全入口后推
+   `git push origin HEAD:main` 或走 PR。功能代码不随文档进 main。
+   文档检查脚本已通过（中英成对 84、索引登记、坏链 0）；
+   文档内 JSON 完整示例可解析、Python 完整示例经桌面执行器实跑。
+
+### 公告系统完整教程（维护者照着做）
+
+公告源是仓库根目录 `announcement.json` 一个可编辑文件，
+初始模板 `enabled=false` 一上线不弹。改公告只改它，再把同一份
+复制到 `website/public/announcement.json`（官网构建也会从根目录
+复制覆盖，但仓库两份须一致，CI `check_announcement.py` 在 push
+时校验字段/长度/https/时间格式/危险标记/两份一致）。
+提交推送 main 后官网与镜像自动发布，客户端下次打开异步拉到。
+
+字段全表（与 docs/zh/announcement.md、客户端解析、CI 校验三处一致）：
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` | 是 | `[A-Za-z0-9._-]{1,64}`，建议带日期。发新公告必须换没用过的 id，尤其 once：旧 id 被忽略过永不再弹，改内容不换 id 等于没发 |
+| `enabled` | 是 | true 才弹；false 停用。紧急停用改 false 推送，CDN 缓存过期前旧公告可能多停留 |
+| `mode` | 否 | `once` 默认只弹一次；`always` 每次打开都弹，务必设 endsAt 或事后停用，别滥用 |
+| `title` | 是 | 纯文本 1–80 字 |
+| `body` | 是 | 1–16000 字，纯文本或 HTML 子集；纯文本换行 `\n` 分段 |
+| `buttonText` | 否 | 链接按钮文字 ≤24 字；无 buttonUrl 不显示按钮，无文字默认「查看详情」 |
+| `buttonUrl` | 否 | 只许 https、≤2048 字；点击打开浏览器并关闭（once 记已读） |
+| `startsAt`/`endsAt` | 否 | 空=不限；ISO-8601 带时区如 `2026-12-25T00:00:00+08:00` 或 epoch 毫秒。窗口外不弹 |
+| `minVersionCode`/`maxVersionCode` | 否 | 0=不限；版本窗口外不弹。只给旧版发提醒用 max |
+| `font` | 否 | `{family,url,sha256}` 或 null，见特殊字体 |
+
+两种模式与关闭语义（用户明确要求点空白处直接退出）：
+弹窗外空白区域点击关闭，返回键同样关闭。always：空白/返回键/
+「关闭」只关本次不记已读，下次打开再弹。once：「忽略」「知道了」
+空白、返回键、链接按钮任一都按 id 记本地已读（SharedPreferences，
+最多 100 个 id，清应用数据重置），永不再弹，换新 id 才算新公告。
+首次引导/迁移完成前不弹。启动后异步拉取不阻塞首屏，
+源链同工坊（pages.dev→GitHub Pages→jsDelivr 单文件→raw→
+GitHub API 兜底，单源连接 5s/读 8s/总 12s），成功落缓存
+`announcement-cache.json`，全源失败用缓存评估（仍过
+enabled/窗口/已读过滤），无缓存静默不弹，绝不卡首屏不报错。
+离线/always 用户可能看到缓存旧公告，停用后缓存过期前可能多弹，
+重要公告提前设 endsAt。
+
+HTML 子集（原生解析渲染，不用 WebView 无脚本面；纯文本兼容）：
+标签 p/div/br、b/strong、i/em、u、s、span、font(color/face/
+size 1–7)、h1/h2/h3(26/22/18sp)、ul/ol/li、a(href 只许 https，
+非 https 只剩文字)、img(src 只许 https、alt 说明、全宽限高
+240dp、失败占位)、blockquote(左缩进)、code、pre(等宽保留
+空格)、hr。style 白名单八属性：color、background-color
+（#RRGGBB/#AARRGGBB/rgb()/常用英文色名）、font-size（钳制
+10–40sp）、font-family、font-weight（bold/normal/100–900）、
+font-style、text-align、line-height（钳制 14–64sp）；
+定位/动画/变换等其余 CSS 丢弃。净化：script/iframe/object/
+embed/form/input/textarea/select/button/style/svg/video/audio/
+canvas 等危险标签连内容剥离，未知标签只剥标签留文字；
+on* 事件与非白名单属性（只收 href/src/alt/style/color/face/
+size）丢弃；javascript:/data:/http 链接图片不可点不加载；
+实体正常解码。内容盖不住弹窗、伪造不了系统弹窗，
+标题按钮区在内容之外。CI 先拦截危险标记，客户端净化第二道。
+
+特殊字体：font-family 可填系统名 sans-serif/serif/monospace/
+cursive（font 标签 face 同理）；自定义字体公告带
+`font:{family,url,sha256}`，url 只许 https 的 ttf/otf/woff2，
+body 里 `font-family:<family>` 引用。客户端下载限 8MB、
+sha256 必须一致（本地 `sha256sum 字体文件` 算）、按哈希本地
+缓存 `announcement-fonts/`、失败/校验不过/机型加载不了
+（woff2 部分机型不支持）回退系统字体，公告照常弹。
+font 字段写错只忽略字体不吞公告。字体版权自负。
+
+发布流程：换新 id→写 title/body→选 mode→设窗口→enabled=true→
+本地跑 `python3 .github/scripts/check_announcement.py`→复制到
+website/public→提交推送 main→等官网构建→真机打开验证弹不弹、
+空白能不能关、链接/图片/字体对不对。停用：enabled=false 推送
+（或等 endsAt）。改已发 once 内容必须换 id；always 改内容
+不换 id 下次打开即新内容。排错：enabled 是否 true、id 是否被
+忽略过、时间窗口时区、版本窗口、两份文件一致、官网构建完成、
+镜像缓存刷新、body 超长、buttonUrl https、字体 sha256 真值。
+
+完整示例五份（字段与 docs 公告页一致，图片/字体地址与哈希为
+占位，正式发换真实值并跑校验）：
+
+纯文本 once 版：
+
+```json
+{
+  "id": "2026-12-27-plain", "enabled": true, "mode": "once",
+  "title": "更新说明",
+  "body": "这一版修了工坊拉取失败的问题。\n点空白处关闭，关掉后不再弹。",
+  "buttonText": "", "buttonUrl": "",
+  "startsAt": "", "endsAt": "",
+  "minVersionCode": 0, "maxVersionCode": 0, "font": null
+}
+```
+
+彩色 HTML + 特殊字体 + 列表链接图片 once 版：见
+docs/zh/announcement.md 示例一（h1 红色居中大标题、
+font-family 自定义字体段、ul 列表、img、blockquote、a 链接、
+hr、灰色小字，startsAt/endsAt/minVersionCode 窗口齐全），
+交接与文档共用同一份，不在此重复粘贴以防漂移，改示例两处同步。
+
+always 维护通知版：mode=always、startsAt 提前 3 小时、
+endsAt 维护结束时刻、body 加粗时间段，见 docs 示例二；
+务必设 endsAt。once 新功能版即示例一。特殊字体版即示例一的
+font 字段 + font-family 引用段，单独用时把 body 换成一段
+自定义字体大字即可，sha256 必须真实。
+
+### 待真机验证清单（合并/发版前逐项过，不要跳）
+
+- 工坊：多镜像源链各源可达性、全源失败缓存明示、坏记录跳过、
+  下载校验安装卸载、签名变更验密。
+- JSON 首界面：六套预设套用、粘贴预览实时渲染、shell 四种侧边栏
+  位置/隐藏、悬浮与 home_only 启动按钮（含长按菜单不双触发）、
+  顶栏、背景图模糊压暗、canvas/tabs/animate、设置入口护栏、
+  长按恢复、坏布局回退、插件卡片兼容区。
+- 编程模式：示例插件 home_layout 注册/按钮回调计数/刷新重请求/
+  坏布局回执与三连熔断/禁用回退、ctx_json 到达、home 别名。
+- Python：支持插件打包安装启用、本地预览运行/回调/store/报错
+  行号/死循环超时/联网声明验密、内嵌 assets/home.py 分发模式、
+  没装支持插件时明确提示、包体实测。
+- 公告：enabled 模板不弹、once 弹一次且空白/返回键/忽略/知道了
+  都记已读、always 每次打开弹且只关本次、HTML 彩色标题/列表/
+  链接/图片渲染、危险标记被剥、自定义字体下载校验与回退、
+  时间/版本窗口、断网缓存、停用后不再弹。
+- 通用：Gradle 编译+单测（HomeDslTest/AnnouncementTest 等）
+  本机无 Java 未跑，CI 或有 SDK 环境先跑绿；版本号未升，
+  发版时按全量同步流程升版并同步文档/官网/CHANGELOG/交接双份。
+- 残留风险：Chaquopy 集成与包体未实测；canvas 图片定位、
+  启动按钮 combinedClickable 双触发已静态审查但未真机；
+  公告缓存可能让停用公告多弹几次；ctx download 非实时；
+  Python 沙箱非强隔离（靠独立进程+无敏感数据+宿主校验+批准）；
+  23 语言介绍页未同步本轮功能，翻译未逐字校对。
