@@ -264,6 +264,24 @@ bind to the reviewed head and drop on new pushes. Delisting removes
 the record and stops new downloads (CDN cache may lag); installed
 copies are not remotely disabled.
 
+### Plugin repository naming (enforced by CI)
+
+The GitHub repository hosting your plugin Release must be named
+`zynova-(author)-(name)`: all lowercase, only `a-z`, `0-9` and
+hyphens. The author segment is your GitHub username lowercased and
+must match the `downloadUrl` owner; the name segment is an English
+kebab-case slug (no Chinese, spaces, underscores or capitals).
+Examples: `zynova-zzy89216-gif-zl2-home`,
+`zynova-alice-weather-home`. The author segment `official` is
+reserved for maintainer plugins. The display name (`name`) may
+still be Chinese. CI rejects non-conforming repositories with
+rename instructions (rename in GitHub repo Settings; old links
+redirect; then update `downloadUrl`/`homepage`).
+The pre-existing sample repository `ZyNova-Plugin-Sample` is a
+legacy exception (warning only, migration target
+`zynova-zzy89216-gif-sample`); do not copy its naming.
+
+
 ## Fusing, fallback, troubleshooting, FAQ
 
 Process kill keeps the switch on and registrations in place while

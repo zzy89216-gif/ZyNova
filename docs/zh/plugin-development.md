@@ -533,6 +533,41 @@ CI 用基线（main）版校验脚本执行，PR 里的记录只当数据读：
 才调起系统安装器；不一致拒绝安装。安装后启用仍走警告+验密，
 工坊不绕过这一步。
 
+### 插件仓库命名规范（投稿前先改对，CI 强制校验）
+
+插件源码与 Release 所在的 GitHub 仓库只能用规范格式：
+
+```
+zynova-(作者名)-(名称)
+```
+
+- **全小写**，只许 `a-z`、`0-9`、连字符 `-`；不用中文、空格、
+  下划线、大写字母、点号。
+- **作者段**用作者 GitHub 用户名的小写形式，必须与
+  `downloadUrl` 里的仓库 owner 小写后完全一致。
+  用户名本身带连字符的原样保留，如维护者 `zzy89216-gif`。
+- **名称段**用英文 kebab-case slug，简短达意，
+  多个词用连字符连接，如 `weather-home`、`zl2-home`。
+- **示例**：`zynova-zzy89216-gif-zl2-home`（官方示范插件，
+  ZL2 风格首界面）、`zynova-alice-weather-home`。
+- **official 保留**：作者段 `official` 只许维护者官方插件使用，
+  他人仓库名写 `zynova-official-...` 会被 CI 拦截冒用。
+- **显示名不受限**：插件在工坊与启动器里显示的 `name`
+  仍可中文，如「天气主页」，命名规范只管 GitHub 仓库名。
+- **CI 校验**：工坊 CI 解析 `downloadUrl` 的 owner/repo，
+  不符合规范直接打回并人话说明改名方法。改名在 GitHub 仓库
+  Settings 里改，旧链接自动跳转；改完把记录的
+  `downloadUrl`/`homepage` 换成新仓库名再提 PR。
+  已上架插件改仓库名属身份变更，走 `identity-change-approved`
+  标签流程，不要偷偷换。
+- **历史存量**：规范发布前已上架的官方示例插件仓库
+  `ZyNova-Plugin-Sample` 不符合新规范，标注为历史存量，
+  CI 只警告不拦截；迁移方法是维护者把远端仓库改名为
+  `zynova-zzy89216-gif-sample` 后，同步更新记录
+  `downloadUrl`/`homepage` 并走身份变更标签。在迁移完成前
+  不要照它的名字给新插件起名，新插件一律按规范。
+
+
 ## 更新与签名变更
 
 - **普通更新**：发新版 APK 到自己 Release，提 PR 只改自己记录的
