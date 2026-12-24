@@ -73,7 +73,13 @@ data class HomeShell(
     val launchButton: ShellLaunchButton = ShellLaunchButton(),
     val topBar: ShellTopBar = ShellTopBar(),
     /** 外壳背景色，与主页 background 同口径；null 跟随主页背景。 */
-    val background: String? = null
+    val background: String? = null,
+    /** 背景图 https 地址；与 background 可叠加（图在下、色压暗在上）。 */
+    val backgroundImage: String? = null,
+    /** 背景压暗 0..100。 */
+    val backgroundDim: Int = 0,
+    /** 背景模糊半径 dp 0..50（系统不支持时自动只压暗）。 */
+    val backgroundBlur: Int = 0
 )
 
 data class ShellSidebar(
@@ -85,6 +91,7 @@ data class ShellSidebar(
     val labels: Boolean = true,
     val icons: Boolean = true
 ) {
+    //（items 可带 badge 角标，见 ShellNavItem）
     companion object {
         val DEFAULT_SIDEBAR_ITEMS = listOf(
             ShellNavItem(nav = "home"),
@@ -103,7 +110,9 @@ data class ShellNavItem(
     val text: String? = null,
     val action: String? = null,
     val id: String? = null,
-    val instance: String? = null
+    val instance: String? = null,
+    /** 角标文字，如 "3" / "新"，最长 4 字。 */
+    val badge: String? = null
 )
 
 data class ShellLaunchButton(
@@ -116,7 +125,9 @@ data class ShellLaunchButton(
     val color: String? = null,
     /** launch_recent / launch_instance，缺省启动当前选中实例。 */
     val action: String? = null,
-    val instance: String? = null
+    val instance: String? = null,
+    /** 长按启动按钮弹出的菜单项（导航或自定义按钮），最多 8 项。 */
+    val longPressItems: List<ShellNavItem> = emptyList()
 )
 
 data class ShellTopBar(
@@ -149,7 +160,27 @@ data class HomeNode(
     /** type=image 时的图片地址，只许 https。 */
     val src: String? = null,
     /** type=progress 时的进度 0..100，缺省显示不确定进度。 */
-    val value: Int? = null
+    val value: Int? = null,
+    /** type=canvas 时的绘制指令（坐标为 0..100 归一化）。 */
+    val draw: List<HomeDrawCommand> = emptyList(),
+    /** type=canvas 时的高度 dp。 */
+    val height: Int? = null,
+    /** 入场动画：fade / slide，缺省无。 */
+    val animate: String? = null
+)
+
+/** 画布绘制指令：rect/circle/line/path/text/image，坐标 0..100。 */
+data class HomeDrawCommand(
+    val shape: String,
+    val x: Float = 0f,
+    val y: Float = 0f,
+    val w: Float = 0f,
+    val h: Float = 0f,
+    val color: String? = null,
+    val text: String? = null,
+    val src: String? = null,
+    val points: List<Pair<Float, Float>> = emptyList(),
+    val textSize: Int? = null
 )
 
 /** DSL 解析/校验失败，message 为可直接展示给用户的人话。 */
@@ -165,7 +196,7 @@ object HomeDsl {
     val COMPONENT_TYPES = setOf(
         "title", "text", "clock", "button", "row", "column", "grid", "card",
         "recent", "instances", "favorites", "search", "spacer", "divider",
-        "image", "progress"
+        "image", "progress", "canvas", "tabs"
     )
 
     val ACTIONS = setOf(
@@ -292,7 +323,11 @@ object HomeDsl {
                 radius = radius,
                 color = color,
                 action = action,
-                instance = launchObj.optString("instance").ifBlank { null }?.take(128)
+                instance = launchObj.optString("instance").ifBlank { null }?.take(128),
+                longPressItems = parseNavItems(
+                    launchObj.optJSONArray("longPressItems"),
+                    "shell.launchButton.longPressItems"
+                )?.take(8) ?: emptyList()
             )
         }
         val topObj = obj.optJSONObject("topBar")
@@ -307,11 +342,28 @@ object HomeDsl {
         if (shellBackground != null && !COLOR_RE.matches(shellBackground)) {
             throw HomeDslException("shell.background 颜色写法不对：「$shellBackground」。请用 #RRGGBB。")
         }
+        val backgroundImage = obj.optString("backgroundImage").ifBlank { null }
+        if (backgroundImage != null &&
+            (!backgroundImage.startsWith("https://") || backgroundImage.length > 2048)
+        ) {
+            throw HomeDslException("shell.backgroundImage 只允许 https 开头的图片地址。")
+        }
+        val backgroundDim = obj.optInt("backgroundDim", 0)
+        if (backgroundDim !in 0..100) {
+            throw HomeDslException("shell.backgroundDim 应是 0 到 100 之间的整数（压暗百分比）。")
+        }
+        val backgroundBlur = obj.optInt("backgroundBlur", 0)
+        if (backgroundBlur !in 0..50) {
+            throw HomeDslException("shell.backgroundBlur 应是 0 到 50 之间的整数（模糊半径）。")
+        }
         return HomeShell(
             sidebar = sidebar,
             launchButton = launchButton,
             topBar = topBar,
-            background = shellBackground
+            background = shellBackground,
+            backgroundImage = backgroundImage,
+            backgroundDim = backgroundDim,
+            backgroundBlur = backgroundBlur
         )
     }
 
@@ -359,7 +411,8 @@ object HomeDsl {
                     text = obj.optString("text").ifBlank { null }?.take(24),
                     action = action,
                     id = id,
-                    instance = obj.optString("instance").ifBlank { null }?.take(128)
+                    instance = obj.optString("instance").ifBlank { null }?.take(128),
+                    badge = obj.optString("badge").ifBlank { null }?.take(4)
                 )
             }
         }
@@ -520,13 +573,29 @@ object HomeDsl {
             )
         }
 
+        val animate = obj.optString("animate").ifBlank { null }
+        if (animate != null && animate !in setOf("fade", "slide")) {
+            throw HomeDslException("$path.animate 只能是 fade（淡入）或 slide（上滑入场）。")
+        }
+        val draw = if (type == "canvas") {
+            parseDrawCommands(obj.optJSONArray("draw"), "$path.draw")
+        } else {
+            emptyList()
+        }
+        if (type == "canvas" && draw.isEmpty()) {
+            throw HomeDslException(
+                "$path 是画布组件，要写 draw 数组，例如 " +
+                    "[ { \"shape\": \"rect\", \"x\": 0, \"y\": 0, \"w\": 100, \"h\": 40, \"color\": \"#223\" } ]，" +
+                    "坐标是 0 到 100 的百分比。"
+            )
+        }
         val childrenArray = obj.optJSONArray("children")
         val children = if (childrenArray != null) {
             parseNodes(childrenArray, "$path.children", depth + 1, counter)
         } else {
             emptyList()
         }
-        if (type in setOf("row", "column", "grid", "card") && children.isEmpty()) {
+        if (type in setOf("row", "column", "grid", "card", "tabs") && children.isEmpty()) {
             throw HomeDslException(
                 "$path 是 $type 容器，里面要放 children 数组，" +
                     "例如 \"children\": [ { \"type\": \"text\", \"text\": \"你好\" } ]。"
@@ -551,8 +620,78 @@ object HomeDsl {
             showWhen = showWhen,
             id = id,
             src = src,
-            value = intField("value", 0..100)
+            value = intField("value", 0..100),
+            draw = draw,
+            height = intField("height", 24..600),
+            animate = animate
         )
+    }
+
+    private fun parseDrawCommands(
+        array: JSONArray?,
+        path: String
+    ): List<HomeDrawCommand> {
+        if (array == null) return emptyList()
+        if (array.length() > 200) {
+            throw HomeDslException("$path 绘制指令太多了（上限 200 条）。")
+        }
+        fun coord(obj: JSONObject, key: String, itemPath: String): Float {
+            val value = obj.optDouble(key, 0.0)
+            if (value.isNaN() || value < -50.0 || value > 150.0) {
+                throw HomeDslException("$itemPath.$key 坐标应在 0 到 100 之间（百分比）。")
+            }
+            return value.toFloat()
+        }
+        return List(array.length()) { i ->
+            val itemPath = "$path[$i]"
+            val obj = array.optJSONObject(i)
+                ?: throw HomeDslException("$itemPath 应是绘制指令对象。")
+            val shape = obj.optString("shape")
+            if (shape !in setOf("rect", "circle", "line", "path", "text", "image")) {
+                throw HomeDslException(
+                    "$itemPath.shape 只能是 rect（矩形）、circle（圆）、line（线）、" +
+                        "path（折线）、text（文字）或 image（图片）。"
+                )
+            }
+            val color = obj.optString("color").ifBlank { null }
+            if (color != null && !COLOR_RE.matches(color)) {
+                throw HomeDslException("$itemPath.color 颜色写法不对：「$color」。请用 #RRGGBB。")
+            }
+            val src = obj.optString("src").ifBlank { null }
+            if (shape == "image" && (src == null || !src.startsWith("https://"))) {
+                throw HomeDslException("$itemPath 图片指令要写 https 的 src。")
+            }
+            val pointsArray = obj.optJSONArray("points")
+            val points = if (pointsArray != null) {
+                if (pointsArray.length() > 200) {
+                    throw HomeDslException("$itemPath.points 点太多了（上限 200）。")
+                }
+                List(pointsArray.length()) { j ->
+                    val pair = pointsArray.optJSONArray(j)
+                    if (pair == null || pair.length() < 2) {
+                        throw HomeDslException("$itemPath.points[$j] 应写成 [x, y]，例如 [10, 20]。")
+                    }
+                    pair.optDouble(0).toFloat() to pair.optDouble(1).toFloat()
+                }
+            } else {
+                emptyList()
+            }
+            if ((shape == "path" || shape == "line") && points.size < 2) {
+                throw HomeDslException("$itemPath 是 $shape，要写 points 至少两个点，例如 [[0,50],[100,50]]。")
+            }
+            HomeDrawCommand(
+                shape = shape,
+                x = coord(obj, "x", itemPath),
+                y = coord(obj, "y", itemPath),
+                w = coord(obj, "w", itemPath),
+                h = coord(obj, "h", itemPath),
+                color = color,
+                text = obj.optString("text").ifBlank { null }?.take(200),
+                src = src,
+                points = points,
+                textSize = obj.optInt("textSize", 14).takeIf { it in 8..72 }
+            )
+        }
     }
 
     /** 文本变量替换：{{version}} / {{instance_count}} / {{recent_name}}。 */

@@ -20,11 +20,16 @@
 
 package com.movtery.zalithlauncher.home.dsl
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,7 +55,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -260,6 +271,22 @@ private fun RenderNode(
         }
     }
 
+    if (node.animate != null) {
+        var shown by remember(node) { mutableStateOf(false) }
+        LaunchedEffect(node) { shown = true }
+        AnimatedVisibility(
+            visible = shown,
+            enter = if (node.animate == "slide") {
+                fadeIn() + slideInVertically { it / 3 }
+            } else {
+                fadeIn()
+            }
+        ) {
+            RenderNode(node.copy(animate = null), data, vars, callbacks, onRefresh)
+        }
+        return
+    }
+
     when (node.type) {
         "title", "text" -> Column(
             modifier = Modifier.fillMaxWidth(),
@@ -451,6 +478,58 @@ private fun RenderNode(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape((node.radius ?: 16).dp))
         )
+        "tabs" -> {
+            //首界面内页签：children 每个是一页，text 是页签标题
+            var selected by remember(node) { mutableIntStateOf(0) }
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(gap)
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    node.children.forEachIndexed { index, child ->
+                        val isSelected = index == selected
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    if (isSelected) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    }
+                                )
+                                .clickable { selected = index }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                text = HomeDsl.renderText(
+                                    child.text ?: "页签${index + 1}", vars
+                                ),
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
+                }
+                node.children.getOrNull(selected)?.let { page ->
+                    //页签页本身是 card/column 时渲染其 children，避免标题重复
+                    if (page.children.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                            page.children.forEach { child ->
+                                RenderNode(child, data, vars, callbacks, onRefresh)
+                            }
+                        }
+                    } else {
+                        RenderNode(page.copy(text = null), data, vars, callbacks, onRefresh)
+                    }
+                }
+            }
+        }
+        "canvas" -> DslCanvas(node, vars)
         "progress" -> Column(modifier = Modifier.fillMaxWidth()) {
             node.text?.let {
                 Text(
@@ -566,6 +645,83 @@ private fun PluginCardsCompatSection() {
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * 画布组件：绘制指令坐标 0..100 归一化到画布宽高。
+ * rect/circle/line/path/text 走 Canvas，image 叠加 AsyncImage 定位。
+ */
+@Composable
+private fun DslCanvas(node: HomeNode, vars: Map<String, String>) {
+    val textMeasurer = rememberTextMeasurer()
+    val defaultColor = MaterialTheme.colorScheme.primary
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height((node.height ?: 180).dp)
+            .clip(RoundedCornerShape((node.radius ?: 16).dp))
+            .then(node.background?.let { Modifier.background(parseColor(it)) }
+                ?: Modifier)
+    ) {
+        val canvasWidth = maxWidth
+        Canvas(modifier = Modifier.fillMaxWidth().height((node.height ?: 180).dp)) {
+            fun px(x: Float) = size.width * x / 100f
+            fun py(y: Float) = size.height * y / 100f
+            node.draw.forEach { cmd ->
+                val color = cmd.color?.let { parseColor(it) } ?: defaultColor
+                when (cmd.shape) {
+                    "rect" -> drawRect(
+                        color = color,
+                        topLeft = Offset(px(cmd.x), py(cmd.y)),
+                        size = Size(px(cmd.w), py(cmd.h))
+                    )
+                    "circle" -> drawCircle(
+                        color = color,
+                        radius = px(cmd.w) / 2f,
+                        center = Offset(px(cmd.x), py(cmd.y))
+                    )
+                    "line", "path" -> {
+                        if (cmd.points.size >= 2) {
+                            val path = Path().apply {
+                                moveTo(px(cmd.points[0].first), py(cmd.points[0].second))
+                                cmd.points.drop(1).forEach {
+                                    lineTo(px(it.first), py(it.second))
+                                }
+                            }
+                            drawPath(path, color, style = Stroke(width = 3f))
+                        }
+                    }
+                    "text" -> cmd.text?.let { raw ->
+                        val layout = textMeasurer.measure(
+                            text = HomeDsl.renderText(raw, vars),
+                            style = androidx.compose.ui.text.TextStyle(
+                                color = color,
+                                fontSize = (cmd.textSize ?: 14).sp
+                            )
+                        )
+                        drawText(layout, topLeft = Offset(px(cmd.x), py(cmd.y)))
+                    }
+                }
+            }
+        }
+        node.draw.filter { it.shape == "image" }.forEach { cmd ->
+            AsyncImage(
+                model = cmd.src,
+                contentDescription = cmd.text,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .padding(
+                        start = canvasWidth * cmd.x / 100f,
+                        top = ((node.height ?: 180) * cmd.y / 100f).dp
+                    )
+                    .size(
+                        width = canvasWidth * cmd.w / 100f,
+                        height = ((node.height ?: 180) * cmd.h / 100f).dp
+                    )
+                    .clip(RoundedCornerShape(8.dp))
+            )
         }
     }
 }

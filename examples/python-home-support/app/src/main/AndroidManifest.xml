@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 联网脚本需要 INTERNET；是否放行由宿主 allow_network 标志
+         在解释器层控制（默认拦截 socket），不是靠这个权限开关。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="ZyNova Python 支持"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <service
+            android:name=".PythonHomeService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.zynova.plugin.EXTENSION" />
+            </intent-filter>
+            <meta-data
+                android:name="com.zynova.plugin.API_VERSION"
+                android:value="1" />
+            <meta-data
+                android:name="com.zynova.plugin.CAPABILITIES"
+                android:value="python_home,home_layout,actions,state,log" />
+            <meta-data
+                android:name="com.zynova.plugin.DESCRIPTION"
+                android:value="官方 Python 主页运行时：在独立进程执行你的 home.py 生成首界面（实验性）" />
+        </service>
+    </application>
+</manifest>

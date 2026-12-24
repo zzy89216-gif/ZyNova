@@ -21,6 +21,7 @@
 package com.movtery.zalithlauncher.home.dsl
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,9 +37,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +54,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 
 /**
@@ -92,8 +102,10 @@ private fun ShellNavItemView(
 ) {
     val label = item.text ?: item.nav?.let { NAV_LABELS[it] } ?: "按钮"
     val glyph = item.nav?.let { NAV_GLYPHS[it] }
+    Box(modifier = modifier) {
     Column(
-        modifier = modifier
+        modifier = Modifier
+            .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .clickable {
                 when {
@@ -118,6 +130,23 @@ private fun ShellNavItemView(
                 maxLines = 1
             )
         }
+    }
+    item.badge?.let { badge ->
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.error)
+                .padding(horizontal = 5.dp, vertical = 1.dp)
+        ) {
+            Text(
+                text = badge,
+                fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onError,
+                maxLines = 1
+            )
+        }
+    }
     }
 }
 
@@ -218,6 +247,8 @@ fun ShellLaunchButtonView(
         "large" -> 20.sp
         else -> 17.sp
     }
+    var menuExpanded by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
     Button(
         onClick = {
             when (launchButton.action) {
@@ -232,7 +263,25 @@ fun ShellLaunchButtonView(
         colors = launchButton.color?.let {
             ButtonDefaults.buttonColors(containerColor = parseColor(it))
         } ?: ButtonDefaults.buttonColors(),
-        modifier = modifier.height(height)
+        modifier = Modifier
+            .height(height)
+            .combinedClickable(
+                onClick = {
+                    when (launchButton.action) {
+                        "launch_instance" -> callbacks.onAction(
+                            "launch_instance", launchButton.instance, null
+                        )
+                        "launch_recent" ->
+                            callbacks.onAction("launch_recent", null, null)
+                        else -> callbacks.onLaunch()
+                    }
+                },
+                onLongClick = {
+                    if (launchButton.longPressItems.isNotEmpty()) {
+                        menuExpanded = true
+                    }
+                }
+            )
     ) {
         Text(
             text = launchButton.text,
@@ -240,6 +289,31 @@ fun ShellLaunchButtonView(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 18.dp)
         )
+    }
+    DropdownMenu(
+        expanded = menuExpanded,
+        onDismissRequest = { menuExpanded = false }
+    ) {
+        launchButton.longPressItems.forEach { item ->
+            DropdownMenuItem(
+                text = {
+                    Text(item.text ?: item.nav?.let { NAV_LABELS[it] } ?: "按钮")
+                },
+                onClick = {
+                    menuExpanded = false
+                    when {
+                        item.action != null -> callbacks.onAction(
+                            item.action, item.instance, item.id
+                        )
+                        item.nav != null -> callbacks.onNav(item.nav)
+                        item.id != null -> callbacks.onAction(
+                            "plugin_callback", null, item.id
+                        )
+                    }
+                }
+            )
+        }
+    }
     }
 }
 
@@ -263,6 +337,29 @@ fun HomeShellHost(
                 ?: Modifier
         )
     ) {
+        shell.backgroundImage?.let { imageUrl ->
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (shell.backgroundBlur > 0) {
+                            Modifier.blur(shell.backgroundBlur.dp)
+                        } else {
+                            Modifier
+                        }
+                    )
+            )
+        }
+        if (shell.backgroundDim > 0) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = shell.backgroundDim / 100f))
+            )
+        }
         Column(modifier = Modifier.fillMaxSize()) {
             if (shell.topBar.show) {
                 ShellTopBarView(

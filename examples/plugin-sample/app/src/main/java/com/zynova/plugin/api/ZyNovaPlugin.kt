@@ -96,6 +96,15 @@ object ZyNovaPluginApi {
      */
     const val CAPABILITY_HOME_LAYOUT: String = "home_layout"
 
+    /**
+     * Python 高级模式运行时（实验性，官方支持插件专用）：
+     * 宿主把用户 home.py 脚本与非敏感 ctx 发给运行时插件，
+     * 它在自己进程的解释器里执行，返回布局 JSON。
+     * 脚本拿不到令牌/密钥，默认无文件无网络；联网须用户单独
+     * 警告验密后宿主才传 allow_network=true。
+     */
+    const val CAPABILITY_PYTHON_HOME: String = "python_home"
+
     // ---- 宿主 -> 插件 ----
     /** 绑定成功后宿主发的第一条：data 带 api_version 与非敏感状态；replyTo 是宿主 Messenger。 */
     const val MSG_HOST_HELLO: Int = 1001
@@ -118,6 +127,13 @@ object ZyNovaPluginApi {
     const val MSG_REQUEST_HOME_LAYOUT: Int = 1007
     /** 主页布局按钮被点击：data 带 button_id（布局里按钮的 id）。 */
     const val MSG_HOME_LAYOUT_BUTTON: Int = 1008
+    /**
+     * 运行用户 Python 主页脚本：data 带 script / ctx_json /
+     * store_json / allow_network / request_id。运行时插件以
+     * MSG_PYTHON_HOME_RESULT 回复。宿主不阻塞等待，超时/崩溃
+     * 回退默认首界面并人话报错（含脚本行号）。
+     */
+    const val MSG_PYTHON_HOME_RUN: Int = 1009
 
     // ---- 插件 -> 宿主 ----
     /** 注册 / 更新主页卡片：card_id / title / subtitle / accent_argb。 */
@@ -145,6 +161,12 @@ object ZyNovaPluginApi {
     const val MSG_REGISTER_HOME_LAYOUT: Int = 2009
     /** 清除编程模式主页布局，回退用户布局或默认主页。 */
     const val MSG_CLEAR_HOME_LAYOUT: Int = 2010
+    /**
+     * Python 脚本运行结果：layout_json（成功时）/ store_json /
+     * actions_json（待宿主执行的白名单动作数组）/
+     * error + error_line（失败时，行号指向 home.py）。
+     */
+    const val MSG_PYTHON_HOME_RESULT: Int = 2011
 
     // ---- Bundle 键 ----
     const val KEY_API_VERSION: String = "api_version"
@@ -166,6 +188,13 @@ object ZyNovaPluginApi {
     const val KEY_LAYOUT_JSON: String = "layout_json"
     const val KEY_BUTTON_ID: String = "button_id"
     const val KEY_REQUEST_ID: String = "request_id"
+    const val KEY_SCRIPT: String = "script"
+    const val KEY_CTX_JSON: String = "ctx_json"
+    const val KEY_STORE_JSON: String = "store_json"
+    const val KEY_ACTIONS_JSON: String = "actions_json"
+    const val KEY_ALLOW_NETWORK: String = "allow_network"
+    const val KEY_ERROR: String = "error"
+    const val KEY_ERROR_LINE: String = "error_line"
 
     // ---- 非敏感状态键（MSG_HOST_HELLO / MSG_STATE 的 data）----
     /** 当前选中实例名，无则缺省。 */

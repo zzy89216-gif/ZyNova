@@ -37,7 +37,14 @@ import android.os.Parcel
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.movtery.zalithlauncher.home.dsl.HomeDsl
+import android.widget.Toast
+import com.movtery.zalithlauncher.BuildConfig
+import com.movtery.zalithlauncher.game.favorites.FavoriteStore
 import com.movtery.zalithlauncher.home.dsl.HomeDslStore
+import com.movtery.zalithlauncher.home.dsl.PythonHomeStore
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Calendar
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.account.AccountsManager
 import com.movtery.zalithlauncher.game.home.HomeDataProvider
@@ -148,6 +155,9 @@ object PluginManager {
 
     /** bindService 后等回调的上限，超时按失败退避重连。 */
     private const val BIND_TIMEOUT_MS = 15_000L
+
+    /** Python 脚本运行超时：没回结果回退默认首界面。 */
+    private const val PYTHON_RUN_TIMEOUT_MS = 5_000L
 
     /** 稳定存活这么久才清连续失败计数（连上就崩不清退避）。 */
     private const val STABLE_CONNECTED_MS = 30_000L
@@ -554,6 +564,42 @@ object PluginManager {
         )
     }
 
+    /**
+     * 请求 Python 运行时插件执行当前 home.py（启用/保存脚本后调用）。
+     * @return 是否找到已连接的运行时插件；false 时 UI 应提示先安装并
+     * 启用官方 Python 支持插件，首界面保持默认不假装能跑。
+     */
+    fun requestPythonHomeRun(): Boolean {
+        val connection = synchronized(lock) {
+            connections.values.firstOrNull {
+                ZyNovaPluginApi.CAPABILITY_PYTHON_HOME in it.plugin.capabilities &&
+                    it.isConnected()
+            }
+        } ?: run {
+            PythonHomeStore.setRuntimeConnected(false)
+            PythonHomeStore.setLastError(
+                "还没装或没启用官方 Python 支持插件，脚本没法运行。" +
+                    "去插件工坊安装并启用它（警告+锁屏验密）后再试，首界面先保持默认。"
+            )
+            return false
+        }
+        connection.requestPythonRun()
+        return true
+    }
+
+    /** 停用 Python 模式时清掉运行时插件注册的布局，回退默认首界面。 */
+    fun clearPythonHomeLayout() {
+        val packages = synchronized(lock) {
+            connections.values
+                .filter {
+                    ZyNovaPluginApi.CAPABILITY_PYTHON_HOME in it.plugin.capabilities
+                }
+                .map { it.plugin.packageName }
+        }
+        packages.forEach { HomeDslStore.clearPluginLayout(it) }
+        HomeDslStore.clearPluginLayout(PythonHomeStore.PYTHON_RUNTIME_PACKAGE_HINT)
+    }
+
     /** 主页卡片点击：转发给对应插件进程。 */
     fun onCardClicked(pluginPackage: String, cardId: String) {
         val connection = synchronized(lock) { connections[pluginPackage] } ?: return
@@ -912,6 +958,8 @@ object PluginManager {
         private var reconnectRunnable: Runnable? = null
         private var bindTimeoutRunnable: Runnable? = null
         private var stableRunnable: Runnable? = null
+        private var pythonRunRequestedAt = 0L
+        private var pythonRunAnsweredAt = 0L
         private var stateInFlight = false
         private var statePending = false
         private var lastStateAtElapsed = 0L
@@ -1444,6 +1492,120 @@ object PluginManager {
                     gen = gen
                 )
             }
+            //Python 高级模式：运行时插件连上且用户脚本已启用就跑一次。
+            //脚本在运行时插件自己的进程执行，宿主只收布局 JSON。
+            if (ZyNovaPluginApi.CAPABILITY_PYTHON_HOME in plugin.capabilities) {
+                PythonHomeStore.init(context)
+                PythonHomeStore.setRuntimeConnected(true)
+                if (PythonHomeStore.state.value.enabled) {
+                    requestPythonRun(gen)
+                }
+            }
+        }
+
+        /** 把用户 home.py + 非敏感 ctx 发给 Python 运行时插件执行。 */
+        fun requestPythonRun(gen: Long? = null) {
+            PythonHomeStore.init(context)
+            val state = PythonHomeStore.state.value
+            if (!state.enabled) return
+            val requestedAt = SystemClock.elapsedRealtime()
+            synchronized(lock) { pythonRunRequestedAt = requestedAt }
+            scope.launch(Dispatchers.IO) {
+                val ctxJson = buildPythonCtxJson()
+                sendMessage(
+                    ZyNovaPluginApi.MSG_PYTHON_HOME_RUN,
+                    Bundle().apply {
+                        putString(ZyNovaPluginApi.KEY_SCRIPT, state.script)
+                        putString(ZyNovaPluginApi.KEY_CTX_JSON, ctxJson)
+                        putString(
+                            ZyNovaPluginApi.KEY_STORE_JSON,
+                            PythonHomeStore.readStoreJson(context)
+                        )
+                        putBoolean(
+                            ZyNovaPluginApi.KEY_ALLOW_NETWORK, state.allowNetwork
+                        )
+                        putString(
+                            ZyNovaPluginApi.KEY_REQUEST_ID, requestedAt.toString()
+                        )
+                    },
+                    gen = gen
+                )
+            }
+            //超时看门狗：5 秒没回结果视为死循环/崩溃，回退默认首界面
+            mainHandler.postDelayed({
+                val timedOut = synchronized(lock) {
+                    pythonRunRequestedAt == requestedAt &&
+                        pythonRunAnsweredAt < requestedAt
+                }
+                if (timedOut && PythonHomeStore.state.value.enabled) {
+                    HomeDslStore.clearPluginLayout(plugin.packageName)
+                    PythonHomeStore.setLastError(
+                        "home.py 运行超时（5 秒没回结果），可能死循环或运行时崩溃，" +
+                            "已回退默认首界面。检查脚本后在设置里重新启用。"
+                    )
+                    Logger.warning(TAG, "Python 主页脚本运行超时：${plugin.packageName}")
+                }
+            }, PYTHON_RUN_TIMEOUT_MS)
+        }
+
+        /** ctx 数据：只给非敏感字段，令牌/密钥/账号标识永不进入。 */
+        private suspend fun buildPythonCtxJson(): String {
+            val instances = runCatching { HomeDataProvider.instances() }
+                .getOrDefault(emptyList())
+            val recent = runCatching {
+                HomeDataProvider.allWorlds()
+                    .sortedByDescending { it.lastPlayedMillis }.take(12)
+            }.getOrDefault(emptyList())
+            val favorites = runCatching { FavoriteStore.list() }
+                .getOrDefault(emptyList())
+            val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+            val greeting = when (hour) {
+                in 5..10 -> "早上好"
+                in 11..13 -> "中午好"
+                in 14..18 -> "下午好"
+                else -> "晚上好"
+            }
+            return JSONObject().apply {
+                put("version", BuildConfig.VERSION_NAME)
+                put("greeting", greeting)
+                put("instances", JSONArray().apply {
+                    instances.forEach { item ->
+                        put(JSONObject().apply {
+                            put("id", item.instance.getVersionName())
+                            put("name", item.instance.getVersionName())
+                            put("version", item.minecraftVersion)
+                            put("loader", item.loaderName ?: "")
+                            put(
+                                "last_played",
+                                item.worlds.maxOfOrNull { it.lastPlayedMillis } ?: 0L
+                            )
+                        })
+                    }
+                })
+                put("recent", JSONArray().apply {
+                    recent.forEach { world ->
+                        put(JSONObject().apply {
+                            put("name", world.name)
+                            put("instance", world.instance.getVersionName())
+                            put("last_played", world.lastPlayedMillis)
+                        })
+                    }
+                })
+                put("favorites", JSONArray().apply {
+                    favorites.take(50).forEach { entry ->
+                        put(JSONObject().apply {
+                            put("name", entry.name)
+                            put("type", entry.type.name.lowercase())
+                            put("source", entry.source)
+                        })
+                    }
+                })
+                //首版不提供实时下载状态，如实给 active=false，不编进度
+                put("download", JSONObject().apply {
+                    put("active", false)
+                    put("progress", 0)
+                })
+            }.toString()
         }
 
         fun sendMessage(
@@ -1786,6 +1948,104 @@ object PluginManager {
                     ZyNovaPluginApi.MSG_CLEAR_HOME_LAYOUT -> {
                         if (!hasCapability(ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT)) return
                         HomeDslStore.clearPluginLayout(plugin.packageName)
+                    }
+                    ZyNovaPluginApi.MSG_PYTHON_HOME_RESULT -> {
+                        if (!hasCapability(
+                                ZyNovaPluginApi.CAPABILITY_PYTHON_HOME
+                            )
+                        ) return
+                        synchronized(lock) {
+                            pythonRunAnsweredAt = SystemClock.elapsedRealtime()
+                        }
+                        val error = data.getString(ZyNovaPluginApi.KEY_ERROR)
+                        if (!error.isNullOrBlank()) {
+                            //脚本报错/崩溃：回退默认首界面，人话报错带行号
+                            HomeDslStore.clearPluginLayout(plugin.packageName)
+                            val line = data.getInt(
+                                ZyNovaPluginApi.KEY_ERROR_LINE, 0
+                            )
+                            PythonHomeStore.setLastError(
+                                if (line > 0) {
+                                    "home.py 第 $line 行出错：$error" +
+                                        "已回退默认首界面，改好后重新启用。"
+                                } else {
+                                    "home.py 运行出错：$error" +
+                                        "已回退默认首界面，改好后重新启用。"
+                                }
+                            )
+                            return
+                        }
+                        data.getString(ZyNovaPluginApi.KEY_STORE_JSON)
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { PythonHomeStore.writeStoreJson(context, it) }
+                        val layoutJson =
+                            data.getString(ZyNovaPluginApi.KEY_LAYOUT_JSON)
+                        if (!layoutJson.isNullOrBlank()) {
+                            val parsed = runCatching { HomeDsl.parse(layoutJson) }
+                            parsed.onSuccess {
+                                HomeDslStore.setPluginLayout(
+                                    plugin.packageName, plugin.label, layoutJson
+                                )
+                                PythonHomeStore.setLastError(
+                                    it.warnings.joinToString(" ")
+                                        .ifBlank { null }
+                                )
+                            }.onFailure { e ->
+                                HomeDslStore.clearPluginLayout(plugin.packageName)
+                                PythonHomeStore.setLastError(
+                                    "home.py 生成的布局没通过校验：${e.message}" +
+                                        "已回退默认首界面。"
+                                )
+                            }
+                        }
+                        //脚本请求的宿主动作：白名单 + 原有代办节流/能力门控
+                        val actionsJson =
+                            data.getString(ZyNovaPluginApi.KEY_ACTIONS_JSON)
+                        if (!actionsJson.isNullOrBlank()) {
+                            runCatching { JSONArray(actionsJson) }
+                                .getOrNull()?.let { actions ->
+                                    for (i in 0 until minOf(actions.length(), 8)) {
+                                        val item = actions.optJSONObject(i)
+                                            ?: continue
+                                        val action = item.optString("action")
+                                        if (action == "toast") {
+                                            val text = PluginText.sanitize(
+                                                item.optString("text"), 120
+                                            )
+                                            if (text.isNotEmpty()) {
+                                                Toast.makeText(
+                                                    context, text, Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        } else if (action == "refresh") {
+                                            requestPythonRun(gen)
+                                        } else {
+                                            handleActionRequest(
+                                                gen, Bundle().apply {
+                                                    putString(
+                                                        ZyNovaPluginApi.KEY_ACTION,
+                                                        action
+                                                    )
+                                                    item.optString("instance")
+                                                        .ifBlank { null }?.let {
+                                                            putString(
+                                                                ZyNovaPluginApi.KEY_INSTANCE,
+                                                                it
+                                                            )
+                                                        }
+                                                    item.optString("target")
+                                                        .ifBlank { null }?.let {
+                                                            putString(
+                                                                ZyNovaPluginApi.KEY_TARGET,
+                                                                it
+                                                            )
+                                                        }
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                        }
                     }
                     ZyNovaPluginApi.MSG_LOG -> {
                         if (!hasCapability(ZyNovaPluginApi.CAPABILITY_LOG)) return
