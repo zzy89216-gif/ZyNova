@@ -9,7 +9,7 @@
 4. 用户文档（docs/）里不出现当前启动器版本号（AGENTS 第五节规则 4）；
 5. i18n/<语言>/README.md 都更新到了当前版本（gradle.properties 的 launcher_version_name），
    且 i18n/README.md 语言索引登记齐全；
-6. 用户文档数量与 AGENTS 里写的「各 81 篇」一致（防止误删/误加）。
+6. 用户文档数量与 AGENTS 里写的「各 84 篇」一致（防止误删/误加）。
 
 只读脚本：任何检查失败以非 0 退出，CI 直接标红。
 """
@@ -73,8 +73,8 @@ def check_pairs():
     en = sorted(f for f in os.listdir(DOCS_EN) if f.endswith(".md"))
     if zh != en:
         problems.append(f"docs/zh 与 docs/en 文件名不一致：{set(zh) ^ set(en)}")
-    if len(zh) != 81 or len(en) != 81:
-        problems.append(f"用户文档数量应为各 81 篇，实际 zh={len(zh)} en={len(en)}")
+    if len(zh) != 84 or len(en) != 84:
+        problems.append(f"用户文档数量应为各 84 篇，实际 zh={len(zh)} en={len(en)}")
 
 
 def check_index(lang):
