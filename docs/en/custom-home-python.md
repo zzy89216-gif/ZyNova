@@ -1,7 +1,8 @@
 # Embedded Python home screen in APK plugins (experimental)
 
-> **Version note: next-release experimental.** Home-screen customization
-> and Python support land in the next prerelease; **stable 28.7.5 does
+> **Version note: available since the 28.7.10 beta (experimental).**
+> Home-screen customization and Python support ship in the 28.7.10
+> beta (prerelease); **stable 28.7.5 does
 > not include them**.
 >
 > **Plugins are APKs only.** Users install an APK plugin and enable it

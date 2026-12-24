@@ -123,7 +123,20 @@ def check_no_version_in_user_docs(version):
             if not name.endswith(".md") or name == "version-history.md":
                 # 历史版本表必然列出全部版本号（含当前版），豁免内部版本号检查
                 continue
-            if version in read(os.path.join(folder, name)):
+            # 最低宿主版本标注（如「28.7.10 测试版起提供」「需 ZyNova
+            # 28.7.10 及以上」/ "since the 28.7.10 beta"）是功能可用性
+            # 说明，版本迭代后仍成立，行级豁免；其余当前版本号仍拦截。
+            stale = [
+                line for line in read(os.path.join(folder, name)).splitlines()
+                if version in line and not any(
+                    mark in line for mark in (
+                        "测试版起", "需 ZyNova", "及以上",
+                        "since the", "Since the", "ship in the", "or later",
+                        "beta, experimental", "beta (experimental)",
+                    )
+                )
+            ]
+            if stale:
                 problems.append(f"docs/{os.path.basename(folder)}/{name} 里出现了启动器版本号 {version}（用户文档不写内部版本号）")
     # AGENTS / HANDOFF 的「当前版本」必须与 gradle.properties 一致
     agents = read(os.path.join(ROOT, "AGENTS.md"))

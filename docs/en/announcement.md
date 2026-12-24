@@ -1,6 +1,6 @@
-# Announcements (next-release experimental)
+# Announcements (since 28.7.10 beta, experimental)
 
-> **Version note:** announcements land in the next prerelease;
+> **Version note:** announcements are available since the 28.7.10 beta (prerelease), experimental;
 > **stable 28.7.5 does not include them**. The source is one file,
 > `announcement.json` at the repository root, edited by the
 > maintainer; the shipped template has `enabled=false` so nothing

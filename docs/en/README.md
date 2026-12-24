@@ -137,7 +137,7 @@ Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [Embedded Python home screen in APK plugins (experimental)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home-python.md) |
 | [Plugins (experimental, extension apps)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/plugin.md) |
 | [APK plugin development guide (experimental)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/plugin-development.md) |
-| [Announcements (next-release experimental)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/announcement.md) |
+| [Announcements (since 28.7.10 beta, experimental)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/announcement.md) |
 | [Language](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/language.md) |
 | [Task panel](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/task-panel.md) |
 

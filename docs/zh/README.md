@@ -137,7 +137,7 @@ English: [docs/en/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [APK 插件内嵌 Python 生成首界面（实验性）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/custom-home-python.md) |
 | [插件（实验性，扩展 APP）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/plugin.md) |
 | [APK 插件开发完整教程（实验性）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/plugin-development.md) |
-| [公告通知（下一版实验性）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/announcement.md) |
+| [公告通知（28.7.10 测试版起，实验性）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/announcement.md) |
 | [语言](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/language.md) |
 | [任务面板](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/task-panel.md) |
 

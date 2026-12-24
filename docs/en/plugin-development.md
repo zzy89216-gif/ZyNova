@@ -1,9 +1,10 @@
 # APK plugin development guide (experimental)
 
-> **Version note: next-release experimental** for the home-screen and
-> Python capabilities; **stable 28.7.5 does not include them**. The
-> base plugin system (cards/theme/page/events/actions) is in current
-> prereleases and still experimental; the protocol is not frozen, but
+> **Version note: the home-screen and Python capabilities are
+> available since the 28.7.10 beta (experimental)**; **stable 28.7.5
+> does not include them**. The base plugin system
+> (cards/theme/page/events/actions) is in prerelease builds and
+> still experimental; the protocol is not frozen, but
 > upgrades are additive and do not break old plugins.
 >
 > **Plugins are APKs only** — independently installed extension apps
@@ -324,15 +325,22 @@ legacy exception (warning only, migration target
   warning + lock-screen verification.
 - **No impersonation**: do not pose as ZyNova, ZalithLauncher2,
   Mojang, or Microsoft; homage plugins must say "unofficial".
-  Descriptions must be truthful, including required host
-  version (mark "requires next ZyNova" when applicable).
+  Descriptions must be truthful, including the required host
+  version (e.g. "requires ZyNova 28.7.10 or later").
 - **Compromised repo/key**: declare it and request delisting
   immediately; maintainers may delist first and review after.
 
 ## Fusing, fallback, troubleshooting, FAQ
 
 Process kill keeps the switch on and registrations in place while
-reconnecting; repeated failures fuse reconnection; bad home layouts
+reconnecting; the host actively re-binds and activates enabled
+plugin processes whenever the launcher is opened/foregrounded or
+the home screen is entered, and force-rebinds the new process
+after a plugin update/reinstall (hot reload) — re-register
+everything on each HELLO. Repeated failures fuse reconnection
+(threshold tightened; the plugin page shows the most recent
+failure reason and offers a Reload button to clear the fuse and
+re-activate, no switch toggling needed); bad home layouts
 keep the last good home, three strikes fuse layout updates; script
 errors/loops/timeouts report the line and keep the last good home;
 disable/uninstall/revoke revokes cards, theme and layout;

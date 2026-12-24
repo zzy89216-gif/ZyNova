@@ -15,17 +15,20 @@ using Scaffolding rooms.
 
 ## Entry
 
-Top bar "Multiplayer" → switch the bottom mode to "PCL". Host / guest actions
-only work **in game**: in-game menu → "Multiplayer" → "PCL"; the launcher
-page only explains the entry. Closing the in-game page returns to the game.
+Top bar "Multiplayer" → switch the bottom mode to "PCL". The launcher PCL
+page has the tutorial on the left and, on the right, the title/intro, the
+**Enable multiplayer switch** (shared with the in-game page, same notice
+flow — you can turn it on here first) and host/guest entry steps. Host /
+guest actions themselves only work **in game**: in-game menu →
+"Multiplayer" → "PCL". Closing the in-game page returns to the game.
 
 ## Before you start (host and guest)
 
 Same as Terracotta:
 
-1. Open the "Multiplayer" page, turn on **Enable multiplayer** and confirm the notice;
+1. Open the "Multiplayer" page (right side of the launcher PCL page, or the in-game page), turn on **Enable multiplayer** and confirm the notice; if it is off in game, the enable card is shown there first — finish the notice/permission flow in place, no need to quit and relaunch;
 2. Allow notifications so the background service is less likely to be killed;
-3. **Turn the switch on before launching the game** — it is read at launch;
+3. Turning the switch on **before launching the game** is the smoothest order; enabling it in game also works — finish the flow on the in-game page, then pick Host/Guest;
 4. The first Host / Guest tap requests **VPN permission** (EasyTier virtual
    network card); you must allow it.
 
