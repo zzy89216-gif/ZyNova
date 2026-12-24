@@ -2235,7 +2235,9 @@
     <string name="plugin_error_no_service">未找到插件 Service（缺少 intent-filter action com.zynova.plugin.EXTENSION）。</string>
     <string name="plugin_error_api_unsupported">插件 API 版本 %1$d 不受支持（宿主支持 1–%2$d）。</string>
     <string name="plugin_error_service_not_exported">插件 Service 未导出或受权限保护，启动器无法绑定。</string>
-    <string name="plugin_error_too_many_failures">插件反复连接失败或崩溃，已停止自动重连。关掉再打开可重试，或更新插件。</string>
+    <string name="plugin_error_too_many_failures">插件反复连接失败或崩溃，已停止自动重连。点「重新加载」可重试，或更新插件。</string>
+    <string name="plugin_error_last_failure">最近一次：%1$s。</string>
+    <string name="plugin_reload">重新加载</string>
     <string name="plugin_action_unknown">未知动作：%1$s</string>
     <string name="plugin_action_instance_invalid">实例名过长或含非法字符。</string>
     <string name="plugin_action_capability_denied">插件未声明执行该动作所需的能力。</string>

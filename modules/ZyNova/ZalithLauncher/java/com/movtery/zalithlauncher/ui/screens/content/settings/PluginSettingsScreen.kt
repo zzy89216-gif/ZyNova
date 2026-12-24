@@ -365,6 +365,12 @@ fun PluginSettingsScreen(
                                         }
                                     }
                                 },
+                                onReload = {
+                                    runPluginOp(status.plugin) {
+                                        PluginManager.reload(context, status.plugin)
+                                        true
+                                    }
+                                },
                                 onRevoke = {
                                     runPluginOp(status.plugin) {
                                         PluginManager.revoke(context, status.plugin)
@@ -567,6 +573,7 @@ private fun PluginCard(
     actionsEnabled: Boolean,
     onToggle: (Boolean) -> Unit,
     onOpenPage: () -> Unit,
+    onReload: () -> Unit,
     onRevoke: () -> Unit,
     onUninstall: () -> Unit
 ) {
@@ -673,6 +680,17 @@ private fun PluginCard(
                     CompactCapsuleButton(
                         text = stringResource(R.string.plugin_open_page),
                         onClick = onOpenPage,
+                        enabled = actionsEnabled
+                    )
+                }
+                //连接失败/熔断/卡连接中时给一键重新加载：清熔断、
+                //解绑、重新激活插件进程，不用拨开关
+                if (approved && status.state != PluginLoadState.LOADED &&
+                    status.state != PluginLoadState.DISABLED
+                ) {
+                    CompactCapsuleButton(
+                        text = stringResource(R.string.plugin_reload),
+                        onClick = onReload,
                         enabled = actionsEnabled
                     )
                 }

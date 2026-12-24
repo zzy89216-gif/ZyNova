@@ -2264,7 +2264,9 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="plugin_error_no_service">No plugin service found (missing intent-filter action com.zynova.plugin.EXTENSION).</string>
     <string name="plugin_error_api_unsupported">Plugin API version %1$d is not supported (host supports 1–%2$d).</string>
     <string name="plugin_error_service_not_exported">The plugin service is not exported or is permission-protected, so the launcher cannot bind to it.</string>
-    <string name="plugin_error_too_many_failures">The plugin kept failing to connect or crashing, so reconnecting was stopped. Turn it off and on to retry, or update the plugin.</string>
+    <string name="plugin_error_too_many_failures">The plugin kept failing to connect or crashing, so reconnecting was stopped. Tap Reload to retry, or update the plugin.</string>
+    <string name="plugin_error_last_failure">Last failure: %1$s.</string>
+    <string name="plugin_reload">Reload</string>
     <string name="plugin_action_unknown">Unknown action: %1$s</string>
     <string name="plugin_action_instance_invalid">Instance name is too long or contains invalid characters.</string>
     <string name="plugin_action_capability_denied">The plugin did not declare the capability for this action.</string>

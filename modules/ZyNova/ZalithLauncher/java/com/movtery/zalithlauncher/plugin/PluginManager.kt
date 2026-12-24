@@ -166,7 +166,7 @@ object PluginManager {
     private const val STABLE_CONNECTED_MS = 30_000L
 
     /** 连续失败（绑定失败 / 快速断开）上限，达到后熔断为 FAILED。 */
-    private const val MAX_CONSECUTIVE_FAILURES = 10
+    private const val MAX_CONSECUTIVE_FAILURES = 5
 
     /** 回前台全量刷新的节流间隔，间隔内只立即重连不断开的插件。 */
     private const val FOREGROUND_REFRESH_INTERVAL_MS = 15_000L
@@ -351,12 +351,13 @@ object PluginManager {
         val needRefresh = synchronized(lock) {
             now - lastFullRefreshAtElapsed >= FOREGROUND_REFRESH_INTERVAL_MS
         }
+        //每次打开/回到启动器都主动激活已启用插件进程：断开的立即
+        //重绑，不等退避计时；全量发现刷新仍节流，避免频繁查包。
+        val targets = synchronized(lock) { connections.values.toList() }
+        targets.filter { !it.isConnectedOrBinding() }
+            .forEach { it.reconnectNow() }
         if (needRefresh) {
             scope.launch(Dispatchers.IO) { initialize(appContext) }
-        } else {
-            val targets = synchronized(lock) { connections.values.toList() }
-            targets.filter { !it.isConnectedOrBinding() }
-                .forEach { it.reconnectNow() }
         }
     }
 
@@ -385,6 +386,12 @@ object PluginManager {
                     when {
                         removed -> {
                             if (!replacing && known) onPluginUninstalled(appContext, pkg)
+                        }
+                        //插件更新/重装：旧进程已死，强制解绑后重新发现
+                        //并绑新进程，不用重启启动器（热加载）
+                        intent.action == Intent.ACTION_PACKAGE_REPLACED && known -> {
+                            unbindPlugin(pkg)
+                            initialize(appContext)
                         }
                         known -> initialize(appContext)
                         //新装应用：定向查是不是插件，是才全量刷新
@@ -553,6 +560,30 @@ object PluginManager {
         }
     }
 
+    /**
+     * 手动重新加载：清熔断与错误、解绑旧连接、重新绑定激活插件
+     * 进程。连接失败/熔断后用户点「重新加载」走这里，不用拨开关。
+     * 未批准或未启用时只清状态不绑定。后台线程调用。
+     */
+    fun reload(context: Context, plugin: DiscoveredPlugin) {
+        val appContext = context.applicationContext
+        synchronized(refreshLock) {
+            synchronized(lock) {
+                permanentFailures.remove(plugin.packageName)
+                errors.remove(plugin.packageName)
+            }
+            unbindPlugin(plugin.packageName)
+            val trust = trustStore(appContext)
+            val current = PluginDiscovery.discoverOne(appContext, plugin.packageName)
+            if (current != null && trust.isApproved(current) && trust.isEnabled(current)) {
+                enableLocked(appContext, current)
+            } else {
+                initialize(appContext)
+            }
+            publishStatuses()
+        }
+    }
+
     /** 编程模式主页按钮点击：把 button_id 转发给提供布局的插件进程。 */
     fun onHomeLayoutButtonClicked(pluginPackage: String, buttonId: String) {
         val connection = synchronized(lock) { connections[pluginPackage] } ?: return
@@ -576,11 +607,18 @@ object PluginManager {
     fun requestHomeLayouts() {
         val targets = synchronized(lock) {
             connections.values.filter {
-                ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT in it.plugin.capabilities &&
-                    it.isConnected()
+                ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT in it.plugin.capabilities
             }
         }
-        targets.forEach { it.requestHomeLayout() }
+        targets.forEach { connection ->
+            if (connection.isConnected()) {
+                connection.requestHomeLayout()
+            } else {
+                //热加载：进首界面发现插件没连上，立即主动激活进程
+                //重绑，连上后 sendHello 会自动请求布局，不等退避
+                connection.reconnectNow()
+            }
+        }
         if (PythonHomeStore.state.value.enabled) requestPythonHomeRun()
     }
 
@@ -985,6 +1023,9 @@ object PluginManager {
         //首界面布局连续校验失败次数：达 3 次熔断后续布局更新，
         //保持上次好布局（没有则默认首界面），重连 HELLO 时清零
         private var homeLayoutFailures = 0
+        /** 最近一次连接失败的人话原因，熔断时展示给用户。 */
+        @Volatile
+        private var lastFailureReason: String? = null
         private var stateInFlight = false
         private var statePending = false
         private var lastStateAtElapsed = 0L
@@ -1101,6 +1142,9 @@ object PluginManager {
 
             val intent = Intent(ZyNovaPluginApi.ACTION_EXTENSION).apply {
                 component = ComponentName(current.packageName, current.serviceClass)
+                //主动激活：插件应用处于停止状态（刚安装/长期未打开/
+                //被 OEM 后台管理停住）时也尝试拉起进程绑定
+                addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
             }
             //BIND_IMPORTANT 让插件进程重要性跟随宿主，降低后台被杀概率；
             //不做前台服务常驻保活，被杀了靠自动重连恢复
@@ -1153,6 +1197,7 @@ object PluginManager {
                     if (closed || gen != generation || !binding || connected) {
                         return@Runnable
                     }
+                    lastFailureReason = "绑定超时，插件进程没被系统拉起来（可能被后台限制拦住，先打开一次插件页面再重试）"
                     Logger.warning(TAG, "插件 ${plugin.packageName} 绑定超时，退避重连")
                     binding = false
                     generation++
@@ -1185,7 +1230,10 @@ object PluginManager {
                 )
                 permanentFailures[plugin.packageName] = identityKey(plugin)
                 errors[plugin.packageName] =
-                    context.getString(R.string.plugin_error_too_many_failures)
+                    context.getString(R.string.plugin_error_too_many_failures) +
+                        (lastFailureReason?.let {
+                            context.getString(R.string.plugin_error_last_failure, it)
+                        } ?: "")
                 if (connections[plugin.packageName] === this) {
                     connections.remove(plugin.packageName)
                 }
@@ -1323,7 +1371,7 @@ object PluginManager {
                 if (service == null || name?.packageName != plugin.packageName) {
                     //空绑定 / 组件不符按断开处理，退避重连，不假装 LOADED
                     Logger.warning(TAG, "插件 ${plugin.packageName} 返回空绑定或组件不符")
-                    onRemoteDied(gen, null, unbind = true)
+                    onRemoteDied(gen, null, unbind = true, reason = "插件返回空绑定")
                     return
                 }
                 synchronized(lock) {
@@ -1341,12 +1389,12 @@ object PluginManager {
 
             override fun onBindingDied(name: ComponentName?) {
                 Logger.warning(TAG, "插件绑定已死亡，将自动重连：${plugin.packageName}")
-                onRemoteDied(gen, null, unbind = true)
+                onRemoteDied(gen, null, unbind = true, reason = "插件绑定已死亡（进程被系统杀掉）")
             }
 
             override fun onNullBinding(name: ComponentName?) {
                 Logger.warning(TAG, "插件返回空绑定，将自动重连：${plugin.packageName}")
-                onRemoteDied(gen, null, unbind = true)
+                onRemoteDied(gen, null, unbind = true, reason = "插件返回空绑定")
             }
         }
 
@@ -1449,7 +1497,13 @@ object PluginManager {
          * 幂等：旧代次 / 旧 Binder 的死亡通知不误杀新连接，
          * 重复通知不重复推高退避。
          */
-        private fun onRemoteDied(gen: Long, binder: IBinder?, unbind: Boolean) {
+        private fun onRemoteDied(
+            gen: Long,
+            binder: IBinder?,
+            unbind: Boolean,
+            reason: String = "插件进程断开或崩溃"
+        ) {
+            lastFailureReason = reason
             var unbindNow: ServiceConnection? = null
             var changed = false
             synchronized(lock) {
