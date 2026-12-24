@@ -284,3 +284,14 @@ function loadSkin(skinUrl, model = "auto-detect") {
 function loadCape(capeUrl) {
     skinViewer.loadCape(capeUrl);
 }
+
+function stopAnim() {
+    skinViewer.animation = null;
+}
+
+function setAutoRotate(enabled) {
+    if (skinViewer.controls) {
+        skinViewer.controls.autoRotate = !!enabled;
+        skinViewer.controls.autoRotateSpeed = 1.2;
+    }
+}

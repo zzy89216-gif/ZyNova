@@ -143,4 +143,74 @@ class HomeDslTest {
         assertTrue(result.plugins.isEmpty())
         assertEquals(0, result.totalCount)
     }
+
+    @Test
+    fun skinPreviewParsesWithDefaultsAndOptions() {
+        val layout = HomeDsl.parse(
+            """
+            { "layout": [
+              { "type": "skin_preview", "height": 320, "animation": "walk",
+                "rotate": true, "cape": false },
+              { "type": "skin_preview" }
+            ] }
+            """.trimIndent()
+        )
+        val first = layout.nodes[0]
+        assertEquals("skin_preview", first.type)
+        assertEquals(320, first.height)
+        assertEquals("walk", first.animation)
+        assertEquals(true, first.rotate)
+        assertEquals(false, first.cape)
+        //缺省动画 idle，rotate/cape 未写为 null（渲染层按 false/true 处理）
+        assertEquals("idle", layout.nodes[1].animation)
+        assertEquals(null, layout.nodes[1].rotate)
+        assertEquals(null, layout.nodes[1].cape)
+    }
+
+    @Test
+    fun skinPreviewRejectsBadPropsAndOverflow() {
+        fun expectFail(json: String, keyword: String) {
+            try {
+                HomeDsl.parse(json)
+                fail("应抛错：$keyword")
+            } catch (e: HomeDslException) {
+                assertTrue(
+                    "报错应含「$keyword」，实际：${e.message}",
+                    e.message!!.contains(keyword)
+                )
+            }
+        }
+        //坏动画
+        expectFail(
+            """{ "layout": [ { "type": "skin_preview", "animation": "dance" } ] }""",
+            "animation"
+        )
+        //rotate 写成字符串
+        expectFail(
+            """{ "layout": [ { "type": "skin_preview", "rotate": "yes" } ] }""",
+            "rotate"
+        )
+        //不许传皮肤地址
+        expectFail(
+            """{ "layout": [ { "type": "skin_preview", "src": "https://x.example/s.png" } ] }""",
+            "src"
+        )
+        //高度超限（通用 height 校验 24..600）
+        expectFail(
+            """{ "layout": [ { "type": "skin_preview", "height": 9999 } ] }""",
+            "height"
+        )
+        //一页最多 2 个（含嵌套）
+        expectFail(
+            """
+            { "layout": [
+              { "type": "skin_preview" },
+              { "type": "column", "children": [
+                { "type": "skin_preview" }, { "type": "skin_preview" }
+              ] }
+            ] }
+            """.trimIndent(),
+            "上限"
+        )
+    }
 }

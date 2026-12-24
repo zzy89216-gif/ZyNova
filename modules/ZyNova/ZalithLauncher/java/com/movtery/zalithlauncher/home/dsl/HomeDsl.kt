@@ -166,7 +166,13 @@ data class HomeNode(
     /** type=canvas 时的高度 dp。 */
     val height: Int? = null,
     /** 入场动画：fade / slide，缺省无。 */
-    val animate: String? = null
+    val animate: String? = null,
+    /** type=skin_preview 时的模型动画：none/idle/walk/run/fly/wave/crouch/hit。 */
+    val animation: String? = null,
+    /** type=skin_preview 时是否缓慢自转，缺省 false。 */
+    val rotate: Boolean? = null,
+    /** type=skin_preview 时是否显示当前账号披风，缺省 true。 */
+    val cape: Boolean? = null
 )
 
 /** 画布绘制指令：rect/circle/line/path/text/image，坐标 0..100。 */
@@ -192,11 +198,18 @@ object HomeDsl {
     const val MAX_DEPTH = 8
     const val MAX_CHILDREN = 50
     const val MAX_TEXT_LENGTH = 500
+    /** skin_preview 是 WebView 3D 渲染，一页最多 2 个，防性能与内存失控。 */
+    const val MAX_SKIN_PREVIEWS = 2
+
+    /** skin_preview 动画白名单（映射宿主 ModelAnimation，idle 为新版待机）。 */
+    val SKIN_ANIMATIONS = setOf(
+        "none", "idle", "walk", "run", "fly", "wave", "crouch", "hit"
+    )
 
     val COMPONENT_TYPES = setOf(
         "title", "text", "clock", "button", "row", "column", "grid", "card",
         "recent", "instances", "favorites", "search", "spacer", "divider",
-        "image", "progress", "canvas", "tabs"
+        "image", "progress", "canvas", "tabs", "skin_preview"
     )
 
     val ACTIONS = setOf(
@@ -235,7 +248,8 @@ object HomeDsl {
                     "可以先抄内置模板再改。"
             )
         val counter = intArrayOf(0)
-        val nodes = parseNodes(layoutArray, "layout", depth = 1, counter)
+        val skinCounter = intArrayOf(0)
+        val nodes = parseNodes(layoutArray, "layout", depth = 1, counter, skinCounter)
         if (nodes.isEmpty()) {
             throw HomeDslException("layout 是空的，至少放一个组件，例如 { \"type\": \"title\", \"text\": \"你好\" }。")
         }
@@ -469,7 +483,8 @@ object HomeDsl {
         array: JSONArray,
         path: String,
         depth: Int,
-        counter: IntArray
+        counter: IntArray,
+        skinCounter: IntArray
     ): List<HomeNode> {
         if (depth > MAX_DEPTH) {
             throw HomeDslException("$path 嵌套太深了（上限 $MAX_DEPTH 层），把里面的组件往外挪一挪。")
@@ -478,7 +493,7 @@ object HomeDsl {
             throw HomeDslException("$path 里组件太多了（上限 $MAX_CHILDREN 个），拆成几个 card 分组放。")
         }
         return List(array.length()) { i ->
-            parseNode(array.optJSONObject(i), "$path[$i]", depth, counter)
+            parseNode(array.optJSONObject(i), "$path[$i]", depth, counter, skinCounter)
         }
     }
 
@@ -486,7 +501,8 @@ object HomeDsl {
         obj: JSONObject?,
         path: String,
         depth: Int,
-        counter: IntArray
+        counter: IntArray,
+        skinCounter: IntArray
     ): HomeNode {
         if (obj == null) {
             throw HomeDslException("$path 不是一个组件对象，应写成 { \"type\": \"text\", \"text\": \"...\" } 这样。")
@@ -591,7 +607,7 @@ object HomeDsl {
         }
         val childrenArray = obj.optJSONArray("children")
         val children = if (childrenArray != null) {
-            parseNodes(childrenArray, "$path.children", depth + 1, counter)
+            parseNodes(childrenArray, "$path.children", depth + 1, counter, skinCounter)
         } else {
             emptyList()
         }
@@ -600,6 +616,51 @@ object HomeDsl {
                 "$path 是 $type 容器，里面要放 children 数组，" +
                     "例如 \"children\": [ { \"type\": \"text\", \"text\": \"你好\" } ]。"
             )
+        }
+
+        // skin_preview：宿主渲染当前账号 3D 皮肤模型。插件只能声明样式，
+        // 不能传皮肤地址/文件/账号 id（src/children 一律拒绝），
+        // 皮肤文件与账号数据永远不进插件与布局数据。
+        var skinAnimation: String? = null
+        var skinRotate: Boolean? = null
+        var skinCape: Boolean? = null
+        if (type == "skin_preview") {
+            skinCounter[0]++
+            if (skinCounter[0] > MAX_SKIN_PREVIEWS) {
+                throw HomeDslException(
+                    "皮肤模型组件太多了（上限 $MAX_SKIN_PREVIEWS 个）：" +
+                        "每个都是一个 3D 渲染，放太多首界面会卡。删掉多余的 skin_preview。"
+                )
+            }
+            if (src != null) {
+                throw HomeDslException(
+                    "$path 是皮肤模型组件，不能写 src。皮肤由宿主按当前账号渲染，" +
+                        "插件拿不到也传不了皮肤文件；没账号时自动显示默认 Steve。"
+                )
+            }
+            if (children.isNotEmpty()) {
+                throw HomeDslException("$path 是皮肤模型组件，里面不能放 children。")
+            }
+            skinAnimation = obj.optString("animation").ifBlank { "idle" }
+            if (skinAnimation !in SKIN_ANIMATIONS) {
+                throw HomeDslException(
+                    "$path.animation 只能是 none（静止）、idle（待机）、walk（走路）、" +
+                        "run（跑步）、fly（飞行）、wave（挥手）、crouch（蹲下）或 " +
+                        "hit（受击），现在写的是「$skinAnimation」。"
+                )
+            }
+            fun boolField(key: String): Boolean? {
+                if (!obj.has(key) || obj.isNull(key)) return null
+                val value = obj.opt(key)
+                if (value !is Boolean) {
+                    throw HomeDslException(
+                        "$path.$key 应是 true 或 false（不要加引号），现在写的是「$value」。"
+                    )
+                }
+                return value
+            }
+            skinRotate = boolField("rotate")
+            skinCape = boolField("cape")
         }
 
         return HomeNode(
@@ -623,7 +684,10 @@ object HomeDsl {
             value = intField("value", 0..100),
             draw = draw,
             height = intField("height", 24..600),
-            animate = animate
+            animate = animate,
+            animation = skinAnimation,
+            rotate = skinRotate,
+            cape = skinCape
         )
     }
 

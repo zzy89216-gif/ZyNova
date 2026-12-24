@@ -264,6 +264,16 @@ class PlayerSkin(
         )
     }
 
+    /** 停止模型动画（skin_preview animation=none）。 */
+    fun stopAnim() {
+        webview?.evaluateJavascript("stopAnim()", null)
+    }
+
+    /** 缓慢自转开关（skin_preview rotate）。 */
+    fun setAutoRotate(enabled: Boolean) {
+        webview?.evaluateJavascript("setAutoRotate($enabled)", null)
+    }
+
     fun setAzimuthAndPitch(azimuthDeg: Int, pitchDeg: Int, distance: Int = 60) {
         webview?.evaluateJavascript(
             "setAzimuthAndPitch($azimuthDeg, $pitchDeg, $distance)",

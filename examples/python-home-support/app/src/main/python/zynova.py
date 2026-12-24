@@ -241,4 +241,16 @@ class _Ui:
                      background=background, radius=radius)
 
 
+    def skin_preview(self, height=300, animation="idle", rotate=False,
+                     cape=True, radius=None, background=None,
+                     show_when=None):
+        """当前账号皮肤 3D 模型，宿主渲染。animation 取
+        none/idle/walk/run/fly/wave/crouch/hit；rotate 缓慢自转；
+        cape 是否显示披风。脚本拿不到皮肤文件与账号数据，
+        无账号时宿主自动显示默认 Steve。一页最多 2 个。"""
+        return _node("skin_preview", height=height, animation=animation,
+                     rotate=rotate, cape=cape, radius=radius,
+                     background=background, showWhen=show_when)
+
+
 ui = _Ui()
