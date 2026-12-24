@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-25-example",
+  "enabled": false,
+  "mode": "once",
+  "title": "公告标题（示例，未启用）",
+  "body": "这里写公告正文，纯文本段落，换行用 \\n 分段。\n把 enabled 改成 true 才会弹；mode=once 只弹一次，mode=always 每次打开都弹。\n发新公告记得换一个没用过的 id，旧 id 被用户忽略过就不会再弹。",
+  "buttonText": "查看详情",
+  "buttonUrl": "https://github.com/zzy89216-gif/ZyNova",
+  "startsAt": "",
+  "endsAt": "",
+  "minVersionCode": 0,
+  "maxVersionCode": 0
+}

@@ -34,6 +34,9 @@ on:
       - ".github/scripts/check_plugin_index.py"
       - ".github/scripts/build_plugin_index.py"
       - ".github/workflows/plugin_index_check.yml"
+      - "announcement.json"
+      - "website/public/announcement.json"
+      - ".github/scripts/check_announcement.py"
   workflow_dispatch:
     inputs:
       allow_cert_change:
@@ -243,3 +246,7 @@ jobs:
       # 现生成，不依赖这里。不一致时维护者本地跑生成脚本后提交。
       - name: Check workshop index consistency
         run: python3 .github/scripts/build_plugin_index.py --check
+
+      # 公告源校验：字段/长度/https 链接与两份副本一致
+      - name: Check announcement
+        run: python3 .github/scripts/check_announcement.py

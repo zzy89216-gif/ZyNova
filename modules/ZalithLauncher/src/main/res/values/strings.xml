@@ -2249,6 +2249,10 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="plugin_capability_home_layout">• Generate the home-screen layout from code (home/sidebar/launch button/top bar, experimental; home screen only, no access to accounts or keys)</string>
     <string name="plugin_capability_python_home">• Act as the Python home runtime: run your local-preview home.py in its own process to generate the home screen (experimental; scripts cannot access accounts or keys, no network by default; shared Python home screens ship inside APK plugins)</string>
     <string name="plugin_capability_none">• None declared — none of the above will be granted</string>
+    <string name="announcement_close">Close</string>
+    <string name="announcement_ignore">Ignore</string>
+    <string name="announcement_know">Got it</string>
+    <string name="announcement_open_link">View details</string>
     <string name="plugin_cert_unknown_title">Cannot verify this plugin</string>
     <string name="plugin_cert_unknown_message">ZyNova could not read this plugin\'s signing certificate, so approval cannot be bound to its signature and it cannot be enabled. Reinstalling it from its original source may help; if the problem persists, do not use this copy.</string>
     <string name="plugin_identity_changed">The plugin changed while you were confirming (signature or service). Nothing was approved. Check it again before enabling.</string>

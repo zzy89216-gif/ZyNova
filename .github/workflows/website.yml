@@ -12,6 +12,8 @@ on:
       # 工坊汇总索引随站发布：listings 合并后自动重建官网两站的索引
       - "plugins/listings/**"
       - ".github/scripts/build_plugin_index.py"
+      # 公告源随站发布：根目录 announcement.json 改了自动重建两站
+      - "announcement.json"
   workflow_dispatch:
 
 permissions:
@@ -40,6 +42,10 @@ jobs:
       # 随主站与镜像站一起发布（客户端源链前两层拉这份单文件）
       - name: Build plugin workshop index
         run: python3 .github/scripts/build_plugin_index.py
+      # 公告源：根目录 announcement.json 是唯一源，复制进 public
+      # 随主站与镜像站发布（客户端源链前两层拉这份）
+      - name: Copy announcement
+        run: cp announcement.json website/public/announcement.json
       - name: Install
         working-directory: website
         run: npm ci
