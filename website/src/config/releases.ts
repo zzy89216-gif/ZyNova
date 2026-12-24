@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-24 更新至 28.7.9（预发布））。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-24 更新至 28.7.10（预发布））。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.7.10",
+    channel: "pre",
+    date: "2026-12-24",
+    notes: ["测试版（预发布）：首界面可被 APK 插件接管——侧边栏、启动按钮、顶栏、背景、主页排版全可改，下载与设置页保持官方原样。JSON 抄模板、Python 彻底自定义，宿主校验渲染，令牌密钥不进协议。", "新增皮肤 3D 模型组件 skin_preview（宿主渲染当前账号皮肤）、公告通知（一直通知/展示一次、点空白退出、特殊字体与受限 HTML）。", "工坊加载修复：多镜像源链加本地缓存，国内网络不再报错；示范插件「ZL2 风格主页（非官方）」已上架工坊。插件能力为实验性，正式版仍为 28.7.5。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.10",
+  },
   {
     version: "28.7.9",
     channel: "pre",
