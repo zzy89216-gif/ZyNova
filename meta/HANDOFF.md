@@ -4263,6 +4263,23 @@ Gradle 源集已指向三类目录。资源、原生库、jar/aar 等非源码�
    文档检查脚本已通过（中英成对 84、索引登记、坏链 0）；
    文档内 JSON 完整示例可解析、Python 完整示例经桌面执行器实跑。
 
+### 插件仓库命名规范（2026-12-24 定，CI 已落校验）
+
+插件仓库只能叫 `zynova-(作者名)-(名称)`：全小写，只许
+a-z、0-9、连字符；作者段 = 作者 GitHub 用户名小写，必须与
+downloadUrl 的 owner 一致；名称段英文 kebab-case slug，
+不用中文/空格/下划线/大写。例 `zynova-zzy89216-gif-zl2-home`
+（官方示范插件，ZL2 风格首界面，文档交接统一用此名）、`zynova-alice-weather-home`。
+作者段 official 保留维护者官方插件，他人冒用 CI 拦截。
+显示名仍可中文。工坊 CI（check_plugin_index.py
+repo_name_problem）校验 downloadUrl 仓库名，不符合打回并
+人话说明改名方法。存量 `ZyNova-Plugin-Sample` 历史存量
+仅警告，迁移目标 `zynova-zzy89216-gif-sample`，维护者改远端
+后同步记录并走 identity-change-approved，不要擅自改远端名。
+文档口径：docs/zh/plugin-development.md 命名规范节、
+plugins/README.md、docs/en/plugin-development.md 同步。
+
+
 ### 公告系统完整教程（维护者照着做）
 
 公告源是仓库根目录 `announcement.json` 一个可编辑文件，

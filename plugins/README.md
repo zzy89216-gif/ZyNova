@@ -10,6 +10,20 @@
 
 ## 作者如何上架（提 PR）
 
+**插件仓库命名规范（CI 强制校验）**：放 APK Release 的 GitHub
+仓库只能叫 `zynova-(作者名)-(名称)`：全小写，只许 `a-z`、`0-9`、
+连字符；作者段 = 你的 GitHub 用户名小写，必须与 `downloadUrl`
+的 owner 一致；名称段用英文 kebab-case slug，不用中文/空格/
+下划线/大写。例：`zynova-zzy89216-gif-zl2-home`、
+`zynova-alice-weather-home`。作者段 `official` 保留给维护者
+官方插件，他人冒用拦截。插件显示名（`name`）仍可中文。
+不符合规范 CI 打回并说明改名方法（GitHub 仓库 Settings 改名，
+旧链接自动跳转，改完同步记录直链再提 PR）。
+存量官方示例仓库 `ZyNova-Plugin-Sample` 为规范前历史存量，
+只警告提示迁移（目标名 `zynova-zzy89216-gif-sample`），
+新插件不要照它起名。
+
+
 1. 把插件 APK 发布到**你自己仓库的 Release**（不要把 APK 文件提交进本仓库）。
 2. Fork 本仓库，新增一个文件 `plugins/listings/<插件名>.json`
    （文件名与文件内 `name` 一致，字段见下表），**只加自己这一个文件**：

@@ -159,3 +159,4 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - 23 语言介绍页已补实验性插件条目（2026-12-24，翻译未逐字校对）。
 
 *最后更新：2026-12-24（正式版 28.7.5、预发行 28.7.9；下一版全 APK 首界面/工坊源链/公告在本地分支未合并未发版，文档提交 e0753b6 推 main 认证阻塞；插件系统实验性，示例插件真机已验证，下一版全量待真机与编译单测）。*
+- 插件仓库命名规范（2026-12-24）：只能 `zynova-(作者名)-(名称)` 全小写 a-z/0-9/连字符，作者段=GitHub 用户名小写且与 downloadUrl owner 一致，名称段英文 kebab-case，official 作者段保留维护者，显示名可中文；CI 已校验打回并说明改名。官方示范 `zynova-zzy89216-gif-zl2-home`；存量 `ZyNova-Plugin-Sample` 历史存量仅警告，迁移目标 `zynova-zzy89216-gif-sample`，不擅自改远端。
