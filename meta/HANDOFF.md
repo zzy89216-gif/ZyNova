@@ -3934,7 +3934,7 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   「Default + 3.3」仍显示命中 Default，而不是「已自定义」
 - UI 摘要明确写出「预设只改其它开关，GL 版本不会被预设改写」
 
-## 插件系统（实验性，2026-12-24，28.7.6 测试版首发、28.7.9 为最新预发行）
+## 插件系统（实验性，2026-12-24，28.7.6 测试版首发、28.7.10 为最新测试版）
 
 - 形态：独立安装的扩展 APP，**自己进程运行**；宿主绑定插件 Service
   （intent-filter `com.zynova.plugin.EXTENSION`），Messenger + Bundle 通信，
@@ -3954,7 +3954,7 @@ surface 重建后渲染状态未恢复、窗口引用计数多算）；
   （Discovery/Manager/Registry/TrustStore/Auth/Models）+ 管理页
   `ui/screens/content/settings/PluginSettingsScreen.kt`（设置左侧栏「插件」）
   + 主页卡片区 `CardHomePage.PluginCardsSection` + 主题接入 `Theme.kt`。
-- 文档 `docs/zh|en/plugin.md`（中英成对，现各 81 篇），示例 `examples/plugin-sample/`
+- 文档 `docs/zh|en/plugin.md`（中英成对，现各 85 篇），示例 `examples/plugin-sample/`
   （不纳入主构建）。README 中英已加一行，23 语言介绍页未同步。
 - 文档口径对齐（2026-12-24 全面审查低危·文档一致性）：能力按
   `CAPABILITIES` 声明门控（home_card/theme/page/events，未声明拒绝或

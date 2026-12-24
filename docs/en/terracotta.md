@@ -14,7 +14,7 @@ inside the game**; pick the Terracotta section there; closing it or pressing Bac
 1. Open the Multiplayer page, turn on **Enable multiplayer**, read the notice and confirm;
 2. Allow notifications: status shows in the notification bar, and Android is far more likely to kill the
    process when notifications are blocked;
-3. **Turn the switch on before launching the game** — it is read when the game starts, so changing it later does nothing;
+3. **Turning the switch on before launching is smoother**; if you forget, the in-game multiplayer page lets you enable it and finish the notice flow there;
 4. The first time you tap host or guest it asks for **VPN permission** (EasyTier creates a virtual adapter).
    It must be allowed, otherwise nothing connects.
 
