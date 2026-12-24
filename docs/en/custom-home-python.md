@@ -166,7 +166,7 @@ no secrets.
 progress/canvas` — same components, fields and limits as the
 [JSON edition](custom-home.md), with snake_case parameters
 (`show_when` = `showWhen`, `size` = `textSize`). Canvas:
-`ui.canvas(draw, height=180, background=None, radius=None)` where
+`ui.skin_preview(height=300, animation="idle", rotate=False, cape=True)` renders the current account's skin 3D model in the host (default Steve fallback, max 2 per page; scripts never see skin files or account data). `ui.canvas(draw, height=180, background=None, radius=None)` where
 `draw` is a list of dicts, coordinates 0–100 percent, shapes
 `rect/circle/line/path/text/image`, ≤200 commands. Python's edge is
 computing coordinates from ctx (bars per instance, sun position by

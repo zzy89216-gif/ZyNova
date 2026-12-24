@@ -241,6 +241,7 @@ ZyNovaPluginApi.MSG_HOME_LAYOUT_BUTTON -> {
 | `search` | 搜索入口 | `text` 占位文字；点进去是官方下载页，不能改下载页内容 |
 | `image` | 图片 | `src` 必填、只许 https、最长 2048 字；`radius`、`text` 说明 |
 | `canvas` | 画布绘制 | `draw` 指令数组必填、`height` 24–600、`background`、`radius`，见下 |
+| `skin_preview` | 当前账号皮肤 3D 模型 | `height` 24–600（默认 300）、`animation`、`rotate`、`cape`、`background`、`radius`，见下；一页最多 2 个 |
 | `progress` | 进度条 | `value` 0–100，不写是不确定进度；`text` 说明。下载状态首版不给实时值，别拿它编进度 |
 | `spacer` | 间距 | `padding` 当高度 |
 | `divider` | 分隔线 | `color` |
@@ -267,6 +268,35 @@ ZyNovaPluginApi.MSG_HOME_LAYOUT_BUTTON -> {
 `path` 折线（`line`/`path` 的 `points` 至少两点）/ `text` 文字
 （`text` 最长 200 字、`textSize` 8–72）/ `image` 图片（`src` 只许 https）。
 坐标允许 -50 到 150，超出画布部分会被裁掉。
+
+### skin_preview 皮肤 3D 模型
+
+宿主用内置 skinview3d 渲染**当前选中账号**的皮肤模型（含披风），
+和账号管理页同一个模型。插件只能声明样式，拿不到也传不了皮肤文件、
+账号 id 与令牌；写 `src` 或 `children` 会直接报错。
+
+```json
+{ "type": "skin_preview", "height": 320, "animation": "idle",
+  "rotate": true, "cape": true, "radius": 16 }
+```
+
+| 属性 | 取值 | 默认 | 说明 |
+|---|---|---|---|
+| `height` | 24–600 | 300 | 模型区高度 dp，宽度撑满所在列 |
+| `animation` | `none` 静止 / `idle` 待机 / `walk` 走路 / `run` 跑步 / `fly` 飞行 / `wave` 挥手 / `crouch` 蹲下 / `hit` 受击 | `idle` | 写错报错并列出可用值 |
+| `rotate` | `true` / `false`（不加引号） | `false` | 缓慢自转；用户仍可拖动旋转模型 |
+| `cape` | `true` / `false`（不加引号） | `true` | 是否显示当前账号披风 |
+| `background` / `radius` | 颜色 / 0–48 | 无 / 16 | 模型区底色与圆角 |
+
+回退行为：没登录账号、账号没皮肤文件、皮肤加载失败时，自动显示
+默认 Steve 模型，不空白、不崩。切换账号或在衣柜换皮肤后回到首界面，
+模型自动换成新皮肤。每个模型是一个 3D WebView，**一页最多 2 个**，
+超了校验报错；它只在布局流内占一块区域，不能盖住侧边栏、启动按钮
+与设置入口，下载/设置页也不出现。
+
+ZL2 风格主页示例：右列原来用 canvas 方块拼的角色占位，直接换成
+`{ "type": "skin_preview", "height": 300, "animation": "idle" }`，
+下面接账号卡片、版本卡片与启动按钮，就是真模型了。
 
 ## 动作 action 全表
 

@@ -162,10 +162,10 @@ Long in `0..0xFFFFFFFF`, `events` truncated to 256, action/target
 Declare `home_layout` (alias `home`) to generate the whole home
 screen. [JSON edition](custom-home.md): layout in
 `assets/home.json` or code, returned on 1007 via 2009; shell/layout
-fields, all components, actions, variables, showWhen, canvas,
+fields, all components (incl. `skin_preview`: host-rendered current-account skin 3D model, style-only, default Steve fallback, max 2 per page), actions, variables, showWhen, canvas,
 templates. [Python edition](custom-home-python.md): `assets/home.py`
 run isolated in your process via the template Kotlin entry, `home`/
-`ui` API, ctx, callbacks, store, canvas, full example. Button taps
+`ui` API (incl. `ui.skin_preview(...)`), ctx, callbacks, store, canvas, full example. Button taps
 return as 1008; answer by registering a fresh layout. Guardrails:
 Settings entry always kept, broken layouts keep the last good home
 or default, three strikes fuse, long-press/disable restores. Layout

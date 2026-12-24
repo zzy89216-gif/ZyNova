@@ -132,6 +132,7 @@ chars, `count` 1–24, `columns` 1–6, `gap`/`padding` 0–64,
 | `search` | Search entry; opens the official Download page |
 | `image` | `src` required, https only |
 | `canvas` | `draw` command array, `height` 24–600 (see below) |
+| `skin_preview` | Current account skin 3D model: `height` 24–600 (default 300), `animation` `none/idle/walk/run/fly/wave/crouch/hit`, `rotate`, `cape`, `background`, `radius`; max 2 per page |
 | `progress` | `value` 0–100, omit for indeterminate; download state is not live in v1, do not fake progress |
 | `spacer` / `divider` | Space (`padding` as height) / rule |
 
@@ -139,6 +140,13 @@ Canvas coordinates are 0–100 percentages, ≤200 commands:
 `shape` = `rect/circle/line/path/text/image`; `line`/`path` take
 `points` (≥2 pairs), `text` takes `text`/`textSize` 8–72,
 `image` takes https `src`.
+
+`skin_preview` is rendered by the host (built-in skinview3d) from the
+currently selected account's skin and cape. Plugins only declare style
+(`height`/`animation`/`rotate`/`cape`); they cannot pass or receive skin
+files, account ids or tokens (`src`/`children` are rejected). With no
+account or no skin file it falls back to the default Steve model.
+Example: `{ "type": "skin_preview", "height": 320, "animation": "idle", "rotate": true }`.
 
 ## Actions, variables, conditions
 

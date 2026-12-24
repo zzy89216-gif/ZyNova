@@ -228,6 +228,7 @@ theme = home.store.get("theme", "dark")
 | `ui.image(src, radius=None, text=None)` | 图片，src 只许 https |
 | `ui.progress(value=None, text=None)` | 进度条，value 0–100，不写不确定进度 |
 | `ui.canvas(draw, height=180, background=None, radius=None)` | 画布，draw 指令 dict 列表，见下 |
+| `ui.skin_preview(height=300, animation="idle", rotate=False, cape=True, radius=None, background=None, show_when=None)` | 当前账号皮肤 3D 模型，宿主渲染，见下 |
 
 数据组件是宿主渲染的现成列表；想自己排版就用 ctx 数据拼 `ui.card` 墙
 （完整示例见下），两者可混用。
@@ -248,6 +249,18 @@ ui.canvas([
 坐标 0–100 百分比，`shape` 取 `rect/circle/line/path/text/image`，
 指令上限 200 条，细节与 JSON 册 canvas 一节一致。
 Python 的优势是能算：按实例数画柱状图、按时间画太阳位置，都在 build 里算好坐标。
+
+### 皮肤 3D 模型
+
+```python
+ui.skin_preview(height=320, animation="idle", rotate=True, cape=True)
+```
+
+宿主渲染当前选中账号的皮肤模型（含披风），脚本拿不到皮肤文件、
+账号 id 与令牌。`animation` 取 `none/idle/walk/run/fly/wave/crouch/hit`，
+`rotate=True` 缓慢自转，`cape=False` 不显示披风，`height` 24–600。
+没账号或没皮肤时自动显示默认 Steve；一页最多 2 个，超了校验报错。
+属性与回退细节见 [JSON 册 skin_preview 一节](custom-home.md)。
 
 ## ctx 数据全表
 

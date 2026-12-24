@@ -288,7 +288,7 @@ JSON 写法动态拼布局时解析同一份 JSON 即可。
 
 | 写法 | 适合 | 教程 |
 |---|---|---|
-| JSON 布局数据 | 布局固定、只改文字颜色位置；包体小 | [APK 插件用 JSON 写首界面布局](custom-home.md)：shell 全字段、layout 全部组件/属性、动作表、变量 `{{version}}` 等、showWhen、画布、三个完整模板 |
+| JSON 布局数据 | 布局固定、只改文字颜色位置；包体小 | [APK 插件用 JSON 写首界面布局](custom-home.md)：shell 全字段、layout 全部组件/属性（含 `skin_preview` 皮肤 3D 模型）、动作表、变量 `{{version}}` 等、showWhen、画布、三个完整模板 |
 | 内嵌 Python 生成 | 按数据排序筛选分组、按条件换外壳、计数状态、画布计算、随机启动 | [APK 插件内嵌 Python 生成首界面](custom-home-python.md)：`from zynova import home, ui` 全 API、ctx 数据、on_click 回调、home.store、画布、完整示例 |
 
 接法要点（两册有完整代码）：
@@ -308,6 +308,10 @@ JSON 写法动态拼布局时解析同一份 JSON 即可。
 - 本地粘贴 JSON/Python 只作开发预览调试（设置 → 插件里的预览区，
   Python 预览靠官方支持插件 APK 当运行时）；正式分发打包进 APK 走工坊，
   不要发 JSON/.py 文件让用户导入。
+- 皮肤模型：布局里放 `{ "type": "skin_preview", "height": 320, "animation": "idle", "rotate": true }`
+  （Python 为 `ui.skin_preview(...)`），宿主渲染当前账号皮肤 3D 模型；
+  插件只能声明样式，拿不到皮肤文件/账号 id/令牌，无账号回退默认
+  Steve，一页最多 2 个。属性全表见 JSON 册 skin_preview 一节。
 - 护栏：设置入口不能全藏（自动保留一个并警告）、启动按钮 `home_only`
   无启动动作警告、坏布局保持上次好布局或默认、连续 3 次坏布局熔断、
   长按主页空白/禁用插件恢复默认。布局只是数据，代码不进宿主进程，
