@@ -2246,6 +2246,8 @@
     <string name="plugin_workshop_loading">正在加载工坊索引…</string>
     <string name="plugin_workshop_empty">暂无上架插件。作者可向 ZyNova 仓库提 PR 上架。</string>
     <string name="plugin_workshop_failed">工坊索引加载失败，请检查网络后重试。</string>
+    <string name="plugin_workshop_failed_detail">工坊索引加载失败，已试过所有镜像。原因：%1$s。检查网络或换个网络后点重试。</string>
+    <string name="plugin_workshop_stale">⚠ 网络不通，下面是上次成功加载的列表，可能不是最新。失败原因：%1$s</string>
     <string name="plugin_workshop_retry">重试</string>
     <string name="plugin_workshop_download">下载</string>
     <string name="plugin_workshop_downloading">下载中… %1$d%%</string>

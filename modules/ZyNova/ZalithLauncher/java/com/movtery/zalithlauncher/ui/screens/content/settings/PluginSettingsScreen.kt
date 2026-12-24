@@ -174,18 +174,20 @@ fun PluginSettingsScreen(
         workshopForceRefresh = false
         workshopState = try {
             val result = withContext(Dispatchers.IO) {
-                PluginWorkshop.fetchIndex(forceRefresh)
+                PluginWorkshop.fetchIndex(context, forceRefresh)
             }
             WorkshopUiState.Loaded(
                 plugins = result.plugins,
                 failedCount = result.failedCount,
-                totalCount = result.totalCount
+                totalCount = result.totalCount,
+                stale = result.stale,
+                errorDetail = result.errorDetail
             )
         } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {
             if (workshopState is WorkshopUiState.Loaded) workshopState
-            else WorkshopUiState.Failed
+            else WorkshopUiState.Failed(t.message)
         }
     }
 
@@ -684,12 +686,16 @@ private fun PluginCard(
 /** 工坊列表状态。 */
 private sealed interface WorkshopUiState {
     data object Loading : WorkshopUiState
-    data object Failed : WorkshopUiState
+    /** 全源失败且无本地缓存；detail 为各源失败原因汇总（带源名与状态码）。 */
+    data class Failed(val detail: String?) : WorkshopUiState
     data class Loaded(
         val plugins: List<WorkshopPlugin>,
         /** 拉取/解析失败被跳过的条数，>0 时明示列表可能不完整（M-16）。 */
         val failedCount: Int,
-        val totalCount: Int
+        val totalCount: Int,
+        /** true = 网络全源失败后展示的本地缓存，可能不是最新，必须明示。 */
+        val stale: Boolean = false,
+        val errorDetail: String? = null
     ) : WorkshopUiState
 }
 
@@ -815,9 +821,15 @@ private fun PluginWorkshopSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            WorkshopUiState.Failed -> Column {
+            is WorkshopUiState.Failed -> Column {
                 Text(
-                    text = stringResource(R.string.plugin_workshop_failed),
+                    text = if (current.detail.isNullOrBlank()) {
+                        stringResource(R.string.plugin_workshop_failed)
+                    } else {
+                        stringResource(
+                            R.string.plugin_workshop_failed_detail, current.detail
+                        )
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -827,6 +839,19 @@ private fun PluginWorkshopSection(
                 }
             }
             is WorkshopUiState.Loaded -> {
+                //本地缓存兜底明示：网络全源失败时展示上次列表，
+                //必须说清可能不是最新与失败原因，不装实时
+                if (current.stale) {
+                    Text(
+                        text = stringResource(
+                            R.string.plugin_workshop_stale,
+                            current.errorDetail ?: ""
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
                 //部分条目失败明示（M-16）：不拿残缺列表装完整，
                 //用户可点右上角刷新重试
                 if (current.failedCount > 0) {

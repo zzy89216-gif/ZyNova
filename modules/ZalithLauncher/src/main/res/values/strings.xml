@@ -2275,6 +2275,8 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="plugin_workshop_loading">Loading workshop index…</string>
     <string name="plugin_workshop_empty">No plugins listed yet. Authors can submit one via pull request to the ZyNova repository.</string>
     <string name="plugin_workshop_failed">Failed to load the workshop index. Check your network and retry.</string>
+    <string name="plugin_workshop_failed_detail">Failed to load the workshop index from every mirror. Reason: %1$s. Check your network or switch networks, then retry.</string>
+    <string name="plugin_workshop_stale">⚠ Network unreachable. Showing the last successfully loaded list, which may be out of date. Reason: %1$s</string>
     <string name="plugin_workshop_retry">Retry</string>
     <string name="plugin_workshop_download">Download</string>
     <string name="plugin_workshop_downloading">Downloading… %1$d%%</string>

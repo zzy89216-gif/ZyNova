@@ -72,8 +72,17 @@ data class WorkshopFetchResult(
     /** 拉取/解析/校验失败被跳过的条数（含超条目上限被截断的）。 */
     val failedCount: Int,
     /** 目录里记录文件总数（成功 + 失败）。 */
-    val totalCount: Int
+    val totalCount: Int,
+    /** true = 全源失败后展示的本地缓存列表，可能不是最新，UI 必须明示。 */
+    val stale: Boolean = false,
+    /** 本次成功命中的源名称（镜像站/GitHub Pages/jsDelivr/raw/GitHub API）。 */
+    val sourceLabel: String = "",
+    /** stale 时各源失败原因汇总（人话，带源名与状态码），供 UI 展示。 */
+    val errorDetail: String? = null
 )
+
+/** 工坊全源拉取失败且无本地缓存时抛出，message 为各源失败原因汇总。 */
+class WorkshopFetchException(message: String) : IllegalStateException(message)
 
 /** 工坊条目相对本机的安装状态。 */
 enum class WorkshopInstallState {
@@ -89,11 +98,15 @@ enum class WorkshopInstallState {
  * 插件工坊：从仓库拉取上架记录、下载插件 APK、校验后调系统安装器。
  *
  * 上架记录一个插件一个文件：`plugins/listings/<插件名>.json`，
- * 文件名与记录内 name 字段一致（插件名含中文时拉取做 URL 编码）。
- * 拉取先列目录、再逐个拉文件：主源 GitHub API contents 接口列目录 +
- * raw 拉文件，回退源 jsDelivr 数据接口列文件 + CDN 拉文件。
- * 单个文件拉取/解析失败只跳过该条；某源全部文件都失败才切下一源，
- * 两源都失败才报错（GitHub 未授权 API 限流 403 时自动走回退源）。
+ * 文件名与记录内 name 字段一致。客户端优先拉汇总索引单文件
+ * `plugins/index.json`（由 .github/scripts/build_plugin_index.py 从
+ * listings 生成，官网构建时自动刷新发布），源链多镜像：
+ * pages.dev 镜像 → GitHub Pages → jsDelivr CDN 单文件 → raw 直链，
+ * 最后才用 GitHub API 列目录兜底。旧回退源 jsDelivr 数据接口列全仓
+ * 文件在仓库超 50MB 时恒 403，已移除；GitHub API 在国内/VPN 共享
+ * 出口常失败或限流，只配当最后兜底。单个记录校验失败只跳过该条；
+ * 全源失败时展示上次成功落盘的本地缓存并明示可能不是最新，
+ * 无缓存才报错，报错带每个源的名称与失败原因。
  *
  * 安全边界（审查 M-13/M-14/M-15/M-16）：
  * - 客户端镜像 CI（check_plugin_index.py）的记录校验：包名/版本/
@@ -123,15 +136,23 @@ object PluginWorkshop {
     /** 上架记录目录：一个插件一个 JSON，文件名 = 插件名 + .json。 */
     private const val LISTINGS_DIR = "plugins/listings"
 
-    /** 主源：GitHub API 列目录（未授权限流 403 时切回退源）。 */
+    /** 汇总索引多镜像源链（名称 to 地址），按国内可达性排序逐个试。 */
+    private val INDEX_SOURCES = listOf(
+        "镜像站" to "https://zynova-launcher.pages.dev/plugins/index.json",
+        "GitHub Pages" to
+            "https://zzy89216-gif.github.io/ZyNova/plugins/index.json",
+        "jsDelivr CDN" to
+            "https://cdn.jsdelivr.net/gh/zzy89216-gif/ZyNova@main/plugins/index.json",
+        "GitHub raw" to
+            "https://raw.githubusercontent.com/zzy89216-gif/ZyNova/main/plugins/index.json"
+    )
+
+    /** 最后兜底：GitHub API 列目录逐个拉记录（国内/VPN 常失败或限流）。 */
     private const val GITHUB_LIST_URL =
         "https://api.github.com/repos/zzy89216-gif/ZyNova/contents/$LISTINGS_DIR?ref=main"
 
-    /** 回退源：jsDelivr 数据接口列文件（flat 结构），文件本体走 CDN。 */
-    private const val JSDELIVR_LIST_URL =
-        "https://data.jsdelivr.com/v1/packages/gh/zzy89216-gif/ZyNova@main?structure=flat"
-    private const val JSDELIVR_FILE_BASE =
-        "https://cdn.jsdelivr.net/gh/zzy89216-gif/ZyNova@main/$LISTINGS_DIR/"
+    /** 本地缓存文件名：上次成功拉到的汇总索引原文，全源失败时兜底展示。 */
+    private const val INDEX_CACHE_FILE = "plugin-workshop-index.json"
 
     private const val MAX_APK_BYTES = 200L * 1024 * 1024
 
@@ -242,15 +263,13 @@ object PluginWorkshop {
     }
 
     /**
-     * 拉取工坊上架列表。TTL 内直接返回缓存（回前台/首帧重复触发
-     * 不再全量重拉烧 GitHub 60/h 未授权配额）；[forceRefresh] 为
-     * 用户手动刷新/重试时绕过缓存。主源失败（含 GitHub API 限流
-     * 403）自动切回退源；单个记录失败只跳过该条并计入
-     * [WorkshopFetchResult.failedCount] 由 UI 明示，全部源都失败
-     * 才抛最后一个异常，由 UI 给重试入口。目录为空时返回空列表
-     * （不是错误）。失败结果不进缓存，下次触发会重试。
+     * 拉取工坊上架列表。TTL 内直接返回内存缓存；[forceRefresh] 为用户
+     * 手动刷新/重试时绕过。源链逐个试汇总索引镜像，最后 GitHub API
+     * 列目录兜底；成功即把索引原文落盘。全源失败时优先返回落盘缓存
+     * （stale=true，UI 明示可能不是最新），无缓存才抛
+     * [WorkshopFetchException]，message 汇总每个源的失败原因。
      */
-    fun fetchIndex(forceRefresh: Boolean = false): WorkshopFetchResult {
+    fun fetchIndex(context: Context, forceRefresh: Boolean = false): WorkshopFetchResult {
         if (!forceRefresh) {
             cachedIndex?.let { (cachedAt, result) ->
                 if (SystemClock.elapsedRealtime() - cachedAt < CACHE_TTL_MS) {
@@ -259,7 +278,6 @@ object PluginWorkshop {
             }
         }
         synchronized(fetchLock) {
-            //等锁期间别人可能刚拉好：非强制刷新直接吃新缓存（单飞）
             if (!forceRefresh) {
                 cachedIndex?.let { (cachedAt, result) ->
                     if (SystemClock.elapsedRealtime() - cachedAt < CACHE_TTL_MS) {
@@ -267,35 +285,125 @@ object PluginWorkshop {
                     }
                 }
             }
-            val result = fetchIndexUncached()
-            cachedIndex = SystemClock.elapsedRealtime() to result
+            val result = fetchIndexUncached(context)
+            //stale 缓存结果不进内存 TTL 缓存，下次触发仍会重试网络
+            if (!result.stale) {
+                cachedIndex = SystemClock.elapsedRealtime() to result
+            }
             return result
         }
     }
 
-    private fun fetchIndexUncached(): WorkshopFetchResult {
-        var lastError: Throwable? = null
-        for (source in listOf(::fetchFromGitHub, ::fetchFromJsDelivr)) {
+    private fun fetchIndexUncached(context: Context): WorkshopFetchResult {
+        val errors = mutableListOf<String>()
+        for ((label, url) in INDEX_SOURCES) {
             try {
-                return source()
+                val body = httpGet(url, MAX_LIST_BYTES)
+                val result = parseIndex(body)
+                writeDiskCache(context, body)
+                return result.copy(sourceLabel = label)
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
-                Logger.warning(TAG, "工坊列表源失败，尝试下一个", t)
-                lastError = t
+                Logger.warning(TAG, "工坊索引源失败：$label", t)
+                errors.add("$label：${shortReason(t)}")
             }
         }
-        throw lastError ?: IllegalStateException("工坊列表拉取失败")
+        try {
+            return fetchFromGitHub().copy(sourceLabel = "GitHub API")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            Logger.warning(TAG, "工坊索引源失败：GitHub API", t)
+            errors.add("GitHub API：${shortReason(t)}")
+        }
+        val detail = errors.joinToString("；")
+        readDiskCache(context)?.let { cached ->
+            return cached.copy(stale = true, errorDetail = detail)
+        }
+        throw WorkshopFetchException(detail)
     }
 
-    /** 主源：GitHub contents 接口列目录，逐个拉 download_url（接口已编码，中文文件名直接用）。 */
+    /** 把异常压成人话短原因：去掉冗长 URL，保留状态码/异常类型。 */
+    private fun shortReason(t: Throwable): String {
+        val raw = (t.message ?: t.javaClass.simpleName)
+            .replace(Regex("""\s+https://\S+"""), "")
+            .trim()
+        return if (raw.length > 80) raw.take(80) + "…" else raw
+    }
+
+    private fun writeDiskCache(context: Context, body: String) {
+        runCatching {
+            File(context.filesDir, INDEX_CACHE_FILE).writeText(body)
+        }.onFailure { Logger.warning(TAG, "工坊索引落盘缓存失败", it) }
+    }
+
+    private fun readDiskCache(context: Context): WorkshopFetchResult? {
+        val file = File(context.filesDir, INDEX_CACHE_FILE)
+        if (!file.isFile || file.length() > MAX_LIST_BYTES) return null
+        return runCatching { parseIndex(file.readText()) }
+            .onFailure { Logger.warning(TAG, "工坊索引本地缓存不可用", it) }
+            .getOrNull()
+    }
+
+    /**
+     * 解析汇总索引 `plugins/index.json`：{version, plugins:[记录...]}，
+     * 每条记录带 file 字段，继续做「文件名 = 插件名」校验；其余校验
+     * 与单文件记录完全同口径（[parseListing]）。单条坏记录跳过计数，
+     * 全部坏掉则抛异常让上层换下一个源，不拿空列表装成功；
+     * plugins 为空数组是合法的「暂无上架」。
+     */
+    internal fun parseIndex(body: String): WorkshopFetchResult {
+        val root = JSONObject(body)
+        val array = root.optJSONArray("plugins")
+            ?: throw IllegalStateException("索引格式不对：缺少 plugins 数组")
+        val total = array.length()
+        val limited = minOf(total, MAX_LISTINGS)
+        var failedCount = total - limited
+        val result = mutableListOf<WorkshopPlugin>()
+        val seenPackages = mutableSetOf<String>()
+        for (i in 0 until limited) {
+            val item = array.optJSONObject(i)
+            val plugin = item?.let {
+                val fileName = it.optString("file")
+                val expected = if (fileName.endsWith(".json")) {
+                    fileName.removeSuffix(".json")
+                } else {
+                    it.optString("name")
+                }
+                runCatching { parseListing(it.toString(), expected) }
+                    .onFailure { e ->
+                        Logger.warning(TAG, "跳过解析失败的工坊记录", e)
+                    }
+                    .getOrNull()
+            }
+            when {
+                plugin == null -> failedCount++
+                seenPackages.add(plugin.packageName) -> result.add(plugin)
+                else -> {
+                    Logger.warning(TAG, "跳过包名重复的工坊记录：${plugin.packageName}")
+                    failedCount++
+                }
+            }
+        }
+        if (total > 0 && result.isEmpty()) {
+            throw IllegalStateException("索引里 $total 条记录全部校验失败")
+        }
+        return WorkshopFetchResult(
+            plugins = result.sortedBy { it.name.lowercase() },
+            failedCount = failedCount,
+            totalCount = total
+        )
+    }
+
+    /** 最后兜底：GitHub contents 接口列目录，逐个拉 download_url。 */
     private fun fetchFromGitHub(): WorkshopFetchResult {
         val body = httpGet(
             GITHUB_LIST_URL, MAX_LIST_BYTES,
             accept = "application/vnd.github+json"
         )
         val array = JSONArray(body)
-        val files = mutableListOf<Pair<String, String>>() // 文件名 to 下载地址
+        val files = mutableListOf<Pair<String, String>>()
         for (i in 0 until array.length()) {
             val item = array.optJSONObject(i) ?: continue
             val name = item.optString("name")
@@ -305,28 +413,6 @@ object PluginWorkshop {
             ) {
                 files.add(name to downloadUrl)
             }
-        }
-        return fetchListings(files)
-    }
-
-    /** 回退源：jsDelivr flat 接口列全仓文件，筛 listings 下的 JSON 走 CDN 拉。 */
-    private fun fetchFromJsDelivr(): WorkshopFetchResult {
-        val body = httpGet(JSDELIVR_LIST_URL, MAX_LIST_BYTES)
-        val root = JSONObject(body)
-        //文件表被截断时列表必然不全：整源判失败，不拿残缺列表装完整（M-16）
-        if (root.optBoolean("truncated", false)) {
-            throw IllegalStateException("jsDelivr 文件表已截断（truncated），列表不完整")
-        }
-        val array = root.optJSONArray("files") ?: JSONArray()
-        val prefix = "/$LISTINGS_DIR/"
-        val files = mutableListOf<Pair<String, String>>()
-        for (i in 0 until array.length()) {
-            val path = array.optJSONObject(i)?.optString("name") ?: continue
-            if (!path.startsWith(prefix) || !path.endsWith(".json")) continue
-            val name = path.removePrefix(prefix)
-            if (name.contains('/')) continue // 只收 listings 直属文件
-            //文件名是插件名，可能含中文/空格，拼 CDN 地址必须 URL 编码
-            files.add(name to JSDELIVR_FILE_BASE + Uri.encode(name))
         }
         return fetchListings(files)
     }

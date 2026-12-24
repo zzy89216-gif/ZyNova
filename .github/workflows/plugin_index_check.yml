@@ -29,7 +29,10 @@ on:
     branches: [main]
     paths:
       - "plugins/listings/**"
+      - "plugins/index.json"
+      - "website/public/plugins/index.json"
       - ".github/scripts/check_plugin_index.py"
+      - ".github/scripts/build_plugin_index.py"
       - ".github/workflows/plugin_index_check.yml"
   workflow_dispatch:
     inputs:
@@ -234,3 +237,9 @@ jobs:
           PLUGIN_INDEX_DOWNLOAD_ALL: ${{ github.event_name == 'workflow_dispatch' && inputs.download_all && '1' || '0' }}
           PLUGIN_INDEX_MAX_TOTAL_MB: ${{ inputs.max_total_mb }}
         run: python3 .github/scripts/check_plugin_index.py
+
+      # 汇总索引一致性：仓库里提交的两份 index.json（供 jsDelivr/raw
+      # 源）必须与 listings 一致；官网两站那份由 website.yml 构建时
+      # 现生成，不依赖这里。不一致时维护者本地跑生成脚本后提交。
+      - name: Check workshop index consistency
+        run: python3 .github/scripts/build_plugin_index.py --check
