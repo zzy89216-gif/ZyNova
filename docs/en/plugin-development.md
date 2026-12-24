@@ -282,6 +282,53 @@ legacy exception (warning only, migration target
 `zynova-zzy89216-gif-sample`); do not copy its naming.
 
 
+### Submission hard rules (anti-abuse; violations are rejected or delisted)
+
+- **Fixed signature is mandatory**: every release uses the same
+  release key from v1; `certSha256` must match the APK signer.
+  Debug-signed packages must never be listed or released as
+  official builds; CI must fail without signing secrets instead
+  of falling back to debug signing. Private keys and passwords
+  live only in Actions Secrets or a secure local backup — never
+  in the repo, chat, issues, PRs, or the workshop record.
+  Changing signature is an identity change: it needs the
+  `cert-change-approved` label, a stated reason, and users
+  re-approve with warning + lock-screen verification.
+- **Repository naming**: only `zynova-(author)-(name)`, all
+  lowercase, author segment equals the `downloadUrl` owner;
+  `official` is reserved for the maintainer. Renaming the repo,
+  owner, package, or author is an identity change
+  (`identity-change-approved`), never a silent swap.
+- **APK only**: the workshop lists standalone-process APK
+  plugins only. JSON/Python are in-plugin authoring styles, not
+  distribution formats. No script/theme/zip packs, nothing that
+  needs verification disabled, accessibility, or overlays.
+- **Own Release direct link only**: `downloadUrl` must be a
+  GitHub Release asset from your own spec-named repository.
+  No file hosts, short links, redirects, other people's repos,
+  or CI artifact links.
+- **Identity fields**: versionCode only increases; no downgrade
+  and no same-versionCode package swaps.
+- **Least capability**: declare only what you use; manifest
+  permissions must match capabilities. Unrelated sensitive
+  permissions are rejected; network use needs the `network`
+  capability and a plain statement in the description.
+- **No sensitive data**: plugins never receive account tokens,
+  AI API keys, or signing keys, and must never ask users for
+  passwords, tokens, or codes. `skin_preview` is host-rendered;
+  plugins get no skin file path or account credential and must
+  not fake login screens.
+- **Home screen only**: download/settings pages stay stock;
+  no fake system/payment/lock-screen UI, no covering the
+  settings entry or launch button, no bypassing the enable
+  warning + lock-screen verification.
+- **No impersonation**: do not pose as ZyNova, ZalithLauncher2,
+  Mojang, or Microsoft; homage plugins must say "unofficial".
+  Descriptions must be truthful, including required host
+  version (mark "requires next ZyNova" when applicable).
+- **Compromised repo/key**: declare it and request delisting
+  immediately; maintainers may delist first and review after.
+
 ## Fusing, fallback, troubleshooting, FAQ
 
 Process kill keeps the switch on and registrations in place while
