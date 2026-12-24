@@ -159,6 +159,7 @@ English: [docs/en/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [本地构建](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/build-local.md) |
 | [CI 构建](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/build-ci.md) |
 | [发布 Release](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/release.md) |
+| [历史版本与版本分支](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/version-history.md) |
 | [议题模板](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/issue-templates.md) |
 
 ### 其他

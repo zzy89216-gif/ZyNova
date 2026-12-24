@@ -1,0 +1,102 @@
+# Version history and release branches
+
+Every ZyNova version from the first **2.5** (2026-09-06) to the current release keeps its own
+release branch, so any historical version can be reviewed as complete source code.
+
+## Rules (maintainer decision, 2026-12-24)
+
+- **Every beta and stable release gets a branch** named `release/v<version>` (e.g. `release/v28.7.5`);
+- Release branches are **never deleted**, including after merging back into `main`;
+- Each future release creates its branch from the release commit and pushes it, then the branch
+  stays frozen; bug fixes bump the version and get a new branch;
+- Historical branches point at that version's final state (the commit before the next version
+  bump, or the release tag commit); the `launcher_version_name` in each pointed commit was
+  verified to match the branch version;
+- 28.3.1 was an abandoned development branch that never carried a version number, so it has no
+  release branch; stage names such as `28.1.0 LTS` belong to their version branch.
+
+## All historical versions (81)
+
+| Version | Type | Date | Commit | Branch | Release |
+|---|---|---|---|---|---|
+| 2.5 | Historical | 2026-09-06 | `344e2b04` | [release/v2.5](https://github.com/zzy89216-gif/ZyNova/tree/release/v2.5) | — |
+| 2.5.1 | Historical | 2026-09-06 | `3fca1674` | [release/v2.5.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v2.5.1) | — |
+| 26.1.0 | Historical | 2026-09-25 | `8925710b` | [release/v26.1.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.1.0) | — |
+| 26.1.1 | Historical | 2026-09-25 | `62dc90ab` | [release/v26.1.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.1.1) | — |
+| 26.2.0 | Historical | 2026-09-25 | `a5969a42` | [release/v26.2.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.2.0) | — |
+| 26.2.1 | Historical | 2026-09-25 | `ebf83246` | [release/v26.2.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.2.1) | — |
+| 26.2.2 | Historical | 2026-09-25 | `6467f1b3` | [release/v26.2.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.2.2) | — |
+| 26.2.3 | Historical | 2026-09-26 | `ff5b1f41` | [release/v26.2.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.2.3) | — |
+| 26.2.4 | Historical | 2026-09-26 | `82568181` | [release/v26.2.4](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.2.4) | — |
+| 26.2.5 | Historical | 2026-09-26 | `709aea59` | [release/v26.2.5](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.2.5) | — |
+| 26.2.6 | Historical | 2026-09-26 | `6b99681d` | [release/v26.2.6](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.2.6) | — |
+| 26.3.0 | Historical | 2026-09-27 | `136c1a23` | [release/v26.3.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.3.0) | — |
+| 26.4.0 | Historical | 2026-09-28 | `544815a9` | [release/v26.4.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.4.0) | — |
+| 26.4.1 | Historical | 2026-09-29 | `221e8c76` | [release/v26.4.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.4.1) | — |
+| 26.4.2 | Historical | 2026-09-29 | `3c8cc459` | [release/v26.4.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v26.4.2) | — |
+| 27.1.0 | Historical | 2026-09-30 | `a96621c8` | [release/v27.1.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.1.0) | — |
+| 27.1.1 | Historical | 2026-10-01 | `dbf79e12` | [release/v27.1.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.1.1) | — |
+| 27.1.2 | Historical | 2026-10-02 | `917fbb5e` | [release/v27.1.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.1.2) | — |
+| 27.2.0 | Historical | 2026-10-05 | `25aa8cff` | [release/v27.2.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.2.0) | — |
+| 27.3.0 | Historical | 2026-10-06 | `dbb496df` | [release/v27.3.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.3.0) | — |
+| 27.4.0 | Historical | 2026-10-16 | `af88acf0` | [release/v27.4.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.4.0) | — |
+| 27.5.0 | Historical | 2026-10-23 | `c8e0d3a7` | [release/v27.5.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.5.0) | — |
+| 27.5.1 | Historical | 2026-10-23 | `409f7426` | [release/v27.5.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.5.1) | — |
+| 27.6.0 | Historical | 2026-10-25 | `6909d948` | [release/v27.6.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.6.0) | — |
+| 27.6.1 | Historical | 2026-10-25 | `9bd258d3` | [release/v27.6.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.6.1) | — |
+| 27.7.0 | Historical | 2026-11-01 | `7cbb4b3b` | [release/v27.7.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.7.0) | — |
+| 27.7.1 | Historical | 2026-11-01 | `fcd99130` | [release/v27.7.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.7.1) | — |
+| 27.7.2 | Historical | 2026-11-01 | `9599ff3a` | [release/v27.7.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.7.2) | — |
+| 27.8.0 | Historical | 2026-11-01 | `4f04fac2` | [release/v27.8.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.8.0) | — |
+| 27.8.1 | Historical | 2026-11-01 | `c0d174f3` | [release/v27.8.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.8.1) | — |
+| 27.9.0 | Historical | 2026-11-03 | `146cd591` | [release/v27.9.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.9.0) | — |
+| 27.10.1 | Historical | 2026-11-05 | `ba4ed771` | [release/v27.10.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.10.1) | — |
+| 27.10.2 | Historical | 2026-11-06 | `156b5305` | [release/v27.10.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v27.10.2) | — |
+| 28.0.0 | Historical | 2026-11-06 | `e1f94396` | [release/v28.0.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.0.0) | — |
+| 28.0.1 | Historical | 2026-11-06 | `9bbe8964` | [release/v28.0.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.0.1) | — |
+| 28.0.2 | Historical | 2026-11-06 | `53843352` | [release/v28.0.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.0.2) | — |
+| 28.0.3 | Historical | 2026-11-07 | `50ca8725` | [release/v28.0.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.0.3) | — |
+| 28.0.4 | Historical | 2026-11-07 | `e0089e10` | [release/v28.0.4](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.0.4) | — |
+| 28.0.5 | Historical | 2026-11-07 | `216b11f0` | [release/v28.0.5](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.0.5) | — |
+| 28.0.6 | Historical | 2026-11-07 | `efe9cd51` | [release/v28.0.6](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.0.6) | — |
+| 28.0.7 | Historical | 2026-11-07 | `5d58d792` | [release/v28.0.7](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.0.7) | — |
+| 28.1.0 | Stable | 2026-11-07 | `65f0ba3c` | [release/v28.1.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.1.0) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.1.0) |
+| 28.1.1 | Beta | 2026-11-11 | `99da0d9f` | [release/v28.1.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.1.1) | — |
+| 28.1.2 | Beta | 2026-11-12 | `683dd507` | [release/v28.1.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.1.2) | — |
+| 28.1.3 | Historical | 2026-11-13 | `57d979af` | [release/v28.1.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.1.3) | — |
+| 28.1.4 | Historical | 2026-11-13 | `6b36e24d` | [release/v28.1.4](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.1.4) | — |
+| 28.1.5 | Historical | 2026-11-13 | `a5d67f65` | [release/v28.1.5](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.1.5) | — |
+| 28.1.6 | Historical | 2026-11-13 | `342c560c` | [release/v28.1.6](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.1.6) | — |
+| 28.2.0 | Stable | 2026-11-13 | `f0fb3b69` | [release/v28.2.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.2.0) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.2.0) |
+| 28.2.1 | Stable | 2026-11-14 | `03cc2ad0` | [release/v28.2.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.2.1) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.2.1) |
+| 28.2.2 | Pre-release | 2026-11-21 | `1d4a0a94` | [release/v28.2.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.2.2) | — |
+| 28.2.3 | Pre-release | 2026-11-21 | `6bab06ee` | [release/v28.2.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.2.3) | — |
+| 28.2.4 | Pre-release | 2026-11-21 | `c3ffe474` | [release/v28.2.4](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.2.4) | — |
+| 28.3.0 | Stable | 2026-11-21 | `ce069b28` | [release/v28.3.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.3.0) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.3.0) |
+| 28.3.2 | Historical | 2026-11-28 | `5b84cd6d` | [release/v28.3.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.3.2) | — |
+| 28.3.3 | Historical | 2026-11-28 | `2ab4eca2` | [release/v28.3.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.3.3) | — |
+| 28.4.0 | Stable | 2026-11-28 | `a75bf021` | [release/v28.4.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.4.0) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.4.0) |
+| 28.4.1 | Pre-release | 2026-12-02 | `ad70b71d` | [release/v28.4.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.4.1) | — |
+| 28.5.0 | Stable | 2026-12-02 | `e8cb2951` | [release/v28.5.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.5.0) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.0) |
+| 28.5.1 | Beta | 2026-12-04 | `47f94ee7` | [release/v28.5.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.5.1) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.1) |
+| 28.5.2 | Stable | 2026-12-04 | `7ba904be` | [release/v28.5.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.5.2) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.2) |
+| 28.5.3 | Stable | 2026-12-05 | `8a514ac9` | [release/v28.5.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.5.3) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.3) |
+| 28.5.4 | Beta | 2026-12-11 | `5055a9df` | [release/v28.5.4](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.5.4) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.4) |
+| 28.5.5 | Beta | 2026-12-11 | `b014424e` | [release/v28.5.5](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.5.5) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.5) |
+| 28.5.6 | Beta | 2026-12-11 | `619e773e` | [release/v28.5.6](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.5.6) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.6) |
+| 28.5.7 | Historical | 2026-12-12 | `c53fb1b4` | [release/v28.5.7](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.5.7) | — |
+| 28.5.8 | Beta | 2026-12-12 | `60dbc11e` | [release/v28.5.8](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.5.8) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.8) |
+| 28.5.9 | Beta | 2026-12-12 | `e6a47492` | [release/v28.5.9](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.5.9) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.5.9) |
+| 28.6.0 | Stable | 2026-12-12 | `6e9c365d` | [release/v28.6.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.6.0) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.6.0) |
+| 28.6.1 | Stable | 2026-12-12 | `2cc35b26` | [release/v28.6.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.6.1) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.6.1) |
+| 28.7.0 | Stable | 2026-12-19 | `f7dad411` | [release/v28.7.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.0) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.0) |
+| 28.7.1 | Stable | 2026-12-19 | `1081a2e9` | [release/v28.7.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.1) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.1) |
+| 28.7.2 | Stable | 2026-12-20 | `cdc30ea8` | [release/v28.7.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.2) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.2) |
+| 28.7.3 | Stable | 2026-12-22 | `3aa12937` | [release/v28.7.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.3) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.3) |
+| 28.7.4 | Stable | 2026-12-22 | `8e6c8e9a` | [release/v28.7.4](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.4) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.4) |
+| 28.7.5 | Stable | 2026-12-22 | `c312c9a4` | [release/v28.7.5](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.5) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.5) |
+| 28.7.6 | Beta | 2026-12-23 | `cbb1fef8` | [release/v28.7.6](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.6) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.6) |
+| 28.7.7 | Beta | 2026-12-23 | `abfe55c7` | [release/v28.7.7](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.7) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.7) |
+| 28.7.8 | Beta | 2026-12-23 | `035c9c6c` | [release/v28.7.8](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.8) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.8) |
+| 28.7.9 | Beta | 2026-12-23 | `e41b24df` | [release/v28.7.9](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.9) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.9) |
+| 28.7.10 | Pending | — | `27b77080` | [release/v28.7.10](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.10) | — |

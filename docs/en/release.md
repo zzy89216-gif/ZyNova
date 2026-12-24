@@ -16,6 +16,7 @@ The full procedure (and its pitfalls) lives in `AGENTS.md`, section 4:
 - **The release name may carry a suffix; the APK filename only takes the numeric part**: version name
   `X.Y.Z` without a suffix, release title `X.Y.Z (beta)`;
 - A published tag is never overwritten or rewritten; ship a bug fix by bumping the version;
+- **Every release gets a release branch (maintainer decision, 2026-12-24)**: betas and stable releases alike create `release/v<version>` from the release commit and push it; branches are never deleted, including after merging into `main`. See [Version history and release branches](version-history.md);
 - **Pre-releases are always kept** (maintainer requirement, 2026-12): once a pre-release / beta is published,
   its Release and tag stay on the Releases page and are **never deleted**. Turning it into a stable release
   means bumping the version and publishing a stable Release with the new version; the old pre-release stays as is.

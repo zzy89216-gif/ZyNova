@@ -9,7 +9,7 @@
 4. 用户文档（docs/）里不出现当前启动器版本号（AGENTS 第五节规则 4）；
 5. i18n/<语言>/README.md 都更新到了当前版本（gradle.properties 的 launcher_version_name），
    且 i18n/README.md 语言索引登记齐全；
-6. 用户文档数量与 AGENTS 里写的「各 84 篇」一致（防止误删/误加）。
+6. 用户文档数量与 AGENTS 里写的「各 85 篇」一致（防止误删/误加）。
 
 只读脚本：任何检查失败以非 0 退出，CI 直接标红。
 """
@@ -73,8 +73,8 @@ def check_pairs():
     en = sorted(f for f in os.listdir(DOCS_EN) if f.endswith(".md"))
     if zh != en:
         problems.append(f"docs/zh 与 docs/en 文件名不一致：{set(zh) ^ set(en)}")
-    if len(zh) != 84 or len(en) != 84:
-        problems.append(f"用户文档数量应为各 84 篇，实际 zh={len(zh)} en={len(en)}")
+    if len(zh) != 85 or len(en) != 85:
+        problems.append(f"用户文档数量应为各 85 篇，实际 zh={len(zh)} en={len(en)}")
 
 
 def check_index(lang):
@@ -120,7 +120,8 @@ def check_no_version_in_user_docs(version):
         return
     for folder in (DOCS_ZH, DOCS_EN):
         for name in os.listdir(folder):
-            if not name.endswith(".md"):
+            if not name.endswith(".md") or name == "version-history.md":
+                # 历史版本表必然列出全部版本号（含当前版），豁免内部版本号检查
                 continue
             if version in read(os.path.join(folder, name)):
                 problems.append(f"docs/{os.path.basename(folder)}/{name} 里出现了启动器版本号 {version}（用户文档不写内部版本号）")

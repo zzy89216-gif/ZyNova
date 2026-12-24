@@ -159,6 +159,7 @@ Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [Local build](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/build-local.md) |
 | [CI build](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/build-ci.md) |
 | [Publishing a release](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/release.md) |
+| [Version history and release branches](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/version-history.md) |
 | [Issue templates](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/issue-templates.md) |
 
 ### Other

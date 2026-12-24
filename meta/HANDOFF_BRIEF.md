@@ -23,6 +23,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - 条款版本 `CURRENT_LEGAL_VERSION=GPL-3.0-AT-2026-12-22`：老用户升级重新走初始三页，年龄验证不重走；
   新用户三页 + 年龄验证；已确认用户不弹窗。
 - 只发一个通用版 APK：`ZyNova-<版本>.apk` + `mapping.universal.zip`；预发行版保留不删。
+- 版本分支：测试版与正式版每版一条 `release/v版本号` 分支、永不删（合并 main 后也不删），已补齐 2.5–28.7.10 共 81 条，清单见 `docs/zh/version-history.md`；以后发版固定建版本分支（AGENTS 第四节第 4.5 步）。
 
 - **代码物理分离（2026-12-22）**：modules 下 1132 个 .kt/.java 按与上游 ZalithLauncher2
   对应文件比对分三类存放于 modules 层 `modules/<类别>/<模块>/java|kotlin/<包路径>`
