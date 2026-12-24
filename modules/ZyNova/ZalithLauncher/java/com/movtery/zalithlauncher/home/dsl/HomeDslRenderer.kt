@@ -770,7 +770,7 @@ private fun SkinPreviewNode(node: HomeNode) {
             if (current != null && current.hasSkinFile) {
                 playerSkin.loadSkin(current.uniqueUUID, current.skinModelType)
             } else {
-                playerSkin.loadSkin(null, current?.skinModelType ?: SkinModelType.NONE)
+                playerSkin.loadSkin(null as String?, current?.skinModelType ?: SkinModelType.NONE)
             }
             val capeFile = current?.getCapeFile()
             if (node.cape != false && capeFile != null && capeFile.isFile) {
