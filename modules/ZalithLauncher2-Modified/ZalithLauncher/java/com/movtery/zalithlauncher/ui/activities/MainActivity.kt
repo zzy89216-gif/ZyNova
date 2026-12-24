@@ -98,6 +98,7 @@ import com.movtery.zalithlauncher.ui.buildAppendedText
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
+import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
 import com.movtery.zalithlauncher.ui.screens.content.download.GameDownloadInstallDialogs
 import com.movtery.zalithlauncher.ui.screens.content.download.GameDownloadViewModel
 import com.movtery.zalithlauncher.ui.screens.content.download.ModPackDownloadInstallDialogs
@@ -273,11 +274,15 @@ class MainActivity : BaseAppCompatActivity() {
     private val pluginActionHandler: PluginActionHandler = handler@{ _, action, instance, target ->
         if (isFinishing || isDestroyed) return@handler false
         when (action) {
-            ZyNovaPluginApi.ACTION_LAUNCH_INSTANCE -> {
+            ZyNovaPluginApi.ACTION_LAUNCH_INSTANCE,
+            ZyNovaPluginApi.ACTION_LAUNCH_RECENT -> {
                 if (!allowLaunchUnderAgeRule()) {
                     false
                 } else {
-                    val version = if (instance != null) {
+                    val version = if (
+                        action == ZyNovaPluginApi.ACTION_LAUNCH_INSTANCE &&
+                        instance != null
+                    ) {
                         VersionsManager.versions.value.firstOrNull {
                             it.getVersionName() == instance
                         }
@@ -330,6 +335,20 @@ class MainActivity : BaseAppCompatActivity() {
                     }
                     true
                 }
+            }
+            ZyNovaPluginApi.ACTION_OPEN_INSTANCES -> {
+                lifecycleScope.launch {
+                    screenBackStackModel.mainScreen.navigateTo(
+                        NormalNavKey.VersionsManager
+                    )
+                }
+                true
+            }
+            ZyNovaPluginApi.ACTION_OPEN_DOWNLOAD -> {
+                lifecycleScope.launch {
+                    screenBackStackModel.navigateToDownload()
+                }
+                true
             }
             else -> false
         }

@@ -124,7 +124,10 @@ object PluginManager {
     private val ALLOWED_ACTIONS = setOf(
         ZyNovaPluginApi.ACTION_LAUNCH_INSTANCE,
         ZyNovaPluginApi.ACTION_OPEN_SETTINGS,
-        ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE
+        ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE,
+        ZyNovaPluginApi.ACTION_LAUNCH_RECENT,
+        ZyNovaPluginApi.ACTION_OPEN_INSTANCES,
+        ZyNovaPluginApi.ACTION_OPEN_DOWNLOAD
     )
 
     // ---- 频率限制（入口计数：Binder 线程上先限流再排队）----
@@ -565,7 +568,26 @@ object PluginManager {
     }
 
     /**
-     * 请求 Python 运行时插件执行当前 home.py（启用/保存脚本后调用）。
+     * 刷新首界面布局：向所有已连接且声明首界面能力的 APK 插件
+     * 重新请求 shell+layout；本地 Python 预览已启用时也重跑脚本。
+     * 宿主不阻塞等待，坏数据/超时保持上次好布局或默认首界面。
+     * 进入首界面、用户点刷新、相关事件后可调用。
+     */
+    fun requestHomeLayouts() {
+        val targets = synchronized(lock) {
+            connections.values.filter {
+                ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT in it.plugin.capabilities &&
+                    it.isConnected()
+            }
+        }
+        targets.forEach { it.requestHomeLayout() }
+        if (PythonHomeStore.state.value.enabled) requestPythonHomeRun()
+    }
+
+    /**
+     * 请求 Python 运行时插件执行本地预览 home.py（启用/保存脚本后调用）。
+     * 正式分发给别人的 Python 首界面必须打包进 APK 插件走工坊，
+     * 本地脚本只作开发预览调试。
      * @return 是否找到已连接的运行时插件；false 时 UI 应提示先安装并
      * 启用官方 Python 支持插件，首界面保持默认不假装能跑。
      */
@@ -960,6 +982,9 @@ object PluginManager {
         private var stableRunnable: Runnable? = null
         private var pythonRunRequestedAt = 0L
         private var pythonRunAnsweredAt = 0L
+        //首界面布局连续校验失败次数：达 3 次熔断后续布局更新，
+        //保持上次好布局（没有则默认首界面），重连 HELLO 时清零
+        private var homeLayoutFailures = 0
         private var stateInFlight = false
         private var statePending = false
         private var lastStateAtElapsed = 0L
@@ -1477,20 +1502,12 @@ object PluginManager {
                     gen = gen
                 )
             }
-            //编程模式：声明了 home_layout 就请求一次布局。
-            //宿主不阻塞等待回复，超时/不回保持用户布局或默认主页，
+            //首界面能力：声明了 home_layout（或别名 home）就请求布局。
+            //宿主不阻塞等待回复，超时/不回保持上次好布局或默认首界面，
             //插件也可不等请求、主动发 MSG_REGISTER_HOME_LAYOUT。
+            homeLayoutFailures = 0
             if (ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT in plugin.capabilities) {
-                sendMessage(
-                    ZyNovaPluginApi.MSG_REQUEST_HOME_LAYOUT,
-                    Bundle().apply {
-                        putString(
-                            ZyNovaPluginApi.KEY_REQUEST_ID,
-                            SystemClock.elapsedRealtime().toString()
-                        )
-                    },
-                    gen = gen
-                )
+                requestHomeLayout(gen)
             }
             //Python 高级模式：运行时插件连上且用户脚本已启用就跑一次。
             //脚本在运行时插件自己的进程执行，宿主只收布局 JSON。
@@ -1503,7 +1520,40 @@ object PluginManager {
             }
         }
 
-        /** 把用户 home.py + 非敏感 ctx 发给 Python 运行时插件执行。 */
+        /**
+         * 向插件请求一次首界面 shell+layout（不阻塞，迟到回复可生效）。
+         * 声明了 state 能力的插件附带 ctx_json 非敏感数据
+         * （实例/最近/收藏/问候/版本，供 JSON 动态生成或插件内嵌
+         * Python 的 build(ctx) 使用）；未声明 state 只给 request_id。
+         */
+        fun requestHomeLayout(gen: Long? = null) {
+            if (ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT !in plugin.capabilities) return
+            val requestId = SystemClock.elapsedRealtime().toString()
+            if (ZyNovaPluginApi.CAPABILITY_STATE in plugin.capabilities) {
+                scope.launch(Dispatchers.IO) {
+                    sendMessage(
+                        ZyNovaPluginApi.MSG_REQUEST_HOME_LAYOUT,
+                        Bundle().apply {
+                            putString(ZyNovaPluginApi.KEY_REQUEST_ID, requestId)
+                            putString(
+                                ZyNovaPluginApi.KEY_CTX_JSON, buildHomeCtxJson()
+                            )
+                        },
+                        gen = gen
+                    )
+                }
+            } else {
+                sendMessage(
+                    ZyNovaPluginApi.MSG_REQUEST_HOME_LAYOUT,
+                    Bundle().apply {
+                        putString(ZyNovaPluginApi.KEY_REQUEST_ID, requestId)
+                    },
+                    gen = gen
+                )
+            }
+        }
+
+        /** 把本地预览 home.py + 非敏感 ctx 发给 Python 运行时插件执行。 */
         fun requestPythonRun(gen: Long? = null) {
             PythonHomeStore.init(context)
             val state = PythonHomeStore.state.value
@@ -1511,7 +1561,7 @@ object PluginManager {
             val requestedAt = SystemClock.elapsedRealtime()
             synchronized(lock) { pythonRunRequestedAt = requestedAt }
             scope.launch(Dispatchers.IO) {
-                val ctxJson = buildPythonCtxJson()
+                val ctxJson = buildHomeCtxJson()
                 sendMessage(
                     ZyNovaPluginApi.MSG_PYTHON_HOME_RUN,
                     Bundle().apply {
@@ -1538,10 +1588,10 @@ object PluginManager {
                         pythonRunAnsweredAt < requestedAt
                 }
                 if (timedOut && PythonHomeStore.state.value.enabled) {
-                    HomeDslStore.clearPluginLayout(plugin.packageName)
+                    //保持上次好布局（没有则默认首界面），不因一次超时闪回
                     PythonHomeStore.setLastError(
                         "home.py 运行超时（5 秒没回结果），可能死循环或运行时崩溃，" +
-                            "已回退默认首界面。检查脚本后在设置里重新启用。"
+                            "已保持上次好布局（没有则默认首界面）。检查脚本后重新启用。"
                     )
                     Logger.warning(TAG, "Python 主页脚本运行超时：${plugin.packageName}")
                 }
@@ -1549,7 +1599,7 @@ object PluginManager {
         }
 
         /** ctx 数据：只给非敏感字段，令牌/密钥/账号标识永不进入。 */
-        private suspend fun buildPythonCtxJson(): String {
+        private suspend fun buildHomeCtxJson(): String {
             val instances = runCatching { HomeDataProvider.instances() }
                 .getOrDefault(emptyList())
             val recent = runCatching {
@@ -1898,6 +1948,24 @@ object PluginManager {
                             )
                             return
                         }
+                        if (homeLayoutFailures >= 3) {
+                            sendMessage(
+                                ZyNovaPluginApi.MSG_ACTION_RESULT, Bundle().apply {
+                                    putString(
+                                        ZyNovaPluginApi.KEY_ACTION,
+                                        "register_home_layout"
+                                    )
+                                    putBoolean(ZyNovaPluginApi.KEY_OK, false)
+                                    putString(
+                                        ZyNovaPluginApi.KEY_MESSAGE,
+                                        "首界面布局连续 3 次校验失败，已熔断后续更新，" +
+                                            "保持上次好布局（没有则默认首界面）。" +
+                                            "请更新或禁用该插件后重新启用。"
+                                    )
+                                }, gen = gen
+                            )
+                            return
+                        }
                         val json = data.getString(ZyNovaPluginApi.KEY_LAYOUT_JSON)
                         val result = runCatching {
                             require(!json.isNullOrBlank()) { "layout_json 是空的。" }
@@ -1908,6 +1976,7 @@ object PluginManager {
                             HomeDsl.parse(json)
                         }
                         result.onSuccess { layout ->
+                            homeLayoutFailures = 0
                             HomeDslStore.setPluginLayout(
                                 plugin.packageName, plugin.label, json!!
                             )
@@ -1926,9 +1995,11 @@ object PluginManager {
                                 }, gen = gen
                             )
                         }.onFailure { e ->
+                            homeLayoutFailures++
                             Logger.warning(
                                 TAG,
-                                "插件 ${plugin.packageName} 主页布局校验失败：${e.message}"
+                                "插件 ${plugin.packageName} 首界面布局校验失败" +
+                                    "（连续 $homeLayoutFailures 次）：${e.message}"
                             )
                             sendMessage(
                                 ZyNovaPluginApi.MSG_ACTION_RESULT, Bundle().apply {
@@ -1939,7 +2010,11 @@ object PluginManager {
                                     putBoolean(ZyNovaPluginApi.KEY_OK, false)
                                     putString(
                                         ZyNovaPluginApi.KEY_MESSAGE,
-                                        e.message ?: "布局校验失败。"
+                                        (e.message ?: "布局校验失败。") +
+                                            "已保持上次好布局（没有则默认首界面）。" +
+                                            if (homeLayoutFailures >= 3) {
+                                                "连续失败已熔断，请更新或禁用该插件后重新启用。"
+                                            } else ""
                                     )
                                 }, gen = gen
                             )
@@ -1959,18 +2034,18 @@ object PluginManager {
                         }
                         val error = data.getString(ZyNovaPluginApi.KEY_ERROR)
                         if (!error.isNullOrBlank()) {
-                            //脚本报错/崩溃：回退默认首界面，人话报错带行号
-                            HomeDslStore.clearPluginLayout(plugin.packageName)
+                            //脚本报错/崩溃：保持上次好布局，人话报错带行号
+                            homeLayoutFailures++
                             val line = data.getInt(
                                 ZyNovaPluginApi.KEY_ERROR_LINE, 0
                             )
                             PythonHomeStore.setLastError(
                                 if (line > 0) {
                                     "home.py 第 $line 行出错：$error" +
-                                        "已回退默认首界面，改好后重新启用。"
+                                        "已保持上次好布局（没有则默认首界面），改好后重新启用。"
                                 } else {
                                     "home.py 运行出错：$error" +
-                                        "已回退默认首界面，改好后重新启用。"
+                                        "已保持上次好布局（没有则默认首界面），改好后重新启用。"
                                 }
                             )
                             return
@@ -1983,6 +2058,7 @@ object PluginManager {
                         if (!layoutJson.isNullOrBlank()) {
                             val parsed = runCatching { HomeDsl.parse(layoutJson) }
                             parsed.onSuccess {
+                                homeLayoutFailures = 0
                                 HomeDslStore.setPluginLayout(
                                     plugin.packageName, plugin.label, layoutJson
                                 )
@@ -1991,10 +2067,13 @@ object PluginManager {
                                         .ifBlank { null }
                                 )
                             }.onFailure { e ->
-                                HomeDslStore.clearPluginLayout(plugin.packageName)
+                                homeLayoutFailures++
                                 PythonHomeStore.setLastError(
                                     "home.py 生成的布局没通过校验：${e.message}" +
-                                        "已回退默认首界面。"
+                                        "已保持上次好布局（没有则默认首界面）。" +
+                                        if (homeLayoutFailures >= 3) {
+                                            "连续失败已熔断，请改好脚本后重新启用。"
+                                        } else ""
                                 )
                             }
                         }

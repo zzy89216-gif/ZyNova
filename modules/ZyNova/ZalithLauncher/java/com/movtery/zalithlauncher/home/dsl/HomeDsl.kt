@@ -585,7 +585,7 @@ object HomeDsl {
         if (type == "canvas" && draw.isEmpty()) {
             throw HomeDslException(
                 "$path 是画布组件，要写 draw 数组，例如 " +
-                    "[ { \"shape\": \"rect\", \"x\": 0, \"y\": 0, \"w\": 100, \"h\": 40, \"color\": \"#223\" } ]，" +
+                    "[ { \"shape\": \"rect\", \"x\": 0, \"y\": 0, \"w\": 100, \"h\": 40, \"color\": \"#223344\" } ]，" +
                     "坐标是 0 到 100 的百分比。"
             )
         }
@@ -858,7 +858,7 @@ sealed interface ActiveHomeLayout {
 
 /**
  * 自定义主页存储：用户布局落盘（filesDir/home-dsl/active.json），
- * 插件编程模式布局只在内存（后注册者胜，撤销回退用户布局）。
+ * 插件首界面布局只在内存（后注册者胜，撤销回退用户布局）。
  * 两者都没有时主页走默认卡片主页；布局解析失败由渲染层回退并报错，
  * 存储层不吞坏数据，用户能一键恢复默认清掉它。
  */
@@ -895,7 +895,7 @@ object HomeDslStore {
         publish()
     }
 
-    /** 应用用户布局（模板/导入/编辑）。先校验，坏布局不落盘。 */
+    /** 应用本地布局（预设/开发预览导入/编辑）。先校验，坏布局不落盘。 */
     @Synchronized
     fun setUserLayout(context: Context, json: String): HomeLayout {
         val layout = HomeDsl.parse(json)

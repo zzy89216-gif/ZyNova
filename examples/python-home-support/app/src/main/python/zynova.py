@@ -136,11 +136,14 @@ class _Home:
     def open_download(self):
         self._action("open_download")
 
-    def open_settings(self):
-        self._action("open_settings")
+    def open_settings(self, target="basic"):
+        """打开设置页，target 取 basic/game/renderer/network/ai/
+        advanced/plugins/about。"""
+        self._action("open_settings", target=target)
 
     def open_plugins(self):
-        self._action("open_plugin_page")
+        """打开设置里的插件页（不是插件自己的页面）。"""
+        self._action("open_settings", target="plugins")
 
 
 home = _Home()

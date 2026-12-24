@@ -60,6 +60,7 @@ object PluginDiscovery {
         ZyNovaPluginApi.CAPABILITY_STATE,
         ZyNovaPluginApi.CAPABILITY_LOG,
         ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT,
+        ZyNovaPluginApi.CAPABILITY_HOME,
         ZyNovaPluginApi.CAPABILITY_PYTHON_HOME
     )
 
@@ -146,6 +147,12 @@ object PluginDiscovery {
             ?.split(',', ';', ' ')
             ?.map { it.trim().lowercase() }
             ?.filter { it in KNOWN_CAPABILITIES }
+            //home 是 home_layout 的别名，统一归一，后续门控只认一个名字
+            ?.map {
+                if (it == ZyNovaPluginApi.CAPABILITY_HOME) {
+                    ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT
+                } else it
+            }
             ?.toSet()
             ?: emptySet()
         val label = PluginText.sanitize(

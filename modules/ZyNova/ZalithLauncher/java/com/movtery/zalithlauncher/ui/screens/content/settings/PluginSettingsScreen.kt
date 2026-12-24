@@ -428,7 +428,7 @@ fun PluginSettingsScreen(
             ) + "\n\n" + stringResource(
                 R.string.plugin_warning_declared_capabilities,
                 capabilityText
-            ),
+            ) + "\n\n" + stringResource(R.string.plugin_warning_cannot),
             confirmText = stringResource(R.string.plugin_warning_continue),
             onConfirm = {
                 warningPlugin = null

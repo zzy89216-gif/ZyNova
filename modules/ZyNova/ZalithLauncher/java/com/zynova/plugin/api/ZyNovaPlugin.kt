@@ -89,7 +89,7 @@ object ZyNovaPluginApi {
 
     /**
      * 编程模式自定义主页（实验性）：插件用代码动态生成主页布局
-     * （与用户 DSL 同构的 JSON，含 shell 外壳段），宿主校验后渲染；
+     * （JSON 布局数据，含 shell 外壳段；也可由插件内嵌 Python 生成），宿主校验后渲染；
      * 按钮点击以 MSG_HOME_LAYOUT_BUTTON 回调插件。布局只是数据，
      * 插件代码永不进入宿主进程，也碰不到令牌/密钥。
      * 只改首界面，下载/设置等二级页面不受影响。
@@ -97,8 +97,16 @@ object ZyNovaPluginApi {
     const val CAPABILITY_HOME_LAYOUT: String = "home_layout"
 
     /**
+     * 首界面能力别名：manifest 里写 home 与 home_layout 等价，
+     * 宿主发现时统一归一为 home_layout。推荐新插件直接写
+     * home_layout，写 home 也能用。插件全部是 APK 形态，
+     * JSON/Python 只是 APK 内部生成布局的两种写法。
+     */
+    const val CAPABILITY_HOME: String = "home"
+
+    /**
      * Python 高级模式运行时（实验性，官方支持插件专用）：
-     * 宿主把用户 home.py 脚本与非敏感 ctx 发给运行时插件，
+     * 宿主把本地预览的 home.py 脚本与非敏感 ctx 发给运行时插件，
      * 它在自己进程的解释器里执行，返回布局 JSON。
      * 脚本拿不到令牌/密钥，默认无文件无网络；联网须用户单独
      * 警告验密后宿主才传 allow_network=true。
@@ -119,8 +127,11 @@ object ZyNovaPluginApi {
     /** 插件被禁用，宿主即将解绑。 */
     const val MSG_DISABLE: Int = 1006
     /**
-     * 请求主页布局（编程模式）：宿主在 HELLO 后向声明了 home_layout
-     * 的插件发送，data 带 request_id。插件以 MSG_REGISTER_HOME_LAYOUT
+     * 请求首界面布局：宿主在 HELLO 后、刷新时向声明了 home_layout
+     * （或别名 home）的插件发送，data 带 request_id；插件同时声明
+     * state 时还带 ctx_json 非敏感数据（实例/最近/收藏/问候/版本），
+     * 供动态生成 JSON 或插件内嵌 Python 的 build(ctx) 使用。
+     * 插件以 MSG_REGISTER_HOME_LAYOUT
      * 回复布局 JSON。宿主不阻塞等待：超时/不回就保持用户布局或默认
      * 主页，迟到回复仍可生效（代次校验通过时）。
      */
@@ -128,7 +139,7 @@ object ZyNovaPluginApi {
     /** 主页布局按钮被点击：data 带 button_id（布局里按钮的 id）。 */
     const val MSG_HOME_LAYOUT_BUTTON: Int = 1008
     /**
-     * 运行用户 Python 主页脚本：data 带 script / ctx_json /
+     * 运行本地预览的 Python 主页脚本：data 带 script / ctx_json /
      * store_json / allow_network / request_id。运行时插件以
      * MSG_PYTHON_HOME_RESULT 回复。宿主不阻塞等待，超时/崩溃
      * 回退默认首界面并人话报错（含脚本行号）。
@@ -153,7 +164,7 @@ object ZyNovaPluginApi {
     /** 写宿主日志：tag / message。 */
     const val MSG_LOG: Int = 2008
     /**
-     * 注册/更新编程模式主页布局：layout_json 为与用户 DSL 同构的
+     * 注册/更新首界面布局：layout_json 为 JSON 布局
      * JSON 字符串（可含 shell 段），可选 request_id 回填请求号。
      * 宿主校验通过才渲染，失败以 MSG_ACTION_RESULT 回 ok=false
      * 与人话原因，主页保持原样不崩。
@@ -217,8 +228,14 @@ object ZyNovaPluginApi {
     const val ACTION_LAUNCH_INSTANCE: String = "launch_instance"
     /** 打开设置页：target 为 basic/game/renderer/network/ai/advanced/plugins/about。 */
     const val ACTION_OPEN_SETTINGS: String = "open_settings"
-    /** 打开插件自己的全屏页面。 */
+    /** 打开插件自己的全屏页面（需 page 能力；与布局动作 open_plugin_page 打开设置插件页不同）。 */
     const val ACTION_OPEN_PLUGIN_PAGE: String = "open_plugin_page"
+    /** 继续最近游玩/当前选中实例（等价 launch_instance 不带 instance）。 */
+    const val ACTION_LAUNCH_RECENT: String = "launch_recent"
+    /** 打开实例列表（官方页，只能跳转）。 */
+    const val ACTION_OPEN_INSTANCES: String = "open_instances"
+    /** 打开下载页（官方页，只能跳转）。 */
+    const val ACTION_OPEN_DOWNLOAD: String = "open_download"
 }
 
 /** 主页卡片的声明式描述（跨进程传递，不含回调；点击走 MSG_CARD_CLICKED）。 */

@@ -1,0 +1,30 @@
+# 内嵌分发示例：把本文件改名为 home.py 放进你自己插件的 assets/，
+# 插件声明 home_layout,state,actions 能力，宿主请求布局时
+# Kotlin 入口加载本脚本在插件进程隔离运行，build(ctx) 结果
+# 转 shell+layout 交宿主渲染。构建签名 APK 后走工坊投稿。
+# 官方 Python 支持插件不带 home.py，只作本地开发预览运行时，
+# 所以这里用 .example 后缀，不会被误当内嵌脚本加载。
+from zynova import home, ui
+
+home.sidebar(position="bottom",
+             items=["home", "instances", "download", "plugins", "settings"])
+home.launch_button(position="bottom_right", text="▶ 启动")
+
+
+@home.on_click("hello")
+def hello(ctx):
+    home.store.set("clicks", home.store.get("clicks", 0) + 1)
+
+
+def build(ctx):
+    clicks = home.store.get("clicks", 0)
+    return ui.column([
+        ui.title(ctx.greeting),
+        ui.text("已点 %d 次 · 共 %d 个实例" % (clicks, len(ctx.instances))),
+        ui.button("点我计数", id="hello"),
+        ui.recent(count=4),
+        ui.instances(count=6, columns=3),
+    ])
+
+
+home.page(build)

@@ -247,7 +247,11 @@ fun LauncherScreen(
                         "open_plugin_page" -> backStackViewModel.mainScreen.navigateTo(
                             NormalNavKey.Settings.Plugins
                         )
-                        "refresh" -> homePageViewModel.reloadPage()
+                        "refresh" -> {
+                            homePageViewModel.reloadPage()
+                            //刷新同时向首界面插件重新请求布局
+                            PluginManager.requestHomeLayouts()
+                        }
                         "plugin_callback" -> {
                             val active = activeHomeLayout
                             if (active is ActiveHomeLayout.Plugin && id != null) {
