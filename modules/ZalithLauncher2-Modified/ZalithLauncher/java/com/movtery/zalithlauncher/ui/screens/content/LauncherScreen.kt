@@ -102,6 +102,17 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoL
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.screens.main.custom_home.MarkdownBlock
 import com.movtery.zalithlauncher.ui.screens.main.card_home.cardHomePage
+import android.widget.Toast
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.movtery.zalithlauncher.home.dsl.ActiveHomeLayout
+import com.movtery.zalithlauncher.home.dsl.DslHomePage
+import com.movtery.zalithlauncher.home.dsl.HomeDsl
+import com.movtery.zalithlauncher.home.dsl.HomeDslCallbacks
+import com.movtery.zalithlauncher.home.dsl.HomeDslStore
+import com.movtery.zalithlauncher.home.dsl.HomeShellHost
+import com.movtery.zalithlauncher.home.dsl.ShellCallbacks
+import com.movtery.zalithlauncher.plugin.PluginManager
 import com.movtery.zalithlauncher.utils.animation.swapAnimateDpAsState
 import com.movtery.zalithlauncher.viewmodel.HomePageState
 import com.movtery.zalithlauncher.viewmodel.LocalHomePageViewModel
@@ -144,6 +155,18 @@ fun LauncherScreen(
         dragState.dockedSide = dockedSide
         dragState.isRtl = isRtl
 
+        //自定义主页/首界面外壳（实验性）：只在首界面生效，
+        //进入下载/设置等二级页面即恢复官方布局（本屏被切走）。
+        val context = LocalContext.current
+        val homePageViewModel = LocalHomePageViewModel.current
+        LaunchedEffect(Unit) { HomeDslStore.init(context) }
+        val activeHomeLayout by HomeDslStore.active.collectAsStateWithLifecycle()
+        val homeShell = remember(activeHomeLayout?.json) {
+            activeHomeLayout?.let {
+                runCatching { HomeDsl.parse(it.json) }.getOrNull()?.shell
+            }
+        }
+
         LaunchedEffect(isVisible) {
             //屏幕切走时打断进行中的拖拽
             if (!isVisible) dragState.onDragCancel()
@@ -184,6 +207,85 @@ fun LauncherScreen(
                     navigateToVersions(version)
                 }
             }
+            //首界面外壳回调：导航只能跳转官方页面，不能改其内容
+            val shellCallbacks = ShellCallbacks(
+                onNav = { nav ->
+                    when (nav) {
+                        "home" -> backStackViewModel.mainScreen.navigateTo(
+                            NormalNavKey.LauncherMain
+                        )
+                        "instances" -> toVersionManageScreen()
+                        "download" -> backStackViewModel.navigateToDownload()
+                        "plugins" -> backStackViewModel.mainScreen.navigateTo(
+                            NormalNavKey.Settings.Plugins
+                        )
+                        "settings" -> backStackViewModel.mainScreen.navigateTo(
+                            NormalNavKey.Settings.Launcher
+                        )
+                        "favorites" -> backStackViewModel.mainScreen.navigateTo(
+                            NormalNavKey.Favorites
+                        )
+                        "multiplayer" -> backStackViewModel.mainScreen.navigateTo(
+                            NormalNavKey.Multiplayer
+                        )
+                        "account" -> toAccountManageScreen()
+                    }
+                },
+                onAction = { action, instance, id ->
+                    when (action) {
+                        "launch_recent" -> onLaunchGame(null)
+                        "launch_instance" -> onLaunchGame(
+                            VersionsManager.versions.value.firstOrNull {
+                                it.getVersionName() == instance
+                            }
+                        )
+                        "open_instances" -> toVersionManageScreen()
+                        "open_download" -> backStackViewModel.navigateToDownload()
+                        "open_settings" -> backStackViewModel.mainScreen.navigateTo(
+                            NormalNavKey.Settings.Launcher
+                        )
+                        "open_plugin_page" -> backStackViewModel.mainScreen.navigateTo(
+                            NormalNavKey.Settings.Plugins
+                        )
+                        "refresh" -> homePageViewModel.reloadPage()
+                        "plugin_callback" -> {
+                            val active = activeHomeLayout
+                            if (active is ActiveHomeLayout.Plugin && id != null) {
+                                PluginManager.onHomeLayoutButtonClicked(
+                                    active.pluginPackage, id
+                                )
+                            }
+                        }
+                    }
+                },
+                onLaunch = { onLaunchGame(null) }
+            )
+            val restoreDefaultHome: () -> Unit = {
+                when (val active = activeHomeLayout) {
+                    is ActiveHomeLayout.User -> {
+                        HomeDslStore.clearUserLayout(context)
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.home_dsl_restored),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    is ActiveHomeLayout.Plugin -> Toast.makeText(
+                        context,
+                        context.getString(R.string.home_dsl_plugin_active, active.label),
+                        Toast.LENGTH_LONG
+                    ).show()
+                    null -> {}
+                }
+            }
+            val openSettingsHome: () -> Unit = {
+                backStackViewModel.mainScreen.navigateTo(NormalNavKey.Settings.Launcher)
+            }
+            val openPluginsHome: () -> Unit = {
+                backStackViewModel.mainScreen.navigateTo(NormalNavKey.Settings.Plugins)
+            }
+
+            if (homeShell == null) {
             //内容区域：默认主页 / 卡片主页 都在 ContentMenu 内部，此处不做任何裁剪
             Row(modifier = Modifier.fillMaxSize()) {
                 if (dockedSide == ActionMenuSide.START) {
@@ -210,7 +312,12 @@ fun LauncherScreen(
                         //主页「最近游玩的 4 个世界」区块的「更多」→ 全部世界列表页
                         onOpenWorldList = {
                             backStackViewModel.mainScreen.navigateTo(NormalNavKey.WorldList)
-                        }
+                        },
+                        onOpenInstances = toVersionManageScreen,
+                        onOpenSettings = openSettingsHome,
+                        onOpenPluginPage = openPluginsHome,
+                        onRestoreDefault = restoreDefaultHome,
+                        activeHomeLayout = activeHomeLayout
                     )
                 }
 
@@ -250,6 +357,57 @@ fun LauncherScreen(
                     )
                 }
             }
+            } else {
+                //用户外壳：顶栏/侧边栏/启动按钮按 shell 配置组装，
+                //坏配置时 homeShell 为 null 走上面的官方布局，不崩
+                HomeShellHost(
+                    shell = homeShell,
+                    callbacks = shellCallbacks,
+                    modifier = Modifier.fillMaxSize(),
+                    sidebarContent = { menuModifier ->
+                        RightMenu(
+                            isVisible = isVisible,
+                            modifier = menuModifier,
+                            swapTargetValue = 0.dp,
+                            onLaunchGame = onLaunchGame,
+                            toAccountManageScreen = toAccountManageScreen,
+                            toVersionManageScreen = toVersionManageScreen,
+                            toVersionSettingsScreen = toVersionSettingsScreen
+                        )
+                    },
+                    content = { contentModifier ->
+                        CompositionLocalProvider(
+                            LocalUriHandler provides object : UriHandler {
+                                override fun openUri(uri: String) {
+                                    onOpenLink(uri)
+                                }
+                            }
+                        ) {
+                            ContentMenu(
+                                modifier = contentModifier,
+                                isVisible = isVisible,
+                                onHomePageEvent = onHomePageEvent,
+                                onLaunchGame = onLaunchGame,
+                                onPlayWorld = onPlayWorld,
+                                onJoinServer = onJoinServer,
+                                onOpenDownload = {
+                                    backStackViewModel.navigateToDownload()
+                                },
+                                onOpenWorldList = {
+                                    backStackViewModel.mainScreen.navigateTo(
+                                        NormalNavKey.WorldList
+                                    )
+                                },
+                                onOpenInstances = toVersionManageScreen,
+                                onOpenSettings = openSettingsHome,
+                                onOpenPluginPage = openPluginsHome,
+                                onRestoreDefault = restoreDefaultHome,
+                                activeHomeLayout = activeHomeLayout
+                            )
+                        }
+                    }
+                )
+            }
         }
     }
 }
@@ -265,6 +423,11 @@ private fun ContentMenu(
     onJoinServer: (Version, String) -> Unit = { _, _ -> },
     onOpenDownload: () -> Unit = {},
     onOpenWorldList: () -> Unit = {},
+    onOpenInstances: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onOpenPluginPage: () -> Unit = {},
+    onRestoreDefault: () -> Unit = {},
+    activeHomeLayout: ActiveHomeLayout? = null,
 ) {
     val yOffset by swapAnimateDpAsState(
         targetValue = (-40).dp,
@@ -336,17 +499,48 @@ private fun ContentMenu(
             }
             is HomePageState.Cards -> {
                 item(key = "homepage_cards") {
-                    cardHomePage(
-                        modifier = Modifier.fillMaxWidth(),
-                        onLaunchVersion = { version -> onLaunchGame(version) },
-                        onPlayWorld = onPlayWorld,
-                        onJoinServer = onJoinServer,
-                        //空状态里的「下载一个实例」：直接进下载 → 游戏本体
-                        onOpenDownload = onOpenDownload,
-                        onOpenWorldList = onOpenWorldList,
-                        //导入的自定义卡片里的按钮事件接回主页原有处理
-                        onHomePageEvent = onHomePageEvent
-                    )
+                    val active = activeHomeLayout
+                    if (active == null) {
+                        cardHomePage(
+                            modifier = Modifier.fillMaxWidth(),
+                            onLaunchVersion = { version -> onLaunchGame(version) },
+                            onPlayWorld = onPlayWorld,
+                            onJoinServer = onJoinServer,
+                            //空状态里的「下载一个实例」：直接进下载 → 游戏本体
+                            onOpenDownload = onOpenDownload,
+                            onOpenWorldList = onOpenWorldList,
+                            //导入的自定义卡片里的按钮事件接回主页原有处理
+                            onHomePageEvent = onHomePageEvent
+                        )
+                    } else {
+                        //自定义主页（实验性）：坏布局在 DslHomePage 内回退默认卡片主页
+                        DslHomePage(
+                            modifier = Modifier.fillMaxWidth(),
+                            active = active,
+                            callbacks = HomeDslCallbacks(
+                                onLaunchVersion = { version -> onLaunchGame(version) },
+                                onPlayWorld = onPlayWorld,
+                                onOpenInstances = onOpenInstances,
+                                onOpenDownload = onOpenDownload,
+                                onOpenSettings = onOpenSettings,
+                                onOpenPluginPage = onOpenPluginPage,
+                                onRestoreDefault = onRestoreDefault
+                            ),
+                            fallback = {
+                                cardHomePage(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onLaunchVersion = { version ->
+                                        onLaunchGame(version)
+                                    },
+                                    onPlayWorld = onPlayWorld,
+                                    onJoinServer = onJoinServer,
+                                    onOpenDownload = onOpenDownload,
+                                    onOpenWorldList = onOpenWorldList,
+                                    onHomePageEvent = onHomePageEvent
+                                )
+                            }
+                        )
+                    }
                 }
             }
         }

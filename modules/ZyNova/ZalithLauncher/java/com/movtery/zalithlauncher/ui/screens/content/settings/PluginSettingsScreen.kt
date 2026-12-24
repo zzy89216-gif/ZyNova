@@ -20,6 +20,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.home.dsl.HomeCustomizationSection
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -310,6 +311,11 @@ fun PluginSettingsScreen(
                                 ?.plugins?.size,
                             onClick = { showWorkshop = true }
                         )
+                        Spacer(Modifier.height(16.dp))
+
+                        //自定义主页与首界面外壳（实验性）：预设一键套用，
+                        //导入/导出/编辑 JSON，只改首界面
+                        HomeCustomizationSection()
                         Spacer(Modifier.height(16.dp))
 
                         if (statuses.isEmpty()) {
