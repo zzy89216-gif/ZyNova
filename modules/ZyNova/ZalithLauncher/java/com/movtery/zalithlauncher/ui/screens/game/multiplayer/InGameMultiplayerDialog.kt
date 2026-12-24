@@ -114,11 +114,11 @@ fun InGameMultiplayerDialog(
             decorFitsSystemWindows = false
         )
     ) {
-        //维护者反馈：游戏内联机页字太小（尤其在平板上），整体把字体放大 1.25 倍；
-        //只放大 fontScale，不放大 dp，避免布局被撑爆。
+        //字号与启动器联机页一致：不再额外放大 fontScale，
+        //放大后卡片被挤出屏幕、按钮裁切（维护者真机反馈）。
         val density = LocalDensity.current
         CompositionLocalProvider(
-            LocalDensity provides Density(density.density, density.fontScale * 1.25f)
+            LocalDensity provides Density(density.density, density.fontScale)
         ) {
         Surface(
             modifier = Modifier.fillMaxSize(),

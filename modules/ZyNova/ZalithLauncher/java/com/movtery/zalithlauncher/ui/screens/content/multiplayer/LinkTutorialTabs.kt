@@ -40,7 +40,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,8 +80,9 @@ fun LinkTutorialTabs(
         shape = MaterialTheme.shapes.extraLarge
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            SecondaryTabRow(
+            SecondaryScrollableTabRow(
                 selectedTabIndex = selectedTabIndex,
+                edgePadding = 8.dp,
                 containerColor = influencedByBackgroundColor(
                     color = cardTitleColor(),
                     influencedAlpha = 0.5f * (AllSettings.launcherBackgroundOpacity.state.toFloat() / 100f)
@@ -106,7 +107,7 @@ fun LinkTutorialTabs(
                 tabs[selectedTabIndex].steps.forEachIndexed { index, step ->
                     Text(
                         text = "${index + 1}. ${stringResource(step)}",
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             }

@@ -274,6 +274,18 @@ private fun MainMenu(
 //            )
 //        }
 
+        //与游戏内联机页同步口径：房主/房客在游戏内操作，本页管启用与节点
+        BackgroundCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge
+        ) {
+            Text(
+                modifier = Modifier.padding(16.dp),
+                text = stringResource(R.string.terracotta_launcher_hint),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
         //多人联机设置菜单
         SettingsCardColumn(
             modifier = Modifier.fillMaxWidth()

@@ -2152,6 +2152,26 @@
     <string name="link_tab_guest">房客</string>
     <string name="link_tab_trouble">出问题怎么办</string>
     <!-- PCL_LINK_STRINGS -->
+    <string name="pcl_guide_before_1">双方先确认游戏版本、加载器、模组完全一致，不一致进房也会被踢或崩溃。</string>
+    <string name="pcl_guide_before_2">第一次用先在本页打开「启用多人联机」，读完用户须知并处理通知/VPN 权限。</string>
+    <string name="pcl_guide_before_3">房主必须先在游戏里对局域网开放，联机核心才能把这个世界分享出去；只开房间码、不开放局域网，房客进来也看不到世界。</string>
+    <string name="pcl_guide_before_4">PCL 联机为实验性：与 PCL-CE 3.0 的 Scaffolding 房间互通需要双端真机验证，连不上先换陶瓦联机。</string>
+    <string name="pcl_guide_host_1">进入单人存档 → Esc →「对局域网开放」→ 创建局域网世界，记下聊天栏显示的端口。</string>
+    <string name="pcl_guide_host_2">打开游戏内菜单 →「多人联机」→「PCL 联机」→「我想当房主」，等房间创建完成。</string>
+    <string name="pcl_guide_host_3">复制房间码 U/XXXX-XXXX-XXXX-XXXX 发给朋友；房间码就是进房钥匙，不要发到公开群。</string>
+    <string name="pcl_guide_host_4">联机期间不要退出存档、不要关游戏；关掉联机页面没关系，房间还在后台跑。</string>
+    <string name="pcl_guide_host_5">朋友连上后玩家列表会显示对方；没人进来先确认对方填的是 PCL 房间码，不是陶瓦邀请码。</string>
+    <string name="pcl_guide_guest_1">向房主要房间码，确认是 U/ 开头的 PCL/Scaffolding 房间码，整段复制不要漏字符。</string>
+    <string name="pcl_guide_guest_2">打开游戏内菜单 →「多人联机」→「PCL 联机」→「我想当房客」，粘贴房间码确认。</string>
+    <string name="pcl_guide_guest_3">等连接完成提示，不要反复点确认；连接中切后台可能被系统杀掉，保持游戏在前台。</string>
+    <string name="pcl_guide_guest_4">连上后回游戏「多人游戏」刷新大厅，点房主的局域网世界进入。</string>
+    <string name="pcl_guide_guest_5">大厅刷不到世界：先确认房主已对局域网开放，再退出重进多人游戏页刷新。</string>
+    <string name="pcl_guide_trouble_1">房间码无效：检查是不是整段复制、开头是不是 U/、有没有把陶瓦邀请码填进 PCL。</string>
+    <string name="pcl_guide_trouble_2">建房失败：最常见是还没对局域网开放，或局域网世界已关闭；回存档重新开放再建房。</string>
+    <string name="pcl_guide_trouble_3">连上进不去世界：双方游戏版本、加载器、模组不一致，或房主存档已退出。</string>
+    <string name="pcl_guide_trouble_4">一直连接中：换网络重试（Wi-Fi/流量互换），关掉其他 VPN/加速器，确认系统 VPN 权限已允许。</string>
+    <string name="pcl_guide_trouble_5">还是不行：点右下「查看日志」看核心报错，或切到陶瓦联机用邀请码进房；反馈时带上日志截图。</string>
+    <string name="terracotta_launcher_hint">陶瓦联机的房主/房客操作在游戏内进行：进入游戏 → 游戏内菜单 →「多人联机」→「陶瓦联机」，与这里共用同一个启用开关和须知。本页负责启用、自定义节点和导出日志。</string>
     <string name="pcl_link_intro">Scaffolding 协议 · 房间码 U/XXXX-XXXX-XXXX-XXXX。双方都装 ZyNova 即可联机，PCL-CE 3.0 的 Scaffolding 房间也能互通。</string>
     <string name="pcl_link_disabled_hint">PCL 联机与陶瓦联机共用同一套内核。请先在这里打开多人联机并阅读须知，再选择当房主或房客。</string>
     <!-- HONGSHI_LINK_STRINGS -->

@@ -2181,6 +2181,26 @@
     <string name="link_tab_guest">Guest</string>
     <string name="link_tab_trouble">Troubleshooting</string>
     <!-- PCL_LINK_STRINGS -->
+    <string name="pcl_guide_before_1">Both sides must match game version, loader and mods exactly, or joining will fail or crash.</string>
+    <string name="pcl_guide_before_2">First time: turn on multiplayer here, read the notice, and handle notification/VPN permissions.</string>
+    <string name="pcl_guide_before_3">The host must open the world to LAN in-game first; a room code alone does not share the world.</string>
+    <string name="pcl_guide_before_4">PCL multiplayer is experimental; Scaffolding interop with PCL-CE 3.0 needs two-device verification. Fall back to Terracotta if it fails.</string>
+    <string name="pcl_guide_host_1">Open a singleplayer world → Esc → Open to LAN → start the LAN world.</string>
+    <string name="pcl_guide_host_2">In-game menu → Multiplayer → PCL → I want to host, then wait for the room.</string>
+    <string name="pcl_guide_host_3">Copy the U/XXXX-XXXX-XXXX-XXXX room code to your friend. It is the room key; do not post it publicly.</string>
+    <string name="pcl_guide_host_4">Do not leave the world or close the game while hosting; closing this panel is fine, the room keeps running.</string>
+    <string name="pcl_guide_host_5">Connected players appear in the player list. If nobody joins, check they used the PCL code, not a Terracotta code.</string>
+    <string name="pcl_guide_guest_1">Get the room code from the host and copy the whole U/ code without missing characters.</string>
+    <string name="pcl_guide_guest_2">In-game menu → Multiplayer → PCL → I want to join, paste the code and confirm.</string>
+    <string name="pcl_guide_guest_3">Wait for the connected message and keep the game in the foreground; do not tap confirm repeatedly.</string>
+    <string name="pcl_guide_guest_4">Back in game, refresh the Multiplayer list and join the host LAN world.</string>
+    <string name="pcl_guide_guest_5">World not listed: confirm the host opened to LAN, then re-enter the Multiplayer screen to refresh.</string>
+    <string name="pcl_guide_trouble_1">Invalid code: copy the whole code, check the U/ prefix, and do not paste a Terracotta code into PCL.</string>
+    <string name="pcl_guide_trouble_2">Hosting failed: usually the world is not open to LAN. Re-open it in the world and host again.</string>
+    <string name="pcl_guide_trouble_3">Connected but cannot join: version, loader or mods differ, or the host left the world.</string>
+    <string name="pcl_guide_trouble_4">Stuck connecting: switch network, turn off other VPNs/accelerators, and allow the system VPN permission.</string>
+    <string name="pcl_guide_trouble_5">Still failing: open View log for the core error, or use Terracotta instead; include the log when reporting.</string>
+    <string name="terracotta_launcher_hint">Terracotta host/guest actions happen in-game: enter the game → in-game menu → Multiplayer → Terracotta. It shares this enable switch and notice. This page handles enabling, custom nodes and log export.</string>
     <string name="pcl_link_intro">Scaffolding protocol · room code U/XXXX-XXXX-XXXX-XXXX. Both players need ZyNova; PCL-CE 3.0 clients using Scaffolding rooms can join too.</string>
     <string name="pcl_link_disabled_hint">PCL multiplayer shares the same core as Terracotta. Turn on multiplayer here and read the notice first, then choose Host or Join.</string>
     <!-- HONGSHI_LINK_STRINGS -->

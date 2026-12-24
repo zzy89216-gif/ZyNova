@@ -169,12 +169,16 @@ fun PclLinkSection(
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
 
     //维护者要求：版式照樱花联机页——左侧教程标签卡，右侧房主/房客操作。
-    Row(modifier = modifier.fillMaxSize()) {
+    Row(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+    ) {
         LinkTutorialTabs(
             tabs = pclTutorialTabs(),
             modifier = Modifier
                 .weight(0.5f)
-                .padding(start = 12.dp)
+                .padding(end = 6.dp)
         )
         MultiplayerMenuSurface(
                 title = stringResource(R.string.multiplayer_mode_pcl_title),
@@ -182,7 +186,7 @@ fun PclLinkSection(
                 modifier = Modifier
                     .weight(0.5f)
                     .fillMaxHeight()
-                    .padding(end = 12.dp),
+                    .padding(start = 6.dp),
                 onClose = onClose,
                 dialogState = viewModel.dialogState,
                 logOperation = viewModel.dialogLogOperation,
@@ -259,30 +263,71 @@ fun PclLinkInfo(
     modifier: Modifier = Modifier
 ) {
     //同样照樱花版式：左侧教程标签卡，右侧说明（PCL 的房主/房客菜单只能在游戏内用）。
-    Row(modifier = modifier.fillMaxSize()) {
+    Row(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+    ) {
         LinkTutorialTabs(
             tabs = pclTutorialTabs(),
             modifier = Modifier
                 .weight(0.5f)
-                .padding(start = 12.dp)
+                .padding(end = 6.dp)
         )
         Column(
             modifier = Modifier
                 .weight(0.5f)
                 .fillMaxHeight()
-                .padding(end = 12.dp)
+                .padding(start = 6.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = 12.dp)
+                .padding(vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             BackgroundCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge
             ) {
-                Text(
+                Column(
                     modifier = Modifier.padding(16.dp),
-                    text = stringResource(R.string.pcl_link_launcher_hint),
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.multiplayer_mode_pcl_title),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Text(
+                        text = stringResource(R.string.pcl_link_intro),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = stringResource(R.string.pcl_link_launcher_hint),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+            //与游戏内共用同一个启用开关/须知流程，在启动器页就能先打开
+            TerracottaEnableCard(modifier = Modifier.fillMaxWidth())
+            BackgroundCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.pcl_guide_host_2),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = stringResource(R.string.pcl_guide_guest_2),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = stringResource(R.string.pcl_guide_before_3),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         }
     }
@@ -292,18 +337,33 @@ fun PclLinkInfo(
 private fun pclTutorialTabs(): List<LinkTutorialTab> = listOf(
     LinkTutorialTab(
         R.string.link_tab_before,
-        listOf(R.string.pcl_guide_step_1, R.string.pcl_guide_step_5)
+        listOf(
+            R.string.pcl_guide_before_1, R.string.pcl_guide_before_2,
+            R.string.pcl_guide_before_3, R.string.pcl_guide_before_4
+        )
     ),
     LinkTutorialTab(
         R.string.link_tab_host,
-        listOf(R.string.pcl_guide_step_2)
+        listOf(
+            R.string.pcl_guide_host_1, R.string.pcl_guide_host_2,
+            R.string.pcl_guide_host_3, R.string.pcl_guide_host_4,
+            R.string.pcl_guide_host_5
+        )
     ),
     LinkTutorialTab(
         R.string.link_tab_guest,
-        listOf(R.string.pcl_guide_step_3, R.string.pcl_guide_step_4)
+        listOf(
+            R.string.pcl_guide_guest_1, R.string.pcl_guide_guest_2,
+            R.string.pcl_guide_guest_3, R.string.pcl_guide_guest_4,
+            R.string.pcl_guide_guest_5
+        )
     ),
     LinkTutorialTab(
         R.string.link_tab_trouble,
-        listOf(R.string.pcl_guide_step_4, R.string.pcl_link_intro)
+        listOf(
+            R.string.pcl_guide_trouble_1, R.string.pcl_guide_trouble_2,
+            R.string.pcl_guide_trouble_3, R.string.pcl_guide_trouble_4,
+            R.string.pcl_guide_trouble_5
+        )
     )
 )

@@ -149,23 +149,23 @@ fun MultiplayerMenuSurface(
         shadowElevation = 6.dp
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.titleLarge
             )
             if (!hint.isNullOrBlank()) {
                 Text(
                     text = hint,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             val commonModifier = Modifier
-                .weight(1f, fill = false)
+                .weight(1f)
                 .fillMaxWidth()
 
             when (logOperation) {
@@ -332,13 +332,13 @@ private fun WaitingUI(
 ) {
     var guestOperation by remember { mutableStateOf<GuestWaitingOperation>(GuestWaitingOperation.None) }
 
-    Box(
-        modifier = modifier.verticalScroll(scrollState),
-        contentAlignment = Alignment.Center
-    ) {
+    Box(modifier = modifier) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             //房主
             SimpleCardButton(
@@ -365,7 +365,7 @@ private fun WaitingUI(
 
         //禁止交互时，提示用户正在加载中
         if (!isInteractive) {
-            LoadingIndicator()
+            LoadingIndicator(modifier = Modifier.align(Alignment.Center))
         }
     }
 
@@ -720,7 +720,7 @@ private fun SimpleCardButton(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -738,7 +738,7 @@ private fun SimpleCardButton(
                 Text(
                     modifier = Modifier.fillMaxWidth(),
                     text = title,
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleMedium
                 )
                 //描述
                 Text(
@@ -746,7 +746,7 @@ private fun SimpleCardButton(
                         .fillMaxWidth()
                         .alpha(0.75f),
                     text = description,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
         }
