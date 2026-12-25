@@ -21,7 +21,7 @@ Languages: <a href="README.md">简体中文</a> · <b>English</b> · <a href="i1
 </p>
 
 <p align="center"><sub>
-Latest stable <b>28.7.5</b> · Testing <a href="https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.11">28.7.11 (prerelease)</a> · Android 8.0+ · universal APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
+Latest stable <b>28.7.5</b> · Testing <a href="https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12">28.7.12 (prerelease)</a> · Android 8.0+ · universal APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
 </sub></p>
 
 <p align="center">

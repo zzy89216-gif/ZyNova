@@ -1,4 +1,3 @@
-import com.android.build.api.variant.FilterType
 import com.android.build.api.variant.impl.VariantOutputImpl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -192,7 +191,7 @@ androidComponents {
             if (output is VariantOutputImpl) {
                 val baseName = "$launcherName-${if (variant.buildType == "release") launcherVersionFileTag else "Debug-$launcherVersionFileTag"}"
                 //通用包无后缀（官网/README 只链它）；分架构包带 ABI 后缀，只进 Release 资产
-                val abi = output.filters.firstOrNull { it.filterType == FilterType.ABI }?.identifier
+                val abi = output.filters.firstOrNull { it.filterType.name == "ABI" }?.identifier
                 output.outputFileName = if (abi.isNullOrBlank()) "$baseName.apk" else "$baseName-$abi.apk"
             }
         }

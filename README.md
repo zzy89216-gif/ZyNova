@@ -21,7 +21,7 @@
 </p>
 
 <p align="center"><sub>
-最新正式版 <b>28.7.5</b> · 测试版 <a href="https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.11">28.7.11（预发布）</a> · Android 8.0+ · 通用 APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
+最新正式版 <b>28.7.5</b> · 测试版 <a href="https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12">28.7.12（预发布）</a> · Android 8.0+ · 通用 APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
 </sub></p>
 
 <p align="center">

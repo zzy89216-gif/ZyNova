@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-25 更新至 28.7.11（预发布））。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-25 更新至 28.7.12（预发布））。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.7.12",
+    channel: "pre",
+    date: "2026-12-25",
+    notes: ["测试版（预发布）：全架构发版——通用包（全架构，官网与介绍页只链通用包）加 arm64-v8a / armeabi-v7a / x86 / x86_64 分架构包（只在 Release 资产）。", "含 28.7.11 全部内容及后续修复：开场页 v7、新版启动卡片与人物模型（16 种动画预设含「邦友的酒」彩蛋、音效默认开、长按不透明面板）、插件搜索与崩溃隔离、6 个渲染器与 3 个 Vulkan 驱动、自动渲染器删除迁 MobileGlues、参数在高级选项开放。", "文档与官网全量更新简化，口径对齐实际功能。正式版仍为 28.7.5。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12",
+  },
   {
     version: "28.7.11",
     channel: "pre",
