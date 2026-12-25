@@ -279,6 +279,8 @@ def load_listings_dir(listings_dir, label_prefix):
     if len(file_names) > MAX_LISTINGS:
         error(f"{label_prefix}: 条目数 {len(file_names)} 超过上限 {MAX_LISTINGS}")
     for file_name in file_names:
+        if file_name == ".gitkeep":
+            continue
         label = f"{label_prefix}/{safe(file_name)}"
         path = os.path.join(listings_dir, file_name)
         try:
