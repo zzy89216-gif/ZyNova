@@ -345,6 +345,8 @@ def load_baseline_from_git(ref, repo_dir):
     for path in paths:
         label = f"基线 {safe(path)}"
         rest = path[len("plugins/listings/"):] if path.startswith("plugins/listings/") else None
+        if rest == ".gitkeep":
+            continue
         if rest is None or "/" in rest or not rest.endswith(".json"):
             error(f"{label}: 基线 listings 下出现非 <插件名>.json 路径，拒绝按空基线放行")
             continue
