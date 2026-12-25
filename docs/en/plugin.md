@@ -1,12 +1,12 @@
 # Plugins (experimental, extension apps)
 
-> **Experimental** (prerelease builds only for now; not yet in stable): base plugin capabilities are verified on a real device; home-screen takeover / Python are experimental and still being verified on devices. The protocol is not frozen and the interface may change in later versions. Enable third-party plugins with care, and only install ones from sources you trust.
+> **Experimental** (included in the stable release; protocol not frozen): base plugin capabilities are verified on a real device; the workshop currently lists 0 plugins; home-screen takeover / Python are experimental and still being verified on devices. The protocol is not frozen and the interface may change in later versions. Enable third-party plugins with care, and only install ones from sources you trust.
 
 
 > Chinese is the primary edition of this page; this English text is a translation. If they differ, the Chinese version wins.
 A ZyNova plugin is a **separately installed extension app**. Once enabled in Settings, it can add home cards, change theme colors, open its own full-screen page and receive launcher events. Plugins run in their own process and can **never access your account tokens, AI API keys or other secrets**. Plugins are APKs only; the workshop lists APKs only.
 
-> **Since the 28.7.10 beta (experimental):** generating the whole home screen (layout, sidebar, launch button, top bar, background) and the Python authoring path ship in the 28.7.10 beta (prerelease); **stable 28.7.5 does not include them**. Home screen only — Download, Settings and other secondary pages stay official. Author guides: [APK plugin development guide](plugin-development.md), [JSON home layout](custom-home.md), [embedded Python](custom-home-python.md), [announcements](announcement.md).
+> **Since the 28.7.10 beta (experimental):** generating the whole home screen (layout, sidebar, launch button, top bar, background) and the Python authoring path ship in the 28.7.10 beta (prerelease); **the current stable release includes them (stable 28.7.5 did not)**. Home screen only — Download, Settings and other secondary pages stay official. Author guides: [APK plugin development guide](plugin-development.md), [JSON home layout](custom-home.md), [embedded Python](custom-home-python.md), [announcements](announcement.md).
 
 The workshop currently lists 0 plugins: the previous "ZL2-style home (unofficial)" and official sample listings were removed. If the former is installed, upgrading stops activating it, the home screen automatically reverts to the default home (a custom home you set yourself is unaffected), and a one-time prompt suggests uninstalling it; a single plugin failing to load is isolated instead of crashing the whole plugin screen.
 

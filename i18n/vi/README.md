@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.12** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.8.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.12-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12)
+[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0)
 
 Trình khởi chạy **Minecraft: Java Edition** trên Android, phát triển độc lập từ mã nguồn ZalithLauncher2. Đây không phải bản dựng chính thức.
 
@@ -29,11 +29,11 @@ Android 8.0 trở lên; cài trực tiếp APK và trong lần mở đầu tiên
 ## Tính năng
 
 - **Trợ lý AI**: mặc định DeepSeek — cài game, modpack và mod, đổi cài đặt, đọc log, khởi chạy game
-- **Bộ kết xuất**: Tự động / MobileGlues / Ironized Zink / GL4ES / LTW (thử nghiệm)
+- **Bộ kết xuất**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL
 - **Lõi tài nguyên**: tìm trên Modrinth / CurseForge, phân giải phụ thuộc, tải, kiểm tra, cài đặt
 - **Yêu thích và lưu trữ**: yêu thích trực tuyến + kho riêng, chống trùng bằng SHA-256
 - **Bảo vệ API Fabric**: Fabric API / Quilted Fabric API / Legacy Fabric API do trình cài thêm — không nhân bản, không tìm thấy, không xoá được
-- **Plugin (thử nghiệm, từ bản tiền phát hành 28.7.6; chưa có trong bản ổn định)**: ứng dụng mở rộng cài riêng, chạy trong tiến trình riêng — thẻ trang chủ, màu giao diện, trang riêng và sự kiện của trình khởi chạy; bật cần cảnh báo + xác thực màn hình khóa và không bao giờ truy cập token tài khoản hay khóa API. Giao diện chưa cố định và có thể thay đổi; hãy thận trọng khi bật plugin của bên thứ ba.
+- **Plugin (thử nghiệm, từ bản tiền phát hành 28.8.0）**: ứng dụng mở rộng cài riêng, chạy trong tiến trình riêng — thẻ trang chủ, màu giao diện, trang riêng và sự kiện của trình khởi chạy; bật cần cảnh báo + xác thực màn hình khóa và không bao giờ truy cập token tài khoản hay khóa API. Giao diện chưa cố định và có thể thay đổi; hãy thận trọng khi bật plugin của bên thứ ba.
 
 ## Xác minh gói cài đặt
 

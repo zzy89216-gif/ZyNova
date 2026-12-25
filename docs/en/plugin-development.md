@@ -1,10 +1,9 @@
 # APK plugin development guide (experimental)
 
 > **Version note: the home-screen and Python capabilities are
-> available since the 28.7.10 beta (experimental)**; **stable 28.7.5
-> does not include them**. The base plugin system
-> (cards/theme/page/events/actions) is in prerelease builds and
-> still experimental; the protocol is not frozen, but
+> available since the 28.7.10 beta (experimental)**; **the current stable release includes them (stable 28.7.5 did not)**. The base plugin system
+> (cards/theme/page/events/actions) is in the stable release and
+> still experimental; the workshop currently lists 0 plugins; the protocol is not frozen, but
 > upgrades are additive and do not break old plugins.
 >
 > **Plugins are APKs only** — independently installed extension apps
@@ -42,7 +41,7 @@ re-registers everything.
 
 JDK 17, Android SDK (compileSdk 35, minSdk 26, targetSdk 35 as in
 the sample), Android Studio or Gradle (the sample ships no wrapper;
-Studio generates one). Test on a real device with a ZyNova prerelease
+Studio generates one). Test on a real device with a ZyNova stable release (plugins are experimental, protocol not frozen; the workshop currently lists 0 plugins)
 and a lock-screen credential set — without one, no plugin can be
 enabled. Sign with a fixed release keystore from day one and back it
 up: changing signature forces every user to re-approve and needs
@@ -218,7 +217,7 @@ record: `keytool -printcert -jarfile plugin.apk` or
 Build `./gradlew :app:assembleRelease`; publish the APK to your own
 GitHub Release, never commit it to the ZyNova repo.
 
-Device checklist: install host prerelease + plugin, verify the
+Device checklist: install host stable release + plugin, verify the
 approval dialog (package, fingerprint short code, capabilities),
 then cards/taps, theme apply/fallback, page open, events (switch
 instance, launch), action results, home layout + button callbacks,

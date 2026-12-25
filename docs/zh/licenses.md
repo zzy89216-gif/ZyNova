@@ -36,13 +36,19 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 完整清单与逐项版权见仓库 [THIRD_PARTY_NOTICES.md](https://github.com/zzy89216-gif/ZyNova/blob/main/meta/THIRD_PARTY_NOTICES.md)，
 应用内「设置 → 关于与插件 → 开源与合规」里，每个第三方组件的许可证原文都能点开查看。
 
-最需要你知道的四个：
+内置 6 个渲染器与 3 个 Vulkan 驱动，加上联机组件，最需要你知道的是：
 
 | 组件 | 许可证 | 说明 |
 |---|---|---|
 | **MobileGlues**（渲染器） | LGPL-2.1 | 以独立 `.so` 分发、未修改；可替换为你自己编译的同名库 |
+| **Ironized Zink**（渲染器） | GPL-3.0 | Mesa Zink + Kopper（Mesa 以 MIT 为主）；未修改二进制 |
 | **GL4ES**（渲染器） | MIT | 未修改 |
 | **LTW-Turbo**（渲染器，实验性） | LGPL-3.0 | 未修改；仅 arm64-v8a |
+| **Krypton Wrapper**（渲染器） | MIT | 未修改；仅 arm64-v8a |
+| **MobileGL**（渲染器，实验性） | LGPL-3.0 | 未修改；仅 arm64-v8a，OpenGL 4.6 双后端 |
+| **Turnip**（Vulkan 驱动） | MIT（Mesa） | 未修改 |
+| **PanVK**（Vulkan 驱动） | MIT 为主（Mesa） | 未修改；仅 arm64-v8a，Arm Mali，Android 12+ |
+| **PurpleVK**（Vulkan 驱动） | 底层 Mesa 以 MIT 为主，上游仓库未声明许可证 | 未修改；仅 arm64-v8a，高通 Adreno，Android 11+；保留上游署名与 Mesa 声明 |
 | **frpc**（樱花穿透客户端） | Apache-2.0 | 樱花定制构建，未修改；不内置任何账号或密钥 |
 | **Terracotta**（陶瓦联机） | **AGPL-3.0** ⚠️ | 见下一节，义务最重 |
 
@@ -72,7 +78,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 ## 五、署名与商标
 
 - Minecraft 是 Mojang Synergies AB 的商标；本项目与 Mojang、Microsoft **无隶属关系**。
-- 与 ZalithLauncher、Fold Craft Launcher、PojavLauncher、MobileGlues、LTW-Turbo、
+- 与 ZalithLauncher、Fold Craft Launcher、PojavLauncher、MobileGlues、Ironized Zink、GL4ES、LTW-Turbo、Krypton Wrapper、MobileGL、Turnip、PanVK、PurpleVK、
   Terracotta、樱花内网穿透 的团队**均无隶属关系**，也未获得其背书。
 - 第三方组件的署名均已保留，未做删除或替换。
 
@@ -93,7 +99,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 | 3 | 附**第三方声明**（组件清单 + 许可证 + 版权） | ✅ `meta/THIRD_PARTY_NOTICES.md`，并打进 APK `assets/licenses/` |
 | 4 | 每个第三方组件的**许可证原文**可查 | ✅ 应用内「设置 → 关于与插件 → 开源与合规」逐项可点开 |
 | 5 | **AGPL-3.0**（Terracotta）单独说明，且二进制未修改 | ✅ 声明第 4 节 + 关于与插件页显著提示 |
-| 6 | LGPL 组件保持**可替换**（独立 `.so`，不静态链接） | ✅ MobileGlues / LTW-Turbo / sora-editor 均为独立库 |
+| 6 | LGPL 组件保持**可替换**（独立 `.so`，不静态链接） | ✅ MobileGlues / LTW-Turbo / MobileGL / sora-editor 均为独立库 |
 | 7 | 不删除、不替换上游**署名与版权头** | ✅ 源码头部与 `LICENSE` 保留 |
 | 8 | 不使用上游名称/商标做**背书暗示** | ✅ README 与非官方声明均已写明「无隶属关系」 |
 

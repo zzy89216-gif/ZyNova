@@ -11,20 +11,21 @@
 ./gradlew ZalithLauncher:assembleRelease
 ```
 
-现在有两个 flavor：
+只有一个 flavor：
 
-- `universal`：4 个 ABI（唯一 flavor，不再有 `arm64` 版）。
+- `universal`：ABI splits 出通用包（4 个 ABI）+ arm64-v8a / armeabi-v7a / x86 / x86_64 分架构包。
 
 产物路径：
 
 ```
-modules/ZalithLauncher/build/outputs/apk/universal/release/ZyNova-<版本>.apk
+modules/ZalithLauncher/build/outputs/apk/universal/release/ZyNova-<版本>.apk（通用包）
+modules/ZalithLauncher/build/outputs/apk/universal/release/ZyNova-<版本>-<abi>.apk（分架构包）
 ```
 
 ## CI
 
-- push 到 `main`：`.github/workflows/build_apk.yml` 构建通用版 APK；
-- 发布 Release：`.github/workflows/release_ci.yml` 调用 `build.yml` 上传 APK 与 mapping。
+- push 到 `main`：`.github/workflows/build_apk.yml` 全架构构建（通用包 + 分架构包）；
+- 发布 Release：`.github/workflows/release_ci.yml` 调用 `build.yml` 上传 6 个资产（通用包 + 4 个分架构包 + mapping）。
 
 ## 发布前
 

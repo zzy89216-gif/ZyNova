@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.12** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.8.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.12-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12)
+[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0)
 
 Peluncur **Minecraft: Java Edition** untuk Android, dikelola sendiri dari kode ZalithLauncher2. Bukan build resmi.
 
@@ -29,11 +29,11 @@ Android 8.0 atau lebih baru; pasang APK langsung dan saat pertama kali dibuka ik
 ## Kemampuan
 
 - **Agen AI**: bawaan DeepSeek — memasang game, modpack, dan mod, mengubah pengaturan, membaca log, menjalankan game
-- **Renderer**: Otomatis / MobileGlues / Ironized Zink / GL4ES / LTW (eksperimental)
+- **Renderer**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL
 - **Inti sumber daya**: pencarian Modrinth / CurseForge, penyelesaian dependensi, unduh, verifikasi, pasang
 - **Favorit dan arsip**: favorit daring + arsip pribadi, deduplikasi SHA-256
 - **Perlindungan API Fabric**: hanya ditambahkan lewat alur pemasangan — tidak bisa diduplikasi, dicari, atau dihapus
-- **Plugin (eksperimental, sejak prarilis 28.7.6; belum ada di versi stabil)**: aplikasi ekstensi yang diinstal terpisah di prosesnya sendiri — kartu beranda, warna tema, halaman sendiri, dan peristiwa launcher; mengaktifkannya memerlukan peringatan + verifikasi layar kunci dan tidak pernah mengakses token akun atau kunci API. Antarmuka belum dibekukan dan dapat berubah; aktifkan plugin pihak ketiga dengan hati-hati.
+- **Plugin (eksperimental, sejak prarilis 28.8.0）**: aplikasi ekstensi yang diinstal terpisah di prosesnya sendiri — kartu beranda, warna tema, halaman sendiri, dan peristiwa launcher; mengaktifkannya memerlukan peringatan + verifikasi layar kunci dan tidak pernah mengakses token akun atau kunci API. Antarmuka belum dibekukan dan dapat berubah; aktifkan plugin pihak ketiga dengan hati-hati.
 
 ## Verifikasi APK
 

@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.12** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.8.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.12-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12)
+[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0)
 
 Un lanceur **Minecraft: Java Edition** pour Android, développé à partir des sources de ZalithLauncher2 et publié de façon indépendante.
 
@@ -29,11 +29,11 @@ Android 8.0 ou plus ; installez l'APK directement et, au premier lancement, suiv
 ## Fonctionnalités
 
 - **Agent IA** : DeepSeek par défaut — installe le jeu, les modpacks et les mods, modifie les réglages, lit les logs, lance le jeu
-- **Moteurs de rendu** : Auto / MobileGlues / Ironized Zink / GL4ES / LTW (expérimental)
+- **Moteurs de rendu** : MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL
 - **Cœur de ressources** : recherche Modrinth / CurseForge, résolution des dépendances, téléchargement, vérification, installation
 - **Favoris et archives** : favoris en ligne + archive privée, déduplication SHA-256
 - **Garde-fou de l'API Fabric** : Fabric API / Quilted Fabric API / Legacy Fabric API sont ajoutés par l'installation — impossible de les dupliquer, de les chercher ou de les supprimer
-- **Plugins (expérimental, depuis la préversion 28.7.6 ; pas encore dans la version stable)** : applications d'extension installées séparément dans leur propre processus — cartes d'accueil, couleurs de thème, page propre et événements du lanceur ; l'activation exige un avertissement + la vérification de l'écran de verrouillage, sans jamais accéder aux jetons de compte ni aux clés API. L'interface n'est pas figée et peut changer ; activez les plugins tiers avec prudence.
+- **Plugins (expérimental, depuis la préversion 28.8.0）** : applications d'extension installées séparément dans leur propre processus — cartes d'accueil, couleurs de thème, page propre et événements du lanceur ; l'activation exige un avertissement + la vérification de l'écran de verrouillage, sans jamais accéder aux jetons de compte ni aux clés API. L'interface n'est pas figée et peut changer ; activez les plugins tiers avec prudence.
 
 ## Vérifier l'APK
 

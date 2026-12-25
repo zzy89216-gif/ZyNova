@@ -958,7 +958,7 @@
     <string name="settings_tab_control_manage">按键布局</string>
     <string name="settings_tab_info_about">关于与插件</string>
     <string name="settings_renderer_global_renderer_title">全局渲染器</string>
-    <string name="settings_renderer_global_renderer_summary">默认使用的渲染器。「自动」会按设备能力与实例的 Minecraft 版本自动挑选（MobileGlues → GL4ES → Ironized Zink）；手动指定则始终优先按你的选择</string>
+    <string name="settings_renderer_global_renderer_summary">默认使用的渲染器，默认 MobileGlues；内置 6 个，版本配置可单独指定</string>
     <string name="settings_renderer_global_vulkan_driver_title">Vulkan 驱动器</string>
     <string name="settings_renderer_env_title">环境变量：%s</string>
     <string name="settings_renderer_config_title">渲染器配置</string>
@@ -1233,9 +1233,9 @@
     <string name="player_model_settings_rotate_speed_title">旋转速度</string>
     <string name="player_model_settings_animation_speed_title">动画速度</string>
     <string name="player_model_settings_tap_squash_title">点按压扁</string>
-    <string name="player_model_settings_tap_squash_summary">短按一下，人物模型会被压扁再弹回来。纯好玩，拖动旋转不受影响。</string>
+    <string name="player_model_settings_tap_squash_summary">默认开。短按一下，人物模型会被压扁再弹回来。纯好玩，拖动旋转不受影响。</string>
     <string name="player_model_settings_reset">恢复默认</string>
-    <string name="player_model_settings_credit">灵感来自 Fold Craft Launcher（FCL）的皮肤模型设置——这里改成长按弹出。感谢 FCL 团队！</string>
+    <string name="player_model_settings_credit">设置面板与「邦友的酒」等动画的参数参考 Fold Craft Launcher（FCL，GPL-3.0），借鉴重写、未复制代码；这里改成长按弹出。感谢 FCL 团队！</string>
     <string name="settings_launcher_home_page_type_blank">空白</string>
     <string name="settings_launcher_home_page_type_cards">卡片主页</string>
     <string name="home_card_versions_title">最近使用的版本</string>
@@ -1448,7 +1448,7 @@
     <string name="about_acknowledgements_title">鸣谢</string>
     <string name="about_acknowledgements_pojav_text">%s 使用了 PojavLauncher 的启动后端</string>
     <string name="about_acknowledgements_pcl_text">%s 参考了 PCL2 部分代码实现</string>
-    <string name="about_acknowledgements_fcl_text">%s 引用了 FCL 部分代码，参考了部分代码实现。主界面长按人物模型弹出的设置面板也受 FCL 皮肤模型设置菜单启发——感谢 FCL 团队！</string>
+    <string name="about_acknowledgements_fcl_text">%s 引用了 FCL 部分代码（GPL-3.0），并参考其实现；主界面长按人物模型设置面板与「邦友的酒」等动画的参数参考 FCL、借鉴重写，未复制其代码——感谢 FCL 团队！</string>
     <string name="about_acknowledgements_hmcl_text">%s 引用了 HMCL 部分代码，参考了部分代码实现</string>
     <string name="about_acknowledgements_mcmod">MC 百科（mcmod.cn）</string>
     <string name="about_acknowledgements_mcmod_text">%s 使用了来自 MC 百科 的模组、整合包翻译</string>
@@ -1759,8 +1759,8 @@
     <string name="plugin_from">来自插件</string>
     <string name="settings_renderer_version_label">当前版本</string>
     <string name="settings_renderer_version_unknown">未知</string>
-    <string name="settings_renderer_priority_title">自动选择的顺序</string>
-    <string name="settings_renderer_priority_summary">选「自动」时，会先看设备能不能跑（OpenGL ES 版本 / Vulkan），再按 MobileGlues、GL4ES、Ironized Zink 的顺序，挑第一个能跑你这个游戏版本的渲染器。</string>
+    <string name="settings_renderer_priority_title">渲染器回退顺序</string>
+    <string name="settings_renderer_priority_summary">所选渲染器跑不了这个游戏版本或与设备架构不符时，会按兼容列表回退到能跑的渲染器。</string>
     <string name="settings_renderer_advanced_title">高级参数</string>
     <string name="settings_renderer_advanced_summary">下面这些是给懂行的人调的。改错可能花屏、闪退或者更卡，不确定就保持默认。</string>
     <string name="settings_renderer_advanced_show">展开高级参数</string>

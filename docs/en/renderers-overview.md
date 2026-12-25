@@ -16,7 +16,7 @@ PurpleVK (Qualcomm Adreno, Android 11+); mismatched GPUs fall back to the system
   MobileGlues on upgrade; if the selected renderer does not support a Minecraft version,
   launch falls back to a compatible renderer.
 - Switch renderer and Vulkan driver under **Settings → Renderer**; per-renderer parameters
-  are all open under **Settings → Advanced**, and each version can pick its own renderer and driver.
+  are all open under **Settings → Advanced settings**, and each version can pick its own renderer and driver.
 - **MobileGlues is not usable on Minecraft 26.3 and later** (it crashes on startup; an upstream
   renderer defect). Use Ironized Zink or Krypton Wrapper on those versions.
   Upstream MobileGlues 2.0.1.1 still does not fix it.

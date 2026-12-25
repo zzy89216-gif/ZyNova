@@ -8,8 +8,8 @@
 及本仓库 git 历史为准。
 
 - 上游原样：82 个
-- 原创新增：328 个（2026-12-25 未提交批次新增文件）
-- 上游修改：743 个（2026-12-25 上游同步第二批新增上游文件）
+- 原创新增：328 个（28.8.0 名单已按文件系统重新核对）
+- 上游修改：743 个（28.8.0 名单已按文件系统重新核对）
 - 合计（modules 下 .kt/.java）：1153 个
 
 物理布局：三类类别目录位于 `modules/` 层，打开 modules 一眼可见：
@@ -112,6 +112,7 @@
 
 ## ZyNova（328）
 
+- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/announcement/AnnouncementTest.kt`
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/download/engine/AdaptiveSourceSelectionTest.kt`
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/download/engine/DownloadEngineBench.kt`
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/download/engine/FileDownloaderE2ETest.kt`
@@ -121,11 +122,14 @@
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/download/engine/StallRecoveryTest.kt`
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/download/engine/StallReproTest.kt`
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/link/hongshi/HongshiProtocolTest.kt`
-- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/renderer/RendererSelectorScoreTest.kt`
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/version/download/FabricLoaderJarCheckTest.kt`
+- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/home/dsl/HomeDslTest.kt`
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/onboarding/MinorTimeGateTest.kt`
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/onboarding/OnboardingStateTest.kt`
+- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/plugin/PluginSearchTest.kt`
+- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/plugin/PluginSecurityTest.kt`
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/ui/base/RefreshRateSelectorTest.kt`
+- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/utils/device/VulkanRequirementTest.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ai/AIModelRepository.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ai/AIPermissionMode.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ai/AISearchEngine.kt`
@@ -168,6 +172,9 @@
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ai/provider/OpenAIProvider.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ai/ui/AIChatScreen.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ai/ui/AIConfigScreen.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/announcement/AnnouncementDialog.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/announcement/AnnouncementHtml.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/announcement/AnnouncementManager.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/frp/FrpApi.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/frp/FrpManager.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/frp/FrpModels.kt`
@@ -275,11 +282,7 @@
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/plugin/renderer_v2/data/EnvSettingUnit.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/plugin/renderer_v2/data/RendererEnv.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/plugin/renderer_v2/data/_MMKV.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/AutoRenderer.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/RendererCompatibility.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/RendererDeviceProfile.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/RendererLaunchHistory.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/RendererSelector.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/RendererVersions.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/ironizedzink/IronizedZinkConfig.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/ironizedzink/IronizedZinkSettings.kt`
@@ -287,11 +290,18 @@
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/mobileglues/MobileGluesGlVersion.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/mobileglues/MobileGluesMultidraw.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/renderers/IronizedZinkRenderer.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/renderers/KryptonWrapperRenderer.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/renderers/LTWRenderer.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/renderers/MobileGLRenderer.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/version/installed/AutoGraphicsApi.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/version/mod/ModIdentity.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/version/multiplayer/ServerListWriter.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/version/saves/WorldCreator.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/home/dsl/HomeCustomizationSection.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/home/dsl/HomeDsl.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/home/dsl/HomeDslRenderer.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/home/dsl/HomeShellUi.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/home/dsl/PythonHomeStore.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/onboarding/LegalBodies.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/onboarding/LegalBodiesAr.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/onboarding/LegalBodiesBg.kt`
@@ -323,11 +333,21 @@
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/onboarding/RegionGate.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/path/DownloadUrls.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/path/GameDirMigration.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginAuth.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginDiscovery.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginManager.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginModels.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginRegistry.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginSearch.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginTrustStore.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginWorkshop.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/security/FieldSecret.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/setting/AllSettings.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/setting/LauncherTitle.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/setting/SettingDescriptions.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/setting/enums/HomeButtonMaterial.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/setting/enums/HomePageType.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/setting/enums/PlayerModelAnimation.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/setting/enums/UiGeneration.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/terracotta/PclNodeList.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/terracotta/RoomCode.kt`
@@ -335,10 +355,10 @@
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/base/RefreshRate.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/CodexGlass.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/HomeButtons.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/PlayerSkinPreview.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/Reorder.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/_AnimatedColumn.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/_AnimatedRow.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/PlayerSkinPreview.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/_PlayerSkin.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/markdown/ZyMarkdown.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/content/FavoritesScreen.kt`
@@ -381,6 +401,7 @@
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/content/settings/MobileGluesConfigCards.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/content/settings/MobileGluesMultidrawCards.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/content/settings/NetworkSettingsScreen.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/content/settings/PluginSettingsScreen.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/content/settings/RendererAdvancedScreens.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/content/settings/RendererV2ConfigDialog.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/content/versions/UpdateLoaderScreen.kt`
@@ -401,12 +422,15 @@
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/main/home_feed/HomeFeedSection.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/main/home_feed/HomeFeedStore.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/main/launch_card/NewLaunchCard.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/main/launch_card/PlayerModelSettingsDialog.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/splash/GameDataMigrationScreen.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/splash/OpeningSplashScreen.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/splash/StoragePermissionScreen.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/theme/Shapes.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/theme/feativals/Effects.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/theme/feativals/Raining.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/theme/feativals/TitleTexts.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/upgrade/UpgradeMigration.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/upgrade/ZyNovaRelease.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/utils/animation/TransitionAnimationType.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/utils/device/VulkanCheckResult.kt`
@@ -415,33 +439,7 @@
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/viewmodel/AIChatViewModel.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/viewmodel/BackgroundVideoController.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/viewmodel/HomePageViewModel.kt`
-
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginAuth.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginDiscovery.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginManager.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginModels.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginRegistry.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginTrustStore.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginWorkshop.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/content/settings/PluginSettingsScreen.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/zynova/plugin/api/ZyNovaPlugin.kt`
-
-- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/announcement/AnnouncementTest.kt`
-- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/home/dsl/HomeDslTest.kt`
-- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/plugin/PluginSecurityTest.kt`
-- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/utils/device/VulkanRequirementTest.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/announcement/AnnouncementDialog.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/announcement/AnnouncementHtml.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/announcement/AnnouncementManager.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/home/dsl/HomeCustomizationSection.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/home/dsl/HomeDsl.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/home/dsl/HomeDslRenderer.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/home/dsl/HomeShellUi.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/home/dsl/PythonHomeStore.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/security/FieldSecret.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/setting/enums/PlayerModelAnimation.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/main/launch_card/PlayerModelSettingsDialog.kt`
-- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/splash/OpeningSplashScreen.kt`
 
 ## ZalithLauncher2-Modified（743）
 
@@ -532,6 +530,7 @@
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/components/InstallableItem.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/components/UnpackComponentsTask.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/components/UnpackSingleTask.kt`
+- `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/components/jre/JnaNatives.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/components/jre/Jre.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/components/jre/UnpackJnaTask.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/components/jre/UnpackJreTask.kt`
@@ -787,6 +786,7 @@
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/RendererInterface.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/Renderers.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/RenderersList.kt`
+- `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/SimpleRendererInfo.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/renderers/GL4ESRenderer.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/renderers/MobileGluesRenderer.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/game/sdl/DirectGamepad.kt`
@@ -1104,6 +1104,7 @@
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/main/control_editor/edit_widget/_DialogNavigation.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/main/crashlogs/LogShareMenu.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/main/crashlogs/ShareLinkOperation.kt`
+- `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/splash/ArchMismatchScreen.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/splash/SplashScreen.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/splash/UnpackScreen.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/theme/Color.kt`
@@ -1185,6 +1186,3 @@
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/org/libsdl/app/SdlImeController.java`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/org/lwjgl/glfw/CallbackBridge.java`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/org/lwjgl/glfw/GraphicOutputListener.java`
-- `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/components/jre/JnaNatives.kt`
-- `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/SimpleRendererInfo.kt`
-- `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/screens/splash/ArchMismatchScreen.kt`

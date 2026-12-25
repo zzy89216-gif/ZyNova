@@ -101,8 +101,8 @@ import com.movtery.zalithlauncher.viewmodel.sendDLPlugin
  *    （所有配置都是全局扁平 MMKV 键，切换渲染器不会写别的渲染器的键）；
  * 3. **显示与高级**：分辨率、全屏、SurfaceView、持续性能、驱动与调试项。
  *
- * ⚠️ 三个渲染器的 UUID 是用户配置里的持久值，**不要改**；
- * 「自动」只是设置界面的选项，不能混进 `Renderers.getRenderers()`。
+ * ⚠️ 渲染器的 UUID 是用户配置里的持久值，**不要改**；
+ * 「自动」渲染器已删除，旧配置迁移为 MobileGlues（见 AllSettings）。
  */
 @Composable
 fun RendererSettingsScreen(
@@ -131,7 +131,9 @@ fun RendererSettingsScreen(
                     .firstOrNull { it.getUniqueIdentifier() == currentRendererId }
             }
             val isPluginRenderer = currentRenderer is RendererV2Data
-            //走 Vulkan 的才需要驱动：Zink、插件渲染器，以及「自动」（可能挑到 Zink）
+            //走 Vulkan 的才真正用驱动：Ironized Zink 与插件渲染器。
+            //驱动卡与系统驱动开关常显（默认 MobileGlues 时也不能藏，
+            //否则用户找不到入口）；非 Vulkan 时 summary 明示不生效。
             val usesVulkan = isIronizedZink || isPluginRenderer
 
             AnimatedItem(scope) { yOffset ->
@@ -152,7 +154,7 @@ fun RendererSettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Top,
                         unit = AllSettings.renderer,
-                        //「自动」在最前，其余内置渲染器依次在后（见 Renderers.getRenderersForSelection）
+                        //内置 6 个渲染器（默认 MobileGlues）在前，插件渲染器在后
                         items = Renderers.getRenderersForSelection(),
                         title = stringResource(R.string.settings_renderer_global_renderer_title),
                         summary = stringResource(R.string.hint_renderer_global_renderer),
@@ -198,6 +200,77 @@ fun RendererSettingsScreen(
                         RendererV2ConfigDialog(
                             units = v2PluginEnvUnits,
                             onDismissRequest = { showV2ConfigDialog = false }
+                        )
+                    }
+
+                    //Vulkan 驱动卡紧跟渲染器卡常显：Turnip / PanVK / PurpleVK
+                    //与驱动插件都在这里选；当前渲染器不走 Vulkan 时也能先选好，
+                    //summary 明示切到 Ironized Zink / 插件渲染器后才生效。
+                    ListSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = AllSettings.vulkanDriver,
+                        items = DriverPluginManager.getDriverList(),
+                        title = stringResource(R.string.settings_renderer_global_vulkan_driver_title),
+                        summary = stringResource(
+                            if (usesVulkan) R.string.hint_renderer_vulkan_driver
+                            else R.string.hint_renderer_vulkan_driver_inactive
+                        ),
+                        getItemText = { it.name },
+                        getItemId = { it.id },
+                        getItemSummary = {
+                            DriverSummaryLayout(it)
+                        },
+                        trailingIcon = {
+                            IconButton(
+                                onClick = {
+                                    eventViewModel.sendDLPlugin(
+                                        githubLink = URL_GITHUB_DRIVER_PLUGINS,
+                                        cloudDrives = listOf(
+                                            EventViewModel.Event.DownloadPlugins.CloudDrive(
+                                                language = "zh",
+                                                link = URL_CLOUD_DRIVE_DRIVER_PLUGINS
+                                            )
+                                        )
+                                    )
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_download_2_filled),
+                                    contentDescription = stringResource(R.string.generic_download)
+                                )
+                            }
+                        }
+                    )
+
+                    //系统 Vulkan 驱动开关与驱动卡同常显；仅 Ironized Zink
+                    //真正读取，非 Zink 时 summary 明示不生效。
+                    var adrenoGPUAlert by remember { mutableStateOf(false) }
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = AllSettings.zinkPreferSystemDriver,
+                        title = stringResource(R.string.settings_renderer_vulkan_driver_system_title),
+                        summary = stringResource(
+                            if (isIronizedZink) R.string.hint_renderer_system_vulkan_driver
+                            else R.string.hint_renderer_system_vulkan_driver_inactive
+                        ),
+                        onCheckedChange = { checked ->
+                            if (checked && isAdrenoGPU()) adrenoGPUAlert = true
+                        }
+                    )
+                    if (adrenoGPUAlert) {
+                        SimpleAlertDialog(
+                            title = stringResource(R.string.generic_warning),
+                            text = stringResource(R.string.settings_renderer_zink_driver_adreno),
+                            onConfirm = {
+                                AllSettings.zinkPreferSystemDriver.save(true)
+                                adrenoGPUAlert = false
+                            },
+                            onDismiss = {
+                                AllSettings.zinkPreferSystemDriver.save(false)
+                                adrenoGPUAlert = false
+                            }
                         )
                     }
 
@@ -252,72 +325,8 @@ fun RendererSettingsScreen(
                         summary = stringResource(R.string.hint_renderer_sustained_performance)
                     )
 
-                    //驱动只对走 Vulkan 的渲染器有意义：GL4ES / MobileGlues 下不显示，避免给出无效选项
-                    if (usesVulkan) {
-                        ListSettingsCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Middle,
-                            unit = AllSettings.vulkanDriver,
-                            items = DriverPluginManager.getDriverList(),
-                            title = stringResource(R.string.settings_renderer_global_vulkan_driver_title),
-                            summary = stringResource(R.string.hint_renderer_vulkan_driver),
-                            getItemText = { it.name },
-                            getItemId = { it.id },
-                            getItemSummary = {
-                                DriverSummaryLayout(it)
-                            },
-                            trailingIcon = {
-                                IconButton(
-                                    onClick = {
-                                        eventViewModel.sendDLPlugin(
-                                            githubLink = URL_GITHUB_DRIVER_PLUGINS,
-                                            cloudDrives = listOf(
-                                                EventViewModel.Event.DownloadPlugins.CloudDrive(
-                                                    language = "zh",
-                                                    link = URL_CLOUD_DRIVE_DRIVER_PLUGINS
-                                                )
-                                            )
-                                        )
-                                    }
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_download_2_filled),
-                                        contentDescription = stringResource(R.string.generic_download)
-                                    )
-                                }
-                            }
-                        )
-                    }
-
+                    //垂直同步只对 Ironized Zink 有意义，非 Zink 时不显示
                     if (isIronizedZink) {
-                        var adrenoGPUAlert by remember { mutableStateOf(false) }
-
-                        SwitchSettingsCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Middle,
-                            unit = AllSettings.zinkPreferSystemDriver,
-                            title = stringResource(R.string.settings_renderer_vulkan_driver_system_title),
-                            summary = stringResource(R.string.hint_renderer_system_vulkan_driver),
-                            onCheckedChange = { checked ->
-                                if (checked && isAdrenoGPU()) adrenoGPUAlert = true
-                            }
-                        )
-
-                        if (adrenoGPUAlert) {
-                            SimpleAlertDialog(
-                                title = stringResource(R.string.generic_warning),
-                                text = stringResource(R.string.settings_renderer_zink_driver_adreno),
-                                onConfirm = {
-                                    AllSettings.zinkPreferSystemDriver.save(true)
-                                    adrenoGPUAlert = false
-                                },
-                                onDismiss = {
-                                    AllSettings.zinkPreferSystemDriver.save(false)
-                                    adrenoGPUAlert = false
-                                }
-                            )
-                        }
-
                         SwitchSettingsCard(
                             modifier = Modifier.fillMaxWidth(),
                             position = CardPosition.Middle,

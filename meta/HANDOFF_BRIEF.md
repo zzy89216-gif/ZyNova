@@ -14,9 +14,9 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 ## 当前状态
 
-- 当前版本 **28.7.12**（`launcher_version_code=2871200`，**测试版 / 预发布**，2026-12-25，`prerelease=true`）：开场页 v7（每次冷启动、图标约 0.7s→落版约 0.9s、可跳过、BY：忘れ物_zzy；新用户初始三页+年龄→公共目录权限→解压→主界面）、删 zl2 移植插件与测试插件工坊条目（两插件仓库已删，工坊现 0 条；已装 zl2 插件升级自动回退默认主页+一次性提示建议卸载；插件界面打开崩溃修复：空守卫+单插件失败隔离；已安装/工坊列表加关键词搜索，实时过滤，已安装按名称/简介/包名、工坊另按作者）、主界面新版启动卡片+人物模型（只搬这两样，设置新版/旧版开关，新用户默认新版、老用户升级默认旧版；人物模型长按弹出设置，参考 FCL、原生适配 UI、不透明实色面板；动画预设按 FCL 补全游泳/旋转跳/举手奔跑/举手跳跃/坐姿/「邦友的酒」彩蛋/待机随机变体，音效全套自制合成、默认开、面板可关）、收藏卡片点击进详情页、快捷下载按钮仅版本管理进入时显示、全局玻璃+卡片圆角统一、上游 ZL2 同步（Vulkan 检测更新+PanVK 自定义驱动+版本级系统 Vulkan 驱动设置、陀螺仪、Kopper Zink/VirGL 环境变量及第二批已落码项，见 CHANGELOG；内容管理器不动、快捷 Addon 下载不同步、音乐播放器不移植保持原样）、关于页感谢 ZL2 与 FCL 及许可署名。82 条版本分支（2.5–28.7.11，永不删；28.7.11 分支随发版提交建）。正式版仍 28.7.5，插件实验性。文档中英各 85 篇。
+- 当前版本 **28.8.0**（`launcher_version_code=2880000`，**正式版**，2026-12-25，`prerelease=false`；上一正式版 28.7.5）：自 28.7.5 以来全部更新转正（开场页、新版主界面、人物模型预设音效、插件系统与首界面接管、插件搜索、工坊下架至 0 条、6 个渲染器 + 3 个 Vulkan 驱动、删自动迁移 MobileGlues、上游 Zalith Launcher 2 同步、全架构发版 6 资产、文档简化），完整清单见 `meta/CHANGELOG.md` 28.8.0 节。本轮修复：①Vulkan 驱动卡与系统驱动开关在渲染设置常显（紧跟渲染器卡，非 Vulkan 渲染器明示不生效，版本级保持常显），驱动列表为空时内置占位防御不崩；②新版主界面人物脱离背景卡裸站完整显示不裁切（相机距离 42、吃满列宽），账号/版本卡玻璃圆角，圆形启动按钮并入版本行右侧、删整宽启动行，旧版不动；③「邦友的酒」按 Fold Craft Launcher 的 spin_jump 参数借鉴重做（坐姿抖动 + 匀速自转 0.75 圈/秒 + 果冻压扁同一动画，坐姿单独保留），点击弹跳默认开、短按触发、阻尼不越过原尺寸，切换动画先复位姿态。插件仍为实验性、协议未冻结，工坊当前 0 条。83 条版本分支（2.5–28.8.0，永不删；`release/v28.8.0` 随发版提交建）。文档中英各 85 篇。**未验证**：Kotlin/Android 编译与单测、官网构建部署、真机驱动入口与人物不裁切、「邦友的酒」视觉手感、Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动、Release 6 资产与版本分支创建（发版时执行）。
 - 上一版 **28.7.10**（`launcher_version_code=2871000`，**测试版 / 预发布**，2026-12-24）：首界面插件 `home_layout`、皮肤 3D 模型 `skin_preview`、公告通知、工坊多镜像源链与缓存、投稿硬规矩；其示范插件条目已于 28.7.11 下架，勿再推荐。
-- 上一版 **28.7.9**（`launcher_version_code=287900`，**测试版 / 预发布**，2026-12-24，`prerelease=true`，Release 已建）；最新正式版仍为 **28.7.5**（`287500`），官网与 README 主下载入口指向正式版，测试版只链 Release 页面。首轮构建编译失败，修复 `f78b71a` 后构建全绿，Release 已在 `e41b24d` 重建打包成功，**APK 已产出、直链实测可下**，官网部署成功。28.7.9 为审查全修包（换签名验密/CI 防篡改/整合包与 JRE 穿越/令牌加密/卸载修复/卡片紧凑双列），降级回旧版需重新登录/填 Key。28.7.6/28.7.7 工坊已失效勿推荐。插件系统为**实验性**（协议未冻结），对外文案须标注。已知尾巴：`game_exited` 疑似空发未验证、工坊下载取消不能真中断。上游 PR #2484 + 议题 #2485 已提（穿越修复），等维护者反应不要追帖。
+- 上一版 **28.7.9**（`launcher_version_code=287900`，**测试版 / 预发布**，2026-12-24，`prerelease=true`，Release 已建）；当时最新正式版为 **28.7.5**（`287500`；现正式版为 28.8.0，官网与 README 主下载入口指向 28.8.0 通用包）。首轮构建编译失败，修复 `f78b71a` 后构建全绿，Release 已在 `e41b24d` 重建打包成功，**APK 已产出、直链实测可下**，官网部署成功。28.7.9 为审查全修包（换签名验密/CI 防篡改/整合包与 JRE 穿越/令牌加密/卸载修复/卡片紧凑双列），降级回旧版需重新登录/填 Key。28.7.6/28.7.7 工坊已失效勿推荐。插件系统为**实验性**（协议未冻结），对外文案须标注。已知尾巴：`game_exited` 疑似空发未验证、工坊下载取消不能真中断。上游 PR #2484 + 议题 #2485 已提（穿越修复），等维护者反应不要追帖。
 - 许可证 **GPL-3.0 + GPLv3 第七条附加条款**（2026-12-22 删除 NO CLAUDE/GPLNC）：
   六类条款为免责 7(a)、保声明 7(b)、改版标注 7(c)（不得用 zynovalauncher/ZNL、
   标注「是zynova非官方修改版」、不得冒充官方/接入官方更新源、换包名与更新地址）、
@@ -24,8 +24,8 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
   赔偿 7(f)。附加条款仅适用于原创材料，上游与第三方按各自原许可证。
 - 条款版本 `CURRENT_LEGAL_VERSION=GPL-3.0-AT-2026-12-22`：老用户升级重新走初始三页，年龄验证不重走；
   新用户三页 + 年龄验证；已确认用户不弹窗。
-- 只发一个通用版 APK：`ZyNova-<版本>.apk` + `mapping.universal.zip`；预发行版保留不删。
-- 版本分支：测试版与正式版每版一条 `release/v版本号` 分支、永不删（合并 main 后也不删），已补齐 2.5–28.7.10 共 81 条，28.7.11 为第 82 条、随发版提交建，清单见 `docs/zh/version-history.md`；以后发版固定建版本分支（AGENTS 第四节第 4.5 步）。
+- 全架构发版共 6 个资产：通用包 `ZyNova-<版本>.apk`（官网与介绍页只链通用包）+ arm64-v8a/armeabi-v7a/x86/x86_64 分架构包（只在 Release 资产）+ `mapping.universal.zip`；正式版不勾预发布，预发行版保留不删。
+- 版本分支：测试版与正式版每版一条 `release/v版本号` 分支、永不删（合并 main 后也不删），共 83 条（2.5–28.8.0），`release/v28.8.0` 随发版提交建，清单见 `docs/zh/version-history.md`；以后发版固定建版本分支（AGENTS 第四节第 4.5 步）。
 
 - **上游 ZL2 同步（2026-12-25，随 28.7.11 测试版）**：Vulkan 检测按 Minecraft 版本分档（26.2/26.3/26.4+，
   `VulkanRequirements.forMcVersion`，检测缓存带 `VULKAN_REQUIREMENTS_VERSION` 与档案键）；
@@ -47,10 +47,10 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 - 内置 AI 助手（需用户自备 API Key），含多类工具调用。
 - 一键安装与依赖解析：游戏、模组、整合包、资源包、光影，CurseForge / Modrinth。
-- 五种渲染器、分辨率缩放、多人联机（陶瓦 / PCL / 红石 / 樱花，后两者未经双端真机互通验证，
+- 六种渲染器（MobileGlues 默认/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper/MobileGL）+ 3 个 Vulkan 驱动（Turnip/PanVK/PurpleVK，驱动入口常显）、分辨率缩放、多人联机（陶瓦 / PCL / 红石 / 樱花，后两者未经双端真机互通验证，
   文档与文案不得写成「已验证可用」）。
 - 液态玻璃 UI、自定义主题、23+ 语言介绍页、中英双语用户文档（`docs/zh` + `docs/en` 成对）。
-- 插件系统（**实验性**，28.7.6 测试版首发、28.7.11 最新测试版，2026-12-25；首界面接管/Python/skin_preview 自 28.7.10）：独立进程扩展 APP，Messenger 协议，能力面给满（主页卡片/主题/独立页面/事件/非敏感状态/代办动作），密钥永不进接口；无中央审核，启用=警告+锁屏验密，批准绑定签名指纹。代码在 `modules/ZyNova/.../plugin/` 与 `com.zynova.plugin.api`，管理页设置→插件，文档 `docs/zh|en/plugin.md`，示例 `examples/plugin-sample/`。四类事件钩子均已接（启动/退出/实例切换/下载完成），但 `game_exited` 疑似空发、未真机验证，不要宣称已验证（文档已标已知限制）。示例插件真机验证通过（发现/启用批准/卡片/主题/事件）；28.7.9 包已产出可下，待真机复验全链路（通信底层重写）/重连/实时同步/卸载/工坊下载安装。项目主语言为中文：`README.md` 中文主版、`README_EN.md` 英文版，官网根路径默认中文。插件工坊：`plugins/listings/<插件名>.json` 一插件一记录（文件名=name，禁非法字符；旧 index.json 已删，28.7.6/28.7.7 工坊 404 须更新）+ PR 新增文件上架/改文件更新/删文件下架 + CI 自动校验（字段/文件名=name/包名不重复/直链/APK 包名与指纹/指纹变更拦截）+ 启动器拉汇总索引 `plugins/index.json` 多镜像源链（pages.dev/GitHub Pages/jsDelivr 单文件/raw/GitHub API 列目录兜底）+本地缓存明示可能非最新 + 左上角工坊小卡片进子页面下载校验安装，启用不绕过警告+验密；工坊现 0 条（原「测试插件（官方示例）」+「ZL2 风格主页（非官方）」已于 28.7.11 下架、对应仓库已删；已装后者升级自动回退默认主页+一次性卸载提示）。文档口径（2026-12-24 审查对齐）：能力按 CAPABILITIES 声明门控；game_launched 只覆盖主启动入口与插件代办启动、提交请求后即发不代表成功，快速加入/存档/主页卡片 launch_game 不发；限流超限静默丢弃、只有代办回 1005 说明原因；1006 只在已连接时送达；API_VERSION 必填（FAQ 已补）；工坊基线按 packageName 比对、合并不只看绿灯（截图/测试证据必填）、下架只移目录不停用已安装且 CDN 缓存延迟、PR 模板需 ?template=plugin_listing.md、字段硬限制已入 plugins/README；模组与启动器同信任域已入 data-and-privacy/install-mod 中英。插件实验性标注保留。
+- 插件系统（**实验性**，28.7.6 测试版首发、28.8.0 正式版已包含，2026-12-25；首界面接管/Python/skin_preview 自 28.7.10）：独立进程扩展 APP，Messenger 协议，能力面给满（主页卡片/主题/独立页面/事件/非敏感状态/代办动作），密钥永不进接口；无中央审核，启用=警告+锁屏验密，批准绑定签名指纹。代码在 `modules/ZyNova/.../plugin/` 与 `com.zynova.plugin.api`，管理页设置→插件，文档 `docs/zh|en/plugin.md`，示例 `examples/plugin-sample/`。四类事件钩子均已接（启动/退出/实例切换/下载完成），但 `game_exited` 疑似空发、未真机验证，不要宣称已验证（文档已标已知限制）。示例插件真机验证通过（发现/启用批准/卡片/主题/事件）；28.7.9 包已产出可下，待真机复验全链路（通信底层重写）/重连/实时同步/卸载/工坊下载安装。项目主语言为中文：`README.md` 中文主版、`README_EN.md` 英文版，官网根路径默认中文。插件工坊：`plugins/listings/<插件名>.json` 一插件一记录（文件名=name，禁非法字符；旧 index.json 已删，28.7.6/28.7.7 工坊 404 须更新）+ PR 新增文件上架/改文件更新/删文件下架 + CI 自动校验（字段/文件名=name/包名不重复/直链/APK 包名与指纹/指纹变更拦截）+ 启动器拉汇总索引 `plugins/index.json` 多镜像源链（pages.dev/GitHub Pages/jsDelivr 单文件/raw/GitHub API 列目录兜底）+本地缓存明示可能非最新 + 左上角工坊小卡片进子页面下载校验安装，启用不绕过警告+验密；工坊现 0 条（原「测试插件（官方示例）」+「ZL2 风格主页（非官方）」已于 28.7.11 下架、对应仓库已删；已装后者升级自动回退默认主页+一次性卸载提示）。文档口径（2026-12-24 审查对齐）：能力按 CAPABILITIES 声明门控；game_launched 只覆盖主启动入口与插件代办启动、提交请求后即发不代表成功，快速加入/存档/主页卡片 launch_game 不发；限流超限静默丢弃、只有代办回 1005 说明原因；1006 只在已连接时送达；API_VERSION 必填（FAQ 已补）；工坊基线按 packageName 比对、合并不只看绿灯（截图/测试证据必填）、下架只移目录不停用已安装且 CDN 缓存延迟、PR 模板需 ?template=plugin_listing.md、字段硬限制已入 plugins/README；模组与启动器同信任域已入 data-and-privacy/install-mod 中英。插件实验性标注保留。
 - **已随 28.7.10 测试版发布（2026-12-24）**：原「下一版在研」
   分支 `feature/custom-home-workshop`（提交 08cf799 工坊源链、5a50532
   JSON DSL+shell、c90373d home_layout 协议、299e8f4 Python 切片、
@@ -171,4 +171,4 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 *最后更新：2026-12-25（正式版 28.7.5、测试版 28.7.12；开场页 v7/新版启动卡片与人物模型/工坊清空 0 条与熔断回退/上游 ZL2 同步，文档中英各 85 篇；插件系统实验性，基础能力真机已验证，首界面接管/Python 真机验证中；待云端编译验证）。*
 - 插件仓库命名规范（2026-12-24）：只能 `zynova-(作者名)-(名称)` 全小写 a-z/0-9/连字符，作者段=GitHub 用户名小写且与 downloadUrl owner 一致，名称段英文 kebab-case，official 作者段保留维护者，显示名可中文；CI 已校验打回并说明改名。28.7.11 工坊清空 0 条后无历史例外，所有条目一律按规范校验。
 
-- 渲染器更新（28.7.11 后续）：删除自动渲染器，旧 auto 配置全局与版本级迁移 MobileGlues；内置 6 渲染器（MobileGlues/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper 0.4.5/MobileGL 实验性，后三者仅 arm64）+ 3 Vulkan 驱动（Turnip 24.3.4/PanVK r11 Mali Android 12+/PurpleVK T-31v2 Adreno Android 11+）；渲染设置页删高级参数折叠与详细入口，参数在高级选项全部开放，版本级可选渲染器与驱动。未真机验证：Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动。
+- 渲染器更新（28.7.11 后续）：删除自动渲染器，旧 auto 配置全局与版本级迁移 MobileGlues；内置 6 渲染器（MobileGlues/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper 0.4.5/MobileGL 实验性，后三者仅 arm64）+ 3 Vulkan 驱动（Turnip 24.3.4/PanVK r11 Mali Android 12+/PurpleVK T-31v2 Adreno Android 11+）；渲染设置页删高级参数折叠与详细入口，参数在设置 → 高级设置全部开放，版本级可选渲染器与驱动。未真机验证：Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动。

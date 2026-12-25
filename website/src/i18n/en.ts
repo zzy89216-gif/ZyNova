@@ -32,7 +32,7 @@ export const en: Dict = {
   notFound: { title: 'This page does not exist', desc: 'The link may have changed, or the address is mistyped.' },
   head: {
     product: { k: 'Product', t: 'ZyNova Launcher', d: 'A Minecraft: Java Edition launcher for Android, deeply modified from ZalithLauncher2 and maintained independently.' },
-    download: { k: 'Download', t: 'Get ZyNova', d: 'Official builds are published only on GitHub Releases; the current build is a universal APK for Android 8.0 and later.' },
+    download: { k: 'Download', t: 'Get ZyNova', d: 'Official builds are published only on GitHub Releases; the website links only the universal APK (Android 8.0 and later), with per-ABI packages in the Release assets.' },
     changelog: { k: 'Changelog', t: 'Release history', d: 'Source: GitHub Releases. The full list is in the repository CHANGELOG.md.' },
     docs: { k: 'Docs', t: 'User guides', d: '85 Chinese articles and 85 English articles covering installation, multiplayer, troubleshooting, AI features and experimental plugins.' },
     community: { k: 'Community', t: 'Get in touch', d: 'Report problems, share ideas, or just follow the project.' },
@@ -79,7 +79,7 @@ export const en: Dict = {
     },
     features: {
       eyebrow: 'Capabilities', title: 'Feature list',
-      lead: 'The eight items below match the repository README; AI needs your own API key, and PCL / Hongshi multiplayer and the plugin system are experimental (plugins are prerelease-only for now).',
+      lead: 'The eight items below match the repository README; AI needs your own API key, and PCL / Hongshi multiplayer and the plugin system are experimental (plugins are in the stable release; protocol not frozen, workshop currently lists 0).',
       items: [
         { t: 'AI Agent', d: 'DeepSeek by default, with 53 tools: install games / modpacks / mods, change settings, read logs, launch the game and control music.', chips: ['53 tools', 'DeepSeek'] },
         { t: 'One-tap install', d: 'Resources and modpacks install in one step; required dependencies are resolved and downloaded automatically.' },
@@ -88,7 +88,7 @@ export const en: Dict = {
         { t: 'Content & multiplayer', d: 'Favorites and local archives, music player, recently played worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer.', chips: ['Terracotta', 'PCL', 'Hongshi', 'Sakura'] },
         { t: 'Data & network', d: 'Game data lives in the public directory, logs in /ZyNova/logs; mirrors are used on demand, missing files fall back to official sources.' },
         { t: 'Resources & crash analysis', d: 'Modrinth / CurseForge search and install; built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.' },
-        { t: 'Plugins (experimental)', d: 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 0 plugins.', chips: ['Experimental', 'Prerelease only'] },
+        { t: 'Plugins (experimental)', d: 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 0 plugins.', chips: ['Experimental', 'In stable'] },
       ] as { t: string; d: string; chips?: string[] }[],
     },
     ai: {
@@ -100,9 +100,9 @@ export const en: Dict = {
     },
     renderer: {
       eyebrow: 'Renderers', h2a: '6 renderers,', h2b: 'pick for your device',
-      lead: 'MobileGlues by default; switch by device and game version, tune parameters in Advanced options, or set one per version.',
+      lead: 'MobileGlues by default; switch by device and game version, tune parameters in Settings → Advanced settings, or set one per version. The Vulkan driver picker is always shown.',
       chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'],
-      note: 'LTW-Turbo, Krypton Wrapper and MobileGL are arm64-only and experimental.',
+      note: 'LTW-Turbo, Krypton Wrapper and MobileGL are arm64-only; LTW-Turbo and MobileGL are experimental.',
       alt: 'Renderer selection screen',
     },
     gallery: {
@@ -137,15 +137,15 @@ export const en: Dict = {
     ] as [string, string][],
     note: 'This page matches the repository README; see',
     docsLink: 'the user docs',
-    renderer: { eyebrow: 'Renderers', h2a: '6 renderers,', h2b: 'pick for your device', lead: 'MobileGlues by default; if one glitches or fails to launch, switch in Settings → Render settings and tune parameters in Advanced options.', chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'], note: 'The latter three are arm64-only.', alt: 'Renderer settings page' },
+    renderer: { eyebrow: 'Renderers', h2a: '6 renderers,', h2b: 'pick for your device', lead: 'MobileGlues by default; if one glitches or fails to launch, switch in Settings → Render settings (the Vulkan driver picker is always shown) and tune parameters in Settings → Advanced settings.', chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'], note: 'The latter three are arm64-only.', alt: 'Renderer settings page' },
     ai: { eyebrow: 'AI Agent', h2a: 'Hand the work to one sentence', lead: 'DeepSeek by default; other compatible models can be configured.', items: ['53 tools: install, instance management, settings, logs, launching, music, multiplayer and more.', 'Writes are scoped; deleted files go to the recycle bin first.', 'AI conversations and audit logs are redacted before hitting disk; cloud backups never include the account store.'], cta: 'AI tools docs' },
     lan: { eyebrow: 'Multiplayer', h2a: 'Four ways to play together,', h2b: 'pick by your network', lead: 'Terracotta, PCL, Hongshi and Sakura frp live on the same multiplayer page, each with its own steps; PCL and Hongshi are still experimental, and protocol / interoperability may change with network conditions.', chips: ['Terracotta', 'PCL experimental', 'Hongshi experimental', 'Sakura'], cta: 'Multiplayer docs', alt: 'Multiplayer page' },
     download: { eyebrow: 'Downloads & content', h2a: 'Install, update, manage,', h2b: 'all in one place', lead: 'Vanilla, Fabric, Forge, NeoForge, Quilt, OptiFine and modpacks all install; dependencies are resolved automatically, progress is collected in the tasks menu, and can be cancelled.', chips: ['Modrinth', 'CurseForge', 'Modpacks', 'Resource packs / shaders'], cta: 'FAQ', alt: 'Download and manage game versions' },
   },
   download: {
     latest: { eyebrow: 'Latest stable', lead: 'Minecraft: Java Edition is required. After installation, follow the prompts for region check, storage permission, the three notices and age selection.', note: "Download only from this repository's Releases; installers from other sources are not ZyNova.", github: 'GitHub Releases' },
-    pre: { title: 'Pre-release', text: 'The latest pre-release is {v} ({d}), with the experimental plugin system and workshop (not yet in stable; protocol not frozen). Pre-releases validate changes early and may be unstable; the workshop in 28.7.6 / 28.7.7 no longer works — use the latest pre-release.', none: 'No confirmed pre-release at the moment.', cta: 'View in Releases' },
-    single: { title: 'Why only one APK', text: 'Since 28.1.1 there are no per-architecture size-optimized builds; a single universal APK is published so nobody picks the wrong architecture.' },
+    pre: { title: 'Pre-release', text: 'The latest pre-release is {v} ({d}), with the experimental plugin system and workshop (also in the stable release; protocol not frozen, workshop currently lists 0). Pre-releases validate changes early and may be unstable; the workshop in 28.7.6 / 28.7.7 no longer works — use the latest pre-release.', none: 'No confirmed pre-release at the moment.', cta: 'View in Releases' },
+    single: { title: 'The website links only the universal package', text: 'The website and intro pages link only the universal APK so nobody picks the wrong architecture; per-ABI packages (arm64-v8a / armeabi-v7a / x86 / x86_64) with identical features are in the Release assets.' },
     launch: { title: 'First launch', text: 'Install the APK (Android 8.0+), then follow the on-screen prompts: region check, storage permission, three notices and age selection.' },
     verify: { title: 'Verify the package', intro: 'Release APKs are signed by the same certificate; verify the certificate SHA-256 with the commands below (use the second line without the SDK):', label: 'Certificate fingerprint:', note: 'If the fingerprint does not match, do not install; go back to', releasesLink: 'Releases' },
   },

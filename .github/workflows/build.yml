@@ -1,6 +1,7 @@
 name: Build APK
 
-# 只发布一个通用版 APK（全部 ABI）；arm64 体积优化版已于 28.1.1 取消。
+# 全架构发版：通用包（全部 ABI，官网与介绍页只链通用包）+ arm64-v8a /
+# armeabi-v7a / x86 / x86_64 分架构包（只在 Release 资产）+ mapping，共 6 个资产。
 # Release 构建保持代码混淆（见 modules/ZalithLauncher/build.gradle.kts 的 buildTypes.release）。
 
 on:
@@ -55,17 +56,17 @@ jobs:
 
       # 发版路径（本工作流）刻意不跑单测：push 构建会先跑（build_apk.yml），
       # 发版前也要求人工确认绿构建；单测偶发失败不应该在发版这一步才卡住。取舍说明见 AGENTS.md 第四节。
-      - name: Build universal APK
+      - name: Build all-architecture APKs (universal + per-ABI)
         run: |
           chmod +x gradlew
           ./gradlew ZalithLauncher:assemble${{ inputs.variant }}
 
-      - name: Upload Release APK (universal)
+      - name: Upload Release APKs (universal + per-ABI)
         if: inputs.variant == 'Release'
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
-          name: release apk (universal)
+          name: release apks (universal + per-ABI)
           path: modules/ZalithLauncher/build/outputs/apk/**/release/**/*.apk
 
       - name: Upload Release Mapping (universal)
@@ -76,10 +77,10 @@ jobs:
           name: mapping.universal
           path: modules/ZalithLauncher/build/outputs/mapping/**/mapping.txt
 
-      - name: Upload Debug APK (universal)
+      - name: Upload Debug APKs (universal + per-ABI)
         if: inputs.variant == 'Debug'
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
-          name: debug apk (universal)
+          name: debug apks (universal + per-ABI)
           path: modules/ZalithLauncher/build/outputs/apk/**/debug/**/*.apk

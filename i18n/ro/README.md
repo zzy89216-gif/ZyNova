@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.12** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.8.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.12-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12)
+[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0)
 
 Un launcher **Minecraft: Java Edition** pentru Android, întreținut independent pe baza codului ZalithLauncher2. Nu este o versiune oficială.
 
@@ -29,11 +29,11 @@ Android 8.0 sau mai nou; instalați APK-ul direct, iar la prima pornire urmați 
 ## Ce poate face
 
 - **Agent AI**: DeepSeek implicit — instalează jocul, modpack-urile și modurile, modifică setările, citește logurile, pornește jocul
-- **Randare**: Automat / MobileGlues / Ironized Zink / GL4ES / LTW (experimental)
+- **Randare**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL
 - **Nucleul de resurse**: căutare Modrinth / CurseForge, rezolvarea dependențelor, descărcare, verificare, instalare
 - **Favorite și arhivă**: favorite online + arhivă privată, deduplicare SHA-256
 - **Protecția API Fabric**: Fabric API / Quilted Fabric API / Legacy Fabric API sunt adăugate de instalare — nu pot fi duplicate, căutate sau șterse
-- **Pluginuri (experimental, din pre-lansarea 28.7.6; încă nu în versiunea stabilă)**: aplicații de extensie instalate separat, în propriul proces — carduri pe ecranul principal, culori de temă, pagină proprie și evenimente ale lansatorului; activarea cere avertisment + verificare pe ecranul de blocare și nu au niciodată acces la tokenuri de cont sau chei API. Interfața nu este înghețată și se poate schimba; activați pluginurile terțe cu prudență.
+- **Pluginuri (experimental, din pre-lansarea 28.8.0）**: aplicații de extensie instalate separat, în propriul proces — carduri pe ecranul principal, culori de temă, pagină proprie și evenimente ale lansatorului; activarea cere avertisment + verificare pe ecranul de blocare și nu au niciodată acces la tokenuri de cont sau chei API. Interfața nu este înghețată și se poate schimba; activați pluginurile terțe cu prudență.
 
 ## Verificarea pachetului
 

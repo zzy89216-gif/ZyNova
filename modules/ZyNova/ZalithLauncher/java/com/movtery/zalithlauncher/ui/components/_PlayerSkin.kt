@@ -341,7 +341,7 @@ class PlayerSkin(
         webview?.evaluateJavascript("setOuterLayerVisible($visible)", null)
     }
 
-    /** 点按压扁回弹开关（人物模型设置面板的好玩项，默认关）。 */
+    /** 点击弹跳压扁开关（人物模型设置面板，默认开）。 */
     fun setTapSquash(enabled: Boolean) {
         webview?.evaluateJavascript("setTapSquash($enabled)", null)
     }

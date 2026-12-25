@@ -35,7 +35,7 @@ launcher data into `/ZyNova/.Minecraft`:
 
 1. Choose language and theme in Settings → Basics.
 2. Install a game version from Download.
-3. Keep Settings → Renderer on Auto. The list only shows renderers your device can actually run.
+3. Keep Settings → Renderer on the default MobileGlues unless it glitches. The list only shows renderers your device can actually run; the Vulkan driver picker is always shown under the renderer picker.
 4. Sign in from the account page.
 5. Start the instance from Home.
 

@@ -17,11 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.7.5/ZyNova-28.7.5.apk"><img src="docs/assets/readme/download.png" width="680" alt="下载最新正式版 APK（Android 8.0+）"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk"><img src="docs/assets/readme/download.png" width="680" alt="下载最新正式版 APK（Android 8.0+）"></a>
 </p>
 
 <p align="center"><sub>
-最新正式版 <b>28.7.5</b> · 测试版 <a href="https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12">28.7.12（预发布）</a> · Android 8.0+ · 通用 APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
+最新正式版 <b>28.8.0</b> · Android 8.0+ · 通用 APK（分架构包见 Release 资产） · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
 </sub></p>
 
 <p align="center">
@@ -53,8 +53,8 @@
 - **渲染器**：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL，后三者仅 arm64；内置 Vulkan 驱动 Turnip / PanVK / PurpleVK。详见[渲染器文档](docs/zh/renderers.md)。
 - **系统适配**：高刷新率请求与各品牌游戏空间一键入口。
 - **内容与联机**：收藏、本地归档、音乐播放器；陶瓦 / PCL / 红石 / 樱花联机。
-- **插件（实验性，仅预发行版）**：独立进程扩展，可定制主页；启用需警告与锁屏验密，碰不到账号令牌与 API 密钥。工坊当前 0 条，协议未冻结。详见[插件文档](plugins/README.md)。
-- **主界面**：新版启动卡片与人物模型（长按模型调动画与音效），设置可切新版/旧版。
+- **插件（实验性）**：独立进程扩展，可定制主页；启用需警告与锁屏验密，碰不到账号令牌与 API 密钥。工坊当前 0 条，协议未冻结。详见[插件文档](plugins/README.md)。
+- **主界面**：新版右侧大人物模型（完整显示不裁切）与账号卡、版本卡（圆形启动按钮在版本行右侧），长按模型调动画与音效，设置可切新版/旧版。
 - **数据与网络**：游戏数据在公共目录，日志在 `/ZyNova/logs`；国内网络按需走镜像。
 
 ## 校验安装包

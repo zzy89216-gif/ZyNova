@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.12** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.8.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.12-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12)
+[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0)
 
 Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 のソースから独立して開発・配布しています（公式ビルドではありません）。
 
@@ -29,11 +29,11 @@ Android 8.0 以降。APK をそのままインストールし、初回起動時�
 ## 主な機能
 
 - **AI Agent**：既定は DeepSeek。ゲーム本体・MOD パック・MOD の導入、設定変更、ログ閲覧、起動まで実行
-- **レンダラー**：自動 / MobileGlues / Ironized Zink / GL4ES / LTW（実験的）
+- **レンダラー**：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL
 - **リソース基盤**：Modrinth / CurseForge 検索、依存解決、ダウンロード、検証、導入
 - **お気に入りと保管**：オンラインのお気に入り + アプリ専用領域の保管（SHA-256 で重複排除）
 - **Fabric API の保護**：導入手順からのみ追加され、手動での重複導入・検索・削除はできません
-- **プラグイン（実験的、28.7.6 プレリリースから。正式版には未搭載）**：別途インストールする拡張アプリで、専用プロセスで動作——ホームカード、テーマカラー、専用ページ、ランチャーイベント。有効化には警告＋ロック画面認証が必要で、アカウントトークンや API キーには決してアクセスできません。インターフェースは未凍結で変更される可能性があります。サードパーティ製プラグインは慎重に有効化してください。
+- **プラグイン（実験的、28.8.0）**：別途インストールする拡張アプリで、専用プロセスで動作——ホームカード、テーマカラー、専用ページ、ランチャーイベント。有効化には警告＋ロック画面認証が必要で、アカウントトークンや API キーには決してアクセスできません。インターフェースは未凍結で変更される可能性があります。サードパーティ製プラグインは慎重に有効化してください。
 
 ## インストールパッケージの検証
 

@@ -31,7 +31,7 @@ export const zh = {
   notFound: { title: '这个页面不存在', desc: '链接可能已经变更，或地址输错了。' },
   head: {
     product: { k: '产品', t: 'ZyNova Launcher', d: '面向 Android 的 Minecraft: Java Edition 启动器，基于 ZalithLauncher2 深度修改并独立维护。' },
-    download: { k: '下载', t: '获取 ZyNova', d: '官方构建只发布于 GitHub Releases；当前为通用 APK，适用于 Android 8.0 及以上。' },
+    download: { k: '下载', t: '获取 ZyNova', d: '官方构建只发布于 GitHub Releases；官网只链通用 APK（适用于 Android 8.0 及以上），分架构包在 Release 资产。' },
     changelog: { k: '更新日志', t: '版本记录', d: '来源：GitHub Releases。完整条目见仓库 CHANGELOG.md。' },
     docs: { k: '文档', t: '使用指南', d: '中文用户文档与英文文档各 85 篇，覆盖安装、联机、故障排查、AI 功能与实验性插件。' },
     community: { k: '社区', t: '与我们联系', d: '反馈问题、提出想法，或只是看看项目进展。' },
@@ -78,7 +78,7 @@ export const zh = {
     },
     features: {
       eyebrow: '核心能力', title: '功能清单',
-      lead: '以下八项与仓库 README 一致；AI 需自备 API Key，PCL 与红石联机、插件系统为实验性（插件仅预发行版包含）。',
+      lead: '以下八项与仓库 README 一致；AI 需自备 API Key，PCL 与红石联机、插件系统为实验性（正式版已包含，协议未冻结，工坊当前 0 条）。',
       items: [
         { t: 'AI Agent', d: '默认接入 DeepSeek，内置 53 个工具：安装游戏 / 整合包 / 模组、修改设置、查看日志、启动游戏与控制音乐。', chips: ['53 个工具', 'DeepSeek'] },
         { t: '一键安装', d: '资源与整合包一步装完，自动解析并下载必需前置，少一步选择，多一步直达。' },
@@ -87,7 +87,7 @@ export const zh = {
         { t: '内容与联机', d: '收藏与本地归档、音乐播放器、最近游玩世界与自定义卡片；陶瓦 / PCL / 红石 / 樱花联机。', chips: ['陶瓦', 'PCL', '红石', '樱花'] },
         { t: '数据与网络', d: '游戏数据保存在公共目录，日志在 /ZyNova/logs；国内网络按需走镜像，缺文件自动回退官方。' },
         { t: '资源与崩溃分析', d: 'Modrinth / CurseForge 搜索与安装；内置崩溃分析器与日志查看，帮助定位模组、Java、渲染器与内存问题。' },
-        { t: '插件（实验性）', d: '独立进程扩展，可定制主页；启用需警告与锁屏验密，碰不到账号令牌与 API 密钥。工坊当前 0 条。', chips: ['实验性', '仅预发行'] },
+        { t: '插件（实验性）', d: '独立进程扩展，可定制主页；启用需警告与锁屏验密，碰不到账号令牌与 API 密钥。工坊当前 0 条。', chips: ['实验性', '正式版已包含'] },
       ] as { t: string; d: string; chips?: string[] }[],
     },
     ai: {
@@ -99,9 +99,9 @@ export const zh = {
     },
     renderer: {
       eyebrow: '渲染器', h2a: '6 个渲染器，', h2b: '按设备选',
-      lead: '默认 MobileGlues，也可按设备与游戏版本切换；参数在高级选项开放，版本可单独指定。',
+      lead: '默认 MobileGlues，也可按设备与游戏版本切换；参数在设置 → 高级设置开放，版本可单独指定。Vulkan 驱动选择常显。',
       chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'],
-      note: 'LTW-Turbo、Krypton Wrapper 与 MobileGL 仅 arm64，实验性功能可能崩溃或画面异常。',
+      note: 'LTW-Turbo、Krypton Wrapper 与 MobileGL 仅 arm64；LTW-Turbo 与 MobileGL 为实验性，可能崩溃或画面异常。',
       alt: '渲染器选择界面',
     },
     gallery: {
@@ -136,15 +136,15 @@ export const zh = {
     ] as [string, string][],
     note: '以上内容与仓库 README 一致；更完整的说明见',
     docsLink: '用户文档',
-    renderer: { eyebrow: '渲染器', h2a: '6 个渲染器，', h2b: '按设备选', lead: '默认 MobileGlues；花屏或启动失败时，在设置 → 渲染设置切换，参数在高级选项调整。', chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'], note: '后三者仅 arm64。', alt: '渲染设置页面' },
+    renderer: { eyebrow: '渲染器', h2a: '6 个渲染器，', h2b: '按设备选', lead: '默认 MobileGlues；花屏或启动失败时，在设置 → 渲染设置切换（Vulkan 驱动选择常显），参数在设置 → 高级设置调整。', chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'], note: '后三者仅 arm64。', alt: '渲染设置页面' },
     ai: { eyebrow: 'AI Agent', h2a: '把操作交给一句话', lead: '默认接入 DeepSeek，也可以配置其他兼容模型。', items: ['53 个工具：安装、实例管理、设置、日志、启动、音乐、联机等。', '写操作有范围限制；删除文件先进回收站。', 'AI 对话与审计日志落盘前脱敏，云备份不包含账号库。'], cta: 'AI 工具文档' },
     lan: { eyebrow: '联机', h2a: '四种联机方式，', h2b: '按网络情况选择', lead: '陶瓦、PCL、红石与樱花内网穿透都在同一个联机页里，各自有独立的使用步骤；PCL 与红石仍是实验性功能，协议与互通性可能随网络情况变化。', chips: ['陶瓦', 'PCL 实验性', '红石实验性', '樱花'], cta: '联机文档', alt: '多人联机页面' },
     download: { eyebrow: '下载与内容', h2a: '安装、更新、管理，', h2b: '都在一个入口', lead: '原版、Fabric、Forge、NeoForge、Quilt、OptiFine 与整合包都能安装；依赖自动解析，进度集中在任务菜单里，也可以随时取消。', chips: ['Modrinth', 'CurseForge', '整合包', '资源包 / 光影'], cta: '常见问题', alt: '下载与管理游戏版本' },
   },
   download: {
     latest: { eyebrow: '最新正式版', lead: '需要自备 Minecraft: Java Edition。安装后按提示完成地区检查、存储权限、三份声明与年龄选择。', note: '请只从本仓库 Releases 下载；其他来源的安装包不是 ZyNova。', github: 'GitHub Releases' },
-    pre: { title: '预发行版', text: '最新的预发行版本是 {v}（{d}），含实验性插件系统与工坊（正式版暂未包含，协议未冻结）。预发行版用于提前验证，可能不稳定；28.7.6 / 28.7.7 工坊已失效，请用最新预发行。', none: '目前没有已确认的预发行版本。', cta: '在 Releases 中查看' },
-    single: { title: '为什么只有一个 APK', text: '自 28.1.1 起不再发布按架构拆分的体积优化包，统一发布通用版 APK，避免下错架构。' },
+    pre: { title: '预发行版', text: '最新的预发行版本是 {v}（{d}），含实验性插件系统与工坊（正式版已包含，协议未冻结，工坊当前 0 条）。预发行版用于提前验证，可能不稳定；28.7.6 / 28.7.7 工坊已失效，请用最新预发行。', none: '目前没有已确认的预发行版本。', cta: '在 Releases 中查看' },
+    single: { title: '官网只链通用包', text: '官网与介绍页只链通用版 APK，避免下错架构；Release 资产另有 arm64-v8a / armeabi-v7a / x86 / x86_64 分架构包，功能相同、体积更小。' },
     launch: { title: '首次启动', text: '直接安装 APK（Android 8.0+），按屏幕提示完成地区检查、存储权限、三份声明与年龄选择。' },
     verify: { title: '校验安装包', intro: 'Release APK 长期由同一张证书签名，用以下命令核对证书 SHA-256（无 SDK 时用第二行）：', label: '证书指纹：', note: '指纹不符请不要安装，请回到', releasesLink: 'Releases' },
   },

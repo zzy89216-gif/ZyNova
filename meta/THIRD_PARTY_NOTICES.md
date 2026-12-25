@@ -56,10 +56,11 @@
 | ZyNova 修改部分 | **GPL-3.0 + GPLv3 第七条附加条款**（见仓库根目录 `LICENSE` 与 `NOTICE`；附加条款仅适用于 ZyNova 原创与修改材料，不改变上游部分的 GPL-3.0） |
 | 关系标注 | ZyNova 是 Zalith Launcher 2 的**非官方修改版**，与上游官方无关，未获得其背书；不使用 Zalith Launcher 2 / ZalithLauncher2 名称作为应用名，不接入上游官方更新源 |
 
-主界面「新版主界面」启动卡片（人物模型 + 账号卡 + 版本行 + 启动按钮）的
-布局参考上游 Zalith Launcher 2 的右侧启动区；人物模型使用 ZyNova 现有的
-皮肤预览实现（skinview3d WebView，与插件主页 `skin_preview` 同一组件），
-**未引入**上游的 PetLib。旧版启动区保持原样，可在设置中切换。
+主界面「新版主界面」右侧大人物模型（裸站完整显示）+ 账号卡 + 版本卡
+（圆形启动按钮并入版本行右侧）的布局参考上游 Zalith Launcher 2 的
+右侧启动区；人物模型使用 ZyNova 现有的皮肤预览实现（skinview3d
+WebView，与插件主页 `skin_preview` 同一组件），**未引入**上游的
+PetLib。旧版启动区保持原样，可在设置中切换。
 
 ### 1.2 Fold Craft Launcher（FCL）
 
@@ -71,11 +72,13 @@
 | 关系标注 | ZyNova 与 Fold Craft Launcher 团队无隶属关系，未获得其背书 |
 
 主界面「长按人物模型弹出设置面板」（动画选择、皮肤外层开关、
-选择持久化）的交互灵感来自 FCL 主界面皮肤模型的设置菜单；
-ZyNova 改为长按触发，面板按 ZyNova 自己的 UI 重写，
-动画与渲染走 ZyNova 现有的皮肤预览实现，**未复制 FCL 的代码
-或界面**。本项目其它源自 FCL 的部分（如有）按 GPL-3.0 分发，
-版权声明保留在各源文件头部。在此感谢 FCL 团队。
+选择持久化）与人物模型动画的参数参考 FCL 主界面皮肤模型
+（GPL-3.0）：包括「邦友的酒」（FCL 的 spin_jump，坐姿抖动 +
+匀速自转 + 果冻压扁同一动画）与点击弹跳的公开行为参数。
+ZyNova 改为长按触发，面板按 ZyNova 自己的 UI 重写，动画按
+skinview3d 关节模型借鉴重写，**未复制 FCL 的代码或界面**。
+本项目其它源自 FCL 的部分（如有）按 GPL-3.0 分发，版权声明
+保留在各源文件头部。在此感谢 FCL 团队。
 
 ---
 
@@ -271,7 +274,7 @@ Kopper 窗口系统层包装成一个渲染器；上游许可证全文与署名�
    MobileGL（实验性）内置（后三者仅 arm64-v8a）；Vulkan 驱动 Turnip、PanVK、PurpleVK 内置。
 3. **MobileGlues 配置接入**：只写入上游 native 真正读取的 `config.json` 键
    （OpenGL 版本、ANGLE、multidraw 顺序等），未修改其二进制。
-4. **LTW 配置接入**：只注入上游 native 真正读取的环境变量，未修改其二进制。
+4. **LTW-Turbo 配置接入**：只注入上游 native 真正读取的环境变量，未修改其二进制。
 5. **GL4ES 保持原样**，未做二进制层面的修改。
 
 ---

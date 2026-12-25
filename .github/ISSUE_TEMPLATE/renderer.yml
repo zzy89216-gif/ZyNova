@@ -8,10 +8,12 @@ body:
     attributes:
       label: 当前渲染器
       options:
-        - 自动
         - MobileGlues
+        - Ironized Zink
         - GL4ES
-        - LTW（实验性）
+        - LTW-Turbo（实验性）
+        - Krypton Wrapper
+        - MobileGL（实验性）
         - 渲染器插件
         - 不确定
     validations:

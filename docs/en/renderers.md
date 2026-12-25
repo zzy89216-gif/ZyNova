@@ -17,8 +17,8 @@ Six built-in renderers, with MobileGlues as the default. Users who previously ch
 
 1. Start with the default MobileGlues.
 2. Black screen, artifacts or crashes: use Ironized Zink on 26.3+, GL4ES for old versions, then Krypton Wrapper if needed.
-3. Tune parameters in a version's Advanced options; each version can set its own renderer and Vulkan driver.
+3. Tune parameters in Settings → Advanced settings (one page per renderer); each version can set its own renderer and Vulkan driver.
 
 ## Vulkan drivers
 
-Built-in Turnip (Adreno), PanVK (Mali, Android 12+) and PurpleVK (Adreno, Android 11+), arm64 only. A GPU mismatch falls back to the system driver. The driver picker only appears for Vulkan-based renderers.
+Built-in Turnip (Adreno), PanVK (Mali, Android 12+) and PurpleVK (Adreno, Android 11+), arm64 only. A GPU mismatch falls back to the system driver. The driver picker and the "Use system Vulkan driver" switch are always shown in Render settings (right under the renderer picker); with a non-Vulkan renderer the choice has no effect until you switch to Ironized Zink or a plugin renderer.

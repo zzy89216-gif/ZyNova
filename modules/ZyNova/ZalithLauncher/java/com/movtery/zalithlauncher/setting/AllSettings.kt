@@ -158,16 +158,11 @@ object AllSettings : SettingsRegistry() {
     /**
      * 全局渲染器
      *
-     * 默认 **「自动」**：每个实例启动时按偏好顺序挑一个支持该 Minecraft 版本的渲染器
-     * （见 `game/renderer/AutoRenderer.kt` 与 `Renderers.resolveIdentifier`）。
-     *
-     * 之所以默认自动而不是直接写死某一个：内置三个渲染器的版本覆盖范围不同 ——
-     * MobileGlues 声明 `minMCVer = 1.17`，只有 Ironized Zink 不限制版本。
-     * 固定默认某一个，必然对一部分 Minecraft 版本是错的（旧版本实例每次启动都要先吃一次
-     * 「渲染器可能不兼容」的警告）。自动模式把这个选择交给启动器。
-     *
-     * ⚠️ 这个默认值**只对新用户生效**：老用户配置里已经写死了 `renderer` 键，
-     * 启动器不会去改它。
+     * 默认 **MobileGlues**（「自动」渲染器已删除，旧 "auto" 配置
+     * 由 [migrateAutoRendererToMobileGlues] 迁移到 MobileGlues）。
+     * 所选渲染器跑不了目标 Minecraft 版本或与设备架构不符时，
+     * 启动时按兼容列表回退（见 `Renderers.resolveIdentifier`），
+     * 不写回用户设置。版本配置可单独指定渲染器。
      */
     val renderer = stringSetting("renderer", MOBILE_GLUES_UNIQUE_IDENTIFIER)
 
@@ -933,9 +928,9 @@ object AllSettings : SettingsRegistry() {
      * 主界面人物模型设置（长按人物模型弹出面板，见
      * `ui/screens/main/launch_card/PlayerModelSettingsDialog.kt`）。
      *
-     * 交互灵感来自 Fold Craft Launcher（FCL）皮肤模型的设置菜单
-     * （选动画、皮肤层开关、持久化），ZyNova 改为长按触发、原生
-     * UI 重写，未复制 FCL 代码。默认值与加这组设置之前的写死
+     * 设置菜单与动画参数参考 Fold Craft Launcher（FCL，GPL-3.0）
+     * 皮肤模型设置（选动画、皮肤层开关、持久化），ZyNova 改为
+     * 长按触发、原生 UI 与动画借鉴重写，未复制 FCL 代码。默认值与加这组设置之前的写死
      * 行为一致（新版待机、外层与披风显示、不自转、速度 1 倍），
      * 老用户升级后外观不变。
      */
@@ -957,10 +952,11 @@ object AllSettings : SettingsRegistry() {
     val playerModelAnimationSpeed = intSetting("playerModelAnimationSpeed", 100, 50..200)
 
     /**
-     * 点按人物模型时压扁回弹（好玩项，灵感来自 FCL 的点按压扁）。
-     * 默认关：关时短按/拖动/双击回正与原来完全一致。
+     * 点按人物模型时弹跳压扁（参数参考 Fold Craft Launcher
+     * （FCL，GPL-3.0）点击弹跳，借鉴重写）。
+     * 默认开；关时短按不压扁，拖动/双击回正不受影响。
      */
-    val playerModelTapSquash = boolSetting("playerModelTapSquash", false)
+    val playerModelTapSquash = boolSetting("playerModelTapSquash", true)
 
     /**
      * 人物模型音效（点击/点按压扁/动画配套音效，全部自制合成，

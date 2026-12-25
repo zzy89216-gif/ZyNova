@@ -1,6 +1,6 @@
 name: Build ZyNova APK
 
-# push 到 main 时的验证编译：只出一个通用版 APK（已代码混淆）。
+# push 到 main 时的验证编译：全架构出包（通用包 + 分架构包，已代码混淆）。
 #
 # ⚠️ 只改文档的提交**不再**触发编译：每次编译约 19 分钟，改个错别字没必要等。
 #    下面 paths-ignore 里的路径一旦是本次 push 的全部改动，这个工作流就不会启动。
@@ -53,7 +53,7 @@ jobs:
           chmod +x gradlew
           ./gradlew ZalithLauncher:test --console=plain
 
-      - name: Build Release APK (universal only)
+      - name: Build Release APKs (universal + per-ABI)
         run: |
           chmod +x gradlew
           ./gradlew ZalithLauncher:assembleRelease

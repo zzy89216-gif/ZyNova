@@ -38,13 +38,19 @@ The complete list with per-component copyright is in
 [THIRD_PARTY_NOTICES.md](https://github.com/zzy89216-gif/ZyNova/blob/main/meta/THIRD_PARTY_NOTICES.md);
 in-app, Settings → About & Plugins → Open source & compliance lets you open each licence text.
 
-The ones that matter most:
+The 6 built-in renderers and 3 Vulkan drivers, plus the multiplayer components — the ones that matter most:
 
 | Component | Licence | Notes |
 |---|---|---|
 | **MobileGlues** (renderer) | LGPL-2.1 | Shipped as a separate `.so`, unmodified; replaceable with your own build |
+| **Ironized Zink** (renderer) | GPL-3.0 | Mesa Zink + Kopper (Mesa is mostly MIT); binaries unmodified |
 | **GL4ES** (renderer) | MIT | Unmodified |
 | **LTW-Turbo** (renderer, experimental) | LGPL-3.0 | Unmodified; arm64-v8a only |
+| **Krypton Wrapper** (renderer) | MIT | Unmodified; arm64-v8a only |
+| **MobileGL** (renderer, experimental) | LGPL-3.0 | Unmodified; arm64-v8a only, OpenGL 4.6 dual backend |
+| **Turnip** (Vulkan driver) | MIT (Mesa) | Unmodified |
+| **PanVK** (Vulkan driver) | Mostly MIT (Mesa) | Unmodified; arm64-v8a only, Arm Mali, Android 12+ |
+| **PurpleVK** (Vulkan driver) | Underlying Mesa mostly MIT; upstream repository declares no licence | Unmodified; arm64-v8a only, Qualcomm Adreno, Android 11+; upstream credits and Mesa notices preserved |
 | **frpc** (SakuraFrp client) | Apache-2.0 | SakuraFrp build, unmodified; bundles no accounts or keys |
 | **Terracotta** (multiplayer) | **AGPL-3.0** ⚠️ | See the next section — the strictest licence here |
 
@@ -75,7 +81,7 @@ the upstream interface code only. So "the corresponding source" is simply the up
 
 - Minecraft is a trademark of Mojang Synergies AB. This project is **not affiliated** with Mojang or Microsoft.
 - This project is **not affiliated** with, and not endorsed by, ZalithLauncher, Fold Craft Launcher,
-  PojavLauncher, MobileGlues, LTW-Turbo, Terracotta or SakuraFrp.
+  PojavLauncher, MobileGlues, Ironized Zink, GL4ES, LTW-Turbo, Krypton Wrapper, MobileGL, Turnip, PanVK, PurpleVK, Terracotta or SakuraFrp.
 - All third-party credits are preserved; none were removed or replaced.
 
 ## 6. Reporting a licensing problem
@@ -95,7 +101,7 @@ Because the app is now promoted publicly, shipping it counts as **real distribut
 | 3 | Ship **third-party notices** (components + licences + copyright) | ✅ `meta/THIRD_PARTY_NOTICES.md`, also bundled in `assets/licenses/` |
 | 4 | Every third-party licence **full text** reachable | ✅ in-app: Settings → About & Plugins → Open source & compliance |
 | 5 | **AGPL-3.0** (Terracotta) called out, binary unmodified | ✅ notices §4 + prominent note on the About & Plugins page |
-| 6 | LGPL components stay **replaceable** (separate `.so`, no static linking) | ✅ MobileGlues / LTW-Turbo / sora-editor are separate libraries |
+| 6 | LGPL components stay **replaceable** (separate `.so`, no static linking) | ✅ MobileGlues / LTW-Turbo / MobileGL / sora-editor are separate libraries |
 | 7 | Never remove or replace upstream **credits and copyright headers** | ✅ kept in source headers and `LICENSE` |
 | 8 | No implied **endorsement** by upstream projects' names/trademarks | ✅ README and the in-app unofficial notice say so |
 

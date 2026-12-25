@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.12** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.8.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.12-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12)
+[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0)
 
 Ein Launcher für **Minecraft: Java Edition** unter Android, unabhängig gepflegt auf Basis des ZalithLauncher2-Quellcodes. Kein offizieller Build.
 
@@ -29,11 +29,11 @@ Android 8.0 oder neuer; APK direkt installieren und beim ersten Start den Anweis
 ## Funktionen
 
 - **KI-Agent**: standardmäßig DeepSeek — installiert Spiel, Modpacks und Mods, ändert Einstellungen, liest Logs, startet das Spiel
-- **Renderer**: Auto / MobileGlues / Ironized Zink / GL4ES / LTW (experimentell)
+- **Renderer**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL
 - **Ressourcen-Kern**: Suche bei Modrinth / CurseForge, Abhängigkeiten auflösen, herunterladen, prüfen, installieren
 - **Favoriten & Archiv**: Online-Favoriten plus privates Archiv mit SHA-256-Deduplizierung
 - **Fabric-API-Schutz**: Fabric API / Quilted Fabric API / Legacy Fabric API kommen nur über den Installationsablauf — kein Duplikat, nicht auffindbar, nicht löschbar
-- **Plugins (experimentell, seit der Vorabversion 28.7.6; noch nicht in der stabilen Version)**: separat installierte Erweiterungs-Apps im eigenen Prozess — Startseiten-Karten, Themenfarben, eigene Seite und Launcher-Ereignisse; Aktivierung nur mit Warnung + Sperrbildschirm-Verifizierung, niemals Zugriff auf Konto-Token oder API-Schlüssel. Die Schnittstelle ist nicht eingefroren und kann sich ändern; Plugins von Drittanbietern nur mit Vorsicht aktivieren.
+- **Plugins (experimentell, seit der Vorabversion 28.8.0）**: separat installierte Erweiterungs-Apps im eigenen Prozess — Startseiten-Karten, Themenfarben, eigene Seite und Launcher-Ereignisse; Aktivierung nur mit Warnung + Sperrbildschirm-Verifizierung, niemals Zugriff auf Konto-Token oder API-Schlüssel. Die Schnittstelle ist nicht eingefroren und kann sich ändern; Plugins von Drittanbietern nur mit Vorsicht aktivieren.
 
 ## APK prüfen
 

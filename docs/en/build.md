@@ -11,20 +11,21 @@ Requires JDK 17 + Android SDK/NDK.
 ./gradlew ZalithLauncher:assembleRelease
 ```
 
-There are two flavors:
+There is one flavor:
 
-- `universal`: all 4 ABIs (the only flavor; the `arm64` variant is gone).
+- `universal`: ABI splits produce the universal package (all 4 ABIs) plus arm64-v8a / armeabi-v7a / x86 / x86_64 per-ABI packages.
 
 Output path:
 
 ```
-modules/ZalithLauncher/build/outputs/apk/universal/release/ZyNova-<version>.apk
+modules/ZalithLauncher/build/outputs/apk/universal/release/ZyNova-<version>.apk (universal)
+modules/ZalithLauncher/build/outputs/apk/universal/release/ZyNova-<version>-<abi>.apk (per-ABI)
 ```
 
 ## CI
 
-- Push to `main`: `.github/workflows/build_apk.yml` builds the universal APK;
-- Publishing a Release: `.github/workflows/release_ci.yml` calls `build.yml` to upload the APK and mapping.
+- Push to `main`: `.github/workflows/build_apk.yml` builds all architectures (universal + per-ABI packages);
+- Publishing a Release: `.github/workflows/release_ci.yml` calls `build.yml` to upload 6 assets (universal + 4 per-ABI packages + mapping).
 
 ## Before a release
 

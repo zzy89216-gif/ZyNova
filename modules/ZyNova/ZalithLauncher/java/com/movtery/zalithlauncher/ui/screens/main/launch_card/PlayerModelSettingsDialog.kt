@@ -254,7 +254,7 @@ fun PlayerModelSettingsDialog(
                             AllSettings.playerModelAutoRotate.save(false)
                             AllSettings.playerModelRotateSpeed.save(12)
                             AllSettings.playerModelAnimationSpeed.save(100)
-                            AllSettings.playerModelTapSquash.save(false)
+                            AllSettings.playerModelTapSquash.save(true)
                             AllSettings.playerModelSound.save(true)
                         }
                     ) {

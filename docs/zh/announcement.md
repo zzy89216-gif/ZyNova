@@ -1,7 +1,7 @@
 # 公告通知（28.7.10 测试版起，实验性）
 
 > **版本标注：28.7.10 测试版起提供（实验性）。** 公告系统自 28.7.10 测试版（预发布）起提供，
-> **正式版 28.7.5 不含**，现行正式版不会弹公告。
+> **正式版已包含（28.7.5 正式版不含）**，28.7.5 正式版不会弹公告。
 > 公告源是仓库根目录的 `announcement.json` 一个文件，
 > 维护者改它发公告；初始模板 `enabled=false`，一上线不弹。
 >
@@ -183,7 +183,7 @@ GitHub raw → GitHub API 兜底。启动后异步拉取不阻塞首屏，
   "enabled": true,
   "mode": "once",
   "title": "新功能：首界面可以自己改了",
-  "body": "<h1 style=\"color:#E53935;text-align:center\">首界面自定义来了</h1><p style=\"font-family:MyAnnouncementFont;font-size:20px;text-align:center\">侧边栏、启动按钮、顶栏都能换位置</p><p>装上支持的 <b>APK 插件</b>，启用后即可：</p><ul><li>底部导航、右侧栏、极简无侧栏随便选</li><li>JSON 写布局，或 Python 生成布局</li><li>下载、设置页保持官方样子，不会被改乱</li></ul><img src=\"https://example.com/shots/home-custom.png\" alt=\"首界面自定义预览图\"><blockquote>点空白处就能关掉这条公告，once 模式关掉后不再弹。</blockquote><p>详情看 <a href=\"https://github.com/zzy89216-gif/ZyNova\">项目主页</a>。</p><hr><p style=\"color:#757575;font-size:12px\">实验性功能，正式版暂未包含。</p>",
+  "body": "<h1 style=\"color:#E53935;text-align:center\">首界面自定义来了</h1><p style=\"font-family:MyAnnouncementFont;font-size:20px;text-align:center\">侧边栏、启动按钮、顶栏都能换位置</p><p>装上支持的 <b>APK 插件</b>，启用后即可：</p><ul><li>底部导航、右侧栏、极简无侧栏随便选</li><li>JSON 写布局，或 Python 生成布局</li><li>下载、设置页保持官方样子，不会被改乱</li></ul><img src=\"https://example.com/shots/home-custom.png\" alt=\"首界面自定义预览图\"><blockquote>点空白处就能关掉这条公告，once 模式关掉后不再弹。</blockquote><p>详情看 <a href=\"https://github.com/zzy89216-gif/ZyNova\">项目主页</a>。</p><hr><p style=\"color:#757575;font-size:12px\">实验性功能，正式版已包含。</p>",
   "buttonText": "去看教程",
   "buttonUrl": "https://github.com/zzy89216-gif/ZyNova",
   "startsAt": "2026-12-25T00:00:00+08:00",

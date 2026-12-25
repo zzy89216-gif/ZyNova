@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.12** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.8.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.12-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12)
+[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0)
 
 Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스에서 독립적으로 개발·배포하며 공식 빌드가 아닙니다.
 
@@ -29,11 +29,11 @@ Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 �
 ## 주요 기능
 
 - **AI Agent**: 기본 DeepSeek — 게임 본체·모드팩·모드 설치, 설정 변경, 로그 확인, 실행까지 수행
-- **렌더러**: 자동 / MobileGlues / Ironized Zink / GL4ES / LTW(실험적)
+- **렌더러**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL
 - **리소스 코어**: Modrinth / CurseForge 검색, 의존성 해석, 다운로드, 검증, 설치
 - **즐겨찾기와 보관**: 온라인 즐겨찾기 + 앱 전용 저장소(SHA-256 중복 제거)
 - **Fabric API 보호**: 설치 흐름에서만 추가되며 수동 중복 설치·검색·삭제가 불가능합니다
-- **플러그인(실험적, 28.7.6 프리릴리스부터; 정식판에는 아직 없음)**: 별도로 설치되는 확장 앱으로 자체 프로세스에서 실행됩니다 — 홈 카드, 테마 색상, 전용 페이지, 런처 이벤트. 활성화하려면 경고 + 잠금 화면 인증이 필요하며 계정 토큰이나 API 키에는 절대 접근할 수 없습니다. 인터페이스는 고정되지 않아 바뀔 수 있으니 타사 플러그인은 신중히 활성화하세요.
+- **플러그인(실험적, 28.8.0）**: 별도로 설치되는 확장 앱으로 자체 프로세스에서 실행됩니다 — 홈 카드, 테마 색상, 전용 페이지, 런처 이벤트. 활성화하려면 경고 + 잠금 화면 인증이 필요하며 계정 토큰이나 API 키에는 절대 접근할 수 없습니다. 인터페이스는 고정되지 않아 바뀔 수 있으니 타사 플러그인은 신중히 활성화하세요.
 
 ## 설치 패키지 검증
 

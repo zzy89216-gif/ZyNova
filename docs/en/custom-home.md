@@ -2,8 +2,7 @@
 
 > **Version note: available since the 28.7.10 beta (experimental).**
 > Home-screen customization and Python support ship in the 28.7.10
-> beta (prerelease); **stable 28.7.5 does
-> not include them**, so current stable users will not find these entries.
+> beta (prerelease); **the current stable release includes them (stable 28.7.5 did not)**.
 >
 > **Plugins are APKs only.** Users install an APK plugin and enable it
 > with a warning + lock-screen verification; the workshop lists APKs

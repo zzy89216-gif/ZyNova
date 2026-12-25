@@ -17,11 +17,11 @@ Languages: <a href="README.md">简体中文</a> · <b>English</b> · <a href="i1
 </p>
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.7.5/ZyNova-28.7.5.apk"><img src="docs/assets/readme/download.png" width="680" alt="Download the latest stable APK (Android 8.0+)"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk"><img src="docs/assets/readme/download.png" width="680" alt="Download the latest stable APK (Android 8.0+)"></a>
 </p>
 
 <p align="center"><sub>
-Latest stable <b>28.7.5</b> · Testing <a href="https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12">28.7.12 (prerelease)</a> · Android 8.0+ · universal APK · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
+Latest stable <b>28.8.0</b> · Android 8.0+ · universal APK (per-ABI packages in the Release assets) · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
 </sub></p>
 
 <p align="center">
@@ -53,8 +53,8 @@ Latest stable <b>28.7.5</b> · Testing <a href="https://github.com/zzy89216-gif/
 - **Renderers**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL, the latter three arm64 only; built-in Vulkan drivers Turnip / PanVK / PurpleVK. See the [renderer docs](docs/en/renderers.md).
 - **System integration**: high refresh rate requests and one-tap game-space entries for major brands.
 - **Content and multiplayer**: favourites, local archive and a music player; Terracotta / PCL / Hongshi / Sakura multiplayer.
-- **Plugins (experimental, prerelease only)**: separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification, and plugins never see account tokens or API keys. The workshop currently lists 0 plugins and the protocol is not frozen. See the [plugin docs](plugins/README.md).
-- **Home screen**: new launch card and player model (long-press the model for animation and sound settings), with a new/old switch in Settings.
+- **Plugins (experimental)**: separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification, and plugins never see account tokens or API keys. The workshop currently lists 0 plugins and the protocol is not frozen. See the [plugin docs](plugins/README.md).
+- **Home screen**: new large player model on the right (fully shown, never cropped) with account and version cards (circular launch button in the version row); long-press the model for animation and sound settings, with a new/old switch in Settings.
 - **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors on demand.
 
 ## Verify the APK

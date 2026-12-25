@@ -51,10 +51,27 @@ import com.movtery.zalithlauncher.setting.AllSettings
 object DriverPluginManager: ApkPluginManager() {
     private val driverList: MutableList<Driver> = mutableListOf()
 
-    fun getDriverList(): List<Driver> = driverList.toList()
+    /**
+     * 驱动列表永不为空：插件尚未加载（或加载失败）时回退到
+     * 内置 Turnip 占位项，避免设置页列表卡因空列表崩溃
+     * （ListSettingsCard 要求 items 非空，驱动卡现已常显）。
+     */
+    fun getDriverList(): List<Driver> =
+        driverList.toList().ifEmpty { listOf(fallbackDriver()) }
 
     fun getDriver(driverId: String): Driver =
-        driverList.find { it.id == driverId } ?: driverList[0]
+        driverList.find { it.id == driverId }
+            ?: driverList.firstOrNull()
+            ?: fallbackDriver()
+
+    private fun fallbackDriver(): Driver = Driver(
+        id = AllSettings.vulkanDriver.defaultValue,
+        appName = "",
+        appVersion = "",
+        name = "Turnip 24.3.4",
+        path = "",
+        isLauncher = true
+    )
 
     /**
      * 初始化驱动器

@@ -17,8 +17,8 @@
 
 1. 先用默认 MobileGlues。
 2. 黑屏、花屏或闪退：26.3 及之后换 Ironized Zink；老版本优先 GL4ES；仍不行再试 Krypton Wrapper。
-3. 参数在版本配置的高级选项调整；版本可单独指定渲染器与 Vulkan 驱动。
+3. 参数在设置 → 高级设置调整（每个渲染器一页）；版本可单独指定渲染器与 Vulkan 驱动。
 
 ## Vulkan 驱动
 
-内置 Turnip（Adreno）、PanVK（Mali，Android 12+）、PurpleVK（Adreno，Android 11+），仅 arm64。GPU 不匹配时自动回落系统驱动。驱动选择只对走 Vulkan 的渲染器显示。
+内置 Turnip（Adreno）、PanVK（Mali，Android 12+）、PurpleVK（Adreno，Android 11+），仅 arm64。GPU 不匹配时自动回落系统驱动。驱动选择与「使用系统 Vulkan 驱动」开关在渲染设置里常显（紧跟渲染器卡下方）；当前渲染器不走 Vulkan 时先选好也不会生效，切到 Ironized Zink 或插件渲染器后才生效。

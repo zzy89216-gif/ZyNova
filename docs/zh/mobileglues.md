@@ -4,7 +4,7 @@
 - **Minecraft 26.3 及之后版本上不要用**：这个组合在初始化渲染器时会直接崩溃（上游渲染器缺陷），
   启动器会在启动前拦截并说明原因，请改用 Ironized Zink。
   上游 MobileGlues 2.0.1.1 仍未修复这个对齐查询问题，升级 MobileGlues 不能解决。
-- 参数在版本配置的高级选项：
+- 参数在设置 → 高级设置（MobileGlues 一页）：
   - OpenGL 版本（默认 4.0）
   - ANGLE 后端（默认关）
   - multidraw 顺序（画面异常才动）

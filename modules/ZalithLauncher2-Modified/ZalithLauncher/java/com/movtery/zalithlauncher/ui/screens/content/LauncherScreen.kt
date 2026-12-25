@@ -721,7 +721,15 @@ private fun RightMenu(
         isHorizontal = true
     )
 
-    BackgroundCard(
+    //新版/旧版主界面开关（设置 → 基础设置 → 主页）：
+    //新版右侧大人物裸站（脱离 BackgroundCard，人物不被卡片裁切，
+    //下方账号卡/版本卡自带玻璃圆角）；旧版保持 BackgroundCard 原样。
+    //拖拽锚点挂在外层 Box 上，两版长按拖动换边行为一致；
+    //两边接同一套账号/版本状态与启动入口（年龄门禁与
+    //「返回游戏」都在 onLaunchGame 的事件链上，不受开关影响）。
+    //新用户首次默认新版、老用户升级默认旧版，见
+    //AllSettings.initializeNewMainInterfaceDefault。
+    Box(
         modifier = modifier
             //长按整块操作菜单可以拖动换边（未提供 LocalActionMenuDrag 时该修饰符无副作用）
             .actionMenuDragAnchor()
@@ -730,14 +738,8 @@ private fun RightMenu(
                 scaleX = scale
                 scaleY = scale
             }
-            .offset { IntOffset(x = xOffset.roundToPx(), y = 0) },
+            .offset { IntOffset(x = xOffset.roundToPx(), y = 0) }
     ) {
-        //新版/旧版主界面开关（设置 → 基础设置 → 主页）：
-        //新版只换右侧启动区为启动卡片 + 人物模型，旧版保持原样；
-        //两边接的是同一套账号/版本状态与启动入口（年龄门禁与
-        //「返回游戏」都在 onLaunchGame 的事件链上，不受开关影响）。
-        //新用户首次默认新版、老用户升级默认旧版，见
-        //AllSettings.initializeNewMainInterfaceDefault。
         if (AllSettings.newMainInterface.state) {
             NewLaunchCard(
                 modifier = Modifier.fillMaxSize(),
@@ -747,19 +749,23 @@ private fun RightMenu(
                 toVersionSettingsScreen = toVersionSettingsScreen
             )
         } else {
-            RightMenuContent(
-                modifier = Modifier.fillMaxSize(),
-                onLaunchGame = onLaunchGame,
-                toAccountManageScreen = toAccountManageScreen,
-                toVersionManageScreen = toVersionManageScreen,
-                toVersionSettingsScreen = toVersionSettingsScreen
-            ) { innerModifier, onClick, text ->
-                ScalingActionButton(
-                    modifier = innerModifier,
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp),
-                    onClick = onClick,
-                    content = text
-                )
+            BackgroundCard(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                RightMenuContent(
+                    modifier = Modifier.fillMaxSize(),
+                    onLaunchGame = onLaunchGame,
+                    toAccountManageScreen = toAccountManageScreen,
+                    toVersionManageScreen = toVersionManageScreen,
+                    toVersionSettingsScreen = toVersionSettingsScreen
+                ) { innerModifier, onClick, text ->
+                    ScalingActionButton(
+                        modifier = innerModifier,
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp),
+                        onClick = onClick,
+                        content = text
+                    )
+                }
             }
         }
     }

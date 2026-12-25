@@ -75,7 +75,7 @@ import com.movtery.zalithlauncher.game.account.yggdrasil.PlayerProfile
  * @param outerLayerVisible 是否显示皮肤外层（第二层）
  * @param animationSpeed 动画速度倍数（1 = 原速）
  * @param autoRotateSpeed 自转速度倍数（默认 1.2，与旧写死值一致）
- * @param tapSquash 点按压扁回弹（好玩项，默认关）
+ * @param tapSquash 点按弹跳压扁（主界面默认开，见 AllSettings）
  * @param modelSound 人物模型音效（点击/压扁/动画配套，默认开）
  * @param onLongPress 长按模型回调（主界面设置面板入口）；
  * null 时不监听长按，短按/拖动/双击行为与原来一致

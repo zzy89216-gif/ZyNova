@@ -37,12 +37,13 @@ import com.movtery.zalithlauncher.ui.components.ModelAnimation
 /**
  * 主界面人物模型动画（长按人物模型弹出的设置面板里选择）。
  *
- * 交互灵感来自 Fold Craft Launcher（FCL）主界面皮肤模型的动画
- * 选择菜单；这里只借鉴「点模型开设置、选动画并持久化」的想法，
- * 动画本身走 ZyNova 现有的 skinview3d 预览，未复制 FCL 代码。
+ * 动画选择菜单与动画参数参考 Fold Craft Launcher（FCL，
+ * GPL-3.0）主界面皮肤模型；动画走 ZyNova 现有的 skinview3d
+ * 预览，全部在 skinview.js 里借鉴重写，未复制 FCL 代码。
  * 动画集按 FCL 补全（游泳/旋转跳/举手奔跑/举手跳跃/坐姿/
- * 「邦友的酒」彩蛋/待机随机变体），全部在 skinview.js 里
- * 借鉴重写；只列 ZyNova 预览真实支持的动画，不放假选项。
+ * 「邦友的酒」/待机随机变体）；「邦友的酒」即 FCL 的
+ * spin_jump：坐姿抖动 + 匀速自转 + 果冻压扁同一动画，
+ * 坐姿条目单独保留。只列真实支持的动画，不放假选项。
  */
 enum class PlayerModelAnimation(
     @field:StringRes
@@ -70,7 +71,7 @@ enum class PlayerModelAnimation(
         ModelAnimation.HandsUpJumping
     ),
     Sitting(R.string.player_model_animation_sitting, ModelAnimation.Sitting),
-    //「邦友的酒」彩蛋：匀速自转 + 果冻式压扁回弹（灵感来自 FCL 同名彩蛋，借鉴重写）
+    //「邦友的酒」：坐姿抖动 + 匀速自转 + 果冻压扁（参数参考 FCL spin_jump，借鉴重写）
     FriendWine(R.string.player_model_animation_friend_wine, ModelAnimation.FriendWine),
     IdleVariants(
         R.string.player_model_animation_idle_variants,

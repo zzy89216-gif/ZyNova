@@ -51,7 +51,8 @@ private const val TAG = "Renderers"
 /**
  * 启动器所有渲染器总管理者，启动器内置的渲染器与渲染器插件加载的渲染器，都会加载到这里
  *
- * 内置渲染器：**MobileGlues（默认）**、Ironized Zink、GL4ES、LTW（实验性，自动模式不会选它）。
+ * 内置 6 个渲染器：**MobileGlues（默认）**、Ironized Zink、GL4ES、
+ * LTW-Turbo（实验性）、Krypton Wrapper、MobileGL（实验性），后三者仅 arm64。
  *
  * ⚠️ **列表顺序有意义**：`setCurrentRenderer()` 在找不到已保存的渲染器时
  * （例如用户存过已被删除的渲染器 UUID）会回退到**列表首个**。
@@ -93,10 +94,8 @@ object Renderers {
     fun getRenderers(): List<RendererInterface> = renderers
 
     /**
-     * 设置界面里供用户选择的渲染器列表：**「自动」在最前，其余内置渲染器依次在后**。
-     *
-     * 只用于界面展示。[getRenderers] 仍然只返回真正的渲染器
-     * （所以「回退到列表首个」这条路径不会被「自动」污染）。
+     * 设置界面里供用户选择的渲染器列表（内置 6 个 + 插件渲染器）。
+     * 「自动」已删除，旧配置迁移为 MobileGlues。
      */
     fun getRenderersForSelection(): List<RendererInterface> = renderers
 
@@ -134,7 +133,7 @@ object Renderers {
      * 2. [RendererCompatibility] 里记录的「已知启动即崩」的上游缺陷组合
      *    （例如 MobileGlues × MC 26.3 初始化除零）。
      *
-     * 第 2 层必须算进兼容性：否则自动模式会把必崩的渲染器选出来（议题 #106 第 3 条），
+     * 第 2 层必须算进兼容性：否则回退逻辑会把必崩的渲染器选出来（议题 #106 第 3 条），
      * 用户手动选了它也不会触发回退。没有声明 min / max 的渲染器视为不限制版本。
      */
     fun isCompatible(renderer: RendererInterface, mcVersion: String?): Boolean {

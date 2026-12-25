@@ -11,10 +11,10 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.7.5 · Prerelease (testing): 28.7.12** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.8.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Prerelease-28.7.12-purple)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12)
+[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0)
 
 Um launcher de **Minecraft: Java Edition** para Android, mantido de forma independente a partir do código do ZalithLauncher2. Não é um build oficial.
 
@@ -29,11 +29,11 @@ Android 8.0 ou superior; instale o APK diretamente e, na primeira abertura, siga
 ## O que faz
 
 - **Agente de IA**: DeepSeek por padrão — instala o jogo, modpacks e mods, altera configurações, lê logs, inicia o jogo
-- **Renderizadores**: Automático / MobileGlues / Ironized Zink / GL4ES / LTW (experimental)
+- **Renderizadores**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL
 - **Núcleo de recursos**: busca no Modrinth / CurseForge, resolução de dependências, download, verificação, instalação
 - **Favoritos e arquivo**: favoritos online + arquivo privado, com deduplicação por SHA-256
 - **Proteção das APIs do Fabric**: Fabric API / Quilted Fabric API / Legacy Fabric API entram pelo instalador — nada de duplicar, buscar ou apagar
-- **Plugins (experimental, desde a prévia 28.7.6; ainda não na estável)**: apps de extensão instalados separadamente em seu próprio processo — cartões da tela inicial, cores do tema, página própria e eventos do launcher; ativar exige aviso + verificação da tela de bloqueio e nunca acessam tokens da conta nem chaves de API. A interface não está congelada e pode mudar; ative plugins de terceiros com cuidado.
+- **Plugins (experimental, desde a prévia 28.8.0）**: apps de extensão instalados separadamente em seu próprio processo — cartões da tela inicial, cores do tema, página própria e eventos do launcher; ativar exige aviso + verificação da tela de bloqueio e nunca acessam tokens da conta nem chaves de API. A interface não está congelada e pode mudar; ative plugins de terceiros com cuidado.
 
 ## Verificar o APK
 

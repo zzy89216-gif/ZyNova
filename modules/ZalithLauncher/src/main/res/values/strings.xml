@@ -958,7 +958,7 @@
     <string name="settings_tab_control_manage">Key Layouts</string>
     <string name="settings_tab_info_about">About &amp; Plugins</string>
     <string name="settings_renderer_global_renderer_title">Global Renderer</string>
-    <string name="settings_renderer_global_renderer_summary">Renderer used by default. Auto checks what the device can run and picks one that supports each instance\'s Minecraft version (MobileGlues → GL4ES → Ironized Zink); choosing a specific renderer always takes priority</string>
+    <string name="settings_renderer_global_renderer_summary">Renderer used by default (MobileGlues by default); six built in, and each version can set its own</string>
     <string name="settings_renderer_global_vulkan_driver_title">Vulkan Driver</string>
     <string name="settings_renderer_env_title">Environment Variable: %s</string>
     <string name="settings_renderer_config_title">Renderer Configuration</string>
@@ -1233,9 +1233,9 @@
     <string name="player_model_settings_rotate_speed_title">Rotation speed</string>
     <string name="player_model_settings_animation_speed_title">Animation speed</string>
     <string name="player_model_settings_tap_squash_title">Tap to squash</string>
-    <string name="player_model_settings_tap_squash_summary">A short tap squashes the model and it springs back. Purely for fun; dragging is unaffected.</string>
+    <string name="player_model_settings_tap_squash_summary">On by default. A short tap squashes the model and it springs back. Purely for fun; dragging is unaffected.</string>
     <string name="player_model_settings_reset">Reset defaults</string>
-    <string name="player_model_settings_credit">Inspired by the skin-model settings in Fold Craft Launcher (FCL) — here it opens with a long press instead. Thanks, FCL team!</string>
+    <string name="player_model_settings_credit">The settings panel and animation parameters (including “Friend’s wine”) reference Fold Craft Launcher (FCL, GPL-3.0), rewritten without copying its code; here it opens with a long press. Thanks, FCL team!</string>
     <string name="settings_launcher_home_page_type_blank">Blank</string>
     <string name="settings_launcher_home_page_type_cards">Card Home</string>
     <string name="home_card_versions_title">Recent Versions</string>
@@ -1448,7 +1448,7 @@
     <string name="about_acknowledgements_title">Acknowledgements</string>
     <string name="about_acknowledgements_pojav_text">%s uses the launch backend from PojavLauncher</string>
     <string name="about_acknowledgements_pcl_text">%s references parts of the implementation from PCL2</string>
-    <string name="about_acknowledgements_fcl_text">%s incorporates code from FCL and references parts of its implementation. The long-press character-model settings on the main interface were also inspired by FCL’s skin-model settings menu — thank you, FCL team!</string>
+    <string name="about_acknowledgements_fcl_text">%s incorporates code from FCL (GPL-3.0) and references parts of its implementation; the long-press character-model settings and animation parameters (including “Friend’s wine”) reference FCL and were rewritten without copying its code — thank you, FCL team!</string>
     <string name="about_acknowledgements_hmcl_text">%s incorporates code from HMCL and references parts of its implementation</string>
     <string name="about_acknowledgements_mcmod">MCMod (mcmod.cn)</string>
     <string name="about_acknowledgements_mcmod_text">%s uses Simplified Chinese translations of mods and modpacks from MCMod</string>
@@ -1788,8 +1788,8 @@
     <string name="plugin_from">From plugin</string>
     <string name="settings_renderer_version_label">Version</string>
     <string name="settings_renderer_version_unknown">Unknown</string>
-    <string name="settings_renderer_priority_title">Auto selection order</string>
-    <string name="settings_renderer_priority_summary">With Auto, the launcher first checks device capability (OpenGL ES version / Vulkan), then picks the first renderer that supports this game version, in the order MobileGlues, GL4ES, Ironized Zink.</string>
+    <string name="settings_renderer_priority_title">Renderer fallback order</string>
+    <string name="settings_renderer_priority_summary">When the selected renderer cannot run this game version or does not match the device architecture, the launcher falls back to a compatible renderer.</string>
     <string name="settings_renderer_advanced_title">Advanced options</string>
     <string name="settings_renderer_advanced_summary">These are for people who know what they are doing. Wrong values can cause glitches, crashes or worse performance. Leave them alone if unsure.</string>
     <string name="settings_renderer_advanced_show">Show advanced options</string>
