@@ -38,7 +38,9 @@ package com.movtery.zalithlauncher.game.renderer
 
 import com.movtery.zalithlauncher.game.renderer.renderers.GL4ESRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.IronizedZinkRenderer
+import com.movtery.zalithlauncher.game.renderer.renderers.KryptonWrapperRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.LTWRenderer
+import com.movtery.zalithlauncher.game.renderer.renderers.MobileGLRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.MobileGluesRenderer
 import com.movtery.zalithlauncher.game.version.installed.utils.isBiggerVer
 import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
@@ -78,8 +80,11 @@ object Renderers {
             GL4ESRenderer
         )
 
-        //LTW 自带 ABI 判断（isAvailableOnDevice），其他架构上会被 addRenderer 跳过后不显示
+        //LTW-Turbo / Krypton Wrapper / MobileGL 随包仅 arm64-v8a，
+        //自带 ABI 判断，其他架构上会被 addRenderer 跳过后不显示
         addRenderer(LTWRenderer)
+        addRenderer(KryptonWrapperRenderer)
+        addRenderer(MobileGLRenderer)
     }
 
     /**
@@ -93,7 +98,7 @@ object Renderers {
      * 只用于界面展示。[getRenderers] 仍然只返回真正的渲染器
      * （所以「回退到列表首个」这条路径不会被「自动」污染）。
      */
-    fun getRenderersForSelection(): List<RendererInterface> = listOf(AutoRenderer) + renderers
+    fun getRenderersForSelection(): List<RendererInterface> = renderers
 
     /**
      * 挑选一个「在指定 Minecraft 版本上可用」的渲染器唯一标识符。
@@ -114,18 +119,12 @@ object Renderers {
      * @return **一定是一个真实存在的渲染器标识符**，绝不会是 `"auto"`
      */
     fun resolveIdentifier(preferredIdentifier: String, mcVersion: String?): String {
-        if (preferredIdentifier != AutoRenderer.IDENTIFIER) {
-            return findCompatibleIdentifier(preferredIdentifier, mcVersion)
-        }
-
-        AutoRenderer.pick(mcVersion)?.let { return it.getUniqueIdentifier() }
-
-        //⚠️ 走到这里说明一个都没挑出来（渲染器列表为空，或极端情况下全都不兼容）。
-        //此时**必须回退到一个真实的渲染器**：把 `"auto"` 原样返回出去，
-        //`setCurrentRenderer()` 会找不到它并回退到列表首个，而调用方
-        //（`GameLauncher.setRendererEnv`）却会按「auto」去取 env ——
-        //`AutoRenderer.getRendererEnv()` 是空表、库名是空串，会把游戏启动搞坏。
-        return renderers.firstOrNull()?.getUniqueIdentifier() ?: preferredIdentifier
+        //「自动」渲染器已删除：老配置里残留的 "auto"（全局或版本级）统一迁移为 MobileGlues，
+        //再走版本兼容回退，避免 MobileGlues 不支持的版本直接崩。
+        val preferred = if (preferredIdentifier == "auto") {
+            renderers.firstOrNull()?.getUniqueIdentifier() ?: preferredIdentifier
+        } else preferredIdentifier
+        return findCompatibleIdentifier(preferred, mcVersion)
     }
 
     /**
@@ -164,8 +163,7 @@ object Renderers {
 
         //回退也走「自动」的同一套逻辑（能力评分 + 历史结果），而不是简单拿列表首个：
         //列表首个是 MobileGlues，在 GLES 3.2 以下的设备上选它等于必黑屏。
-        val fallback = AutoRenderer.pick(mcVersion)
-            ?: renderers.firstOrNull { isCompatible(it, mcVersion) }
+        val fallback = renderers.firstOrNull { isCompatible(it, mcVersion) }
         if (fallback != null) {
             Logger.info(
                 TAG,

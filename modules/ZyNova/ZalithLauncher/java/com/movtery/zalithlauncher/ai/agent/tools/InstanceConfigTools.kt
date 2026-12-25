@@ -33,7 +33,6 @@ package com.movtery.zalithlauncher.ai.agent.tools
 import com.movtery.zalithlauncher.ai.agent.AITool
 import com.movtery.zalithlauncher.ai.agent.AIToolRisk
 import com.movtery.zalithlauncher.ai.agent.AIToolSchema
-import com.movtery.zalithlauncher.game.renderer.AutoRenderer
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.version.installed.GraphicsApi
 import com.movtery.zalithlauncher.game.version.installed.SettingState
@@ -333,7 +332,7 @@ private fun rendererChoices(): List<Pair<String, String>> {
     val real = runCatching {
         Renderers.getRenderers().map { it.getUniqueIdentifier() to it.getRendererName() }
     }.getOrElse { emptyList() }
-    return listOf(AutoRenderer.IDENTIFIER to "自动") + real
+    return real
 }
 
 private fun settingStateText(state: SettingState?): String = when (state) {

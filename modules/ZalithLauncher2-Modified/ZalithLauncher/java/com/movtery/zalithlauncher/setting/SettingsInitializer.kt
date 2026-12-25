@@ -66,6 +66,7 @@ fun loadAllSettings(context: Context, reloadAll: Boolean = false) {
     migrateTaskMenuCollapsed()
     //卡片圆角 36dp / 玻璃强度 2% 的新默认值（只在没改过旧默认值时生效）
     AllSettings.migrateAppearanceDefaults()
+    AllSettings.migrateAutoRendererToMobileGlues()
 
     if (AllSettings.ramAllocation.getValue() == null) {
         val ram = findBestRAMAllocation(context)

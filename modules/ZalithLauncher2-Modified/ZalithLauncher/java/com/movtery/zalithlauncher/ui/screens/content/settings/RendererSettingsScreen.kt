@@ -65,14 +65,10 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.plugin.driver.Driver
 import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
 import com.movtery.zalithlauncher.game.plugin.renderer_v2.RendererV2Data
-import com.movtery.zalithlauncher.game.renderer.AutoRenderer
 import com.movtery.zalithlauncher.game.renderer.RendererInterface
 import com.movtery.zalithlauncher.game.renderer.RendererVersions
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.renderer.ironizedzink.IRONIZED_ZINK_UNIQUE_IDENTIFIER
-import com.movtery.zalithlauncher.game.renderer.mobileglues.MOBILE_GLUES_UNIQUE_IDENTIFIER
-import com.movtery.zalithlauncher.game.renderer.renderers.LTWRenderer
-import com.movtery.zalithlauncher.game.renderer.renderers.GL4ESRenderer
 import com.movtery.zalithlauncher.path.URL_CLOUD_DRIVE_DRIVER_PLUGINS
 import com.movtery.zalithlauncher.path.URL_CLOUD_RENDERER_PLUGINS
 import com.movtery.zalithlauncher.path.URL_GITHUB_DRIVER_PLUGINS
@@ -128,11 +124,7 @@ fun RendererSettingsScreen(
             isVisible = isVisible
         ) { scope ->
             val currentRendererId = AllSettings.renderer.state
-            val isAuto = currentRendererId == AutoRenderer.IDENTIFIER
-            val isMobileGlues = currentRendererId == MOBILE_GLUES_UNIQUE_IDENTIFIER
             val isIronizedZink = currentRendererId == IRONIZED_ZINK_UNIQUE_IDENTIFIER
-            val isGL4ES = currentRendererId == GL4ESRenderer.getUniqueIdentifier()
-            val isLTW = currentRendererId == LTWRenderer.getUniqueIdentifier()
 
             val currentRenderer = remember(currentRendererId) {
                 Renderers.getRenderersForSelection()
@@ -140,7 +132,7 @@ fun RendererSettingsScreen(
             }
             val isPluginRenderer = currentRenderer is RendererV2Data
             //走 Vulkan 的才需要驱动：Zink、插件渲染器，以及「自动」（可能挑到 Zink）
-            val usesVulkan = isIronizedZink || isAuto || isPluginRenderer
+            val usesVulkan = isIronizedZink || isPluginRenderer
 
             AnimatedItem(scope) { yOffset ->
                 SettingsCardColumn(
@@ -214,55 +206,9 @@ fun RendererSettingsScreen(
                         position = CardPosition.Bottom,
                         renderer = currentRenderer,
                         identifier = currentRendererId,
-                        isAuto = isAuto,
-                        //反馈：选「自动」时点它没意义；选了具体渲染器就跳到它自己的详细参数页
-                        onClick = when {
-                            isMobileGlues -> {
-                                { toSettingsScreen(NormalNavKey.Settings.RendererAdvancedMobileGlues) }
-                            }
-                            isIronizedZink -> {
-                                { toSettingsScreen(NormalNavKey.Settings.RendererAdvancedZink) }
-                            }
-                            isGL4ES -> {
-                                { toSettingsScreen(NormalNavKey.Settings.RendererAdvancedGl4es) }
-                            }
-                            isLTW -> {
-                                { toSettingsScreen(NormalNavKey.Settings.RendererAdvancedLtw) }
-                            }
-                            else -> null
-                        },
                     )
                 }
             }
-
-            // ── 当前渲染器的专属配置（按选中动态显示）────────────────
-            if (isMobileGlues) {
-                AnimatedItem(scope) { yOffset ->
-                    MobileGluesConfigCards(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
-                    )
-                }
-            }
-
-            //Ironized Zink 的配置**在这页直接展开**：
-            //预设 + OpenGL 版本是这个渲染器最常用的两个决定，进游戏前就要能改；
-            //高级开关默认收在「高级参数」折叠区里（见 IronizedZinkConfigCards）。
-            if (isIronizedZink) {
-                AnimatedItem(scope) { yOffset ->
-                    IronizedZinkConfigCards(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
-                    )
-                }
-            }
-
-            //⚠️ LTW 的参数**不在这里展开**：
-            //上面的渲染器状态卡片点一下就会跳到「LTW 详细设置」独立页面，
-            //把同一堆开关在下面再铺一遍只会让这一页又长又重复（维护者明确要求去掉）。
-            //MobileGlues 保持原样——它的常用开关在这页直接调更方便。
 
             // ── 显示与性能（所有渲染器通用）────────────────────────
             AnimatedItem(scope) { yOffset ->
@@ -408,15 +354,12 @@ private fun RendererStatusCard(
     position: CardPosition,
     renderer: RendererInterface?,
     identifier: String,
-    isAuto: Boolean,
-    onClick: (() -> Unit)?,
 ) {
     val version = RendererVersions.of(identifier)
 
     SettingsCard(
         modifier = modifier,
         position = position,
-        onClick = { onClick?.invoke() }
     ) {
         Column(
             modifier = Modifier
@@ -440,11 +383,8 @@ private fun RendererStatusCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = when {
-                        version != null -> version
-                        isAuto -> "-"
-                        else -> stringResource(R.string.settings_renderer_version_unknown)
-                    },
+                    text = version
+                        ?: stringResource(R.string.settings_renderer_version_unknown),
                     style = MaterialTheme.typography.labelSmall
                 )
             }
@@ -452,20 +392,6 @@ private fun RendererStatusCard(
             //支持的游戏版本范围
             renderer?.let { RendererSummaryLayout(it) }
 
-            //选「自动」时说明会按什么顺序挑渲染器（这段说明只在这里出现一次）
-            if (isAuto) {
-                Text(
-                    text = stringResource(R.string.settings_renderer_priority_summary),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else if (onClick != null) {
-                Text(
-                    text = stringResource(R.string.settings_renderer_status_open_advanced),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
         }
     }
 }

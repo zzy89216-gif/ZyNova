@@ -131,10 +131,24 @@ fun AdvancedSettingsScreen(
                     )
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Bottom,
+                        position = CardPosition.Middle,
                         title = stringResource(R.string.settings_advanced_renderer_gl4es),
                         summary = stringResource(R.string.hint_advanced_renderer_gl4es_entry),
                         onClick = { toSettingsScreen(NormalNavKey.Settings.RendererAdvancedGl4es) }
+                    )
+                    SettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        title = stringResource(R.string.settings_advanced_renderer_krypton),
+                        summary = stringResource(R.string.settings_renderer_krypton_summary),
+                        onClick = { toSettingsScreen(NormalNavKey.Settings.RendererAdvancedKrypton) }
+                    )
+                    SettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Bottom,
+                        title = stringResource(R.string.settings_advanced_renderer_mobilegl),
+                        summary = stringResource(R.string.settings_renderer_mobilegl_summary),
+                        onClick = { toSettingsScreen(NormalNavKey.Settings.RendererAdvancedMobileGl) }
                     )
                 }
             }

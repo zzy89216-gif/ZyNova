@@ -50,7 +50,7 @@ Latest stable <b>28.7.5</b> · Testing <a href="https://github.com/zzy89216-gif/
 
 - **AI agent**: DeepSeek by default, 53 tools — install games / modpacks / mods, change settings, read logs, launch, control music
 - **One-tap install**: resources and modpacks install in one step, with required dependencies resolved and downloaded automatically
-- **Renderers**: Auto / MobileGlues / Ironized Zink / GL4ES / LTW (experimental, arm64 only)
+- **Renderers**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo (experimental) / Krypton Wrapper / MobileGL (experimental), the latter four arm64 only; built-in Vulkan drivers Turnip / PanVK (Mali) / PurpleVK (Adreno)
 - **System integration**: high refresh rate requests (90 / 120 / 144Hz) and one-tap entries for
   vivo / iQOO Game Cube, Xiaomi Game Turbo, OPPO / OnePlus / realme Game Space, Huawei / Honor Game Assistant,
   Samsung Game Booster, RedMagic / nubia Game Space and ASUS ROG Armoury Crate

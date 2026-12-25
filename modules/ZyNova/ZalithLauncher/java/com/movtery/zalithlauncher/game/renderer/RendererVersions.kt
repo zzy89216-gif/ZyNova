@@ -33,7 +33,9 @@ package com.movtery.zalithlauncher.game.renderer
 import com.movtery.zalithlauncher.game.renderer.ironizedzink.IRONIZED_ZINK_UNIQUE_IDENTIFIER
 import com.movtery.zalithlauncher.game.renderer.mobileglues.MOBILE_GLUES_UNIQUE_IDENTIFIER
 import com.movtery.zalithlauncher.game.renderer.renderers.GL4ESRenderer
+import com.movtery.zalithlauncher.game.renderer.renderers.KryptonWrapperRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.LTWRenderer
+import com.movtery.zalithlauncher.game.renderer.renderers.MobileGLRenderer
 
 /**
  * 内置渲染器「到底是哪个版本」的唯一事实来源（议题 #36）
@@ -59,8 +61,14 @@ object RendererVersions {
     /** GL4ES：`gl4es_extra_extra`，随包的是 `libgl4es_114.so` */
     const val GL4ES = "1.1.4"
 
-    /** LTW：LTW-Turbo v1.0.3-preview.1（实验性，仅 arm64-v8a） */
+    /** LTW-Turbo v1.0.3-preview.1（实验性，仅 arm64-v8a） */
     const val LTW = "1.0.3-preview.1"
+
+    /** Krypton Wrapper 0.4.4（NG-GL4ES，仅 arm64-v8a） */
+    const val KRYPTON_WRAPPER = "0.4.4"
+
+    /** MobileGL 社区打包 v26.0.28（核心 26.12-dev，实验性，仅 arm64-v8a） */
+    const val MOBILE_GL = "26.0.28"
 
     /**
      * 按渲染器唯一标识取版本号。
@@ -72,6 +80,8 @@ object RendererVersions {
         //直接问渲染器自己，避免在这里再抄一份 UUID（UUID 是用户配置里的持久值，不能改）
         GL4ESRenderer.getUniqueIdentifier() -> GL4ES
         LTWRenderer.getUniqueIdentifier() -> LTW
+        KryptonWrapperRenderer.getUniqueIdentifier() -> KRYPTON_WRAPPER
+        MobileGLRenderer.getUniqueIdentifier() -> MOBILE_GL
         else -> null
     }
 }

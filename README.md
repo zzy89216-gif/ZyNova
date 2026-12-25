@@ -50,7 +50,7 @@
 
 - **AI Agent**：默认 DeepSeek，53 个工具：装游戏 / 整合包 / 模组、改设置、读日志、启动、控制音乐
 - **一键安装**：资源与整合包一步装完，自动解析并下载必需前置
-- **渲染器**：自动 / MobileGlues / Ironized Zink / GL4ES / LTW（实验性，仅 arm64）
+- **渲染器**：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo（实验性）/ Krypton Wrapper / MobileGL（实验性），后四者仅 arm64；内置 Vulkan 驱动 Turnip / PanVK（Mali）/ PurpleVK（Adreno）
 - **系统适配**：高刷新率请求（90 / 120 / 144Hz），以及 vivo / iQOO 游戏魔盒、小米游戏加速、
   OPPO / 一加 / realme 游戏空间、华为 / 荣耀游戏助手、三星 Game Booster、红魔 / nubia 游戏空间、
   ROG Armoury Crate 的游戏空间一键入口

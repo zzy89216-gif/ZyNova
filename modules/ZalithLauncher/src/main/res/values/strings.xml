@@ -1941,9 +1941,9 @@
     <string name="settings_advanced_renderer_mg">MobileGlues</string>
     <string name="settings_mg_advanced_group">MobileGlues advanced keys</string>
     <string name="settings_advanced_renderer_zink">Ironized Zink</string>
-    <string name="settings_renderer_ltw_name">LTW (Experimental)</string>
+    <string name="settings_renderer_ltw_name">LTW-Turbo (Experimental)</string>
     <string name="settings_renderer_ltw_summary">Experimental · not recommended — LTW-Turbo is an early-stage GL-to-GLES wrapper; crashes and rendering glitches are expected</string>
-    <string name="settings_advanced_renderer_ltw">LTW (Experimental)</string>
+    <string name="settings_advanced_renderer_ltw">LTW-Turbo (Experimental)</string>
     <string name="settings_renderer_ltw_warning_title">Experimental renderer</string>
     <string name="settings_renderer_ltw_warning_message">LTW-Turbo is still in early development and only ships an arm64-v8a library. Use it only if you are willing to test crashes; do not report its bugs as launcher bugs. The options below map to LTW\'s native environment switches.</string>
     <string name="settings_ltw_never_flush_title">Never flush buffers</string>
@@ -2402,4 +2402,16 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="plugin_workshop_download_failed">Download or verification failed: %1$s</string>
     <string name="plugin_workshop_partial_failed">⚠ %1$d of %2$d listings failed to load; the list may be incomplete. Refresh to retry.</string>
     <string name="plugin_workshop_signature_mismatch">Installed version has a different signature than the workshop listing. Uninstall it first.</string>
+    <string name="settings_renderer_driver_panvk_summary">Built-in experimental Vulkan driver for Arm Mali (Android 12+). Falls back to the system driver on other GPUs.</string>
+    <string name="settings_renderer_driver_purplevk_summary">Built-in experimental Vulkan driver for Qualcomm Adreno (Android 11+). Falls back to the system driver on other GPUs.</string>
+    <string name="settings_renderer_krypton_name">Krypton Wrapper</string>
+    <string name="settings_renderer_krypton_summary">Compatibility-first OpenGL wrapper for all GPUs, good as a fallback when other renderers fail.</string>
+    <string name="settings_renderer_mobilegl_name">MobileGL (Experimental)</string>
+    <string name="settings_renderer_mobilegl_summary">Experimental OpenGL 4.6 renderer with Vulkan/OpenGL ES backends, arm64 only. May crash; MobileGlues remains the stable choice.</string>
+    <string name="settings_advanced_renderer_krypton">Krypton Wrapper</string>
+    <string name="settings_advanced_renderer_mobilegl">MobileGL (Experimental)</string>
+    <string name="settings_krypton_no_error_title">Disable GL error checks</string>
+    <string name="settings_krypton_no_error_summary">LIBGL_NOERROR — slightly faster, but harder to diagnose rendering issues. Keep off if unsure.</string>
+    <string name="settings_mobilegl_sfpew_title">SimpleFPEWrapper mode</string>
+    <string name="settings_mobilegl_sfpew_summary">Load MobileGL through SimpleFPEWrapper for older Minecraft versions (1.16.5 and below). Off means direct MobileGL mode.</string>
 </resources>

@@ -87,6 +87,8 @@ import com.movtery.zalithlauncher.ui.screens.content.settings.IronizedZinkAdvanc
 import com.movtery.zalithlauncher.ui.screens.content.settings.LTWAdvancedSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.settings.MobileGluesAdvancedSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.settings.Gl4esAdvancedSettingsScreen
+import com.movtery.zalithlauncher.ui.screens.content.settings.KryptonWrapperAdvancedSettingsScreen
+import com.movtery.zalithlauncher.ui.screens.content.settings.MobileGLAdvancedSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.settings.NetworkSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.settings.PluginSettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.settings.RendererSettingsScreen
@@ -330,6 +332,20 @@ private fun NavigationUI(
                 }
                 entry<NormalNavKey.Settings.RendererAdvancedGl4es> {
                     Gl4esAdvancedSettingsScreen(
+                        key = key,
+                        settingsScreenKey = settingsScreenKey,
+                        mainScreenKey = mainScreenKey,
+                    )
+                }
+                entry<NormalNavKey.Settings.RendererAdvancedKrypton> {
+                    KryptonWrapperAdvancedSettingsScreen(
+                        key = key,
+                        settingsScreenKey = settingsScreenKey,
+                        mainScreenKey = mainScreenKey,
+                    )
+                }
+                entry<NormalNavKey.Settings.RendererAdvancedMobileGl> {
+                    MobileGLAdvancedSettingsScreen(
                         key = key,
                         settingsScreenKey = settingsScreenKey,
                         mainScreenKey = mainScreenKey,

@@ -196,6 +196,14 @@ sealed interface NormalNavKey : TitledNavKey {
         @Serializable data object RendererAdvancedGl4es : Settings {
             @Contextual override val title: AndroidStringText = androidText(R.string.settings_advanced_renderer_gl4es)
         }
+        /** Krypton Wrapper 详细参数（独立页面） */
+        @Serializable data object RendererAdvancedKrypton : Settings {
+            @Contextual override val title: AndroidStringText = androidText(R.string.settings_advanced_renderer_krypton)
+        }
+        /** MobileGL（实验性）详细参数（独立页面） */
+        @Serializable data object RendererAdvancedMobileGl : Settings {
+            @Contextual override val title: AndroidStringText = androidText(R.string.settings_advanced_renderer_mobilegl)
+        }
         /** 高级设置屏幕（议题 #37 / #41 新增） */
         @Serializable data object Advanced : Settings {
             @Contextual override val title: AndroidStringText = androidText(R.string.settings_tab_advanced)

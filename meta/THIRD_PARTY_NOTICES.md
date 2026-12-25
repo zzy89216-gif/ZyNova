@@ -167,6 +167,38 @@ Kopper 窗口系统层包装成一个渲染器；上游许可证全文与署名�
 同一 Mesa 代码库产出的 **Turnip**（`libvulkan_freedreno.so`，Mesa 的 Freedreno Vulkan
 驱动）同样以 MIT 许可随本项目分发，用于 Vulkan 驱动选择。
 
+
+### 2.6 Krypton Wrapper
+
+| | |
+|---|---|
+| 上游 | https://github.com/BZLZHH/NG-GL4ES |
+| 版本 | 0.4.4（tag `R0.4.4`） |
+| 许可证 | **MIT** |
+| 随附形式 | 未经修改的预编译共享库 `libng_gl4es.so`（**仅 arm64-v8a**），取自 Krypton Wrapper 0.4.4 官方插件包 |
+
+### 2.7 MobileGL（实验性）
+
+| | |
+|---|---|
+| 上游 | https://github.com/MobileGL-Dev/MobileGL ；社区打包 https://github.com/tfgh6/MobileGL-Android-Plugin |
+| 版本 | 社区打包 v26.0.28（MobileGL 核心 26.12-dev） |
+| 许可证 | **GNU LGPL-3.0** |
+| 随附形式 | 未经修改的预编译共享库 `libRendererProxy.so` / `libMobileGL.so` / `libMobileGLServer.so` / `libSfpew_real.so`（**仅 arm64-v8a**），取自上述社区打包发行版 |
+
+对应源码即上述 GitHub 仓库；各库以独立动态库形式随 APK 分发，用户可替换为自己编译的同名库。
+
+### 2.8 PanVK 与 PurpleVK（内置 Vulkan 驱动）
+
+| | PanVK | PurpleVK |
+|---|---|---|
+| 上游 | https://github.com/JimVulkan/mali-panvk | https://github.com/MrPurple666/purple-turnip |
+| 版本 | r11（Mesa 27.0.0-devel，Android 12+，Arm Mali） | T-31v2（Mesa 27.0.0-devel，Android 11+，高通 Adreno） |
+| 许可证 | MIT 为主（Mesa），包内 NOTICE 逐项列明 | 底层 Mesa 以 MIT 为主；上游仓库未声明许可证，保留上游署名与 Mesa 声明 |
+| 随附形式 | 未经修改的预编译 `libvulkan_panfrost.so`（仅 arm64-v8a） | 未经修改的预编译 `libvulkan_purple.so`（仅 arm64-v8a，上游文件名 `vulkan.purple.so`） |
+
+两者均为实验性 Vulkan 驱动，GPU 家族不匹配时回落系统驱动。
+
 ---
 
 ## 3. 客户端组件

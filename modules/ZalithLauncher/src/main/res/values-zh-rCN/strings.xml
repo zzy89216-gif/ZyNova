@@ -1912,9 +1912,9 @@
     <string name="settings_advanced_renderer_mg">MobileGlues</string>
     <string name="settings_mg_advanced_group">MobileGlues 高级键</string>
     <string name="settings_advanced_renderer_zink">Ironized Zink</string>
-    <string name="settings_renderer_ltw_name">LTW（实验性）</string>
+    <string name="settings_renderer_ltw_name">LTW-Turbo（实验性）</string>
     <string name="settings_renderer_ltw_summary">实验性 · 不推荐 —— LTW-Turbo 仍处于早期开发阶段，崩溃与画面异常都可能出现</string>
-    <string name="settings_advanced_renderer_ltw">LTW（实验性）</string>
+    <string name="settings_advanced_renderer_ltw">LTW-Turbo（实验性）</string>
     <string name="settings_renderer_ltw_warning_title">实验性渲染器</string>
     <string name="settings_renderer_ltw_warning_message">LTW-Turbo 仍在早期开发，且只提供 arm64-v8a 库。只建议愿意承担崩溃风险的用户手动选择；不要把它的 bug 当成启动器 bug 上报。下面的开关对应 LTW native 真正读取的环境变量。</string>
     <string name="settings_ltw_never_flush_title">禁止显式刷缓冲</string>
@@ -2373,4 +2373,16 @@
     <string name="plugin_workshop_download_failed">下载或校验失败：%1$s</string>
     <string name="plugin_workshop_partial_failed">⚠ %2$d 条记录中 %1$d 条拉取失败，列表可能不完整，可刷新重试</string>
     <string name="plugin_workshop_signature_mismatch">已装版本签名与工坊记录不一致，需先卸载</string>
+    <string name="settings_renderer_driver_panvk_summary">内置实验性 Vulkan 驱动，适配 Arm Mali（Android 12+）。其它 GPU 自动回落系统驱动。</string>
+    <string name="settings_renderer_driver_purplevk_summary">内置实验性 Vulkan 驱动，适配高通 Adreno（Android 11+）。其它 GPU 自动回落系统驱动。</string>
+    <string name="settings_renderer_krypton_name">Krypton Wrapper</string>
+    <string name="settings_renderer_krypton_summary">兼容优先的 OpenGL 包装渲染器，适配全部 GPU，其它渲染器起不来时可作兜底。</string>
+    <string name="settings_renderer_mobilegl_name">MobileGL（实验性）</string>
+    <string name="settings_renderer_mobilegl_summary">实验性 OpenGL 4.6 渲染器，Vulkan/OpenGL ES 双后端，仅 arm64。可能崩溃，稳定选择仍是 MobileGlues。</string>
+    <string name="settings_advanced_renderer_krypton">Krypton Wrapper</string>
+    <string name="settings_advanced_renderer_mobilegl">MobileGL（实验性）</string>
+    <string name="settings_krypton_no_error_title">关闭 GL 错误检查</string>
+    <string name="settings_krypton_no_error_summary">LIBGL_NOERROR —— 稍快一点，但更难排查画面问题。不确定就保持关闭。</string>
+    <string name="settings_mobilegl_sfpew_title">SimpleFPEWrapper 模式</string>
+    <string name="settings_mobilegl_sfpew_summary">经 SimpleFPEWrapper 加载 MobileGL，适合旧版本（1.16.5 及以下）。关闭为 MobileGL 直连模式。</string>
 </resources>

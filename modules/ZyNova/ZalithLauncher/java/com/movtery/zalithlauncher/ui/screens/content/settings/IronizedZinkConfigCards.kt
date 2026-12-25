@@ -125,46 +125,6 @@ fun IronizedZinkConfigCards(modifier: Modifier = Modifier) {
             getItemId = { it }
         )
 
-        //把「预设 ↔ GL 版本」的关系写在界面上，避免用户以为切换预设会把版本重置
-        Text(
-            modifier = Modifier
-                .fillMaxWidth()
-                .alpha(0.7f),
-            text = stringResource(
-                R.string.settings_renderer_ironized_gl_version_independent,
-                AllSettings.ironizedZinkPreset.state.displayName,
-                AllSettings.ironizedZinkGlVersion.state
-            ),
-            style = MaterialTheme.typography.labelSmall
-        )
-
-        // ── 高级参数（议题 #40：全部迁移进来，但默认收起）──────────
-        //
-        //26.4.0 曾经把这 12 个开关从面板上撤掉、只留预设；#40 要求
-        //「渲染器现有全部配置项都要能改」，所以现在以「高级参数」折叠区放回来：
-        //默认不打扰普通用户，懂行的人展开就能逐项调。
-        //⚠️ 键名必须保持 ironizedZink*，预设写入链路（applyIronizedZinkPreset）也不要动。
-        var advancedExpanded by remember { mutableStateOf(false) }
-
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Single,
-            title = stringResource(R.string.settings_renderer_advanced_title),
-            summary = stringResource(R.string.settings_renderer_advanced_summary),
-            onClick = { advancedExpanded = !advancedExpanded },
-            trailingIcon = {
-                Text(
-                    text = stringResource(
-                        if (advancedExpanded) R.string.settings_renderer_advanced_hide
-                        else R.string.settings_renderer_advanced_show
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        )
-
-        AnimatedVisibility(visible = advancedExpanded) {
             SettingsCardColumn(modifier = Modifier.fillMaxWidth()) {
                 ZinkAdvancedSwitch(AllSettings.ironizedZinkThreadedGl, R.string.settings_zink_threaded_gl_title, R.string.settings_zink_threaded_gl_summary, CardPosition.Top)
                 ZinkAdvancedSwitch(AllSettings.ironizedZinkBigCoreAffinity, R.string.settings_zink_big_core_title, R.string.settings_zink_big_core_summary, CardPosition.Middle)
@@ -179,7 +139,6 @@ fun IronizedZinkConfigCards(modifier: Modifier = Modifier) {
                 ZinkAdvancedSwitch(AllSettings.ironizedZinkInlineUniforms, R.string.settings_zink_inline_uniforms_title, R.string.settings_zink_inline_uniforms_summary, CardPosition.Middle)
                 ZinkAdvancedSwitch(AllSettings.ironizedZinkForceSoftware, R.string.settings_zink_force_software_title, R.string.settings_zink_force_software_summary, CardPosition.Bottom)
             }
-        }
 
         //仅当老用户残留了已知有问题的参数组合时提示；重新选择任意预设即可恢复
         if (options.hasUnsafeCombo) {

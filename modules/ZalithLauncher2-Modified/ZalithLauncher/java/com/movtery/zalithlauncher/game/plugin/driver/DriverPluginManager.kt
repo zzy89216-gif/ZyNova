@@ -72,6 +72,41 @@ object DriverPluginManager: ApkPluginManager() {
                 isLauncher = true
             )
         )
+        //内置 PanVK（Mali，JimVulkan r11 / Mesa 27.0.0-devel，Android 12+）与
+        //PurpleVK（Adreno，T-31v2 / Mesa 27.0.0-devel，Android 11+）：
+        //仅 arm64 随包，低系统版本不注册，避免选了加载不了；
+        //GPU 家族不匹配时原生侧回落系统驱动（见 DriverGpu）。
+        val isArm64 = android.os.Build.SUPPORTED_ABIS.any { it.equals("arm64-v8a", ignoreCase = true) }
+        if (isArm64 && android.os.Build.VERSION.SDK_INT >= 31) {
+            driverList.add(
+                Driver(
+                    id = "builtin panvk",
+                    appName = "",
+                    appVersion = "",
+                    name = "PanVK r11 (Mali)",
+                    summary = context.getString(R.string.settings_renderer_driver_panvk_summary),
+                    path = applicationInfo.nativeLibraryDir,
+                    isLauncher = true,
+                    lib = "libvulkan_panfrost.so",
+                    gpu = DriverGpu.MALI
+                )
+            )
+        }
+        if (isArm64 && android.os.Build.VERSION.SDK_INT >= 30) {
+            driverList.add(
+                Driver(
+                    id = "builtin purplevk",
+                    appName = "",
+                    appVersion = "",
+                    name = "PurpleVK T-31v2 (Adreno)",
+                    summary = context.getString(R.string.settings_renderer_driver_purplevk_summary),
+                    path = applicationInfo.nativeLibraryDir,
+                    isLauncher = true,
+                    lib = "libvulkan_purple.so",
+                    gpu = DriverGpu.ADRENO
+                )
+            )
+        }
     }
 
     /**

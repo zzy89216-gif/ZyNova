@@ -112,13 +112,13 @@ object SettingDescriptions {
         ),
         "renderer" to SettingDescription(
             summary = "全局渲染器；实例没有单独指定时用它",
-            hint = "一般保持 auto：按设备能力与历史启动结果自动挑；黑屏/花屏/闪退才换具体渲染器",
-            legal = "auto（自动，推荐）或渲染器唯一标识符 UUID（可用 get_instance_config 查到可用值）",
+            hint = "默认 MobileGlues；黑屏/花屏/闪退可换 Krypton Wrapper 等其它渲染器（自动渲染器已删除，旧 auto 值会迁移为 MobileGlues）",
+            legal = "渲染器唯一标识符 UUID（可用 get_instance_config 查到可用值）",
         ),
         "vulkanDriver" to SettingDescription(
             summary = "Vulkan 驱动；只对 Ironized Zink 和走 Vulkan 的渲染器插件有意义",
             hint = "默认内置 Turnip 24.3.4 通常够用；不确定不要改，填错可能导致 Zink 起不来",
-            legal = "default turnip（内置 Turnip 24.3.4）或已安装驱动插件的 id（包名）",
+            legal = "default turnip（内置 Turnip 24.3.4）、builtin panvk（内置 PanVK，Mali）、builtin purplevk（内置 PurpleVK，Adreno）或已安装驱动插件的 id（包名）",
         ),
         "graphicsApi" to SettingDescription(
             summary = "图形 API 偏好的全局值（旧版手动选项）",
@@ -148,6 +148,14 @@ object SettingDescriptions {
         "vsyncInZink" to SettingDescription(
             summary = "Zink 垂直同步（POJAV_VSYNC_IN_ZINK）",
             hint = "默认关；画面撕裂时开",
+        ),
+        "kryptonWrapperNoError" to SettingDescription(
+            summary = "Krypton Wrapper 关闭 GL 错误检查（LIBGL_NOERROR）",
+            hint = "默认关；稍快但更难排查画面问题",
+        ),
+        "mobileGlSfpewMode" to SettingDescription(
+            summary = "MobileGL 的 SimpleFPEWrapper 模式（旧版本）",
+            hint = "默认关（直连模式）；Minecraft 1.16.5 及以下可开",
         ),
         "dumpShaders" to SettingDescription(
             summary = "导出着色器供排障（LIBGL_VGPU_DUMP）",

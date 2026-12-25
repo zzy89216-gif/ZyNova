@@ -215,6 +215,52 @@ fun Gl4esAdvancedSettingsScreen(
     }
 }
 
+/** Krypton Wrapper 详细参数 */
+@Composable
+fun KryptonWrapperAdvancedSettingsScreen(
+    key: NestedNavKey.Settings,
+    settingsScreenKey: TitledNavKey?,
+    mainScreenKey: TitledNavKey?,
+) {
+    RendererAdvancedPage(
+        normalKey = NormalNavKey.Settings.RendererAdvancedKrypton,
+        settingsKey = key,
+        settingsScreenKey = settingsScreenKey,
+        mainScreenKey = mainScreenKey
+    ) {
+        SwitchSettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Single,
+            unit = AllSettings.kryptonWrapperNoError,
+            title = stringResource(R.string.settings_krypton_no_error_title),
+            summary = stringResource(R.string.settings_krypton_no_error_summary)
+        )
+    }
+}
+
+/** MobileGL（实验性）详细参数 */
+@Composable
+fun MobileGLAdvancedSettingsScreen(
+    key: NestedNavKey.Settings,
+    settingsScreenKey: TitledNavKey?,
+    mainScreenKey: TitledNavKey?,
+) {
+    RendererAdvancedPage(
+        normalKey = NormalNavKey.Settings.RendererAdvancedMobileGl,
+        settingsKey = key,
+        settingsScreenKey = settingsScreenKey,
+        mainScreenKey = mainScreenKey
+    ) {
+        SwitchSettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Single,
+            unit = AllSettings.mobileGlSfpewMode,
+            title = stringResource(R.string.settings_mobilegl_sfpew_title),
+            summary = stringResource(R.string.settings_mobilegl_sfpew_summary)
+        )
+    }
+}
+
 /**
  * 三个页面共用的骨架：与其它设置页完全一致（BaseScreen → AnimatedColumn → 卡片列）。
  * 不单独发明布局，避免点进来像换了个应用。

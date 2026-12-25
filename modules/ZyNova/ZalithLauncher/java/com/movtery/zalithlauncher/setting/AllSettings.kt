@@ -50,7 +50,7 @@ import com.movtery.zalithlauncher.setting.enums.GamepadInputMode
 import com.movtery.zalithlauncher.setting.enums.HomeButtonMaterial
 import com.movtery.zalithlauncher.setting.enums.HomePageType
 import com.movtery.zalithlauncher.setting.enums.MirrorSourceType
-import com.movtery.zalithlauncher.game.renderer.AutoRenderer
+import com.movtery.zalithlauncher.game.renderer.mobileglues.MOBILE_GLUES_UNIQUE_IDENTIFIER
 import com.movtery.zalithlauncher.game.renderer.ironizedzink.ZinkPreset
 import com.movtery.zalithlauncher.game.renderer.mobileglues.MobileGluesGlVersion
 import com.movtery.zalithlauncher.game.renderer.mobileglues.MobileGluesMultidraw
@@ -82,6 +82,17 @@ object AllSettings : SettingsRegistry() {
             if (launcherCornerRadius.getValue() == 28) launcherCornerRadius.save(36)
             if (codexGlassStrength.getValue() == 8) codexGlassStrength.save(2)
             appearanceDefaultsMigrated.save(true)
+        }
+    }
+
+    /**
+     * 「自动」渲染器已删除：老用户全局配置里存的 "auto" 一次性迁移到 MobileGlues。
+     * 版本级配置（version.config 的 renderer 键）在读取时由 Renderers.resolveIdentifier
+     * 同样把 "auto" 解析为 MobileGlues，版本配置页下次保存时会落盘新值。
+     */
+    fun migrateAutoRendererToMobileGlues() {
+        runCatching {
+            if (renderer.getValue() == "auto") renderer.save(MOBILE_GLUES_UNIQUE_IDENTIFIER)
         }
     }
 
@@ -158,7 +169,7 @@ object AllSettings : SettingsRegistry() {
      * ⚠️ 这个默认值**只对新用户生效**：老用户配置里已经写死了 `renderer` 键，
      * 启动器不会去改它。
      */
-    val renderer = stringSetting("renderer", AutoRenderer.IDENTIFIER)
+    val renderer = stringSetting("renderer", MOBILE_GLUES_UNIQUE_IDENTIFIER)
 
     /**
      * Vulkan 驱动器
@@ -455,6 +466,14 @@ object AllSettings : SettingsRegistry() {
         "mobileGluesMultidrawElementsIndirectOrder",
         MobileGluesMultidraw.serialize(MobileGluesMultidraw.OVERRIDES[4].defaultOrder)
     )
+
+    //Krypton Wrapper
+    /** LIBGL_NOERROR：关闭 GL 错误检查 */
+    val kryptonWrapperNoError = boolSetting("kryptonWrapperNoError", false)
+
+    //MobileGL（实验性）
+    /** true = SimpleFPEWrapper 模式（旧版本），false = MobileGL 直连模式 */
+    val mobileGlSfpewMode = boolSetting("mobileGlSfpewMode", false)
 
     //LTW（实验性）
     //LTW 原生库只读取环境变量，下面这些开关会直接注入游戏进程。
