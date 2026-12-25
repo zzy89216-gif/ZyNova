@@ -173,9 +173,9 @@ Kopper 窗口系统层包装成一个渲染器；上游许可证全文与署名�
 | | |
 |---|---|
 | 上游 | https://github.com/BZLZHH/NG-GL4ES |
-| 版本 | 0.4.4（tag `R0.4.4`） |
+| 版本 | 0.4.5（tag `R0.4.5`） |
 | 许可证 | **MIT** |
-| 随附形式 | 未经修改的预编译共享库 `libng_gl4es.so`（**仅 arm64-v8a**），取自 Krypton Wrapper 0.4.4 官方插件包 |
+| 随附形式 | 未经修改的预编译共享库 `libng_gl4es.so`（**仅 arm64-v8a**），取自 Krypton Wrapper 0.4.5 官方插件包 |
 
 ### 2.7 MobileGL（实验性）
 

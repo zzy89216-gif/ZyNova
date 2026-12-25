@@ -4436,4 +4436,4 @@ font 字段 + font-family 引用段，单独用时把 body 换成一段
   Python 沙箱非强隔离（靠独立进程+无敏感数据+宿主校验+批准）；
   23 语言介绍页未同步本轮功能，翻译未逐字校对。
 
-- 渲染器更新（28.7.11 后续）：删除自动渲染器，旧 auto 配置全局与版本级迁移 MobileGlues；内置 6 渲染器（MobileGlues/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper 0.4.4/MobileGL 实验性，后四者仅 arm64）+ 3 Vulkan 驱动（Turnip 24.3.4/PanVK r11 Mali Android 12+/PurpleVK T-31v2 Adreno Android 11+）；渲染设置页删高级参数折叠与详细入口，参数在高级选项全部开放，版本级可选渲染器与驱动。未真机验证：Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动。
+- 渲染器更新（28.7.11 后续）：删除自动渲染器，旧 auto 配置全局与版本级迁移 MobileGlues；内置 6 渲染器（MobileGlues/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper 0.4.5/MobileGL 实验性，后四者仅 arm64）+ 3 Vulkan 驱动（Turnip 24.3.4/PanVK r11 Mali Android 12+/PurpleVK T-31v2 Adreno Android 11+）；渲染设置页删高级参数折叠与详细入口，参数在高级选项全部开放，版本级可选渲染器与驱动。未真机验证：Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动。

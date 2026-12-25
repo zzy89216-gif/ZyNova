@@ -36,11 +36,11 @@ import com.movtery.zalithlauncher.game.renderer.RendererInterface
 import com.movtery.zalithlauncher.setting.AllSettings
 
 /**
- * Krypton Wrapper 0.4.4（NG-GL4ES）
+ * Krypton Wrapper 0.4.5（NG-GL4ES）
  *
  * 兼容优先的 OpenGL 包装渲染器，ZalithLauncher2 / FoldCraftLauncher 的默认兜底。
  * 许可：MIT。随包仅 arm64-v8a 的未修改预编译 `libng_gl4es.so`
- * （取自 Krypton Wrapper 0.4.4 官方插件包）。
+ * （取自 Krypton Wrapper 0.4.5 官方插件包）。
  * 环境变量与 FoldCraftLauncher 内置口径一致。
  */
 object KryptonWrapperRenderer : RendererInterface {

@@ -64,8 +64,8 @@ object RendererVersions {
     /** LTW-Turbo v1.0.3-preview.1（实验性，仅 arm64-v8a） */
     const val LTW = "1.0.3-preview.1"
 
-    /** Krypton Wrapper 0.4.4（NG-GL4ES，仅 arm64-v8a） */
-    const val KRYPTON_WRAPPER = "0.4.4"
+    /** Krypton Wrapper 0.4.5（NG-GL4ES，仅 arm64-v8a） */
+    const val KRYPTON_WRAPPER = "0.4.5"
 
     /** MobileGL 社区打包 v26.0.28（核心 26.12-dev，实验性，仅 arm64-v8a） */
     const val MOBILE_GL = "26.0.28"
