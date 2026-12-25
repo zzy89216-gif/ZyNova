@@ -2382,7 +2382,7 @@
     <string name="settings_advanced_renderer_krypton">Krypton Wrapper</string>
     <string name="settings_advanced_renderer_mobilegl">MobileGL（实验性）</string>
     <string name="settings_krypton_no_error_title">关闭 GL 错误检查</string>
-    <string name="settings_krypton_no_error_summary">LIBGL_NOERROR —— 稍快一点，但更难排查画面问题。不确定就保持关闭。</string>
+    <string name="settings_krypton_no_error_summary">LIBGL_NOERROR —— 默认开启，稍快一点，但更难排查画面问题；出问题时关闭。</string>
     <string name="settings_mobilegl_sfpew_title">SimpleFPEWrapper 模式</string>
     <string name="settings_mobilegl_sfpew_summary">经 SimpleFPEWrapper 加载 MobileGL，适合旧版本（1.16.5 及以下）。关闭为 MobileGL 直连模式。</string>
 </resources>

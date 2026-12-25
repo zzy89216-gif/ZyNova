@@ -43,20 +43,19 @@ Latest stable <b>28.7.5</b> · Testing <a href="https://github.com/zzy89216-gif/
 </table>
 
 <p align="center">
-  <img src="docs/assets/readme/features.png" width="860" alt="53 AI tools · 5 renderers · one-tap install">
+  <img src="docs/assets/readme/features.png" width="860" alt="53 AI tools · 6 renderers · one-tap install">
 </p>
 
 ## What it does
 
-- **AI agent**: DeepSeek by default, 53 tools — install games / modpacks / mods, change settings, read logs, launch, control music
-- **One-tap install**: resources and modpacks install in one step, with required dependencies resolved and downloaded automatically
-- **Renderers**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo (experimental) / Krypton Wrapper / MobileGL (experimental), the latter four arm64 only; built-in Vulkan drivers Turnip / PanVK (Mali) / PurpleVK (Adreno)
-- **System integration**: high refresh rate requests (90 / 120 / 144Hz) and one-tap entries for
-  vivo / iQOO Game Cube, Xiaomi Game Turbo, OPPO / OnePlus / realme Game Space, Huawei / Honor Game Assistant,
-  Samsung Game Booster, RedMagic / nubia Game Space and ASUS ROG Armoury Crate
-- **Content and multiplayer**: favourites with local archive, music player, recent worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental)
-- **Plugins (experimental, since the 28.7.6 prerelease; not yet in stable)**: separately installed extension apps running in their own process — home cards, theme colors, own page and launcher events; Settings only has an enable switch, configuration lives in the plugin's own page, and enabling requires warning + lock-screen verification; they can never access account tokens or API keys. Since the 28.7.10 beta a plugin can take over the home screen (sidebar / launch button / top bar / background / layout; Download and Settings stay stock): JSON templates to copy and tweak, or Python for full customization — both are authoring styles inside an APK plugin. Includes the `skin_preview` 3D skin component (host-rendered current-account skin) and announcement notices (always / once, tap outside to dismiss). The plugin workshop opens from the small card at the top-left of Settings → Plugins; authors list via PR per [`plugins/README.md`](plugins/README.md) (one JSON per plugin). Both the installed and workshop lists support keyword search (name / description / package, plus author in the workshop). Base plugin capabilities are verified on a real device; home-screen takeover / Python are experimental and still being verified on devices. The protocol is not frozen and may change — enable third-party plugins with care. Since the 28.7.11 beta the workshop lists 0 plugins (both previous listings were removed); users with the "ZL2-style home (unofficial)" plugin installed revert to the default home on upgrade and get a one-time prompt suggesting uninstall. Also new: opening splash v7 and the new launch card with player model (new/old switch in Settings; new users default to new, upgrading users default to old; long-press the model for an opaque settings panel with swimming, spin jump, hands-up running/jumping, sitting, the “Friend’s wine” easter egg and idle variants, plus model sound effects on by default)
-- **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors are used on demand and fall back to the official source
+- **AI agent**: 53 tools — install games, change settings, read logs and launch, in one sentence. Bring your own API key; see the [AI tools docs](docs/en/ai-tools.md).
+- **One-tap install**: games, modpacks and mods in one step, required dependencies resolved automatically.
+- **Renderers**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL, the latter three arm64 only; built-in Vulkan drivers Turnip / PanVK / PurpleVK. See the [renderer docs](docs/en/renderers.md).
+- **System integration**: high refresh rate requests and one-tap game-space entries for major brands.
+- **Content and multiplayer**: favourites, local archive and a music player; Terracotta / PCL / Hongshi / Sakura multiplayer.
+- **Plugins (experimental, prerelease only)**: separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification, and plugins never see account tokens or API keys. The workshop currently lists 0 plugins and the protocol is not frozen. See the [plugin docs](plugins/README.md).
+- **Home screen**: new launch card and player model (long-press the model for animation and sound settings), with a new/old switch in Settings.
+- **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors on demand.
 
 ## Verify the APK
 
@@ -72,18 +71,7 @@ If the fingerprint does not match, do not install it; download again from [Relea
 
 This project's code is licensed under **GPL-3.0 with Additional Terms under Section 7 (see LICENSE)** — see [LICENSE](LICENSE) for the full text.
 
-**Additional terms** (adopted under [GPLv3 §7](https://www.gnu.org/licenses/gpl-3.0.html#section7)):
-
-1. **Disclaimer (§7(a))**: the software is provided "as is" without warranty; you use it at your own risk, including risks to your accounts, saved games and device.
-2. **Preserve notices (§7(b))**: redistribution must keep the copyright notices, license text and attributions; the legal notices in the app's About / Open source & compliance section and the original authors' attribution lines must not be removed.
-3. **Modified versions (§7(c))**: must not include "zynovalauncher" or "ZNL" or a confusingly similar name; must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova （是zynova非官方修改版）; must not present themselves as the official version, must not connect to the official update source, and must change the package name and update address.
-4. **No endorsement (§7(d))**: without permission, do not use the authors' names or the ZyNova name to endorse or promote a modified version or imply official cooperation.
-5. **Trademark reserved (§7(e))**: rights in the "ZyNova" / "zynovalauncher" / "ZNL" names and icon are reserved; no trademark rights are granted; modified versions must change the icon. See [TRADEMARK.md](TRADEMARK.md) — note several unrelated products/companies in other fields also use the name "ZyNova"; this project is not affiliated with them and claims no worldwide exclusive rights.
-6. **Indemnification (§7(f))**: if you offer your own warranty or assume liability when redistributing, you bear it yourself and indemnify the original authors.
-
-The Additional Terms apply only to original material the maintainer owns or is authorized to license; they do not change upstream/third-party licenses, do not revoke or reduce rights obtained under GPL-3.0 (irrevocable when its conditions are met), grant no trademark rights (copyright and name/official status are independent), and do not retroactively revoke licenses for earlier versions. Scope and attribution are as stated in the published license files and source notices.
-
-
+**Additional terms** (GPLv3 Section 7): disclaimer, preserve notices, modified-version naming and labeling, no endorsement, trademark reserved, and indemnification. Full text and scope: [LICENSE](LICENSE) and [TRADEMARK.md](TRADEMARK.md).
 
 **Referenced open-source projects**
 

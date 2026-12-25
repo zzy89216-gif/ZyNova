@@ -2411,7 +2411,7 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="settings_advanced_renderer_krypton">Krypton Wrapper</string>
     <string name="settings_advanced_renderer_mobilegl">MobileGL (Experimental)</string>
     <string name="settings_krypton_no_error_title">Disable GL error checks</string>
-    <string name="settings_krypton_no_error_summary">LIBGL_NOERROR — slightly faster, but harder to diagnose rendering issues. Keep off if unsure.</string>
+    <string name="settings_krypton_no_error_summary">LIBGL_NOERROR — on by default; slightly faster, but harder to diagnose rendering issues. Turn off if problems occur.</string>
     <string name="settings_mobilegl_sfpew_title">SimpleFPEWrapper mode</string>
     <string name="settings_mobilegl_sfpew_summary">Load MobileGL through SimpleFPEWrapper for older Minecraft versions (1.16.5 and below). Off means direct MobileGL mode.</string>
 </resources>

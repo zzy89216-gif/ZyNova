@@ -151,7 +151,7 @@ object SettingDescriptions {
         ),
         "kryptonWrapperNoError" to SettingDescription(
             summary = "Krypton Wrapper 关闭 GL 错误检查（LIBGL_NOERROR）",
-            hint = "默认关；稍快但更难排查画面问题",
+            hint = "默认开（与上游口径一致）；稍快但更难排查画面问题，出问题时关",
         ),
         "mobileGlSfpewMode" to SettingDescription(
             summary = "MobileGL 的 SimpleFPEWrapper 模式（旧版本）",

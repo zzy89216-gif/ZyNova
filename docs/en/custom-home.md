@@ -11,8 +11,7 @@
 > writes its home-screen layout: the layout JSON lives in the plugin
 > project (`assets/home.json` or a code constant), the plugin declares
 > the home capability, and the host requests the layout, validates it,
-> and renders it. Pasting/importing JSON locally is a **developer
-> preview only** — to share with others, build and sign an APK and
+> and renders it. To share with others, build and sign an APK and
 > submit it to the workshop (see
 > [APK plugin development guide](plugin-development.md)). The other
 > way is [embedded Python](custom-home-python.md).
@@ -47,12 +46,11 @@
 
 Top level: `name` (≤40 chars), `background` (`#RRGGBB`/`#AARRGGBB`),
 `shell` (optional home shell), `layout` (required, non-empty component
-array). Regular users just apply a built-in preset in
-Settings → Plugins → Custom home screen; authors preview locally there
-(paste/edit/import JSON, live preview, broken layouts keep the last
-good layout or fall back to default with a plain-language error),
-then ship the JSON inside their APK. Do not distribute JSON files for
-users to import — that is not a supported distribution path.
+array). Built-in presets and local JSON import/export/edit preview
+have been removed; authors debug by shipping the JSON inside a signed
+plugin APK and enabling it on a device. Broken layouts keep the last
+good layout or fall back to default with a plain-language error.
+Do not distribute JSON files for users to import.
 
 ## Shipping it in an APK
 
@@ -164,11 +162,9 @@ Text variables: `{{version}}`, `{{instance_count}}`,
 
 ## Templates
 
-Built-in presets (one tap in Settings, source visible via
-paste/edit preview): Minimal launch page, Game library,
-Left sidebar classic, Right sidebar, Bottom navigation,
-Minimal no-sidebar. The Chinese edition prints three full templates;
-the bottom-navigation one is the example at the top of this page.
+The Chinese edition prints three full templates to copy into
+`assets/home.json`; the bottom-navigation one is the example at the
+top of this page.
 
 ## Limits and troubleshooting
 

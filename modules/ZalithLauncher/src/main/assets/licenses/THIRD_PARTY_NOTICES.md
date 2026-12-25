@@ -10,7 +10,7 @@
 
 - **本项目自身：GPL-3.0（附加条款见 LICENSE）**（见仓库根目录 `LICENSE`）
 - **上游项目 Zalith Launcher 2（ZalithLauncher2）：GPL-3.0**，Copyright (C) MovTery and contributors；ZyNova 是其非官方修改版（见第 1.1 节）
-- **内置渲染器**：Ironized Zink = **GPL-3.0**、MobileGlues = **LGPL-2.1**、GL4ES = **MIT**、LTW-Turbo = **LGPL-3.0**
+- **内置渲染器**：MobileGlues = **LGPL-2.1**、Ironized Zink = **GPL-3.0**、GL4ES / Krypton Wrapper = **MIT**、LTW-Turbo / MobileGL = **LGPL-3.0**；内置 Vulkan 驱动 Turnip / PanVK 以 Mesa **MIT** 为主，PurpleVK 底层 Mesa 以 MIT 为主、上游仓库未声明许可证（见 2.8）
 - **Ironized Zink 承载的渲染引擎**：Mesa（其中的 **Zink** 驱动与 **Kopper** 窗口系统层）——
   主 Mesa / Gallium 代码为 **MIT**，GLX 客户端代码为 **SGI Free Software License B**，
   GL / GLX 头文件为 **Khronos**
@@ -263,14 +263,12 @@ Kopper 窗口系统层包装成一个渲染器；上游许可证全文与署名�
 
 本仓库相对上游所做的、与第三方组件相关的改动：
 
-1. **移除渲染器**：删除了 Krypton Wrapper（NG-GL4ES）、Kopper Zink（已被 Ironized Zink
-   接管同一套 UUID 与二进制）、VirGL、Freedreno、Panfrost，以及它们专属的 AAR、`.so`
-   与许可资源。被移除组件的许可证与署名不再随包分发，故不再列入应用内许可列表。
+1. **移除渲染器**：删除了 Kopper Zink 独立版（已被 Ironized Zink 接管同一套 UUID 与二进制）、
+   VirGL、Freedreno、Panfrost 渲染器，以及它们专属的 AAR、`.so` 与许可资源。
+   被移除组件的许可证与署名不再随包分发，故不再列入应用内许可列表。
    **上游贡献者的署名信息没有从任何保留文件中被删除。**
-   Ironized Zink 曾于 27.9.0 被一并移除，**现已恢复内置**（渲染器实现、四个官方预设、
-   完整参数页、`kopper-zink-release.aar`、Mesa 许可与 CREDITS 全部回到包内）。
-2. **新增内置渲染器**：MobileGlues 由启动器直接内置，不再需要单独安装插件 APK；
-   LTW-Turbo 以实验性渲染器形式内置（仅 arm64-v8a）。
+2. **新增内置渲染器与驱动**：MobileGlues、LTW-Turbo（实验性）、Krypton Wrapper、
+   MobileGL（实验性）内置（后三者仅 arm64-v8a）；Vulkan 驱动 Turnip、PanVK、PurpleVK 内置。
 3. **MobileGlues 配置接入**：只写入上游 native 真正读取的 `config.json` 键
    （OpenGL 版本、ANGLE、multidraw 顺序等），未修改其二进制。
 4. **LTW 配置接入**：只注入上游 native 真正读取的环境变量，未修改其二进制。

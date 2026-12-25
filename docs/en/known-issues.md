@@ -3,7 +3,7 @@
 - **MobileGlues crashes on startup on Minecraft 26.3 and later**: this is an upstream renderer defect (a
   division by zero while initialising the renderer). Upstream MobileGlues 2.0.1.1 still does not fix it
   (the relevant upstream issue is still open), so upgrading MG will not help. The launcher blocks the launch
-  and explains why, and Auto avoids the combination; use Ironized Zink or Auto instead.
+  and explains why, use Ironized Zink instead.
 - The install button on resource download rows is not disabled per session yet: tapping it again gives a
   readable notice, never starts a duplicate and is no longer reported as an error; trust the top task bar
   for progress.

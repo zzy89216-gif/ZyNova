@@ -17,7 +17,7 @@ A：不会。游戏还在后台时，点「启动游戏」等同「返回游戏�
 A：多人联机页底部可切换 陶瓦 / PCL / 红石 / 樱花。陶瓦与樱花是稳定功能；PCL 与红石是实验性，互通性还需要真机验证。
 
 **Q：哪个渲染器最好？**
-A：默认「自动」。大多数设备 MobileGlues；老版本或异常时 GL4ES；想要桌面级 OpenGL 4.x / 光影且设备 Vulkan 可用时选 Ironized Zink；LTW 是实验性，不推荐。Minecraft 26.3 及之后版本上 MobileGlues 必崩（上游未修），自动会用 Ironized Zink。
+A：默认 MobileGlues。老版本或异常时换 GL4ES；想要桌面级 OpenGL 4.x / 光影且 Vulkan 可用时选 Ironized Zink。Minecraft 26.3 及之后 MobileGlues 必崩，请用 Ironized Zink。
 
 **Q：Ironized Zink 去哪了？**
 A：内置了（设置 → 渲染设置 → Ironized Zink）。它的 OpenGL 版本（3.3 – 4.6）单独选择，

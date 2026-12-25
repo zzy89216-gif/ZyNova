@@ -87,7 +87,7 @@ val libraryData = listOf(
     LibraryInfo("Krypton Wrapper", "Copyright © NG-GL4ES contributors", License(LICENSE_MIT, R.raw.gl4es_license), "https://github.com/BZLZHH/NG-GL4ES"),
     LibraryInfo("MobileGL", "Copyright © MobileGL-Dev; community packaging by tfgh6", License("LGPL-3.0 License", R.raw.lgpl_3_license), "https://github.com/MobileGL-Dev/MobileGL"),
     LibraryInfo("PanVK", "Copyright © Mesa contributors; Android port by JimVulkan", License(LICENSE_MIT, R.raw.mesa_licenses), "https://github.com/JimVulkan/mali-panvk"),
-    LibraryInfo("PurpleVK", "Copyright © Mesa contributors; Turnip build by MrPurple666", License(LICENSE_MIT, R.raw.mesa_licenses), "https://github.com/MrPurple666/purple-turnip"),
+    LibraryInfo("PurpleVK", "Copyright © Mesa contributors; Turnip build by MrPurple666 (upstream repo license undeclared; Mesa parts MIT)", License("Mesa MIT License (upstream undeclared)", R.raw.mesa_licenses), "https://github.com/MrPurple666/purple-turnip"),
     LibraryInfo("LTW-Turbo", "Copyright © 2025-2026 LTW-Turbo contributors; original LTW by artDev, SerpentSpirale, CADIndie", License("LGPL-3.0 License", R.raw.ltw_turbo_license), "https://github.com/gaowan-u/LTW-Turbo"),
     LibraryInfo("LWJGL - Lightweight Java Game Library", "Copyright © 2012-present Lightweight Java Game Library All rights reserved.", License(LICENSE_BSD_3_CLAUSE, R.raw.lwjgl_license), "https://github.com/LWJGL/lwjgl3"),
     LibraryInfo("material-color-utilities", "Copyright 2021 Google LLC", LICENSE_APACHE_2, "https://github.com/material-foundation/material-color-utilities"),

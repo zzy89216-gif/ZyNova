@@ -105,9 +105,8 @@ object Renderers {
      *
      * 存在两层理由：
      *
-     * 1. **用户显式选择了「自动」**（[AutoRenderer.IDENTIFIER]）：交给 [AutoRenderer]
-     *    （内部是 `RendererSelector` 的能力评分 + 启动结果学习）挑一个；
-     * 2. **用户选了某个具体渲染器，但它跑不了这个版本**：回退到列表里第一个支持该版本的，
+     * 用户选了某个具体渲染器，但它跑不了这个版本（或本机架构不支持未注册）：
+     * 回退到列表里第一个支持该版本的，
      *    免得每次启动都弹一次「渲染器可能不兼容」的警告 —— 用户什么都没做错，
      *    却要为默认值的选择买单。
      *
@@ -148,7 +147,7 @@ object Renderers {
     }
 
     /**
-     * 在**具体渲染器**之间做版本兼容回退（不处理「自动」，那由 [resolveIdentifier] 负责）。
+     * 在**具体渲染器**之间做版本兼容回退（旧「自动」值由 [resolveIdentifier] 先迁移）。
      *
      * 选择顺序：
      * 1. [preferredIdentifier] 能跑就用它；
@@ -158,16 +157,14 @@ object Renderers {
      */
     fun findCompatibleIdentifier(preferredIdentifier: String, mcVersion: String?): String {
         val preferred = renderers.find { it.getUniqueIdentifier() == preferredIdentifier }
-            ?: return preferredIdentifier
-        if (isCompatible(preferred, mcVersion)) return preferredIdentifier
+        if (preferred != null && isCompatible(preferred, mcVersion)) return preferredIdentifier
 
-        //回退也走「自动」的同一套逻辑（能力评分 + 历史结果），而不是简单拿列表首个：
-        //列表首个是 MobileGlues，在 GLES 3.2 以下的设备上选它等于必黑屏。
+        //回退取列表里第一个兼容该版本的渲染器，而不是无条件拿列表首个。
         val fallback = renderers.firstOrNull { isCompatible(it, mcVersion) }
         if (fallback != null) {
             Logger.info(
                 TAG,
-                "Renderer ${preferred.getRendererName()} does not support MC $mcVersion, " +
+                "Renderer $preferredIdentifier unavailable or does not support MC $mcVersion, " +
                         "using ${fallback.getRendererName()} for this launch"
             )
             return fallback.getUniqueIdentifier()

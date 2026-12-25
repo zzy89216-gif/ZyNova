@@ -139,7 +139,7 @@ private fun setInstanceConfigTool() = aiTool(
         不要凭印象填值；改完它会自动回读校验。
 
         可用键与合法取值：
-        - renderer：渲染器标识符。auto = 自动；其它值必须用 get_instance_config 里列出的标识符，不要编造
+        - renderer：渲染器标识符。必须用 get_instance_config 里列出的标识符，不要编造；旧值 auto 已删除、会迁移为 MobileGlues，不要再填 auto
         - driver：Vulkan 驱动 id（只对 Ironized Zink / 走 Vulkan 的渲染器插件有意义；空字符串 = 跟随全局；
           不确定就不要改，填错可能导致 Zink 跑不起来）
         - graphics_api：图形 API，default（跟随游戏设定）/ opengl（强制 OpenGL）/ vulkan（强制 Vulkan）；
