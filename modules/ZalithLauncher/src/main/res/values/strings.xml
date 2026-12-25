@@ -460,7 +460,7 @@
     <string name="game_launch_no_account">No account logged in!</string>
     <string name="game_launch_failed_title">Failed to Launch Game</string>
     <string name="game_launch_failed_message">Something went wrong while preparing the launch, so the game was not started. The launcher did not crash; please try again, or check the log for details.\n\n%1$s</string>
-    <string name="game_launch_version_info_missing">Could not read this instance's Minecraft version, so the launch was stopped to avoid picking an incompatible renderer. Please check that the instance files are complete, then try again.</string>
+    <string name="game_launch_version_info_missing">Could not read this instance\'s Minecraft version, so the launch was stopped to avoid picking an incompatible renderer. Please check that the instance files are complete, then try again.</string>
     <string name="game_auto_pick_runtime_failed">No compatible runtime found. Using selected version\'s runtime.</string>
     <string name="game_button_input">Input Method</string>
     <string name="game_button_force_close">Force Close</string>
