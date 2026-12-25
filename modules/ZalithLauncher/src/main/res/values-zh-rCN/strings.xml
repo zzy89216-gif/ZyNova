@@ -195,7 +195,6 @@
     <string name="notification_data_jvm_service_name">前台安装服务</string>
     <string name="notification_data_jvm_service_running">正在前台服务安装游戏中</string>
     <string name="notification_data_terracotta_message">在多人联机的过程中，启动器会使用前台服务来显示当前联机状态，因此需要您开启通知权限。</string>
-    <string name="terracotta_permission_vpn">无法建立 VPN 连接，请授予 VPN 权限后重试。</string>
     <string name="notification_jvm_running_name">JVM 保活服务</string>
     <!--  麦克风  -->
     <string name="microphone_check_title">检查麦克风输入</string>
