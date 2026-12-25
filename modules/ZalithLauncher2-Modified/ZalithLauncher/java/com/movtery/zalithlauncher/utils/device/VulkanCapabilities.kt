@@ -132,9 +132,14 @@ fun interface VulkanLogCallback {
  */
 @Keep
 object VulkanChecker {
+    /** 原生检测库是否加载成功；失败时检测直接降级为 Failed，绝不崩 */
+    @Volatile
+    private var nativeAvailable: Boolean = false
+
     init {
         try {
             System.loadLibrary("vulkan_check")
+            nativeAvailable = true
             nativeSetLogCallback { level, msg ->
                 when (level) {
                     "INFO" -> Logger.info(TAG, msg)
@@ -143,8 +148,9 @@ object VulkanChecker {
                     else -> Logger.debug(TAG, msg)
                 }
             }
-        } catch (e: UnsatisfiedLinkError) {
-            Logger.error(TAG, "Failed to load vulkan_check library", e)
+        } catch (th: Throwable) {
+            nativeAvailable = false
+            Logger.error(TAG, "Failed to load vulkan_check library", th)
         }
     }
 
@@ -163,10 +169,30 @@ object VulkanChecker {
         cacheDir: File?,
         requirement: VulkanRequirement = VulkanRequirements.CURRENT
     ): VulkanCheckResult {
-        val customDriver = useCustomDriver && driver != null
+        //驱动路径为空/库文件不存在时不走自定义驱动检测，直接按系统驱动降级，
+        //避免原生侧先做 GPU 探测再失败（甚至在坏驱动里崩）
+        val driverUsable = driver != null && driver.path.isNotBlank() &&
+                java.io.File(driver.path, driver.lib).isFile
+        val customDriver = useCustomDriver && driverUsable
+        if (useCustomDriver && !driverUsable) {
+            Logger.warning(TAG, "Custom Vulkan driver unavailable, checking system driver instead")
+        }
         val driverName = driver?.name?.takeIf { customDriver }
-        val deviceInfo = VulkanDeviceInfo.collect(driver?.path?.takeIf { customDriver })
+        val deviceInfo = runCatching {
+            VulkanDeviceInfo.collect(driver?.path?.takeIf { customDriver })
+        }.getOrElse { th ->
+            Logger.warning(TAG, "Failed to collect Vulkan device info", th)
+            VulkanDeviceInfo.collect(null)
+        }
 
+        if (!nativeAvailable) {
+            return VulkanCheckResult.Failed(
+                message = "Vulkan checker native library unavailable",
+                deviceInfo = deviceInfo,
+                useCustomDriver = customDriver,
+                driverName = driverName
+            )
+        }
         return try {
             // 原生侧把该目录作为驱动补丁文件的输出目录，不存在时 dlopen 补丁会直接失败
             cacheDir?.mkdirs()
@@ -231,8 +257,10 @@ object VulkanChecker {
                 useCustomDriver = customDriver,
                 driverName = driverName
             )
-        } catch (e: Exception) {
-            Logger.error(TAG, "Native check failed", e)
+        } catch (th: Throwable) {
+            //检测失败一律降级为 Failed（不写缓存、不拦启动），绝不把异常抛给启动链路
+            Logger.error(TAG, "Native check failed", th)
+            val e = th
             VulkanCheckResult.Failed(
                 message = e.message ?: e::class.qualifiedName,
                 deviceInfo = deviceInfo,

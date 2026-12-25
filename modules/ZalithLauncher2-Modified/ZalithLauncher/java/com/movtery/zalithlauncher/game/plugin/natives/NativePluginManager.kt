@@ -49,7 +49,10 @@ object NativePluginManager: ApkPluginManager() {
     private val nativePlugins = mutableListOf<NativePlugin>()
 
     private val disabledPlugins: List<String>
-        get() = AllSettings.disableNativeLibPlugins.getValue()
+        //设置里存的列表可能含 null（旧数据/损坏）：过滤后再用，避免 contains 时 equals 空指针
+        get() = runCatching {
+            AllSettings.disableNativeLibPlugins.getValue().filterNotNull()
+        }.getOrDefault(emptyList())
 
     /**
      * 获取全部已加载的原生库插件

@@ -27,7 +27,7 @@ Act on the hint and try again; if the hint looks wrong, share the log.
 
 ### The game crashes right after launch
 
-1. Switch the renderer (Ironized Zink on Minecraft 26.3+; MobileGlues ↔ GL4ES on older versions);
+1. Switch the renderer (Ironized Zink on Minecraft 26.3+; MobileGlues ↔ GL4ES on older versions). Launch already falls back by version + device capability; if it still crashes, confirm the actual renderer in the log. If tapping launch shows an error message, follow it instead of retrying the same combination;
 2. Switch Java (1.16 and older: Java 8/11; 1.17+: Java 17/21; 1.20.5+ usually 21);
 3. Remove the mods / shaders you just added;
 4. Look at the first `Caused by` in the log.

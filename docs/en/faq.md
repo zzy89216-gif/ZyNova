@@ -13,7 +13,7 @@ running in the background, "Launch game" returns to the existing session; the to
 **Which multiplayer modes are there?** The Multiplayer page switches between Terracotta / PCL / Hongshi / SakuraFrp.
 Terracotta and SakuraFrp are stable; PCL and Hongshi are experimental and still need real-device verification.
 
-**Best renderer?** MobileGlues by default; GL4ES as fallback, Ironized Zink for desktop OpenGL 4.x / shaders when Vulkan works. On Minecraft 26.3 and later MobileGlues always crashes; use Ironized Zink there.
+**Best renderer?** MobileGlues by default (Minecraft 1.17–26.2, needs GLES 3.2+); GL4ES as fallback, Ironized Zink for desktop OpenGL 4.x / shaders when Vulkan works. On Minecraft 26.3 and later MobileGlues always crashes, so the launcher falls back automatically (Ironized Zink when Vulkan works) — no manual change needed.
 **Where is Ironized Zink?** It is built in: pick Ironized Zink in Settings → Render settings; its OpenGL version (3.3–4.6) and other parameters are chosen separately in Settings → Advanced settings → Ironized Zink and is never reset by presets.
 **Which APK should I download?** The universal `ZyNova-<version>.apk` (all ABIs) if unsure. Per-ABI packages in the Release assets are smaller with the same features.
 **Does uninstalling delete games?** **No.** Instances, worlds and mods live in `/ZyNova/.Minecraft` and stay.

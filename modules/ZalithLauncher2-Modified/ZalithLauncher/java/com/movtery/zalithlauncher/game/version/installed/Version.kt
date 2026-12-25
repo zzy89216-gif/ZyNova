@@ -189,8 +189,23 @@ class Version(
      * @return 获取版本描述
      */
     fun getVersionSummary(): String {
-        if (!isValid()) throw IllegalStateException("The version is invalid!")
-        return if (isSummaryValid()) versionConfig.versionSummary else versionInfo!!.getInfoString()
+        if (isSummaryValid()) return versionConfig.versionSummary
+        //版本信息缺失时退回版本名，绝不 !! 空指针把界面/启动崩掉
+        return versionInfo?.getInfoString()?.takeIf { it.isNotBlank() }
+            ?: getVersionName()
+    }
+
+    /**
+     * 本实例的 Minecraft 版本（空安全）：优先版本信息，
+     * 缺失时尝试从版本名推导（如实例就叫 `26.4.1`），
+     * 都拿不到返回 `null`（未知）。启动前渲染器解析靠它做版本门控，
+     * 不能因为版本信息为 null 就跳过已知必崩组合的拦截。
+     */
+    fun getMinecraftVersionOrNull(): String? {
+        val fromInfo = versionInfo?.minecraftVersion?.takeIf { it.isNotBlank() }
+        if (fromInfo != null) return fromInfo
+        return com.movtery.zalithlauncher.game.renderer.RendererCompatibility
+            .normalizeMcVersion(getVersionName())
     }
 
     /**
@@ -218,18 +233,21 @@ class Version(
         else File(getGameHome())
     }
 
-    private fun String.getValueOrDefault(default: String): String = this.takeIf { it.isNotEmpty() } ?: default
+    //配置值可能为 null（旧配置/Gson 反序列化缺字段）：一律空安全，绝不 .equals/isEmpty 空指针
+    private fun String?.getValueOrDefault(default: String?): String =
+        this?.takeIf { it.isNotEmpty() } ?: default.orEmpty()
 
     /**
      * 本实例实际要使用的渲染器唯一标识符。
      *
      * 优先级：**版本自己的渲染器设置** → 全局渲染器设置 → 都为空则用全局默认。
      *
-     * ⚠️ 之后还要过一道版本兼容性解析（[Renderers.resolveIdentifier]）：
-     * - 用户选了「自动」→ 按偏好顺序挑一个支持该 Minecraft 版本的；
-     * - 用户选了具体渲染器但它跑不了这个版本 → 回退到支持该版本的
-     *   （内置渲染器并非都支持所有版本：MobileGlues 声明 `minMCVer = 1.17`，
-     *   GL4ES 声明 `maxMCVer = 1.21.4`）。
+     * ⚠️ 之后还要过一道**版本兼容 + 设备能力双门控**解析
+     * （[Renderers.resolveIdentifier]）：
+     * - 旧「自动」/空值迁移为 MobileGlues，但跑不了目标版本或本机时继续回退；
+     * - 用户选了具体渲染器但它跑不了这个版本/这台设备 → 回退到双兼容的
+     *   （MobileGlues 声明 `minMCVer = 1.17` 且需 GLES 3.2+、Minecraft ≥ 26.3
+     *   已知必崩；GL4ES 声明 `maxMCVer = 1.21.4`；Ironized Zink 需要 Vulkan）。
      *
      * 这一步**不会写回设置**，用户的选择原样保留。
      *
@@ -237,9 +255,10 @@ class Version(
      * 需要展示 / 编辑用户选择的地方应当用 `false`
      */
     fun getRenderer(applyVersionResolve: Boolean = true): String {
-        val preferred = versionConfig.renderer.getValueOrDefault(AllSettings.renderer.getValue())
+        val preferred = versionConfig.renderer
+            .getValueOrDefault(runCatching { AllSettings.renderer.getValue() }.getOrNull())
         if (!applyVersionResolve) return preferred
-        return Renderers.resolveIdentifier(preferred, getVersionInfo()?.minecraftVersion)
+        return Renderers.resolveIdentifier(preferred, getMinecraftVersionOrNull())
     }
 
     fun isZinkPreferSystemDriverEnabled(): Boolean = versionConfig.isZinkPreferSystemDriverEnabled()

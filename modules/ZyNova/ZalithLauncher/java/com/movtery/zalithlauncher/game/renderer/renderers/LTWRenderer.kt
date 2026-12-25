@@ -67,6 +67,10 @@ object LTWRenderer : RendererInterface {
     override fun getRendererSummary(): String =
         GlobalContext.getString(R.string.settings_renderer_ltw_summary)
 
+    override val isExperimental: Boolean = true
+
+    override val minGlEsVersionCode: Int = (3 shl 16) or 0
+
     /** LTW 主要面向 1.17 及更早版本，但也能跑新版本；不设上限 */
     override fun getMinMCVersion(): String = "1.8"
 

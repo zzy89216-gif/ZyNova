@@ -390,10 +390,11 @@ class MainActivity : BaseAppCompatActivity() {
         //处理「游戏内菜单 → 多人联机」的跨进程请求（进程被杀后从游戏返回时走这里）
         handleOpenMultiplayerIfNeeded(intent)
 
-        //加载渲染器
-        Renderers.init()
-        //加载插件
-        PluginLoader.loadAllPlugins(this, false)
+        //加载渲染器/插件失败隔离：任一失败只记日志，不崩主进程、不挡另一项
+        runCatching { Renderers.init() }
+            .onFailure { Logger.error("MainActivity", "Failed to init renderers", it) }
+        runCatching { PluginLoader.loadAllPlugins(this, false) }
+            .onFailure { Logger.error("MainActivity", "Failed to load plugins", it) }
         //独立进程插件：发现并绑定已批准启用的扩展 APP（后台线程），
         //代办动作（启动实例 / 打开设置页）由宿主以自己身份执行。
         PluginManager.actionHandler = pluginActionHandler
@@ -845,10 +846,10 @@ class MainActivity : BaseAppCompatActivity() {
         handleImportIfNeeded(intent)
         //从游戏里点「多人联机」回来时，MainActivity 往往还活着（singleTop + REORDER_TO_FRONT）
         handleOpenMultiplayerIfNeeded(intent)
-        // 重载渲染器
-        Renderers.init(true)
-        // 重载插件
-        PluginLoader.loadAllPlugins(this, true)
+        runCatching { Renderers.init(true) }
+            .onFailure { Logger.error("MainActivity", "Failed to reload renderers", it) }
+        runCatching { PluginLoader.loadAllPlugins(this, true) }
+            .onFailure { Logger.error("MainActivity", "Failed to reload plugins", it) }
     }
 
     override fun onDestroy() {
@@ -877,9 +878,28 @@ class MainActivity : BaseAppCompatActivity() {
      * 检查设备 Vulkan 支持情况
      */
     private suspend fun checkVulkan(version: Version) {
+        //Vulkan 检测失败降级为 Failed 结果页，绝不抛异常崩主进程，
+        //也绝不让等待检测的启动协程悬空
+        val result = try {
+            vulkanCheckerViewModel.check(version)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (th: Throwable) {
+            Logger.error("MainActivity", "Vulkan check failed", th)
+            com.movtery.zalithlauncher.utils.device.VulkanCheckResult.Failed(
+                message = th.message ?: th.javaClass.simpleName,
+                deviceInfo = com.movtery.zalithlauncher.utils.device.VulkanDeviceInfo.collect(null),
+                useCustomDriver = false,
+                driverName = null
+            )
+        }
         withContext(Dispatchers.Main) {
-            val result = vulkanCheckerViewModel.check(version)
-            vulkanCheckerViewModel.changeOperation(VCOperation.Result(result, version))
+            runCatching {
+                vulkanCheckerViewModel.changeOperation(VCOperation.Result(result, version))
+            }.onFailure {
+                Logger.error("MainActivity", "Failed to show Vulkan check result", it)
+                vulkanCheckerViewModel.resumeCont()
+            }
         }
     }
 

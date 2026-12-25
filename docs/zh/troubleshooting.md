@@ -27,7 +27,7 @@
 
 ### 游戏一启动就闪退
 
-1. 换渲染器（Minecraft 26.3+ 用 Ironized Zink；更早版本可用 MobileGlues ↔ GL4ES）；
+1. 换渲染器（Minecraft 26.3+ 用 Ironized Zink；更早版本可用 MobileGlues ↔ GL4ES）。启动器已按版本 + 设备能力自动回退，仍崩时在日志里确认实际渲染器；点启动弹出错误提示时按提示处理，不要反复重试同一组合；
 2. 换 Java（1.16 及以下 Java 8/11，1.17+ Java 17/21，1.20.5+ 通常 21）；
 3. 删掉最近加的模组 / 光影；
 4. 看日志里第一个 `Caused by`。

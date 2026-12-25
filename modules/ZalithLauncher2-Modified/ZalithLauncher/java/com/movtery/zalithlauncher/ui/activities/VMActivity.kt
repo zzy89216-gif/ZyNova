@@ -93,6 +93,7 @@ import com.movtery.inputmap.keycodes.LwjglGlfwKeycode
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.bridge.CURSOR_DISABLED
 import com.movtery.zalithlauncher.bridge.LoggerBridge
+import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.bridge.ZLBridge
 import com.movtery.zalithlauncher.bridge.ZLBridgeStates
 import com.movtery.zalithlauncher.coroutine.DataBridge
@@ -495,17 +496,17 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
             markGameSession(this)
             gameSessionHandler.post(gameSessionHeartbeat)
         }
-        //加载渲染器
-        Renderers.init()
-        //加载插件
-        PluginLoader.loadAllPlugins(this, false)
-        refreshData()
-
-        //初始化物理鼠标连接检查器
-        PhysicalMouseChecker.initChecker(this)
-
-        //启动前台服务，防止后台网络中断
-        startForegroundService(Intent(this, GameService::class.java))
+        //加载渲染器/插件/刷新失败隔离：任一失败只记日志，不崩游戏进程
+        runCatching { Renderers.init() }
+            .onFailure { Logger.error("VMActivity", "Failed to init renderers", it) }
+        runCatching { PluginLoader.loadAllPlugins(this, false) }
+            .onFailure { Logger.error("VMActivity", "Failed to load plugins", it) }
+        runCatching { refreshData() }
+            .onFailure { Logger.error("VMActivity", "Failed to refresh data", it) }
+        runCatching { PhysicalMouseChecker.initChecker(this) }
+            .onFailure { Logger.error("VMActivity", "Failed to init physical mouse checker", it) }
+        runCatching { startForegroundService(Intent(this, GameService::class.java)) }
+            .onFailure { Logger.warning("VMActivity", "Failed to start foreground service", it) }
 
         //上面的启动参数校验已经拦住空壳；这里只做防御性兜底，绝不再抛异常闪退
         val bundle = intent.extras ?: run {
@@ -513,6 +514,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
             return
         }
 
+        val sessionReady = runCatching {
         vmViewModel.initSession(
             activity = this,
             bundle = bundle,
@@ -532,6 +534,11 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
                 }
             }
         )
+        }.onFailure { Logger.error("VMActivity", "Failed to init game session", it) }.isSuccess
+        if (!sessionReady) {
+            finish()
+            return
+        }
 
         //设置画面渲染输出回调
         CallbackBridge.setGraphicOutputListener {
@@ -546,10 +553,13 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
             addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) // 防止系统息屏
         }
 
-        val logFile = withLauncher { getLogFile() }
-        logFile.parentFile?.mkdirs() // 换过一次日志文件路径，此处创建父目录是必要的
-        if (!logFile.exists() && !logFile.createNewFile()) throw IOException("Failed to create a new log file")
-        LoggerBridge.start(logFile.absolutePath)
+        //日志文件创建失败只记日志继续启动，绝不抛 IOException 杀游戏进程
+        runCatching {
+            val logFile = withLauncher { getLogFile() }
+            logFile.parentFile?.mkdirs()
+            if (!logFile.exists()) logFile.createNewFile()
+            LoggerBridge.start(logFile.absolutePath)
+        }.onFailure { Logger.error("VMActivity", "Failed to create game log file", it) }
 
         //错误信息展示
         lifecycleScope.launch {
@@ -860,14 +870,22 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
 
         withHandler { mIsSurfaceDestroyed = false }
         lifecycleScope.launch(Dispatchers.Default) {
-            val screenSize = vmViewModel.screenSizeBridge.awaitData()
-            val currentSize = refreshWindowSize(screenSize = screenSize)
-            withHandler {
-                execute(
-                    surface = Surface(surface),
-                    screenSize = currentSize,
-                    scope = lifecycleScope
-                )
+            //启动协程全段捕获：异常转日志 + 退出提示，不崩游戏进程
+            try {
+                val screenSize = vmViewModel.screenSizeBridge.awaitData()
+                val currentSize = refreshWindowSize(screenSize = screenSize)
+                withHandler {
+                    execute(
+                        surface = Surface(surface),
+                        screenSize = currentSize,
+                        scope = lifecycleScope
+                    )
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (th: Throwable) {
+                Logger.error("VMActivity", "Failed to start game handler", th)
+                runCatching { showExitMessage(this@VMActivity, 1, false, "") }
             }
         }
     }
@@ -915,14 +933,22 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
 
         withHandler { mIsSurfaceDestroyed = false }
         lifecycleScope.launch(Dispatchers.Default) {
-            val screenSize = vmViewModel.screenSizeBridge.awaitData()
-            val currentSize = refreshWindowSize(screenSize = screenSize)
-            withHandler {
-                execute(
-                    surface = surface,
-                    screenSize = currentSize,
-                    scope = lifecycleScope
-                )
+            //启动协程全段捕获：异常转日志 + 退出提示，不崩游戏进程
+            try {
+                val screenSize = vmViewModel.screenSizeBridge.awaitData()
+                val currentSize = refreshWindowSize(screenSize = screenSize)
+                withHandler {
+                    execute(
+                        surface = surface,
+                        screenSize = currentSize,
+                        scope = lifecycleScope
+                    )
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (th: Throwable) {
+                Logger.error("VMActivity", "Failed to start game handler", th)
+                runCatching { showExitMessage(this@VMActivity, 1, false, "") }
             }
         }
     }

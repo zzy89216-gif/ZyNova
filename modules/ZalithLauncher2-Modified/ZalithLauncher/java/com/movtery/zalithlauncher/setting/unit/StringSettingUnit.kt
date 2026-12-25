@@ -40,7 +40,8 @@ import com.movtery.zalithlauncher.setting.launcherMMKV
 
 class StringSettingUnit(key: String, defaultValue: String) : AbstractSettingUnit<String>(key, defaultValue) {
     override fun getValue(): String {
-        return launcherMMKV().getString(key ,defaultValue)!!
+        //MMKV 里存了 null/损坏值时 getString 可能返回 null：退回默认值，绝不 !! 崩启动路径
+        return (launcherMMKV().getString(key, defaultValue) ?: defaultValue)
             .also { state = it }
     }
 

@@ -82,7 +82,7 @@ JNIEXPORT void JNICALL Java_com_movtery_zalithlauncher_bridge_ZLBridge_setupBrid
 
 JNIEXPORT void JNICALL
 Java_com_movtery_zalithlauncher_bridge_ZLBridge_releaseBridgeWindow(ABI_COMPAT JNIEnv *env, ABI_COMPAT jclass clazz) {
-    ANativeWindow_release(pojav_environ->pojavWindow);
+    if (pojav_environ->pojavWindow) ANativeWindow_release(pojav_environ->pojavWindow);
 }
 
 EXTERNAL_API void* pojavGetCurrentContext() {
@@ -133,7 +133,9 @@ void load_vulkan() {
 }
 
 int pojavInitOpenGL() {
+    /* POJAV_RENDERER 未设置时按 opengles3 兜底，绝不 strcmp(NULL) 崩 */
     const char *renderer = getenv("POJAV_RENDERER");
+    if (!renderer || !*renderer) renderer = "opengles3";
 
     if (!strncmp("opengles", renderer, 8))
     {
@@ -185,7 +187,8 @@ int pojavInitOpenGL() {
         setenv("OSMESA_NO_FLUSH_FRONTBUFFER", "1", false);
         setenv("MESA_GL_VERSION_OVERRIDE", "4.3", 1);
         setenv("MESA_GLSL_VERSION_OVERRIDE", "430", 1);
-        if (!strcmp(getenv("OSMESA_NO_FLUSH_FRONTBUFFER"), "1"))
+        const char *no_flush = getenv("OSMESA_NO_FLUSH_FRONTBUFFER");
+        if (no_flush && !strcmp(no_flush, "1"))
             printf("VirGL: OSMesa buffer flush is DISABLED!\n");
         loadSymbolsVirGL();
         virglInit();
@@ -217,6 +220,10 @@ EXTERNAL_API int pojavInit() {
         printf("Failed to attach Java-side JNIEnv to GLFW thread\n");
         return 0;
     }
+    if (!pojav_environ->pojavWindow) {
+        printf("pojavInit: native window is NULL\n");
+        return 0;
+    }
     ANativeWindow_acquire(pojav_environ->pojavWindow);
     pojav_environ->savedWidth = ANativeWindow_getWidth(pojav_environ->pojavWindow);
     pojav_environ->savedHeight = ANativeWindow_getHeight(pojav_environ->pojavWindow);
@@ -236,6 +243,7 @@ EXTERNAL_API void pojavSetWindowHint(int hint, int value) {
             break;
         case GLFW_OPENGL_API: {
             const char *renderer = getenv("POJAV_RENDERER");
+            if (!renderer || !*renderer) renderer = "opengles3";
             if (!strncmp("opengles", renderer, 8)) {
                 pojav_environ->config_renderer = RENDERER_GL4ES;
             } else if (!strcmp(renderer, "vulkan_zink")) {
@@ -246,8 +254,9 @@ EXTERNAL_API void pojavSetWindowHint(int hint, int value) {
             break;
         }
         default:
-            printf("GLFW: Unimplemented API 0x%x\n", value);
-            abort();
+            /* 未知 API 只记日志忽略，绝不 abort 杀游戏进程 */
+            printf("GLFW: Unimplemented API 0x%x (ignored)\n", value);
+            break;
     }
 }
 
@@ -299,7 +308,9 @@ void* maybe_load_vulkan() {
     // 1. it's easier to do that
     // 2. it won't break if something will try to load vulkan and osmesa simultaneously
     if(getenv("VULKAN_PTR") == NULL) load_vulkan();
-    return (void*) strtoul(getenv("VULKAN_PTR"), NULL, 0x10);
+    const char *vulkan_ptr = getenv("VULKAN_PTR");
+    if (!vulkan_ptr || !*vulkan_ptr) return NULL;
+    return (void*) strtoul(vulkan_ptr, NULL, 0x10);
 }
 
 static int frameCount = 0;

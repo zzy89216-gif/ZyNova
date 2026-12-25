@@ -99,7 +99,7 @@ export const zh = {
     },
     renderer: {
       eyebrow: '渲染器', h2a: '6 个渲染器，', h2b: '按设备选',
-      lead: '默认 MobileGlues，也可按设备与游戏版本切换；参数在设置 → 高级设置开放，版本可单独指定。Vulkan 驱动选择常显。',
+      lead: '默认 MobileGlues，启动时按游戏版本与设备能力自动回退到能跑的渲染器；也可手动切换，参数在设置 → 高级设置开放，版本可单独指定。Vulkan 驱动选择常显。',
       chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'],
       note: 'LTW-Turbo、Krypton Wrapper 与 MobileGL 仅 arm64；LTW-Turbo 与 MobileGL 为实验性，可能崩溃或画面异常。',
       alt: '渲染器选择界面',
@@ -136,7 +136,7 @@ export const zh = {
     ] as [string, string][],
     note: '以上内容与仓库 README 一致；更完整的说明见',
     docsLink: '用户文档',
-    renderer: { eyebrow: '渲染器', h2a: '6 个渲染器，', h2b: '按设备选', lead: '默认 MobileGlues；花屏或启动失败时，在设置 → 渲染设置切换（Vulkan 驱动选择常显），参数在设置 → 高级设置调整。', chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'], note: '后三者仅 arm64。', alt: '渲染设置页面' },
+    renderer: { eyebrow: '渲染器', h2a: '6 个渲染器，', h2b: '按设备选', lead: '默认 MobileGlues，启动时按游戏版本与设备能力自动回退；花屏时可在设置 → 渲染设置手动切换（Vulkan 驱动选择常显），参数在设置 → 高级设置调整。', chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'], note: '后三者仅 arm64。', alt: '渲染设置页面' },
     ai: { eyebrow: 'AI Agent', h2a: '把操作交给一句话', lead: '默认接入 DeepSeek，也可以配置其他兼容模型。', items: ['53 个工具：安装、实例管理、设置、日志、启动、音乐、联机等。', '写操作有范围限制；删除文件先进回收站。', 'AI 对话与审计日志落盘前脱敏，云备份不包含账号库。'], cta: 'AI 工具文档' },
     lan: { eyebrow: '联机', h2a: '四种联机方式，', h2b: '按网络情况选择', lead: '陶瓦、PCL、红石与樱花内网穿透都在同一个联机页里，各自有独立的使用步骤；PCL 与红石仍是实验性功能，协议与互通性可能随网络情况变化。', chips: ['陶瓦', 'PCL 实验性', '红石实验性', '樱花'], cta: '联机文档', alt: '多人联机页面' },
     download: { eyebrow: '下载与内容', h2a: '安装、更新、管理，', h2b: '都在一个入口', lead: '原版、Fabric、Forge、NeoForge、Quilt、OptiFine 与整合包都能安装；依赖自动解析，进度集中在任务菜单里，也可以随时取消。', chips: ['Modrinth', 'CurseForge', '整合包', '资源包 / 光影'], cta: '常见问题', alt: '下载与管理游戏版本' },

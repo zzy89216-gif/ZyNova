@@ -49,6 +49,11 @@ object MobileGLRenderer : RendererInterface {
     override fun isAvailableOnDevice(): Boolean =
         android.os.Build.SUPPORTED_ABIS.any { it.equals("arm64-v8a", ignoreCase = true) }
 
+    override val isExperimental: Boolean = true
+
+    /** 默认 DirectVulkan 后端：设备没有 Vulkan 时启动前解析不会自动选中它 */
+    override val requiresVulkan: Boolean = true
+
     override fun getRendererId(): String = "opengles3"
 
     override fun getUniqueIdentifier(): String = "9d2e5b84-6a7c-4d3f-8b1e-5c9a0d2f6e48"

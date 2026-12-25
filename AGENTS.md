@@ -239,9 +239,17 @@ modules 层三类类别目录 `ZalithLauncher2-Original/`（上游原样）/ `Zy
 - **内置渲染器 6 个 + Vulkan 驱动 3 个**：MobileGlues（默认）/ Ironized Zink（Mesa Zink + Kopper）/
   GL4ES / LTW-Turbo（实验性，仅 arm64-v8a）/ Krypton Wrapper 0.4.5（兼容兜底，仅 arm64-v8a）/
   MobileGL（实验性，OpenGL 4.6 双后端，仅 arm64-v8a）。**「自动」渲染器已删除**：旧全局与版本级
-  auto 配置迁移/解析为 MobileGlues；所选渲染器跑不了目标 Minecraft 版本或与设备架构不符时，
-  启动按兼容列表回退到兼容渲染器（不写回用户设置），「已知启动即崩」的组合集中在
-  `RendererCompatibility.kt`（例如 MobileGlues × Minecraft ≥ 26.3），并入 `Renderers.isCompatible`。
+  auto 配置迁移为 MobileGlues，但启动解析必须**版本兼容 + 设备能力双门控**
+  （`RendererSelection.kt` 纯逻辑 + `RendererDeviceProfile.kt` 只读系统声明探测 GLES/Vulkan，
+  未知不拦人）：MobileGlues 需 Minecraft 1.17–26.2 且 GLES 3.2+，Ironized Zink 需 Vulkan，
+  跑不了时按 Krypton Wrapper → Ironized Zink → GL4ES → MobileGlues 回退（实验性仅确定跑不了时
+  兜底，不写回用户设置）；「已知启动即崩」组合集中在 `RendererCompatibility.kt`
+  （例如 MobileGlues × Minecraft ≥ 26.3），并入 `Renderers.isCompatible`。
+  启动链路（TryLaunch/GameLaunchFlow/AbstractHandler/GameLauncher）异常一律转错误提示+日志，
+  不许再出现无捕获 throw / `!!` / 非空声明字段直接 `.equals`（Gson/插件/MMKV 可解出 null）。
+  自定义 Vulkan 驱动只注入真正走 Vulkan 的路径（Vulkan 渲染器 + Minecraft 26.2+ 游戏
+  Vulkan 后端），`POJAV_ZINK_PREFER_SYSTEM_DRIVER` 仅系统驱动开时写 `1`；GPU 不匹配/
+  路径为空/库缺失回落系统驱动，原生侧先校验参数再 GPU 探测。
   不要把自动评分/启动历史选择加回来，也**不要再按 27.9.0 的旧决定把 Zink 移除**（维护者已要求恢复）。
   内置 Vulkan 驱动：Turnip 24.3.4 / PanVK r11（Arm Mali，Android 12+）/ PurpleVK T-31v2
   （高通 Adreno，Android 11+），仅 arm64-v8a 随包，GPU 不匹配回落系统驱动，另可装驱动插件。

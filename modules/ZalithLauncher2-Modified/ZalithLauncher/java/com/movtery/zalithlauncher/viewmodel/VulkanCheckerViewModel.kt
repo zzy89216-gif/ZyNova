@@ -97,19 +97,24 @@ class VulkanCheckerViewModel: ViewModel() {
             changeOperation(VCOperation.Tip(version))
 
             cont.invokeOnCancellation {
-                vulkanCheckerCont = null
+                if (vulkanCheckerCont === cont) vulkanCheckerCont = null
             }
         }
     }
 
     fun resumeCont() {
-        vulkanCheckerCont?.resume(Unit)
+        //先摘掉再恢复：重复调用/竞态时不会对同一 continuation 二次 resume 抛异常
+        val cont = vulkanCheckerCont
         vulkanCheckerCont = null
+        runCatching { cont?.resume(Unit) }
+            .onFailure { Logger.warning(TAG, "Failed to resume Vulkan checker waiter", it) }
     }
 
     suspend fun check(version: Version): VulkanCheckResult {
         return mutex.withLock {
-            val driver = DriverPluginManager.getDriver(version.getDriver())
+            val driver = DriverPluginManager.getDriver(
+                runCatching { version.getDriver() }.getOrNull()
+            )
             val useTurnip = useCustomDriver(version)
             val requirement = requirementOf(version)
             val result = doCheck(useTurnip, driver, requirement)
@@ -135,7 +140,9 @@ class VulkanCheckerViewModel: ViewModel() {
     }
 
     suspend fun ensureSupported(version: Version): Boolean {
-        val driver = DriverPluginManager.getDriver(version.getDriver())
+        val driver = DriverPluginManager.getDriver(
+            runCatching { version.getDriver() }.getOrNull()
+        )
         val useCustom = useCustomDriver(version)
         val requirement = requirementOf(version)
 
@@ -146,7 +153,9 @@ class VulkanCheckerViewModel: ViewModel() {
             requirementVersion == requirement.minecraftVersion &&
             //自定义驱动环境不一致（开关/路径/驱动库/GPU 家族）则数据失效
             useTurnip == useCustom &&
-            driverPath == driverPath(useCustom, driver) &&
+            //旧记录缺字段时 Gson 会把声明非空的 driverPath 解成 null，
+            //直接 .equals 会空指针（点启动崩溃截图同类问题）：一律 Objects.equals
+            java.util.Objects.equals(driverPath, driverPath(useCustom, driver)) &&
             (driverLib ?: "") == driverLib(useCustom, driver) &&
             (driverGpu ?: "") == driverGpu(useCustom, driver)
 
@@ -175,11 +184,13 @@ class VulkanCheckerViewModel: ViewModel() {
      */
     private fun useCustomDriver(version: Version): Boolean {
         //跟随版本独立开关（同步上游 #2324；FOLLOW_GLOBAL 时即全局值）
-        return !version.isZinkPreferSystemDriverEnabled()
+        return !runCatching { version.isZinkPreferSystemDriverEnabled() }.getOrDefault(true)
     }
 
     private fun requirementOf(version: Version): VulkanRequirement =
-        VulkanRequirements.forMcVersion(version.getVersionInfo()?.minecraftVersion)
+        VulkanRequirements.forMcVersion(
+            runCatching { version.getMinecraftVersionOrNull() }.getOrNull()
+        )
 
     private fun driverPath(useTurnip: Boolean, driver: Driver): String {
         return if (useTurnip) driver.path else ""
@@ -214,7 +225,10 @@ class VulkanCheckerViewModel: ViewModel() {
             GSON.fromJson(json, VulkanCheckRecord::class.java)
         }.onFailure { e ->
             Logger.warning(TAG, "Failed to read vulkan check record", e)
-        }.getOrNull()
+        }.getOrNull()?.let { record ->
+            //旧版本记录可能缺字段，Gson 会把非空字段解成 null：归一化后再用
+            if ((record.driverPath as String?) == null) record.copy(driverPath = "") else record
+        }
     }
 
     private fun saveRecord(record: VulkanCheckRecord) {

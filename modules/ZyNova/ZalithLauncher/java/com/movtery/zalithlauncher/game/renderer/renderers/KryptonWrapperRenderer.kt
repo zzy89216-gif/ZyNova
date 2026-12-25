@@ -57,6 +57,8 @@ object KryptonWrapperRenderer : RendererInterface {
     override fun getRendererSummary(): String =
         GlobalContext.getString(R.string.settings_renderer_krypton_summary)
 
+    override val minGlEsVersionCode: Int = (3 shl 16) or 0
+
     override fun getMaxMCVersion(): String = "26.3-snapshot-3"
 
     override fun getDisplayMaxMCVersion(): String = "26.2"

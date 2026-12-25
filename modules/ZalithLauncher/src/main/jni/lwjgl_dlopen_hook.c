@@ -24,6 +24,7 @@ static jlong ndlopen_bugfix(__attribute__((unused)) JNIEnv *env,
                             jlong filename_ptr,
                             jint jmode) {
     const char* filename = (const char*) filename_ptr;
+    if (filename == NULL) return 0;
 
     // Oveeride vulkan loading to let us load vulkan ourselves
     if(strstr(filename, "libvulkan.so") == filename) {
@@ -48,6 +49,10 @@ static jlong ndlopen_bugfix(__attribute__((unused)) JNIEnv *env,
 void installLwjglDlopenHook() {
     __android_log_print(ANDROID_LOG_INFO, "LwjglLinkerHook", "Installing LWJGL dlopen() hook");
     JNIEnv* env = pojav_environ->runtimeJNIEnvPtr_JRE;
+    if (env == NULL) {
+        __android_log_print(ANDROID_LOG_ERROR, "LwjglLinkerHook", "JNIEnv is NULL, skipping hook");
+        return;
+    }
     jclass dynamicLinkLoader = (*env)->FindClass(env, "org/lwjgl/system/linux/DynamicLinkLoader");
     if(dynamicLinkLoader == NULL) {
         __android_log_print(ANDROID_LOG_ERROR, "LwjglLinkerHook", "Failed to find the target class");

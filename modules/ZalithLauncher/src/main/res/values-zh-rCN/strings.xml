@@ -459,6 +459,9 @@
     <!--  启动游戏  -->
     <string name="game_launch_no_version">未选择游戏版本！</string>
     <string name="game_launch_no_account">未登录游戏账号！</string>
+    <string name="game_launch_failed_title">启动游戏失败</string>
+    <string name="game_launch_failed_message">准备启动时出现问题，游戏未启动。启动器没有崩溃，请重试，或查看日志了解详情。\n\n%1$s</string>
+    <string name="game_launch_version_info_missing">无法读取该实例的 Minecraft 版本，为避免选到不兼容的渲染器已停止启动。请确认实例文件完整后重试。</string>
     <string name="game_auto_pick_runtime_failed">未找到合适的运行环境，已设置为当前版本选择的运行环境。</string>
     <string name="game_button_input">输入法</string>
     <string name="game_button_force_close">强制关闭</string>

@@ -68,6 +68,7 @@ import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.support.touch_controller.ControllerProxy
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionInfoParser
+import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.game.versioninfo.models.GameManifest
 import com.movtery.zalithlauncher.path.LibPath
@@ -90,6 +91,14 @@ import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.egl.EGLContext
 
 private const val TAG = "GameLauncher"
+
+/** 走 Vulkan 的 rendererId（插件渲染器未声明 requiresVulkan 时按 id 判定） */
+private val VULKAN_RENDERER_IDS = setOf(
+    "vulkan_zink",
+    "custom_gallium",
+    "gallium_freedreno",
+    "opengles3_desktopgl_zink_kopper",
+)
 
 @Keep
 @Parcelize
@@ -138,14 +147,20 @@ class GameLauncher(
         //⚠️ 启动前必须先从磁盘重读实例配置：
         //用户可能刚在设置页改过渲染器 / 驱动 / Java 运行时，而这里拿到的 [Version]
         //是版本列表缓存（或导航传参）里的快照，保存后不会自动同步（议题 #104）。
-        version.reloadVersionConfig()
+        runCatching { version.reloadVersionConfig() }
+            .onFailure { Logger.warning(TAG, "Failed to reload version config", it) }
 
         //重读后无条件重新解析一次渲染器：上面那份快照可能已经把旧渲染器设进了
         //[Renderers]，只判断 `isCurrentRendererValid()` 会直接沿用旧值。
         val currentRenderer = Renderers.setCurrentRenderer(version.getRenderer())
         version.setRendererInfo(currentRenderer.getRendererName(), currentRenderer is Plugin)
 
-        val manifest = GSON.fromJson(File(version.getVersionPath(), "${version.getVersionName()}.json").readText(), GameManifest::class.java)
+        val manifest = GSON.fromJson(
+            File(version.getVersionPath(), "${version.getVersionName()}.json").readText(),
+            GameManifest::class.java
+        ) ?: throw IllegalStateException(
+            "Version JSON is empty or invalid: ${version.getVersionName()}.json"
+        )
         val clientJar = manifest.inheritsFrom?.let { inheritsFrom ->
             //FIXME: 依赖的是一个原版ID的版本，但这个版本可能是用户自行安装的，只是版本名称与ID一致，不保证客户端真的是对应版本
             VersionsManager.getVersion(inheritsFrom)?.getClientJar()
@@ -162,7 +177,7 @@ class GameLauncher(
 
         //jna：多条声明时取最高版本（同步上游 #2354）；精确目录缺失时回退本地已有版本
         val jnaVersion = gameManifest.libraries
-            ?.filter { it.name.startsWith("net.java.dev.jna:jna:") }
+            ?.filter { it.name?.startsWith("net.java.dev.jna:jna:") == true }
             ?.map { parseLibraryComponents(it.name).version }
             ?.maxWithOrNull { a, b -> a.compareVersion(b) }
         jnaDir = jnaVersion?.let { findJnaNativeDir(LibPath.JNA, it) }
@@ -211,24 +226,83 @@ class GameLauncher(
     override fun initEnv(screenSize: IntSize): MutableMap<String, String> {
         val envMap = super.initEnv(screenSize)
 
-        val driver = DriverPluginManager.getDriver(version.getDriver())
-        envMap["DRIVER_PATH"] = driver.path
-        // PanVK 等自定义驱动插件声明的驱动库与适配 GPU 家族，原生侧据此加载/门控
-        // （同步上游 d15fbaaca；未声明时为 Turnip 库 + adreno，行为不变）
-        envMap["DRIVER_LIB"] = driver.lib
-        envMap["DRIVER_GPU"] = driver.gpu.id
-        //版本独立的系统 Vulkan 驱动开关（同步上游 #2324，显式写 0/1 覆盖全局口径）
-        envMap["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = if (version.isZinkPreferSystemDriverEnabled()) "1" else "0"
+        //驱动注入门控：只有真正走 Vulkan 的路径才注入自定义驱动变量——
+        //Zink/DirectVulkan 渲染器，或 Minecraft 26.2+ 的游戏 Vulkan 后端。
+        //非 Vulkan 渲染器（MobileGlues/GL4ES/Krypton 等）+ 旧版本不再被
+        //恒写 DRIVER_PATH/DRIVER_LIB/DRIVER_GPU，避免原生侧无谓走
+        //loadCustomVulkan 新路径（GPU 探测/命名空间加载）增加崩溃面。
+        //POJAV_ZINK_PREFER_SYSTEM_DRIVER 恢复旧口径：仅系统驱动开时写 "1"，
+        //不开时不写（原生侧只认 "1"，写 "0" 没有意义还容易被误读）。
+        runCatching { injectDriverEnv(envMap) }
+            .onFailure { Logger.warning(TAG, "Failed to inject Vulkan driver env, using system driver", it) }
 
-        checkAndUsedJSPH(envMap, runtime)
+        runCatching { checkAndUsedJSPH(envMap, runtime) }
+            .onFailure { Logger.warning(TAG, "Failed to check JSPH", it) }
         version.getVersionInfo()?.loaderInfo?.getLoaderEnvKey()?.let { loaderKey ->
             envMap[loaderKey] = "1"
         }
         if (Renderers.isCurrentRendererValid()) {
-            setRendererEnv(envMap)
+            runCatching { setRendererEnv(envMap) }
+                .onFailure { Logger.error(TAG, "Failed to set renderer env", it) }
         }
         envMap["ZALITH_VERSION_CODE"] = BuildConfig.VERSION_CODE.toString()
         return envMap
+    }
+
+    private fun injectDriverEnv(envMap: MutableMap<String, String>) {
+        val preferSystemDriver = runCatching { version.isZinkPreferSystemDriverEnabled() }
+            .getOrDefault(false)
+        if (preferSystemDriver) {
+            envMap["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = "1"
+        }
+
+        val renderer = if (Renderers.isCurrentRendererValid()) {
+            Renderers.getCurrentRenderer()
+        } else null
+        val rendererNeedsVulkan = renderer?.let {
+            runCatching { it.requiresVulkan }.getOrDefault(false) ||
+                    runCatching { it.getRendererId() }.getOrNull()?.let { id -> id in VULKAN_RENDERER_IDS } == true
+        } ?: false
+        //Minecraft 26.2+ 带游戏 Vulkan 后端：即使渲染器走 OpenGL，
+        //游戏切到 Vulkan 后端时也会经 LWJGL/SDL 钩子加载 Vulkan 驱动
+        val mcMayUseVulkanBackend = version.getMinecraftVersionOrNull()
+            ?.let { mcVer ->
+                com.movtery.zalithlauncher.game.renderer.RendererCompatibility
+                    .normalizeMcVersion(mcVer)
+                    ?.let { normalized ->
+                        !normalized.isLowerVer("26.2")
+                    } ?: false
+            } ?: false
+
+        if (!rendererNeedsVulkan && !mcMayUseVulkanBackend) {
+            Logger.info(TAG, "Non-Vulkan launch path: skipping custom Vulkan driver injection")
+            return
+        }
+        if (preferSystemDriver) {
+            Logger.info(TAG, "System Vulkan driver preferred: skipping custom driver injection")
+            return
+        }
+
+        val driver = DriverPluginManager.getDriver(
+            runCatching { version.getDriver() }.getOrNull()
+        )
+        val driverFile = driver.path.takeIf { it.isNotBlank() }
+            ?.let { path -> File(path, driver.lib) }
+        if (driverFile == null || !driverFile.isFile) {
+            //驱动路径为空/库文件不存在（插件未加载、占位驱动等）：
+            //不注入，让原生侧直接走系统驱动，可靠回落而不是先探测 GPU 再失败
+            Logger.warning(
+                TAG,
+                "Custom Vulkan driver unavailable (path=${driver.path}, lib=${driver.lib}), " +
+                        "falling back to system driver"
+            )
+            return
+        }
+        envMap["DRIVER_PATH"] = driver.path
+        // PanVK 等自定义驱动插件声明的驱动库与适配 GPU 家族，原生侧据此加载/门控
+        // （同步上游 d15fbaaca；未声明时为 Turnip 库 + adreno）
+        envMap["DRIVER_LIB"] = driver.lib
+        envMap["DRIVER_GPU"] = driver.gpu.id
     }
 
     override fun dlopenEngine() {
@@ -236,12 +310,14 @@ class GameLauncher(
         appendTitle("DLOPEN Renderer")
 
         //声音引擎加载后，dlopen渲染器的库
-        RendererPluginManager.selectedRendererPlugin?.let { renderer ->
-            val libs by renderer.getDlopenLibrary()
-            libs.forEach { libPath ->
-                ZLBridge.dlopen(libPath)
+        runCatching {
+            RendererPluginManager.selectedRendererPlugin?.let { renderer ->
+                val libs by renderer.getDlopenLibrary()
+                libs.forEach { libPath ->
+                    if (!libPath.isNullOrBlank()) ZLBridge.dlopen(libPath)
+                }
             }
-        }
+        }.onFailure { Logger.warning(TAG, "Failed to dlopen renderer plugin libraries", it) }
 
         val rendererLib = getRendererLibrary() ?: return
         if (!ZLBridge.dlopen(rendererLib) && !ZLBridge.dlopen(findInLdLibPath(rendererLib))) {
@@ -252,7 +328,9 @@ class GameLauncher(
     override fun progressFinalUserArgs(args: MutableList<String>, ramAllocation: Int) {
         super.progressFinalUserArgs(args, version.getRamAllocation(activity))
         if (Renderers.isCurrentRendererValid()) {
-            args.add("-Dorg.lwjgl.opengl.libname=${getRendererLibrary()}")
+            getRendererLibrary()?.takeIf { it.isNotBlank() }?.let { lib ->
+                args.add("-Dorg.lwjgl.opengl.libname=$lib")
+            }
         }
     }
 
@@ -433,14 +511,17 @@ private fun checkAndUsedJSPH(envMap: MutableMap<String, String>, runtime: Runtim
 
 private fun setRendererEnv(envMap: MutableMap<String, String>) {
     val renderer = Renderers.getCurrentRenderer()
-    val rendererId = renderer.getRendererId()
+    //插件渲染器可能返回 null/空 id：空安全兜底，绝不 startsWith 空指针
+    val rendererId = runCatching { renderer.getRendererId() }.getOrNull()
+        ?.takeIf { it.isNotBlank() } ?: "opengles3"
 
     // SDL 环境变量
     //
     //⚠️ 这里要的是「渲染器对应的 GL 库文件名」（libgl4es_114.so / libmobileglues.so …），
     //不是渲染器 id（opengles2 / vulkan_zink）。传 id 会让 SDL 的 SDL_GL_LoadLibrary 加载失败，
     //然后静默回退到系统 GL 解析，SDL 路径下表现为和预期渲染器不一致。
-    envMap["SDL_OPENGL_LIBRARY"] = renderer.getRendererLibrary()
+    runCatching { renderer.getRendererLibrary() }.getOrNull()
+        ?.takeIf { it.isNotBlank() }?.let { envMap["SDL_OPENGL_LIBRARY"] = it }
 
     if (rendererId.startsWith("opengles2")) {
         //议题：GL4ES 的这些参数以前写死，现在可以在「设置 → 高级设置」里改。
@@ -452,9 +533,13 @@ private fun setRendererEnv(envMap: MutableMap<String, String>) {
         if (AllSettings.gl4esNormalize.getValue()) envMap["LIBGL_NORMALIZE"] = "1"
     }
 
-    envMap += renderer.getRendererEnv().value
+    //渲染器 env 求值失败（如 MobileGlues 写配置失败）只记日志继续，
+    //基础 env 已足够让游戏尝试启动，绝不因此崩游戏进程
+    runCatching { envMap += renderer.getRendererEnv().value }
+        .onFailure { Logger.error(TAG, "Failed to evaluate renderer env", it) }
 
-    renderer.getRendererEGL()?.let { eglName ->
+    runCatching { renderer.getRendererEGL() }.getOrNull()
+        ?.takeIf { it.isNotBlank() }?.let { eglName ->
         envMap["POJAVEXEC_EGL"] = eglName
 
         //指定 SDL EGL。
@@ -495,11 +580,11 @@ private fun setRendererEnv(envMap: MutableMap<String, String>) {
     fun putEnvIfAbsent(key: String, value: String) {
         if (!envMap.containsKey(key)) envMap[key] = value
     }
-    if (renderer.mesaBased) {
-        putEnvIfAbsent("LIB_MESA_NAME", getRendererLibrary() ?: "null")
+    if (runCatching { renderer.mesaBased }.getOrDefault(false)) {
+        getRendererLibrary()?.takeIf { it.isNotBlank() }?.let { putEnvIfAbsent("LIB_MESA_NAME", it) }
         putEnvIfAbsent("MESA_GLSL_CACHE_DIR", PathManager.DIR_CACHE.absolutePath)
     }
-    if (renderer.needsZinkDriverOverride) {
+    if (runCatching { renderer.needsZinkDriverOverride }.getOrDefault(false)) {
         putEnvIfAbsent("MESA_LOADER_DRIVER_OVERRIDE", "zink")
         putEnvIfAbsent("MESA_GL_VERSION_OVERRIDE", "4.6")
         putEnvIfAbsent("MESA_GLSL_VERSION_OVERRIDE", "460")
@@ -533,7 +618,8 @@ private fun getRendererLibrary(): String? {
 /**
  * [Modified from PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher/blob/98947f2/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/utils/JREUtils.java#L505-L516)
  */
-private fun hasExtension(extensions: String, name: String): Boolean {
+private fun hasExtension(extensions: String?, name: String): Boolean {
+    if (extensions.isNullOrEmpty()) return false
     var start = extensions.indexOf(name)
     while (start >= 0) {
         // check that we didn't find a prefix of a longer extension name
@@ -551,13 +637,17 @@ private const val EGL_OPENGL_ES2_BIT: Int = 0x0004
 private const val EGL_OPENGL_ES3_BIT_KHR: Int = 0x0040
 
 private fun getDetectedVersion(): Int {
-    val egl = EGLContext.getEGL() as EGL10
-    val display = egl.eglGetDisplay(EGL10.EGL_DEFAULT_DISPLAY)
+    //EGL 探测全段守卫：拿不到 EGL/扩展串为 null/配置数异常时降级返回 -1，
+    //调用方按 GLES 2 兜底，绝不空指针/越界崩游戏进程
+    val egl = runCatching { EGLContext.getEGL() as? EGL10 }.getOrNull() ?: return -1
+    val display = runCatching { egl.eglGetDisplay(EGL10.EGL_DEFAULT_DISPLAY) }.getOrNull()
+        ?: return -1
     val numConfigs = IntArray(1)
     if (egl.eglInitialize(display, null)) {
         try {
             val checkES3: Boolean = hasExtension(egl.eglQueryString(display, EGL10.EGL_EXTENSIONS), "EGL_KHR_create_context")
             if (egl.eglGetConfigs(display, null, 0, numConfigs)) {
+                if (numConfigs[0] <= 0 || numConfigs[0] > 4096) return -1
                 val configs = arrayOfNulls<EGLConfig>(
                     numConfigs[0]
                 )

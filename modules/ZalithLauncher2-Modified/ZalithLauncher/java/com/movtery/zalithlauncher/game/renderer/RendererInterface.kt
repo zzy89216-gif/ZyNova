@@ -102,6 +102,33 @@ interface RendererInterface {
     val needsZinkDriverOverride: Boolean get() = false
 
     /**
+     * 渲染器是否依赖设备 Vulkan（Zink / DirectVulkan 后端）。
+     *
+     * 启动前解析渲染器时与 Minecraft 版本兼容性一起做双门控：
+     * 系统明确声明没有 Vulkan 硬件时，这类渲染器不会被自动选中，
+     * 避免删「自动」后把跑不了的渲染器塞给用户、点启动就崩。
+     * 插件渲染器默认 `false`（未知不拦人），走 Vulkan 的插件应自行声明。
+     */
+    val requiresVulkan: Boolean get() = false
+
+    /**
+     * 渲染器要求的最低 OpenGL ES 版本，编码同
+     * `ConfigurationInfo.reqGlEsVersion`（major shl 16 | minor，
+     * 例如 GLES 3.2 = `0x00030002`）；`0` 表示不要求 / 未知。
+     * 设备声明的 GLES 版本低于此值时，启动前解析不会自动选中它。
+     */
+    val minGlEsVersionCode: Int get() = 0
+
+    /**
+     * 是否为实验性渲染器（LTW-Turbo / MobileGL）。
+     *
+     * 实验性渲染器只在「用户选的渲染器确定跑不了（已知必崩或设备能力不满足）、
+     * 且没有非实验性候选」时才作为最后兜底被自动选中，
+     * 不会抢在稳定渲染器前面。
+     */
+    val isExperimental: Boolean get() = false
+
+    /**
      * 获取渲染器的环境变量
      */
     fun getRendererEnv(): Lazy<Map<String, String>>

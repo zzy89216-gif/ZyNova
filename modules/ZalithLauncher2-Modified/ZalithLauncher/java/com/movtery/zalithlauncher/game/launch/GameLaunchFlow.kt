@@ -132,7 +132,21 @@ class GameLaunchFlow(scope: CoroutineScope) {
                 when (th) {
                     is LaunchReloginRequired -> onReloginRequired(th.account)
                     is LaunchCheckFailed -> onRefreshFailed(th.account, th.cause ?: th)
-                    else -> {}
+                    //其它启动失败必须让用户看到原因，不再静默吞掉（表现为点了没反应/闪退）
+                    else -> {
+                        com.movtery.zalithlauncher.utils.logging.Logger.error(
+                            TAG, "Game launch flow failed", th
+                        )
+                        submitError(
+                            ErrorViewModel.ThrowableMessage(
+                                title = androidText(R.string.game_launch_failed_title),
+                                message = androidText(
+                                    R.string.game_launch_failed_message,
+                                    th.message ?: th.javaClass.simpleName
+                                )
+                            )
+                        )
+                    }
                 }
             },
         )

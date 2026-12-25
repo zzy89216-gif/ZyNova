@@ -75,6 +75,7 @@ class LaunchGameViewModel : ViewModel() {
         quickPlay: QuickPlay?,
         skipAccountRefresh: Boolean
     ) {
+        runCatching {
         _launchFlow.update {
             GameLaunchFlow(viewModelScope).also {
                 it.launch(
@@ -105,6 +106,21 @@ class LaunchGameViewModel : ViewModel() {
                 )
             }
         }
+        }.onFailure { th ->
+            Logger.error(TAG, "Failed to start game launch flow", th)
+            _launchFlow.update { null }
+            submitError(
+                ErrorViewModel.ThrowableMessage(
+                    title = com.movtery.zalithlauncher.ui.androidText(
+                        com.movtery.zalithlauncher.R.string.game_launch_failed_title
+                    ),
+                    message = com.movtery.zalithlauncher.ui.androidText(
+                        com.movtery.zalithlauncher.R.string.game_launch_failed_message,
+                        th.message ?: th.javaClass.simpleName
+                    )
+                )
+            )
+        }
     }
 
     fun cancel() {
@@ -131,7 +147,11 @@ class LaunchGameViewModel : ViewModel() {
     private fun resumeRunningGameIfAlive(): Boolean {
         //GlobalContext 由 MainActivity 在 onCreate 里写入；取不到就退回正常启动，绝不因此丢启动能力
         val context = runCatching { GlobalContext }.getOrNull() ?: return false
-        if (!isGameProcessAlive(context)) return false
+        //探测失败按「可能还活着」处理：宁可不新开，也不顶掉正在跑的游戏
+        val alive = runCatching { isGameProcessAlive(context) }
+            .onFailure { Logger.warning(TAG, "Failed to check game process state", it) }
+            .getOrDefault(true)
+        if (!alive) return false
         //会话仍在：即使这一瞬间拉起失败也**不要**继续新开一局，否则会把正在跑的游戏窗口顶掉。
         //拉起失败（例如权限异常）只记日志，用户切回启动器后会看到顶栏「返回游戏」入口仍然在。
         if (!resumeGame(context)) {
@@ -148,14 +168,17 @@ class LaunchGameViewModel : ViewModel() {
     fun tryLaunch(
         version: Version? = null
     ) {
-        if (resumeRunningGameIfAlive()) return
-        if (launchGameOperation.value == LaunchGameOperation.None && _launchFlow.value == null) {
-            updateOperation(
-                LaunchGameOperation.TryLaunch(
-                    version ?: VersionsManager.currentVersion.value
+        //点启动入口全段守卫：任何异常只记日志，不崩主进程
+        runCatching {
+            if (resumeRunningGameIfAlive()) return
+            if (launchGameOperation.value == LaunchGameOperation.None && _launchFlow.value == null) {
+                updateOperation(
+                    LaunchGameOperation.TryLaunch(
+                        version ?: VersionsManager.currentVersion.value
+                    )
                 )
-            )
-        }
+            }
+        }.onFailure { Logger.error(TAG, "tryLaunch failed", it) }
     }
 
     /**

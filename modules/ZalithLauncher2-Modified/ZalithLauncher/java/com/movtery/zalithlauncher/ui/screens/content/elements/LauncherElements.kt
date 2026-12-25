@@ -127,6 +127,7 @@ import com.movtery.zalithlauncher.viewmodel.sendToast
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
@@ -334,77 +335,132 @@ fun LaunchGameOperation(
         }
         is LaunchGameOperation.TryLaunch -> {
             LaunchedEffect(Unit) {
-                val version = operation.version ?: run {
-                    launchGameViewModel.updateOperation(LaunchGameOperation.NoVersion)
-                    return@LaunchedEffect
-                }
-
+                //全段捕获：启动前检查里任何异常（版本信息为空、渲染器解析、
+                //插件列表、Vulkan 检测等）都转成错误提示，绝不崩主进程。
+                //真机曾出现点启动即 equals 空指针崩溃且无任何提示。
                 try {
-                    checkFilenameValidity(version.getVersionName())
-                } catch (th: InvalidFilenameException) {
-                    launchGameViewModel.updateOperation(LaunchGameOperation.InvalidVersionName(th))
-                    return@LaunchedEffect
-                }
-
-                val quickPlay = operation.quickPlay
-
-                AccountsManager.currentAccountFlow.value ?: run {
-                    launchGameViewModel.updateOperation(LaunchGameOperation.NoAccount)
-                    return@LaunchedEffect
-                }
-
-                //实例配置可能在设置页刚保存过，而这里拿到的 version 是缓存 / 导航传参的副本；
-                //先重读磁盘再解析渲染器，避免「改了渲染器但这次仍用旧的」（议题 #104）
-                version.reloadVersionConfig()
-
-                Renderers.setCurrentRenderer(version.getRenderer())
-                val currentRenderer = Renderers.getCurrentRenderer()
-
-                val mcVer = version.getVersionInfo()!!.minecraftVersion
-
-                //已知「选它启动必崩」的组合：resolveIdentifier 一般已经把自动 / 手动不兼容的
-                //选择换掉了，这里兜底拦一次（例如所有候选都不兼容、或插件注入的渲染器），
-                //并明确告诉用户原因与建议（议题 #106 第 3、4 条）
-                RendererCompatibility.findKnownCrash(currentRenderer.getUniqueIdentifier(), mcVer)?.let { crash ->
-                    launchGameViewModel.updateOperation(
-                        LaunchGameOperation.KnownCrashRenderer(currentRenderer, version, quickPlay, crash)
-                    )
-                    return@LaunchedEffect
-                }
-
-                // 设备完全支持 Vulkan 时跳过渲染器的版本支持检查
-                if (!version.hasVulkanBackend() || !ensureVulkanSupported(version)) {
-                    val isRendererUnsupported =
-                        (currentRenderer.getMinMCVersion()?.let { mcVer.isLowerVer(it) } ?: false) ||
-                                (currentRenderer.getMaxMCVersion()?.let { mcVer.isBiggerVer(it) } ?: false)
-
-                    if (isRendererUnsupported) {
-                        launchGameViewModel.updateOperation(LaunchGameOperation.UnsupportedRenderer(currentRenderer, version, quickPlay))
+                    val version = operation.version ?: run {
+                        launchGameViewModel.updateOperation(LaunchGameOperation.NoVersion)
                         return@LaunchedEffect
                     }
-                }
 
-                val unsupportedPlugins = NativePluginManager.getCheckedPlugins().filter { plugin ->
-                    (plugin.minMCVer?.let { mcVer.isLowerVer(it) } ?: false) ||
-                            (plugin.maxMCVer?.let { mcVer.isBiggerVer(it) } ?: false)
-                }
-                if (unsupportedPlugins.isNotEmpty()) {
-                    launchGameViewModel.updateOperation(LaunchGameOperation.UnsupportedPlugins(unsupportedPlugins, version, quickPlay))
-                    return@LaunchedEffect
-                }
+                    try {
+                        checkFilenameValidity(version.getVersionName())
+                    } catch (th: InvalidFilenameException) {
+                        launchGameViewModel.updateOperation(LaunchGameOperation.InvalidVersionName(th))
+                        return@LaunchedEffect
+                    }
 
-                //为可配置的渲染器检查文件管理权限
-                //前提：系统支持这个设置
-                if (
-                    canHandlePermission &&  !hasStoragePermission &&
-                    RendererPluginManager.isConfigurablePlugin(version.getRenderer())
-                ) {
-                    launchGameViewModel.updateOperation(LaunchGameOperation.RendererNoStoragePermission(currentRenderer, version, quickPlay))
-                    return@LaunchedEffect
-                }
+                    val quickPlay = operation.quickPlay
 
-                //正式启动游戏
-                launchGameViewModel.updateOperation(LaunchGameOperation.RealLaunch(version, quickPlay))
+                    AccountsManager.currentAccountFlow.value ?: run {
+                        launchGameViewModel.updateOperation(LaunchGameOperation.NoAccount)
+                        return@LaunchedEffect
+                    }
+
+                    //实例配置可能在设置页刚保存过，而这里拿到的 version 是缓存 / 导航传参的副本；
+                    //先重读磁盘再解析渲染器，避免「改了渲染器但这次仍用旧的」（议题 #104）
+                    runCatching { version.reloadVersionConfig() }
+                        .onFailure { Logger.warning("LauncherElements", "Failed to reload version config", it) }
+
+                    Renderers.setCurrentRenderer(version.getRenderer())
+                    val currentRenderer = Renderers.getCurrentRenderer()
+
+                    //版本信息为空时尝试从版本名推导；仍拿不到就弹错误提示停止启动，
+                    //绝不 !! 空指针，也不能跳过已知必崩组合的拦截盲目启动
+                    val mcVer = version.getMinecraftVersionOrNull() ?: run {
+                        Logger.warning(
+                            "LauncherElements",
+                            "Minecraft version unknown for instance ${version.getVersionName()}, aborting launch"
+                        )
+                        launchGameViewModel.updateOperation(LaunchGameOperation.None)
+                        submitError(
+                            ErrorViewModel.ThrowableMessage(
+                                title = androidText(R.string.game_launch_failed_title),
+                                message = androidText(R.string.game_launch_version_info_missing)
+                            )
+                        )
+                        return@LaunchedEffect
+                    }
+
+                    //已知「选它启动必崩」的组合：resolveIdentifier 一般已经把旧自动迁移 /
+                    //手动不兼容的选择换掉了，这里兜底拦一次（例如所有候选都不兼容、
+                    //或插件注入的渲染器），并明确告诉用户原因与建议（议题 #106 第 3、4 条）
+                    RendererCompatibility.findKnownCrash(
+                        runCatching { currentRenderer.getUniqueIdentifier() }.getOrNull(),
+                        mcVer
+                    )?.let { crash ->
+                        launchGameViewModel.updateOperation(
+                            LaunchGameOperation.KnownCrashRenderer(currentRenderer, version, quickPlay, crash)
+                        )
+                        return@LaunchedEffect
+                    }
+
+                    // 设备完全支持 Vulkan 时跳过渲染器的版本支持检查；
+                    // Vulkan 检测本身失败时按「未完全支持」降级走版本检查，不崩、不拦死
+                    val vulkanFullySupported = try {
+                        version.hasVulkanBackend() && ensureVulkanSupported(version)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (th: Throwable) {
+                        Logger.warning("LauncherElements", "Vulkan support check failed, falling back", th)
+                        false
+                    }
+                    if (!vulkanFullySupported) {
+                        val isRendererUnsupported =
+                            (runCatching { currentRenderer.getMinMCVersion() }.getOrNull()
+                                ?.let { mcVer.isLowerVer(it) } ?: false) ||
+                                    (runCatching { currentRenderer.getMaxMCVersion() }.getOrNull()
+                                        ?.let { mcVer.isBiggerVer(it) } ?: false)
+
+                        if (isRendererUnsupported) {
+                            launchGameViewModel.updateOperation(LaunchGameOperation.UnsupportedRenderer(currentRenderer, version, quickPlay))
+                            return@LaunchedEffect
+                        }
+                    }
+
+                    val unsupportedPlugins = runCatching {
+                        NativePluginManager.getCheckedPlugins().filter { plugin ->
+                            (plugin.minMCVer?.let { mcVer.isLowerVer(it) } ?: false) ||
+                                    (plugin.maxMCVer?.let { mcVer.isBiggerVer(it) } ?: false)
+                        }
+                    }.onFailure {
+                        Logger.warning("LauncherElements", "Failed to check native plugins", it)
+                    }.getOrDefault(emptyList())
+                    if (unsupportedPlugins.isNotEmpty()) {
+                        launchGameViewModel.updateOperation(LaunchGameOperation.UnsupportedPlugins(unsupportedPlugins, version, quickPlay))
+                        return@LaunchedEffect
+                    }
+
+                    //为可配置的渲染器检查文件管理权限
+                    //前提：系统支持这个设置
+                    if (
+                        canHandlePermission && !hasStoragePermission &&
+                        runCatching {
+                            RendererPluginManager.isConfigurablePlugin(version.getRenderer())
+                        }.getOrDefault(false)
+                    ) {
+                        launchGameViewModel.updateOperation(LaunchGameOperation.RendererNoStoragePermission(currentRenderer, version, quickPlay))
+                        return@LaunchedEffect
+                    }
+
+                    //正式启动游戏
+                    launchGameViewModel.updateOperation(LaunchGameOperation.RealLaunch(version, quickPlay))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (th: Throwable) {
+                    Logger.error("LauncherElements", "TryLaunch failed", th)
+                    launchGameViewModel.updateOperation(LaunchGameOperation.None)
+                    submitError(
+                        ErrorViewModel.ThrowableMessage(
+                            title = androidText(R.string.game_launch_failed_title),
+                            message = androidText(
+                                R.string.game_launch_failed_message,
+                                th.message ?: th.javaClass.simpleName
+                            )
+                        )
+                    )
+                }
             }
         }
         is LaunchGameOperation.AccountRelogin -> {
@@ -443,11 +499,28 @@ fun LaunchGameOperation(
                         launchGameViewModel.updateOperation(LaunchGameOperation.None)
                     },
                     onConfirm = { password ->
+                        //外置账号字段可能为空（历史残留账号）：空守卫弹错误提示，绝不 !! 崩溃
+                        val baseUrl = operation.account.otherBaseUrl
+                        val serverName = operation.account.accountType
+                        val email = operation.account.otherAccount
+                        if (baseUrl.isNullOrBlank() || serverName.isNullOrBlank() || email.isNullOrBlank()) {
+                            launchGameViewModel.updateOperation(LaunchGameOperation.None)
+                            submitError(
+                                ErrorViewModel.ThrowableMessage(
+                                    title = androidText(R.string.game_launch_failed_title),
+                                    message = androidText(
+                                        R.string.game_launch_failed_message,
+                                        "Account information is incomplete, please log in again."
+                                    )
+                                )
+                            )
+                            return@OtherAccountReloginDialog
+                        }
                         launchGameViewModel.updateOperation(operation.copy(logging = true, error = null))
                         AuthServerHelper(
-                            baseUrl = operation.account.otherBaseUrl!!,
-                            serverName = operation.account.accountType!!,
-                            email = operation.account.otherAccount!!,
+                            baseUrl = baseUrl,
+                            serverName = serverName,
+                            email = email,
                             password = password,
                             onSuccess = { acc, _ ->
                                 AccountsManager.markSessionValidated(acc)
@@ -499,21 +572,37 @@ fun LaunchGameOperation(
         }
         is LaunchGameOperation.RealLaunch -> {
             LaunchedEffect(Unit) {
-                val version = operation.version
-                val quickPlay = operation.quickPlay
-                version.apply {
-                    offlineAccountLogin = false
-                    quickPlaySingle = quickPlay
+                try {
+                    val version = operation.version
+                    val quickPlay = operation.quickPlay
+                    version.apply {
+                        offlineAccountLogin = false
+                        quickPlaySingle = quickPlay
+                    }
+                    launchGameViewModel.start(
+                        activity = activity,
+                        version = version,
+                        exitActivity = exitActivity,
+                        submitError = submitError,
+                        quickPlay = quickPlay,
+                        skipAccountRefresh = operation.skipAccountRefresh
+                    )
+                    launchGameViewModel.updateOperation(LaunchGameOperation.None)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (th: Throwable) {
+                    Logger.error("LauncherElements", "RealLaunch failed", th)
+                    launchGameViewModel.updateOperation(LaunchGameOperation.None)
+                    submitError(
+                        ErrorViewModel.ThrowableMessage(
+                            title = androidText(R.string.game_launch_failed_title),
+                            message = androidText(
+                                R.string.game_launch_failed_message,
+                                th.message ?: th.javaClass.simpleName
+                            )
+                        )
+                    )
                 }
-                launchGameViewModel.start(
-                    activity = activity,
-                    version = version,
-                    exitActivity = exitActivity,
-                    submitError = submitError,
-                    quickPlay = quickPlay,
-                    skipAccountRefresh = operation.skipAccountRefresh
-                )
-                launchGameViewModel.updateOperation(LaunchGameOperation.None)
             }
         }
     }

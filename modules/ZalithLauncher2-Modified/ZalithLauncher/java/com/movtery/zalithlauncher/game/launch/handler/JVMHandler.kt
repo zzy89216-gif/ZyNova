@@ -89,6 +89,11 @@ class JVMHandler(
 
         scope.launch(Dispatchers.Default) {
             var canvas: Canvas?
+            //尺寸为 0 时 createBitmap 直接抛异常杀进程：先守卫
+            if (canvasWidth <= 0 || canvasHeight <= 0) {
+                Logger.warning(TAG, "Invalid AWT canvas size ${canvasWidth}x$canvasHeight, skipping frame rendering")
+                return@launch
+            }
             val rgbArrayBitmap = createBitmap(canvasWidth, canvasHeight)
             val paint = Paint()
 

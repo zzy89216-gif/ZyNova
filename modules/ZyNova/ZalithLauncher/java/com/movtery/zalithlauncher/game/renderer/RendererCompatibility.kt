@@ -44,8 +44,8 @@ import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
  * 这类问题启动器侧修不了，只能避开，并明确告诉用户原因。
  *
  * 使用方：
- * - [Renderers.isCompatible]：兼容性判定把它算进去，自动模式与「手动选了跑不了的渲染器」
- *   的回退都会自动绕开；
+ * - [Renderers.isCompatible]：兼容性判定把它算进去，旧「自动」迁移与
+ *   「手动选了跑不了的渲染器」的回退都会自动绕开；
  * - `LauncherElements` 的启动前检查：兜底再拦一次（例如所有候选都不兼容、或插件注入了渲染器），
  *   弹窗说明原因，用户可以明确选择「仍然启动」；
  * - 实例设置页的渲染器列表：给不兼容的选项直接标出来。
@@ -86,27 +86,51 @@ object RendererCompatibility {
      * @param mcVersion 实例的 Minecraft 版本；为空（版本信息缺失）时一律返回 `null`，
      *                  不做任何猜测——缺少版本号不代表这个组合有问题
      */
-    fun findKnownCrash(rendererIdentifier: String, mcVersion: String?): KnownCrash? {
-        if (mcVersion.isNullOrBlank()) return null
+    fun findKnownCrash(rendererIdentifier: String?, mcVersion: String?): KnownCrash? {
+        val normalized = normalizeMcVersion(mcVersion) ?: return null
+        if (rendererIdentifier.isNullOrBlank()) return null
         return KNOWN_CRASHES.firstOrNull { rule ->
-            rule.rendererIdentifier == rendererIdentifier &&
-                    !mcVersion.isLowerVer(rule.minBrokenMCVersion)
+            //标识符比较把常量放左边：插件渲染器返回 null 标识符时也不能空指针
+            rule.rendererIdentifier.equals(rendererIdentifier) &&
+                    !normalized.isLowerVer(rule.minBrokenMCVersion)
         }
     }
 
     /**
+     * 把实例的 Minecraft 版本字符串归一化成可比较的版本号。
+     *
+     * 实例 JSON / 目录名里拿到的版本可能带加载器后缀（如 `1.21.4-forge`）、
+     * 空格或干脆是自定义名字。直接拿去和 `26.3` 比较时，未知格式会被
+     * 版本比较器当成「比一切都新」，导致老版本被误判为已知必崩、
+     * 或新版本漏判。这里只提取开头的正式版号（`26.4.1`，
+     * 含 `-snapshot-N` / `-pre-N` / `-rc-N` 后缀）或旧快照号（`25w46a`），
+     * 提取不到返回 `null`（未知，不做猜测）。
+     */
+    fun normalizeMcVersion(mcVersion: String?): String? {
+        val raw = mcVersion?.trim().orEmpty()
+        if (raw.isEmpty()) return null
+        RELEASE_PREFIX.find(raw)?.let { return it.value }
+        SNAPSHOT_PREFIX.find(raw)?.let { return it.value }
+        return null
+    }
+
+    private val RELEASE_PREFIX = Regex("""^\d+\.\d+(?:\.\d+)?(?:-(?:snapshot|pre|rc)-\d+)?""")
+    private val SNAPSHOT_PREFIX = Regex("""^\d{2}w\d{2}[a-z]""")
+
+    /**
      * 某个渲染器在该版本上「是否已知会崩」的简写，供渲染器列表展示用。
      */
-    fun isKnownToCrash(rendererIdentifier: String, mcVersion: String?): Boolean =
+    fun isKnownToCrash(rendererIdentifier: String?, mcVersion: String?): Boolean =
         findKnownCrash(rendererIdentifier, mcVersion) != null
 
     /**
-     * 已知会崩时推荐的替代渲染器；没有推荐时返回 `null`（交给「自动」挑）。
+     * 已知会崩时推荐的替代渲染器；没有推荐时返回 `null`（交给回退顺序挑）。
      *
-     * 目前 MC 26.3 上唯一可用的是 Ironized Zink：GL4ES 声明只支持到 1.21.4，
-     * 而 Ironized Zink 不限制版本、只要设备有 Vulkan。
+     * 目前 MC 26.3 及以后优先 Ironized Zink（不限制版本、只要设备有 Vulkan）；
+     * 设备没有 Vulkan 时由 [RendererSelection] 的回退顺序继续挑
+     * Krypton Wrapper / GL4ES（在其声明支持的版本内）等。
      */
-    fun recommendInstead(rendererIdentifier: String, mcVersion: String?): String? {
+    fun recommendInstead(rendererIdentifier: String?, mcVersion: String?): String? {
         val crash = findKnownCrash(rendererIdentifier, mcVersion) ?: return null
         return if (crash.rendererIdentifier == MOBILE_GLUES_UNIQUE_IDENTIFIER) {
             IRONIZED_ZINK_UNIQUE_IDENTIFIER

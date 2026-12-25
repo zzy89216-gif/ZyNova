@@ -187,7 +187,7 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
     // 枚举物理设备
     uint32_t deviceCount = 0;
     vkRes = pvkEnumeratePhysicalDevices(instance, &deviceCount, NULL);
-    if (vkRes != VK_SUCCESS || deviceCount == 0) {
+    if (vkRes != VK_SUCCESS || deviceCount == 0 || deviceCount > 64) {
         LOG_E("No Vulkan physical device found (result=%d, count=%u)", vkRes, deviceCount);
         pvkDestroyInstance(instance, NULL);
         dlclose(vulkan_handle);
@@ -261,7 +261,14 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
         return NULL;
     }
 
-    VkExtensionProperties *exts = (VkExtensionProperties *) malloc(sizeof(VkExtensionProperties) * extCount);
+    if (extCount > 4096) {
+        LOG_E("Unreasonable Vulkan extension count: %u", extCount);
+        pvkDestroyInstance(instance, NULL);
+        dlclose(vulkan_handle);
+        return NULL;
+    }
+    VkExtensionProperties *exts = (VkExtensionProperties *) malloc(
+            sizeof(VkExtensionProperties) * (extCount > 0 ? extCount : 1));
     if (!exts) {
         LOG_E("malloc failed for extension array");
         pvkDestroyInstance(instance, NULL);
@@ -279,26 +286,45 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
     }
 
     jclass listClass        = (*env)->FindClass(env, "java/util/ArrayList");
-    jmethodID listInit      = (*env)->GetMethodID(env, listClass, "<init>", "()V");
-    jmethodID listAdd       = (*env)->GetMethodID(env, listClass, "add", "(Ljava/lang/Object;)Z");
-    jobject extensionsList  = (*env)->NewObject(env, listClass, listInit);
+    jmethodID listInit      = listClass ? (*env)->GetMethodID(env, listClass, "<init>", "()V") : NULL;
+    jmethodID listAdd       = listClass ? (*env)->GetMethodID(env, listClass, "add", "(Ljava/lang/Object;)Z") : NULL;
+    jobject extensionsList  = (listClass && listInit) ? (*env)->NewObject(env, listClass, listInit) : NULL;
+    if (!listClass || !listInit || !listAdd || !extensionsList || (*env)->ExceptionCheck(env)) {
+        LOG_E("Failed to create Java extension list");
+        (*env)->ExceptionClear(env);
+        free(exts);
+        pvkDestroyInstance(instance, NULL);
+        dlclose(vulkan_handle);
+        return NULL;
+    }
 
     for (uint32_t i = 0; i < extCount; i++) {
+        exts[i].extensionName[VK_MAX_EXTENSION_NAME_SIZE - 1] = '\0';
         jstring extName = (*env)->NewStringUTF(env, exts[i].extensionName);
+        if (!extName) { (*env)->ExceptionClear(env); continue; }
         (*env)->CallBooleanMethod(env, extensionsList, listAdd, extName);
         (*env)->DeleteLocalRef(env, extName);
+        if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); break; }
     }
     free(exts);
     LOG_I("Enumerated %u device extensions.", extCount);
 
     // 查询设备特性
     jclass mapClass     = (*env)->FindClass(env, "java/util/HashMap");
-    jmethodID mapInit   = (*env)->GetMethodID(env, mapClass, "<init>", "()V");
-    jmethodID mapPut    = (*env)->GetMethodID(env, mapClass, "put", "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
-    jobject featuresMap = (*env)->NewObject(env, mapClass, mapInit);
+    jmethodID mapInit   = mapClass ? (*env)->GetMethodID(env, mapClass, "<init>", "()V") : NULL;
+    jmethodID mapPut    = mapClass ? (*env)->GetMethodID(env, mapClass, "put", "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;") : NULL;
+    jobject featuresMap = (mapClass && mapInit) ? (*env)->NewObject(env, mapClass, mapInit) : NULL;
 
     jclass boolClass    = (*env)->FindClass(env, "java/lang/Boolean");
-    jmethodID boolValueOf = (*env)->GetStaticMethodID(env, boolClass, "valueOf", "(Z)Ljava/lang/Boolean;");
+    jmethodID boolValueOf = boolClass ? (*env)->GetStaticMethodID(env, boolClass, "valueOf", "(Z)Ljava/lang/Boolean;") : NULL;
+    if (!mapClass || !mapInit || !mapPut || !featuresMap || !boolClass || !boolValueOf
+            || (*env)->ExceptionCheck(env)) {
+        LOG_E("Failed to create Java feature map");
+        (*env)->ExceptionClear(env);
+        pvkDestroyInstance(instance, NULL);
+        dlclose(vulkan_handle);
+        return NULL;
+    }
 
     VkBool32 multiDrawIndirect                = VK_FALSE;
     VkBool32 drawIndirectFirstInstance        = VK_FALSE;
@@ -388,7 +414,14 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
 #undef PUT_FEAT
 
     jclass capClass = (*env)->FindClass(env, "com/movtery/zalithlauncher/utils/device/VulkanCapabilities");
-    jmethodID capInit = (*env)->GetMethodID(env, capClass, "<init>", "(IIILjava/util/List;Ljava/util/Map;Z)V");
+    jmethodID capInit = capClass ? (*env)->GetMethodID(env, capClass, "<init>", "(IIILjava/util/List;Ljava/util/Map;Z)V") : NULL;
+    if (!capClass || !capInit || (*env)->ExceptionCheck(env)) {
+        LOG_E("Failed to find VulkanCapabilities class/constructor");
+        (*env)->ExceptionClear(env);
+        pvkDestroyInstance(instance, NULL);
+        dlclose(vulkan_handle);
+        return NULL;
+    }
 
     jint major = (jint) VK_API_VERSION_MAJOR(deviceApiVersion);
     jint minor = (jint) VK_API_VERSION_MINOR(deviceApiVersion);
@@ -400,6 +433,11 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
                                        major, minor, patch,
                                        extensionsList, featuresMap,
                                        (jboolean) customDriver);
+    if (!result || (*env)->ExceptionCheck(env)) {
+        LOG_E("Failed to construct VulkanCapabilities");
+        (*env)->ExceptionClear(env);
+        result = NULL;
+    }
 
     (*env)->DeleteLocalRef(env, listClass);
     (*env)->DeleteLocalRef(env, mapClass);

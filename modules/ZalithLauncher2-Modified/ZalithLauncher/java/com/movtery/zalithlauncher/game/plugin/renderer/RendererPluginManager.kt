@@ -73,7 +73,7 @@ object RendererPluginManager: ApkPluginManager() {
             val currentRenderer = runCatching {
                 Renderers.getCurrentRenderer().getUniqueIdentifier()
             }.getOrNull()
-            return rendererPluginList.find { it.packageName == currentRenderer }
+            return rendererPluginList.find { java.util.Objects.equals(it.packageName, currentRenderer) }
         }
 
     /**
@@ -87,8 +87,8 @@ object RendererPluginManager: ApkPluginManager() {
      * 当前渲染器插件是否带有配置项（软件式插件、白名单包名）
      */
     @JvmStatic
-    fun isConfigurablePlugin(rendererUniqueIdentifier: String): Boolean {
-        val renderer = rendererPluginList.find { it.packageName == rendererUniqueIdentifier }
+    fun isConfigurablePlugin(rendererUniqueIdentifier: String?): Boolean {
+        val renderer = rendererPluginList.find { java.util.Objects.equals(it.packageName, rendererUniqueIdentifier) }
         return renderer?.isConfigurable == true
     }
 

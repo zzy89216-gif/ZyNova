@@ -79,6 +79,9 @@ object MobileGluesRenderer : RendererInterface {
      */
     override fun getMinMCVersion(): String = "1.17"
 
+    /** MobileGlues 需要宿主 OpenGL ES 3.2 及以上，低于此版本的设备上启动即黑屏/崩溃 */
+    override val minGlEsVersionCode: Int = (3 shl 16) or 2
+
     /**
      * MobileGlues 的环境变量。
      *

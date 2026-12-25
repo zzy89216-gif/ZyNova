@@ -42,10 +42,14 @@ import androidx.annotation.CallSuper
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
+import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.launch.Launcher
+import com.movtery.zalithlauncher.ui.androidText
+import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,8 +73,31 @@ abstract class AbstractHandler(
         scope: CoroutineScope
     ) {
         scope.launch(Dispatchers.Default) {
-            val code = launcher.launch(screenSize)
-            onExit(code)
+            //启动协程全段捕获：GameLauncher.launch 抛任何异常都转成错误提示 +
+            //非零退出（走既有退出/日志页），绝不让未捕获异常杀掉游戏进程。
+            //原生崩溃无法在这里捕获，靠启动前渲染器/驱动门控避免。
+            try {
+                val code = launcher.launch(screenSize)
+                runCatching { onExit(code) }
+                    .onFailure { Logger.error("AbstractHandler", "onExit callback failed", it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (th: Throwable) {
+                Logger.error("AbstractHandler", "Game launch failed", th)
+                runCatching {
+                    errorViewModel.showError(
+                        ErrorViewModel.ThrowableMessage(
+                            title = androidText(R.string.game_launch_failed_title),
+                            message = androidText(
+                                R.string.game_launch_failed_message,
+                                th.message ?: th.javaClass.simpleName
+                            )
+                        )
+                    )
+                }
+                runCatching { onExit(1) }
+                    .onFailure { Logger.error("AbstractHandler", "onExit callback failed", it) }
+            }
         }
     }
 

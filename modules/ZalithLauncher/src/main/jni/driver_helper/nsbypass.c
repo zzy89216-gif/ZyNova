@@ -61,6 +61,8 @@ static void* find_branch_label(void* func_start) {
 
 bool linker_ns_load(const char* lib_search_path) {
 #ifdef CUSTOM_VKDRIVER_POSSIBLE
+    if (!lib_search_path || !*lib_search_path)
+        return false;
     loader_dlopen_t loader_dlopen = find_branch_label(&dlopen);
     mprotect(loader_dlopen, PAGE_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC);
 
@@ -79,8 +81,12 @@ bool linker_ns_load(const char* lib_search_path) {
     char full_path[sizeof(DRIVER_SEARCH_PATH) + strlen(lib_search_path) + 1];
     snprintf(full_path, sizeof(full_path), "%s:%s", DRIVER_SEARCH_PATH, lib_search_path);
 
-    driver_namespace = create_namespace_local("driver_namespace", full_path, full_path, 3, 
+    driver_namespace = create_namespace_local("driver_namespace", full_path, full_path, 3,
                                               "/system/:/data/:/vendor/:/apex/:/system_ext", NULL);
+    if (!driver_namespace) {
+        dlclose(ld_android_handle);
+        return false;
+    }
 
     android_link_namespaces(driver_namespace, NULL, "ld-android.so");
     android_link_namespaces(driver_namespace, NULL, "libnativeloader.so");
@@ -95,6 +101,8 @@ bool linker_ns_load(const char* lib_search_path) {
 
 void* linker_ns_dlopen(const char* name, int flag) {
 #ifdef CUSTOM_VKDRIVER_POSSIBLE
+    if (!name || !*name || !driver_namespace)
+        return NULL;
     android_dlextinfo dlextinfo = {
         .flags = ANDROID_DLEXT_USE_NAMESPACE,
         .library_namespace = driver_namespace
@@ -107,6 +115,8 @@ void* linker_ns_dlopen(const char* name, int flag) {
 
 void* linker_ns_dlopen_unique(const char* tmpdir, const char* name, int flags) {
 #ifdef CUSTOM_VKDRIVER_POSSIBLE
+    if (!tmpdir || !*tmpdir || !name || !*name || !driver_namespace)
+        return NULL;
     char pathbuf[PATH_MAX];
     static uint16_t patch_id;
     int patch_fd, real_fd;
@@ -126,6 +136,7 @@ void* linker_ns_dlopen_unique(const char* tmpdir, const char* name, int flags) {
         close(real_fd);
         return NULL;
     }
+    close(real_fd);
 
     android_dlextinfo extinfo = {
         .flags = ANDROID_DLEXT_USE_NAMESPACE | ANDROID_DLEXT_USE_LIBRARY_FD,
@@ -140,15 +151,18 @@ void* linker_ns_dlopen_unique(const char* tmpdir, const char* name, int flags) {
 }
 
 bool patch_elf_soname(int patchfd, int realfd, uint16_t patchid) {
+    /* 所有权：本函数不关闭 realfd/patchfd，由调用方统一关闭，避免 double-close */
     struct stat realstat;
     if (fstat(realfd, &realstat))
+        return false;
+    if (realstat.st_size <= 0 || (uint64_t)realstat.st_size < sizeof(ELF_EHDR))
         return false;
 
     if (ftruncate64(patchfd, realstat.st_size) == -1)
         return false;
 
     char* target = mmap(NULL, realstat.st_size, PROT_READ | PROT_WRITE, MAP_SHARED, patchfd, 0);
-    if (!target)
+    if (target == MAP_FAILED)
         return false;
 
     if (read(realfd, target, realstat.st_size) != realstat.st_size)
@@ -156,21 +170,40 @@ bool patch_elf_soname(int patchfd, int realfd, uint16_t patchid) {
         munmap(target, realstat.st_size);
         return false;
     }
-    close(realfd);
 
+    const uint64_t file_size = (uint64_t)realstat.st_size;
     ELF_EHDR *ehdr = (ELF_EHDR*)target;
+    if (memcmp(ehdr->e_ident, ELFMAG, SELFMAG) != 0
+            || ehdr->e_shoff == 0 || ehdr->e_shnum == 0
+            || ehdr->e_shoff > file_size
+            || (uint64_t)ehdr->e_shnum > (file_size - ehdr->e_shoff) / sizeof(ELF_SHDR)) {
+        munmap(target, realstat.st_size);
+        return false;
+    }
     ELF_SHDR *shdr = (ELF_SHDR*)(target + ehdr->e_shoff);
     for (ELF_HALF i = 0; i < ehdr->e_shnum; i++)
     {
         ELF_SHDR *hdr = &shdr[i];
         if (hdr->sh_type == SHT_DYNAMIC) {
+            if (hdr->sh_link >= ehdr->e_shnum || hdr->sh_entsize == 0
+                    || hdr->sh_offset > file_size
+                    || hdr->sh_size > file_size - hdr->sh_offset
+                    || shdr[hdr->sh_link].sh_offset > file_size) {
+                continue;
+            }
             char* strtab = target + shdr[hdr->sh_link].sh_offset;
+            uint64_t strtab_size = file_size - shdr[hdr->sh_link].sh_offset;
             ELF_DYN *dynEntries = (ELF_DYN*)(target + hdr->sh_offset);
             for (ELF_XWORD k = 0; k < (hdr->sh_size / hdr->sh_entsize);k++)
             {
                 ELF_DYN* dynEntry = &dynEntries[k];
                 if (dynEntry->d_tag == DT_SONAME)
                 {
+                    if (dynEntry->d_un.d_val > strtab_size
+                            || strtab_size - dynEntry->d_un.d_val < 3) {
+                        munmap(target, realstat.st_size);
+                        return false;
+                    }
                     char* soname = strtab + dynEntry->d_un.d_val;
                     char sprb[4];
                     snprintf(sprb, 4, "%03x", patchid);
@@ -181,5 +214,6 @@ bool patch_elf_soname(int patchfd, int realfd, uint16_t patchid) {
             }
         }
     }
+    munmap(target, realstat.st_size);
     return false;
 }

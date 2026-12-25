@@ -61,7 +61,12 @@ static bool checkDriverGpu(const char* gpu_family) {
     }
 
     EGLConfig eglConfig;
-    eglChooseConfig(eglDisplay, egl_attributes, &eglConfig, 1, &num_configs);
+    num_configs = 0;
+    if (eglChooseConfig(eglDisplay, egl_attributes, &eglConfig, 1, &num_configs) != EGL_TRUE
+            || num_configs <= 0) {
+        eglTerminate(eglDisplay);
+        return false;
+    }
 
     const EGLint egl_context_attributes[] = { EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE };
     EGLContext context = eglCreateContext(eglDisplay, eglConfig, EGL_NO_CONTEXT, egl_context_attributes);
@@ -98,14 +103,27 @@ static bool checkDriverGpu(const char* gpu_family) {
 void* loadCustomVulkan(const char* driver_lib, const char* native_dir, const char* cache_dir, const char* gpu_family) {
     g_driver_error[0] = '\0';
 
-    if (!checkDriverGpu(gpu_family)) {
-        if (g_driver_error[0] == '\0')
-            setDriverError("unable to query the device GPU");
+    /* 先校验参数再做 GPU 探测：非 Vulkan 路径不注入 DRIVER_* 时 native_dir 为空，
+     * 必须直接回落系统驱动，绝不先建 EGL 上下文探测（崩溃面/无谓开销） */
+    if (!native_dir || !*native_dir) {
+        setDriverError("driver path is empty");
+        return NULL;
+    }
+    if (!cache_dir || !*cache_dir) {
+        setDriverError("cache dir is empty");
+        return NULL;
+    }
+    const char* target_driver = (driver_lib && strlen(driver_lib) > 0) ? driver_lib : DEFAULT_DRIVER_LIB;
+    /* 驱动库只能是单个 .so 文件名，拒绝路径穿越 */
+    if (strchr(target_driver, '/') != NULL || strchr(target_driver, '\\') != NULL
+            || strstr(target_driver, "..") != NULL) {
+        setDriverError("invalid driver library name: %s", target_driver);
         return NULL;
     }
 
-    if (!native_dir || !*native_dir) {
-        setDriverError("driver path is empty");
+    if (!checkDriverGpu(gpu_family)) {
+        if (g_driver_error[0] == '\0')
+            setDriverError("unable to query the device GPU");
         return NULL;
     }
     if (!linker_ns_load(native_dir)) {
@@ -119,7 +137,6 @@ void* loadCustomVulkan(const char* driver_lib, const char* native_dir, const cha
         return NULL;
     }
 
-    const char* target_driver = (driver_lib && strlen(driver_lib) > 0) ? driver_lib : DEFAULT_DRIVER_LIB;
     void* driver_handle = linker_ns_dlopen(target_driver, RTLD_LOCAL | RTLD_NOW);
 
     if (!driver_handle) {

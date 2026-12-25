@@ -94,7 +94,7 @@
 
 ## 版本基线说明（重要）
 
-- 当前版本 **28.8.0**（`launcher_version_code=2880000`，**正式版**，2026-12-25，`prerelease=false`；上一正式版 28.7.5）：自 28.7.5 以来全部更新转正（开场页、新版主界面、人物模型预设音效、插件系统与首界面接管、插件搜索、工坊下架至 0 条、6 个渲染器 + 3 个 Vulkan 驱动、删自动迁移 MobileGlues、上游 Zalith Launcher 2 同步、全架构发版 6 资产、文档简化），完整清单见 `meta/CHANGELOG.md` 28.8.0 节。本轮修复：①Vulkan 驱动卡与系统驱动开关在渲染设置常显（紧跟渲染器卡，非 Vulkan 渲染器明示不生效，版本级保持常显），驱动列表为空时内置占位防御不崩；②新版主界面人物脱离背景卡裸站完整显示不裁切（相机距离 42、吃满列宽），账号/版本卡玻璃圆角，版本行无多余圆形按钮、下方整宽大「启动游戏」按钮（唯一启动入口），旧版不动；③「邦友的酒」按 Fold Craft Launcher 的 spin_jump 参数借鉴重做（坐姿抖动 + 匀速自转 0.75 圈/秒 + 果冻压扁同一动画，坐姿单独保留），点击弹跳默认开、短按触发、阻尼不越过原尺寸，切换动画先复位姿态。插件仍为实验性、协议未冻结，工坊当前 0 条。83 条版本分支（2.5–28.8.0，永不删；`release/v28.8.0` 随发版提交建）。文档中英各 85 篇。**未验证**：Kotlin/Android 编译与单测、官网构建部署、真机驱动入口与人物不裁切、「邦友的酒」视觉手感、Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动、Release 6 资产与版本分支创建（发版时执行）。
+- 当前版本 **28.8.0**（`launcher_version_code=2880000`，**正式版**，2026-12-25，`prerelease=false`；上一正式版 28.7.5）：自 28.7.5 以来全部更新转正（开场页、新版主界面、人物模型预设音效、插件系统与首界面接管、插件搜索、工坊下架至 0 条、6 个渲染器 + 3 个 Vulkan 驱动、删自动迁移 MobileGlues、上游 Zalith Launcher 2 同步、全架构发版 6 资产、文档简化），完整清单见 `meta/CHANGELOG.md` 28.8.0 节。本轮修复：①Vulkan 驱动卡与系统驱动开关在渲染设置常显（紧跟渲染器卡，非 Vulkan 渲染器明示不生效，版本级保持常显），驱动列表为空时内置占位防御不崩；②新版主界面人物脱离背景卡裸站完整显示不裁切（相机距离 42、吃满列宽），账号/版本卡玻璃圆角，版本行无多余圆形按钮、下方整宽大「启动游戏」按钮（唯一启动入口），旧版不动；③「邦友的酒」按 Fold Craft Launcher 的 spin_jump 参数借鉴重做（坐姿抖动 + 匀速自转 0.75 圈/秒 + 果冻压扁同一动画，坐姿单独保留），点击弹跳默认开、短按触发、阻尼不越过原尺寸，切换动画先复位姿态。④启动崩溃修复：渲染器解析版本+设备能力双门控（26.3+ 不再选 MobileGlues、回退 Krypton→Ironized→GL4ES→MobileGlues），TryLaunch/启动流程/游戏进程异常转错误提示+日志，驱动只注入 Vulkan 路径、GPU 不匹配可靠回落系统驱动，Vulkan 检测失败降级，原生空守卫；未真机验证（26.4.1 实机启动、PanVK/PurpleVK/Turnip 原生加载、无 Vulkan 设备实验性兜底）。插件仍为实验性、协议未冻结，工坊当前 0 条。83 条版本分支（2.5–28.8.0，永不删；`release/v28.8.0` 随发版提交建）。文档中英各 85 篇。**未验证**：Kotlin/Android 编译与单测、官网构建部署、真机驱动入口与人物不裁切、「邦友的酒」视觉手感、Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动、Release 6 资产与版本分支创建（发版时执行）。
 - 版本号正常迭代：改动累积到可发布程度就升 `launcher_version_code` / `launcher_version_name`，然后正常发版；
 - 26.x / 27.x / 28.0.x 为内部迭代，未单独对外发布；需要追溯请看 Git 提交记录；
 - 对外文档里的版本号一律以 `modules/ZalithLauncher/gradle.properties` 为准，发版时同步 README / CHANGELOG / HANDOFF。
@@ -4436,4 +4436,4 @@ font 字段 + font-family 引用段，单独用时把 body 换成一段
   Python 沙箱非强隔离（靠独立进程+无敏感数据+宿主校验+批准）；
   23 语言介绍页未同步本轮功能，翻译未逐字校对。
 
-- 渲染器更新（28.7.11 后续）：删除自动渲染器，旧 auto 配置全局与版本级迁移 MobileGlues；内置 6 渲染器（MobileGlues/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper 0.4.5/MobileGL 实验性，后三者仅 arm64）+ 3 Vulkan 驱动（Turnip 24.3.4/PanVK r11 Mali Android 12+/PurpleVK T-31v2 Adreno Android 11+）；渲染设置页删高级参数折叠与详细入口，参数在设置 → 高级设置全部开放，版本级可选渲染器与驱动。未真机验证：Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动。
+- 渲染器更新（28.7.11 后续）：删除自动渲染器，旧 auto 配置全局与版本级迁移 MobileGlues；内置 6 渲染器（MobileGlues/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper 0.4.5/MobileGL 实验性，后三者仅 arm64）+ 3 Vulkan 驱动（Turnip 24.3.4/PanVK r11 Mali Android 12+/PurpleVK T-31v2 Adreno Android 11+）；渲染设置页删高级参数折叠与详细入口，参数在设置 → 高级设置全部开放，版本级可选渲染器与驱动。启动解析已改版本+设备能力双门控回退（见上④）。未真机验证：Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动、26.4.1 点启动全链路。

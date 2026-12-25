@@ -34,11 +34,18 @@
 
 ### 渲染器与 Vulkan 驱动
 
-- **删除「自动」渲染器**：以前选自动的用户升级后全局与版本级配置统一迁移为 MobileGlues；所选渲染器跑不了目标 Minecraft 版本或与设备架构不符时，启动按兼容列表回退到兼容渲染器，不写回用户设置。
+- **删除「自动」渲染器**：以前选自动的用户升级后全局与版本级配置迁移为 MobileGlues，但启动时不再无条件使用：渲染器解析同时检查 Minecraft 版本兼容与设备能力（GLES 版本、Vulkan 可用性），所选渲染器跑不了时自动回退（顺序 Krypton Wrapper → Ironized Zink → GL4ES → MobileGlues，实验性渲染器只在确定跑不了时兜底），不写回用户设置。Minecraft 26.3 及之后版本不会再选用已知必崩的 MobileGlues；低于 1.17 或设备 GLES 低于 3.2 时同样回退；设备没有 Vulkan 时跳过 Ironized Zink。
 - **内置 6 个渲染器**：MobileGlues（默认）、Ironized Zink、GL4ES、LTW-Turbo（实验性，仅 arm64-v8a）、Krypton Wrapper 0.4.5（兼容兜底，仅 arm64-v8a）、MobileGL（实验性，OpenGL 4.6 双后端，仅 arm64-v8a，与 MobileGlues 并存）。现有渲染器版本核查：MobileGlues 上游 2.0.1.1 与随包 2.0.1-dev 为同一渲染器、Ironized Zink 无新版、GL4ES 与 LTW-Turbo 已是最新，均保持随包版本；Krypton Wrapper 同步最新 0.4.5，Krypton Wrapper 与 MobileGL 环境变量对齐上游口径。
 - **内置 3 个 Vulkan 驱动**：Turnip 24.3.4、PanVK r11（Arm Mali，Android 12 及以上）、PurpleVK T-31v2（高通 Adreno，Android 11 及以上），仅 arm64-v8a 随包，图形处理器不匹配自动回落系统驱动；另可装驱动插件。
 - **Vulkan 驱动入口恢复常显**：渲染设置里驱动卡紧跟渲染器卡下方常显（Turnip、PanVK、PurpleVK 与驱动插件都在这里选），「使用系统 Vulkan 驱动」开关同样常显；当前渲染器不走 Vulkan 时页面明示先选好也不会生效、切到 Ironized Zink 或插件渲染器后才生效，不再默认 MobileGlues 时整卡隐藏找不到。版本配置可单独选渲染器与 Vulkan 驱动，版本级「使用系统 Vulkan 驱动」可跟随全局、启用或禁用。
 - **高级设置开放**：渲染设置页删除折叠区块与详细参数入口，各渲染器参数全部在设置 → 高级设置开放（每个渲染器一页）。
+
+### 启动崩溃修复
+
+- **点启动全崩修复**：启动前检查（渲染器解析、Vulkan 检测、插件与账号校验）与游戏启动全段加异常捕获与空值守卫，失败时弹出可读错误提示并记录日志，不再让启动器或游戏进程直接闪退；版本信息缺失时明确提示检查实例文件，不再误选不兼容渲染器。渲染器列表初始化失败隔离、列表为空时有兜底渲染器。
+- **驱动注入收敛**：自定义 Vulkan 驱动只注入真正走 Vulkan 的路径（Vulkan 渲染器与 Minecraft 26.2+ 游戏 Vulkan 后端），非 Vulkan 渲染器启动旧版本时不再注入自定义驱动变量；「使用系统 Vulkan 驱动」恢复仅开启时生效的口径。GPU 家族不匹配、驱动路径为空或驱动库缺失时可靠回落系统驱动，且先校验参数再做 GPU 探测。
+- **Vulkan 检测降级**：检测库不可用、驱动异常或检测结果异常时降级为「检测失败」提示，不崩溃、不拦死启动、不写错误缓存；原生侧补齐空指针与数量上限守卫。
+- **原生层空守卫**：渲染器环境变量缺失、Vulkan 句柄为空、未知图形 API、驱动命名空间创建失败、驱动文件结构异常等情形一律降级处理，不再空指针或直接中止进程。
 
 ### 上游同步（Zalith Launcher 2）
 

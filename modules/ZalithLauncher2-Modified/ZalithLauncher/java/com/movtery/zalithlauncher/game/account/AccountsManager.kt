@@ -322,7 +322,7 @@ object AccountsManager {
      */
     private fun getCurrentAccount(): Account? {
         return _accounts.find {
-            it.uniqueUUID == AllSettings.currentAccount.getValue()
+            java.util.Objects.equals(it.uniqueUUID, runCatching { AllSettings.currentAccount.getValue() }.getOrNull())
         } ?: _accounts.firstOrNull()
     }
 
@@ -379,7 +379,7 @@ object AccountsManager {
             //加密不可用时绝不回退明文落盘；但也不能让刚登录的账号从列表里消失：
             //只进内存列表供本次会话使用，重启后需重新登录（日志已留痕）
             Logger.error(TAG, "Encryption unavailable, account kept in memory only: ${account.username}")
-            _accounts.removeAll { it.uniqueUUID == account.uniqueUUID }
+            _accounts.removeAll { java.util.Objects.equals(it.uniqueUUID, account.uniqueUUID) }
             _accounts.add(account)
             _accountsFlow.value = _accounts.toList()
             setCurrentAccountInternal(account)
@@ -462,7 +462,7 @@ object AccountsManager {
      * 账号是否存在
      */
     fun isAccountExists(uniqueUUID: String): Boolean {
-        return uniqueUUID.isNotEmpty() && _accounts.any { it.uniqueUUID == uniqueUUID }
+        return uniqueUUID.isNotEmpty() && _accounts.any { java.util.Objects.equals(it.uniqueUUID, uniqueUUID) }
     }
 
     /**

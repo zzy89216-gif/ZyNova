@@ -42,11 +42,24 @@ import com.movtery.zalithlauncher.game.renderer.renderers.KryptonWrapperRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.LTWRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.MobileGLRenderer
 import com.movtery.zalithlauncher.game.renderer.renderers.MobileGluesRenderer
-import com.movtery.zalithlauncher.game.version.installed.utils.isBiggerVer
-import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.utils.logging.Logger
+import java.util.Objects
 
 private const val TAG = "Renderers"
+
+/** 旧「自动」渲染器的标识符（已删除，仅用于迁移旧配置） */
+private const val LEGACY_AUTO_IDENTIFIER = "auto"
+
+/**
+ * 渲染器走 Vulkan 的 rendererId 集合（插件渲染器未声明
+ * [RendererInterface.requiresVulkan] 时按 id 兜底判定）。
+ */
+private val VULKAN_RENDERER_IDS = setOf(
+    "vulkan_zink",
+    "custom_gallium",
+    "gallium_freedreno",
+    "opengles3_desktopgl_zink_kopper",
+)
 
 /**
  * 启动器所有渲染器总管理者，启动器内置的渲染器与渲染器插件加载的渲染器，都会加载到这里
@@ -54,179 +67,303 @@ private const val TAG = "Renderers"
  * 内置 6 个渲染器：**MobileGlues（默认）**、Ironized Zink、GL4ES、
  * LTW-Turbo（实验性）、Krypton Wrapper、MobileGL（实验性），后三者仅 arm64。
  *
- * ⚠️ **列表顺序有意义**：`setCurrentRenderer()` 在找不到已保存的渲染器时
- * （例如用户存过已被删除的渲染器 UUID）会回退到**列表首个**。
- * 因此列表首个必须是那个「万一出问题也最可能跑得起来」的渲染器 ——
- * MobileGlues 直接跑在设备自身的 OpenGL ES 上、不需要 Vulkan，所以放在首位。
+ * 启动前解析（[resolveIdentifier]）做**版本兼容 + 设备能力双门控**
+ * （见 [RendererSelection]）：所选渲染器跑不了目标 Minecraft 版本、
+ * 或设备 GLES/Vulkan 能力不满足时，按 Krypton Wrapper → Ironized Zink →
+ * GL4ES → MobileGlues 的顺序回退到双兼容的渲染器（只决定本次启动，
+ * 不写回用户设置）。例如 Minecraft 26.4.1 绝不会选到已知必崩的
+ * MobileGlues；没有 Vulkan 的设备不会被分到 Ironized Zink；
+ * GLES 3.2 以下的设备不会被分到 MobileGlues。
+ *
+ * ⚠️ 本对象所有入口都必须**空安全且不抛异常**：配置里读出的标识符、
+ * 插件返回的标识符都可能为 null，初始化中途失败也不能留下空列表——
+ * 真机曾出现点启动即因标识符 `.equals` 空指针 / 列表为空崩溃。
  */
 object Renderers {
+    private val lock = Any()
     private val renderers: MutableList<RendererInterface> = mutableListOf()
     private var currentRenderer: RendererInterface? = null
     private var isInitialized: Boolean = false
 
+    /**
+     * 初始化内置渲染器列表。单个渲染器注册失败只跳过它自己；
+     * 全部失败时保留旧列表且不标记已初始化，下次调用可重试，
+     * 绝不留下「已初始化但列表为空」的死状态。
+     */
     fun init(
         reset: Boolean = false
     ) {
-        if (isInitialized && !reset) return
-        isInitialized = true
+        synchronized(lock) {
+            if (isInitialized && !reset) return
 
-        if (reset) {
+            val built = mutableListOf<RendererInterface>()
+            listOf(
+                MobileGluesRenderer,
+                IronizedZinkRenderer,
+                GL4ESRenderer,
+                //LTW-Turbo / Krypton Wrapper / MobileGL 随包仅 arm64-v8a，
+                //自带 ABI 判断，其他架构上会被跳过后不显示
+                LTWRenderer,
+                KryptonWrapperRenderer,
+                MobileGLRenderer,
+            ).forEach { renderer ->
+                runCatching {
+                    if (renderer.isAvailableOnDevice() &&
+                        !renderer.getUniqueIdentifier().isNullOrBlank() &&
+                        built.none {
+                            it.getUniqueIdentifier().equals(renderer.getUniqueIdentifier())
+                        }
+                    ) {
+                        built.add(renderer)
+                        Logger.info(
+                            TAG,
+                            "Renderer loaded: ${renderer.getRendererName()} " +
+                                    "(${renderer.getRendererId()} - ${renderer.getUniqueIdentifier()})"
+                        )
+                    } else {
+                        Logger.info(
+                            TAG,
+                            "Renderer skipped (unsupported ABI or invalid identifier): " +
+                                    runCatching { renderer.getRendererName() }.getOrDefault("unknown")
+                        )
+                    }
+                }.onFailure { e ->
+                    Logger.warning(TAG, "Failed to register a built-in renderer, skipping it", e)
+                }
+            }
+
+            if (built.isEmpty()) {
+                Logger.error(TAG, "No built-in renderer could be registered; keeping previous list")
+                isInitialized = renderers.isNotEmpty()
+                return
+            }
+
+            //重置时保留插件渲染器（不在内置名单里的），避免 onNewIntent 重载后插件渲染器消失
+            val pluginRenderers = if (reset) {
+                renderers.filter { existing ->
+                    built.none {
+                        it.getUniqueIdentifier().equals(existing.getUniqueIdentifier())
+                    }
+                }
+            } else emptyList()
+
             renderers.clear()
-            currentRenderer = null
+            renderers.addAll(built)
+            renderers.addAll(pluginRenderers)
+            if (reset) {
+                val currentId = currentRenderer?.let {
+                    runCatching { it.getUniqueIdentifier() }.getOrNull()
+                }
+                currentRenderer = renderers.firstOrNull {
+                    Objects.equals(it.getUniqueIdentifier(), currentId)
+                }
+            }
+            isInitialized = true
         }
-
-        addRenderers(
-            MobileGluesRenderer,
-            IronizedZinkRenderer,
-            GL4ESRenderer
-        )
-
-        //LTW-Turbo / Krypton Wrapper / MobileGL 随包仅 arm64-v8a，
-        //自带 ABI 判断，其他架构上会被 addRenderer 跳过后不显示
-        addRenderer(LTWRenderer)
-        addRenderer(KryptonWrapperRenderer)
-        addRenderer(MobileGLRenderer)
     }
 
-    /**
-     * 获取当前的渲染器列表
-     */
-    fun getRenderers(): List<RendererInterface> = renderers
+    /** 获取当前的渲染器列表（副本，调用方修改不影响内部列表） */
+    fun getRenderers(): List<RendererInterface> = synchronized(lock) { renderers.toList() }
 
     /**
      * 设置界面里供用户选择的渲染器列表（内置 6 个 + 插件渲染器）。
-     * 「自动」已删除，旧配置迁移为 MobileGlues。
+     * 「自动」已删除，旧配置迁移为 MobileGlues（再按双门控回退）。
      */
-    fun getRenderersForSelection(): List<RendererInterface> = renderers
+    fun getRenderersForSelection(): List<RendererInterface> = getRenderers()
+
+    private fun RendererInterface.toCandidate(): RendererSelection.Candidate =
+        RendererSelection.Candidate(
+            identifier = runCatching { getUniqueIdentifier() }.getOrNull(),
+            minMCVersion = runCatching { getMinMCVersion() }.getOrNull(),
+            maxMCVersion = runCatching { getMaxMCVersion() }.getOrNull(),
+            requiresVulkan = runCatching { requiresVulkan }.getOrDefault(false) ||
+                    runCatching { getRendererId() }.getOrNull()
+                        ?.let { it in VULKAN_RENDERER_IDS } == true,
+            minGlEsVersionCode = runCatching { minGlEsVersionCode }.getOrDefault(0),
+            isExperimental = runCatching { isExperimental }.getOrDefault(false),
+        )
+
+    /** 回退顺序：Krypton Wrapper → Ironized Zink → GL4ES → MobileGlues（再按双门控过滤） */
+    private fun fallbackOrder(): List<String> = listOf(
+        KryptonWrapperRenderer.getUniqueIdentifier(),
+        IronizedZinkRenderer.getUniqueIdentifier(),
+        GL4ESRenderer.getUniqueIdentifier(),
+        MobileGluesRenderer.getUniqueIdentifier(),
+    )
 
     /**
-     * 挑选一个「在指定 Minecraft 版本上可用」的渲染器唯一标识符。
+     * 挑选本次启动实际使用的渲染器唯一标识符（版本 + 设备双门控，
+     * 规则见 [RendererSelection.pick]）。
      *
-     * 存在两层理由：
+     * 旧「自动」/空值不再无条件塞 MobileGlues：先按迁移默认值
+     * （MobileGlues）尝试，跑不了目标版本或本机时继续回退到
+     * Krypton Wrapper / Ironized Zink / GL4ES 等双兼容渲染器。
      *
-     * 用户选了某个具体渲染器，但它跑不了这个版本（或本机架构不支持未注册）：
-     * 回退到列表里第一个支持该版本的，
-     *    免得每次启动都弹一次「渲染器可能不兼容」的警告 —— 用户什么都没做错，
-     *    却要为默认值的选择买单。
+     * ⚠️ 这里**只决定本次启动实际用哪个**，绝不写回用户设置。
      *
-     * ⚠️ 这里**只决定本次启动实际用哪个**，绝不写回用户设置 ——
-     * 用户的选择原样保留，换个实例 / 换个版本仍然按他选的那个走。
-     *
-     * @param preferredIdentifier 用户实际选择（版本设置里的值，或全局设置的值）
-     * @param mcVersion 目标实例的 Minecraft 版本
-     * @return **一定是一个真实存在的渲染器标识符**，绝不会是 `"auto"`
+     * @param preferredIdentifier 用户实际选择（可能为 null/空/旧 "auto"，一律空安全处理）
+     * @param mcVersion 目标实例的 Minecraft 版本（未知时只做设备门控）
+     * @return 一个真实存在的渲染器标识符；列表为空等极端情况返回内置 GL4ES 标识符兜底
      */
-    fun resolveIdentifier(preferredIdentifier: String, mcVersion: String?): String {
-        //「自动」渲染器已删除：老配置里残留的 "auto"（全局或版本级）统一迁移为 MobileGlues，
-        //再走版本兼容回退，避免 MobileGlues 不支持的版本直接崩。
-        val preferred = if (preferredIdentifier == "auto") {
-            renderers.firstOrNull()?.getUniqueIdentifier() ?: preferredIdentifier
-        } else preferredIdentifier
-        return findCompatibleIdentifier(preferred, mcVersion)
-    }
+    fun resolveIdentifier(preferredIdentifier: String?, mcVersion: String?): String {
+        ensureInitialized()
+        val capabilities = runCatching { RendererDeviceProfile.capabilities() }
+            .getOrDefault(DeviceCapabilities())
+        val candidates = getRenderers().map { it.toCandidate() }
 
-    /**
-     * 判断某个渲染器是否支持指定的 Minecraft 版本
-     *
-     * 判据有两层：
-     * 1. 渲染器自己声明的 `minMCVer / maxMCVer`（例如 GL4ES 只到 1.21.4）；
-     * 2. [RendererCompatibility] 里记录的「已知启动即崩」的上游缺陷组合
-     *    （例如 MobileGlues × MC 26.3 初始化除零）。
-     *
-     * 第 2 层必须算进兼容性：否则回退逻辑会把必崩的渲染器选出来（议题 #106 第 3 条），
-     * 用户手动选了它也不会触发回退。没有声明 min / max 的渲染器视为不限制版本。
-     */
-    fun isCompatible(renderer: RendererInterface, mcVersion: String?): Boolean {
-        if (mcVersion.isNullOrBlank()) return true
-        val min = renderer.getMinMCVersion()
-        if (min != null && mcVersion.isLowerVer(min)) return false
-        val max = renderer.getMaxMCVersion()
-        if (max != null && mcVersion.isBiggerVer(max)) return false
-        return !RendererCompatibility.isKnownToCrash(renderer.getUniqueIdentifier(), mcVersion)
-    }
+        val trimmed = preferredIdentifier?.trim()
+        val isMigratedDefault = trimmed.isNullOrEmpty() ||
+                LEGACY_AUTO_IDENTIFIER.equals(trimmed)
+        val preferred = if (isMigratedDefault) {
+            MobileGluesRenderer.getUniqueIdentifier()
+        } else trimmed
 
-    /**
-     * 在**具体渲染器**之间做版本兼容回退（旧「自动」值由 [resolveIdentifier] 先迁移）。
-     *
-     * 选择顺序：
-     * 1. [preferredIdentifier] 能跑就用它；
-     * 2. 否则回退到列表里**第一个声明支持该版本**的渲染器
-     *    （列表首个是 MobileGlues，兼容性过滤后通常落到不限制版本的 Ironized Zink）；
-     * 3. 都不满足时保留原值，交回启动路径去弹那个警告（不做静默的错事）。
-     */
-    fun findCompatibleIdentifier(preferredIdentifier: String, mcVersion: String?): String {
-        val preferred = renderers.find { it.getUniqueIdentifier() == preferredIdentifier }
-        if (preferred != null && isCompatible(preferred, mcVersion)) return preferredIdentifier
-
-        //回退取列表里第一个兼容该版本的渲染器，而不是无条件拿列表首个。
-        val fallback = renderers.firstOrNull { isCompatible(it, mcVersion) }
-        if (fallback != null) {
+        val picked = RendererSelection.pick(
+            preferredIdentifier = preferred,
+            mcVersion = mcVersion,
+            candidates = candidates,
+            capabilities = capabilities,
+            fallbackOrder = fallbackOrder(),
+            preferredIsMigratedDefault = isMigratedDefault,
+        )
+        val result = picked?.takeIf { it.isNotBlank() }
+            ?: GL4ESRenderer.getUniqueIdentifier()
+        if (!result.equals(preferred)) {
             Logger.info(
                 TAG,
-                "Renderer $preferredIdentifier unavailable or does not support MC $mcVersion, " +
-                        "using ${fallback.getRendererName()} for this launch"
+                "Renderer $preferred unavailable or incompatible with MC $mcVersion " +
+                        "on this device (${capabilities.describe()}), using $result for this launch"
             )
-            return fallback.getUniqueIdentifier()
         }
-        return preferredIdentifier
+        return result
     }
 
     /**
-     * 加入一些渲染器
+     * 判断某个渲染器在指定 Minecraft 版本 + 当前设备上是否可用。
+     *
+     * 判据三层：声明的 min/max 区间、[RendererCompatibility] 已知必崩名单、
+     * 设备 GLES/Vulkan 能力（见 [RendererSelection.isCompatible]）。
      */
-    fun addRenderers(vararg renderers: RendererInterface) {
-        renderers.forEach { renderer ->
-            addRenderer(renderer)
-        }
+    fun isCompatible(renderer: RendererInterface, mcVersion: String?): Boolean {
+        val capabilities = runCatching { RendererDeviceProfile.capabilities() }
+            .getOrDefault(DeviceCapabilities())
+        return RendererSelection.isCompatible(renderer.toCandidate(), mcVersion, capabilities)
     }
 
     /**
-     * 加入单个渲染器
+     * 在具体渲染器之间做双门控回退（旧「自动」值由 [resolveIdentifier] 先迁移）。
+     * 保留此入口兼容既有调用，内部统一走 [RendererSelection.pick]。
+     */
+    fun findCompatibleIdentifier(preferredIdentifier: String?, mcVersion: String?): String {
+        ensureInitialized()
+        val capabilities = runCatching { RendererDeviceProfile.capabilities() }
+            .getOrDefault(DeviceCapabilities())
+        return RendererSelection.pick(
+            preferredIdentifier = preferredIdentifier?.trim(),
+            mcVersion = mcVersion,
+            candidates = getRenderers().map { it.toCandidate() },
+            capabilities = capabilities,
+            fallbackOrder = fallbackOrder(),
+        )?.takeIf { it.isNotBlank() } ?: GL4ESRenderer.getUniqueIdentifier()
+    }
+
+    /** 加入一些渲染器（单个失败不影响其它） */
+    fun addRenderers(vararg renderers: RendererInterface) {
+        renderers.forEach { renderer -> addRenderer(renderer) }
+    }
+
+    /**
+     * 加入单个渲染器。标识符为空、架构不支持或插件实现抛异常时跳过并记日志，
+     * 绝不让一个坏插件拖垮整个渲染器列表。
      */
     fun addRenderer(renderer: RendererInterface): Boolean {
-        //本机架构跑不了的渲染器直接不注册：设置里不出现，避免「选了才发现起不来」
-        if (!renderer.isAvailableOnDevice()) {
-            Logger.info(TAG, "Renderer skipped (unsupported ABI on this device): ${renderer.getRendererName()}")
-            return false
-        }
-        return if (renderers.any { it.getUniqueIdentifier() == renderer.getUniqueIdentifier() }) {
-            Logger.warning(TAG, "The unique identifier of this renderer (${renderer.getRendererName()} - ${renderer.getUniqueIdentifier()}) conflicts with an already loaded renderer. " +
-                    "Normally, this shouldn't happen. You deliberately caused this conflict, didn't you, user?")
-            false
-        } else {
-            renderers.add(renderer)
-            Logger.info(TAG, "Renderer loaded: ${renderer.getRendererName()} (${renderer.getRendererId()} - ${renderer.getUniqueIdentifier()})")
-            true
+        return runCatching {
+            if (!renderer.isAvailableOnDevice()) {
+                Logger.info(
+                    TAG,
+                    "Renderer skipped (unsupported ABI on this device): ${renderer.getRendererName()}"
+                )
+                return@runCatching false
+            }
+            val identifier = renderer.getUniqueIdentifier()
+            if (identifier.isNullOrBlank()) {
+                Logger.warning(TAG, "Renderer skipped (blank unique identifier)")
+                return@runCatching false
+            }
+            synchronized(lock) {
+                if (renderers.any { identifier.equals(it.getUniqueIdentifier()) }) {
+                    Logger.warning(
+                        TAG,
+                        "The unique identifier of this renderer " +
+                                "(${renderer.getRendererName()} - $identifier) conflicts with an already loaded renderer."
+                    )
+                    false
+                } else {
+                    renderers.add(renderer)
+                    Logger.info(
+                        TAG,
+                        "Renderer loaded: ${renderer.getRendererName()} " +
+                                "(${renderer.getRendererId()} - $identifier)"
+                    )
+                    true
+                }
+            }
+        }.onFailure { e ->
+            Logger.warning(TAG, "Failed to add renderer, skipping it", e)
+        }.getOrDefault(false)
+    }
+
+    private fun ensureInitialized() {
+        if (!isInitialized) {
+            runCatching { init() }
+                .onFailure { Logger.warning(TAG, "Renderer init failed", it) }
         }
     }
 
     /**
-     * 设置当前的渲染器
-     * @param uniqueIdentifier 渲染器的唯一标识符，用于找到当前想要设置的渲染器
+     * 设置当前的渲染器。找不到时回退到列表首个；列表为空时回退到内置
+     * GL4ES 兜底。**永不抛异常**（旧实现未初始化/空列表直接崩溃）。
+     *
+     * @param uniqueIdentifier 渲染器的唯一标识符（可能为 null，空安全处理）
      * @param retryToFirstOnFailure 如果未找到匹配的渲染器，是否跳回渲染器列表的首个渲染器
      */
-    fun setCurrentRenderer(uniqueIdentifier: String, retryToFirstOnFailure: Boolean = true): RendererInterface {
-        if (!isInitialized) throw IllegalStateException("Uninitialized renderer!")
-        currentRenderer = renderers.find { it.getUniqueIdentifier() == uniqueIdentifier } ?: run {
-            if (retryToFirstOnFailure) {
-                val renderer = renderers[0]
-                Logger.warning(TAG, "Incompatible renderer $uniqueIdentifier will be replaced with ${renderer.getUniqueIdentifier()} (${renderer.getRendererName()})")
-                renderer
+    fun setCurrentRenderer(
+        uniqueIdentifier: String?,
+        retryToFirstOnFailure: Boolean = true
+    ): RendererInterface {
+        ensureInitialized()
+        synchronized(lock) {
+            val found = renderers.firstOrNull {
+                Objects.equals(it.getUniqueIdentifier(), uniqueIdentifier)
+            }
+            currentRenderer = found ?: if (retryToFirstOnFailure) {
+                val fallback = renderers.firstOrNull() ?: GL4ESRenderer
+                Logger.warning(
+                    TAG,
+                    "Incompatible renderer $uniqueIdentifier will be replaced with " +
+                            "${fallback.getUniqueIdentifier()} (${fallback.getRendererName()})"
+                )
+                fallback
             } else null
         }
         return getCurrentRenderer()
     }
 
     /**
-     * 获取当前的渲染器
+     * 获取当前的渲染器。未设置时自动初始化并取列表首个，
+     * 列表为空时返回内置 GL4ES 兜底。**永不抛异常**。
      */
     fun getCurrentRenderer(): RendererInterface {
-        if (!isInitialized) throw IllegalStateException("Uninitialized renderer!")
-        return currentRenderer ?: throw IllegalStateException("Current renderer not set")
+        currentRenderer?.let { return it }
+        ensureInitialized()
+        synchronized(lock) {
+            currentRenderer?.let { return it }
+            val fallback = renderers.firstOrNull() ?: GL4ESRenderer
+            currentRenderer = fallback
+            return fallback
+        }
     }
 
-    /**
-     * 当前是否设置了渲染器
-     */
+    /** 当前是否设置了渲染器 */
     fun isCurrentRendererValid(): Boolean = isInitialized && currentRenderer != null
 }

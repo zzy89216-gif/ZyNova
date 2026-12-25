@@ -61,6 +61,7 @@ import com.movtery.zalithlauncher.game.version.installed.AutoGraphicsApi
 import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersions
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.setting.enums.GamepadInputMode
 import com.movtery.zalithlauncher.terracotta.Terracotta
 import com.movtery.zalithlauncher.ui.control.gamepad.isGamepadKeyEvent
@@ -112,8 +113,33 @@ class GameHandler(
         screenSize: IntSize,
         scope: CoroutineScope
     ) {
-        ZLBridge.setupBridgeWindow(surface)
+        //启动前准备全段捕获：选项写入等失败只记日志并继续启动，
+        //绝不让异常杀掉游戏进程（旧实现 getVersionInfo()!! 直接崩）
+        runCatching { ZLBridge.setupBridgeWindow(surface) }
+            .onFailure { Logger.error("GameHandler", "setupBridgeWindow failed", it) }
 
+        try {
+            prepareGameOptions(screenSize)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (th: Throwable) {
+            Logger.error("GameHandler", "Failed to prepare game options, continuing launch", th)
+        }
+
+        //每次启动游戏时自动检查一次 Minecraft 版本信息（含最新正式版与快照），
+        //清单本身有 1 天缓存，不会每次都联网；失败只记日志，绝不影响游戏启动
+        scope.launch {
+            try {
+                MinecraftVersions.ensureUpToDate()
+            } catch (_: Throwable) {
+                //版本清单刷新失败不影响启动
+            }
+        }
+
+        super.execute(surface, screenSize, scope)
+    }
+
+    private suspend fun prepareGameOptions(screenSize: IntSize) {
         MCOptions.setup(activity, version)
 
         MCOptions.apply {
@@ -124,7 +150,7 @@ class GameHandler(
             set("options.narrator", "0")
             set("narrator", "0")
 
-            if (version.getVersionInfo()!!.minecraftVersion.isLowerVer("1.13")) {
+            if (version.getMinecraftVersionOrNull()?.isLowerVer("1.13") == true) {
                 //fix: 牢版本按键事件
                 //shift + w -> 87 错误的触发了F11，切换全屏
                 set("key_key.fullscreen", "0")
@@ -148,17 +174,9 @@ class GameHandler(
                 }
             }
 
-            loadLanguage(version.getVersionInfo()!!.minecraftVersion)
+            version.getMinecraftVersionOrNull()?.let { loadLanguage(it) }
             save()
         }
-
-        //每次启动游戏时自动检查一次 Minecraft 版本信息（含最新正式版与快照），
-        //清单本身有 1 天缓存，不会每次都联网；失败只记日志，绝不影响游戏启动
-        scope.launch {
-            MinecraftVersions.ensureUpToDate()
-        }
-
-        super.execute(surface, screenSize, scope)
     }
 
     override fun onPause() {

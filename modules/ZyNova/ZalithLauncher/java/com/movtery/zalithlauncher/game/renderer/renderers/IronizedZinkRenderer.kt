@@ -58,6 +58,9 @@ object IronizedZinkRenderer : RendererInterface {
 
     override val needsZinkDriverOverride: Boolean = true
 
+    /** Mesa Zink 底层走 Vulkan：设备没有 Vulkan 时启动前解析不会自动选中它 */
+    override val requiresVulkan: Boolean = true
+
     override fun getRendererId(): String = Zink.RENDERER_ID
 
     override fun getUniqueIdentifier(): String = IRONIZED_ZINK_UNIQUE_IDENTIFIER

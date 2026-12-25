@@ -55,6 +55,8 @@ object GL4ESRenderer : RendererInterface {
 
     override fun getMaxMCVersion(): String = "1.21.4"
 
+    override val minGlEsVersionCode: Int = (2 shl 16) or 0
+
     override fun getRendererEnv(): Lazy<Map<String, String>> = lazy { emptyMap() }
 
     override fun getDlopenLibrary(): Lazy<List<String>> = lazy { emptyList() }

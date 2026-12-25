@@ -59,8 +59,9 @@ object DriverPluginManager: ApkPluginManager() {
     fun getDriverList(): List<Driver> =
         driverList.toList().ifEmpty { listOf(fallbackDriver()) }
 
-    fun getDriver(driverId: String): Driver =
-        driverList.find { it.id == driverId }
+    fun getDriver(driverId: String?): Driver =
+        //标识符比较空安全：配置/插件给出的 id 可能为 null，绝不 .equals 空指针崩启动
+        driverList.find { java.util.Objects.equals(it.id, driverId) }
             ?: driverList.firstOrNull()
             ?: fallbackDriver()
 

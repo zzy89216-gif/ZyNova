@@ -101,8 +101,11 @@ open class JvmLauncher(
 
     override fun initEnv(screenSize: IntSize): MutableMap<String, String> {
         val envMap = super.initEnv(screenSize)
-        //无版本上下文时跟随全局开关（同步上游 #2324）
-        envMap["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = if (AllSettings.zinkPreferSystemDriver.getValue()) "1" else "0"
+        //无版本上下文时跟随全局开关（同步上游 #2324）；
+        //仅系统驱动开时写 "1"，不开不写（原生侧只认 "1"）
+        if (runCatching { AllSettings.zinkPreferSystemDriver.getValue() }.getOrDefault(false)) {
+            envMap["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = "1"
+        }
         return envMap
     }
 

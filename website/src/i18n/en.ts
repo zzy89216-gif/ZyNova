@@ -100,7 +100,7 @@ export const en: Dict = {
     },
     renderer: {
       eyebrow: 'Renderers', h2a: '6 renderers,', h2b: 'pick for your device',
-      lead: 'MobileGlues by default; switch by device and game version, tune parameters in Settings → Advanced settings, or set one per version. The Vulkan driver picker is always shown.',
+      lead: 'MobileGlues by default, with automatic fallback by game version and device capability at launch; switch manually if you prefer, tune parameters in Settings → Advanced settings, or set one per version. The Vulkan driver picker is always shown.',
       chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'],
       note: 'LTW-Turbo, Krypton Wrapper and MobileGL are arm64-only; LTW-Turbo and MobileGL are experimental.',
       alt: 'Renderer selection screen',
@@ -137,7 +137,7 @@ export const en: Dict = {
     ] as [string, string][],
     note: 'This page matches the repository README; see',
     docsLink: 'the user docs',
-    renderer: { eyebrow: 'Renderers', h2a: '6 renderers,', h2b: 'pick for your device', lead: 'MobileGlues by default; if one glitches or fails to launch, switch in Settings → Render settings (the Vulkan driver picker is always shown) and tune parameters in Settings → Advanced settings.', chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'], note: 'The latter three are arm64-only.', alt: 'Renderer settings page' },
+    renderer: { eyebrow: 'Renderers', h2a: '6 renderers,', h2b: 'pick for your device', lead: 'MobileGlues by default, with automatic fallback by game version and device capability at launch; if one glitches, switch in Settings → Render settings (the Vulkan driver picker is always shown) and tune parameters in Settings → Advanced settings.', chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'], note: 'The latter three are arm64-only.', alt: 'Renderer settings page' },
     ai: { eyebrow: 'AI Agent', h2a: 'Hand the work to one sentence', lead: 'DeepSeek by default; other compatible models can be configured.', items: ['53 tools: install, instance management, settings, logs, launching, music, multiplayer and more.', 'Writes are scoped; deleted files go to the recycle bin first.', 'AI conversations and audit logs are redacted before hitting disk; cloud backups never include the account store.'], cta: 'AI tools docs' },
     lan: { eyebrow: 'Multiplayer', h2a: 'Four ways to play together,', h2b: 'pick by your network', lead: 'Terracotta, PCL, Hongshi and Sakura frp live on the same multiplayer page, each with its own steps; PCL and Hongshi are still experimental, and protocol / interoperability may change with network conditions.', chips: ['Terracotta', 'PCL experimental', 'Hongshi experimental', 'Sakura'], cta: 'Multiplayer docs', alt: 'Multiplayer page' },
     download: { eyebrow: 'Downloads & content', h2a: 'Install, update, manage,', h2b: 'all in one place', lead: 'Vanilla, Fabric, Forge, NeoForge, Quilt, OptiFine and modpacks all install; dependencies are resolved automatically, progress is collected in the tasks menu, and can be cancelled.', chips: ['Modrinth', 'CurseForge', 'Modpacks', 'Resource packs / shaders'], cta: 'FAQ', alt: 'Download and manage game versions' },
