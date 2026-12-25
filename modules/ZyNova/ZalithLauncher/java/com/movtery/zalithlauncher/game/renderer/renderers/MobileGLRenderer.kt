@@ -73,7 +73,10 @@ object MobileGLRenderer : RendererInterface {
             "POJAV_RENDERER" to getRendererId(),
             "POJAVEXEC_EGL" to getRendererLibrary(),
             "LIBGL_EGL" to getRendererLibrary(),
-        )
+            "MOBILEGL_BACKEND_TYPE" to "DirectVulkan",
+        ).apply {
+            if (AllSettings.mobileGlSfpewMode.state) put("SFPEW_EGL", "libMobileGL.so")
+        }
     }
 
     override fun getDlopenLibrary(): Lazy<List<String>> = lazy { listOf(getRendererLibrary()) }

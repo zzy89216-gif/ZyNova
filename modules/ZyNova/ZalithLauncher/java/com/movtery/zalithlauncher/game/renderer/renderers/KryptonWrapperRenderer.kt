@@ -57,15 +57,20 @@ object KryptonWrapperRenderer : RendererInterface {
     override fun getRendererSummary(): String =
         GlobalContext.getString(R.string.settings_renderer_krypton_summary)
 
+    override fun getMaxMCVersion(): String = "26.3-snapshot-3"
+
+    override fun getDisplayMaxMCVersion(): String = "26.2"
+
     override fun getRendererEnv(): Lazy<Map<String, String>> = lazy {
         linkedMapOf(
             "LIBGL_ES" to "3",
             "POJAV_RENDERER" to getRendererId(),
-            "LIBGL_NOINTOVLHACK" to "1",
             "LIBGL_USE_MC_COLOR" to "1",
+            "LIBGL_GL" to "31",
+            "LIBGL_NORMALIZE" to "1",
             "POJAVEXEC_EGL" to "libEGL.so",
         ).apply {
-            if (AllSettings.kryptonWrapperNoError.state) put("LIBGL_NOERROR", "1")
+            put("LIBGL_NOERROR", if (AllSettings.kryptonWrapperNoError.state) "1" else "0")
         }
     }
 

@@ -469,7 +469,7 @@ object AllSettings : SettingsRegistry() {
 
     //Krypton Wrapper
     /** LIBGL_NOERROR：关闭 GL 错误检查 */
-    val kryptonWrapperNoError = boolSetting("kryptonWrapperNoError", false)
+    val kryptonWrapperNoError = boolSetting("kryptonWrapperNoError", true)
 
     //MobileGL（实验性）
     /** true = SimpleFPEWrapper 模式（旧版本），false = MobileGL 直连模式 */
