@@ -2,13 +2,17 @@
 
 ## 1. 选哪个 APK
 
-每个版本只提供一个通用版 APK：
+每个版本提供通用版与分架构包，官网与介绍页只链通用版：
 
 | 文件 | 适用设备 | 说明 |
 |---|---|---|
-| `ZyNova-<版本>.apk` | 所有 Android 设备 | 通用版，包含 arm64-v8a / armeabi-v7a / x86 / x86_64 |
+| `ZyNova-<版本>.apk` | 所有 Android 设备 | 通用版（全架构），不确定选它 |
+| `ZyNova-<版本>-arm64-v8a.apk` | 64 位 ARM 手机/平板 | 体积更小，绝大多数新机型 |
+| `ZyNova-<版本>-armeabi-v7a.apk` | 32 位 ARM 老设备 | |
+| `ZyNova-<版本>-x86_64.apk` | 64 位 x86 模拟器/平板 | |
+| `ZyNova-<版本>-x86.apk` | 32 位 x86 设备 | |
 
-以前的 `-arm64-v8a` 体积优化版已取消，通用版在 arm64 手机上同样是完整功能。
+分架构包只在 Release 资产里提供，功能与通用版一致。
 LTW-Turbo、Krypton Wrapper、MobileGL 只提供 arm64 库，在 32 位 / x86 设备上不会出现在渲染器列表里。
 
 ## 2. 安装
