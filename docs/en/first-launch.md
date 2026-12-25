@@ -1,5 +1,7 @@
 # First launch
 
+Every cold start first shows the opening splash: the icon appears for about 0.7 seconds, then settles for about 0.9 seconds, and can be tapped to skip. New users then complete the initial three documents and age verification, grant public-directory permission, wait for extraction, and enter the main screen.
+
 ## 0. Region check and storage permission
 
 1. **Region check**: unsupported regions get a block screen with an exit button only.

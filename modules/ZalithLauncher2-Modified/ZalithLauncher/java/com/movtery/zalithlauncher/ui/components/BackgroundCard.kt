@@ -41,6 +41,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,9 +60,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
+import com.movtery.zalithlauncher.ui.theme.cardShape
 import com.movtery.zalithlauncher.ui.theme.cardTitleColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 
@@ -79,7 +83,7 @@ import com.movtery.zalithlauncher.ui.theme.onCardColor
 fun BackgroundCard(
     modifier: Modifier = Modifier,
     influencedByBackground: Boolean = true,
-    shape: Shape = CardDefaults.shape,
+    shape: Shape = cardShape,
     colors: CardColors = CardDefaults.cardColors(
         containerColor = cardColor(influencedByBackground),
         contentColor = onCardColor()
@@ -124,7 +128,7 @@ fun BackgroundCard(
 fun BackgroundCard(
     modifier: Modifier = Modifier,
     influencedByBackground: Boolean = true,
-    shape: Shape = CardDefaults.shape,
+    shape: Shape = cardShape,
     colors: CardColors = CardDefaults.cardColors(
         containerColor = cardColor(influencedByBackground),
         contentColor = onCardColor(),
@@ -171,6 +175,84 @@ fun BackgroundCard(
                 .clip(shape)
                 .backgroundGlass(blur, colors.containerColor, influencedByBackground),
             content = content
+        )
+    }
+}
+
+/**
+ * 全局玻璃表面：裸 [Surface] 的统一替代。
+ *
+ * 背景图只在背景层统一模糊一次（见 `Background`），卡片 / 面板 / 胶囊的玻璃感
+ * 由 [backgroundGlass] 的单色渐变 + 1px 亮边表达，深色用白色系、浅色用黑色系，
+ * 强度跟随「玻璃强度」设置。以前不少主要界面直接用裸 [Surface] + [cardColor]，
+ * 只有半透明底色、没有玻璃层，和 [BackgroundCard] 摆在一起深浅 / 边缘都不一致；
+ * 这类位置统一改走本组件，底色仍由调用方传（默认 [cardColor]，跟随背景不透明度，
+ * 悬浮胶囊 / 对话框传 `cardColor(false)` 保持可读性），玻璃层恒定叠加。
+ *
+ * 内容不是 [ColumnScope] 的位置（Row 列表项、胶囊、对话框）用本组件；
+ * 纵向卡片继续用 [BackgroundCard]，两者是同一套材质。
+ */
+@Composable
+fun GlassSurface(
+    modifier: Modifier = Modifier,
+    shape: Shape = cardShape,
+    color: Color = cardColor(),
+    contentColor: Color = onCardColor(),
+    tonalElevation: Dp = 0.dp,
+    shadowElevation: Dp = 0.dp,
+    border: BorderStroke? = null,
+    blur: Int = AllSettings.backgroundBlur.state,
+    content: @Composable () -> Unit
+) {
+    Surface(
+        modifier = modifier,
+        shape = shape,
+        color = color,
+        contentColor = contentColor,
+        tonalElevation = tonalElevation,
+        shadowElevation = shadowElevation,
+        border = border
+    ) {
+        Box(
+            modifier = Modifier
+                .clip(shape)
+                .backgroundGlass(blur, color, true),
+            content = { content() }
+        )
+    }
+}
+
+/** [GlassSurface] 的可点击版本，用法与可点击 [Surface] 一致。 */
+@Composable
+fun GlassSurface(
+    modifier: Modifier = Modifier,
+    shape: Shape = cardShape,
+    color: Color = cardColor(),
+    contentColor: Color = onCardColor(),
+    tonalElevation: Dp = 0.dp,
+    shadowElevation: Dp = 0.dp,
+    border: BorderStroke? = null,
+    blur: Int = AllSettings.backgroundBlur.state,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Surface(
+        modifier = modifier,
+        shape = shape,
+        color = color,
+        contentColor = contentColor,
+        tonalElevation = tonalElevation,
+        shadowElevation = shadowElevation,
+        border = border,
+        enabled = enabled,
+        onClick = onClick
+    ) {
+        Box(
+            modifier = Modifier
+                .clip(shape)
+                .backgroundGlass(blur, color, true),
+            content = { content() }
         )
     }
 }

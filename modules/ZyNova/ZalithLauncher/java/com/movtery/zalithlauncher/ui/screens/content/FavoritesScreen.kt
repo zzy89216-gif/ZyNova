@@ -96,6 +96,7 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.TitleAndSummary
 import com.movtery.zalithlauncher.ui.androidText
@@ -572,6 +573,22 @@ private fun LocalArchiveContent(
 }
 
 /**
+ * 进入收藏页的来源。
+ *
+ * 快捷下载（一键装进某个实例）只在从版本管理进来时才有明确的目标实例；
+ * 从主页 / 下载中心进来是纯浏览，卡片上不显示快捷下载按钮（爱心保留），
+ * 点卡片进附加内容详情页，在详情里选版本 / 实例安装。
+ * 来源由宿主显式传入，不靠页面自己猜当前在哪个导航栈里。
+ */
+enum class FavoritesEntrySource {
+    /** 版本设置 → 资源管理（模组 / 资源包 / 存档 / 光影）→ 下载 → 收藏 */
+    VERSION_MANAGEMENT,
+
+    /** 主页、下载中心等其它入口 */
+    OTHER
+}
+
+/**
  * 收藏（合并版，议题 #39 + 上游 ZL2 的资源收藏）
  *
  * 两个分段：
@@ -587,8 +604,13 @@ fun FavoritesScreen(
     currentKey: TitledNavKey?,
     /** 资源安装上下文（目标实例名称）；为 null 表示资源中心里的纯浏览模式 */
     installTargetVersion: String? = null,
+    /** 进入来源：只有 [FavoritesEntrySource.VERSION_MANAGEMENT] 显示快捷下载按钮 */
+    entrySource: FavoritesEntrySource = FavoritesEntrySource.OTHER,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit = {},
-    /** 打开资源详情页（查看/切换全部版本）；为 null 时不提供该入口，改用可读提示 */
+    /**
+     * 打开附加内容详情页（独立的 AssetInfo 导航栈，不经下载分类页）；
+     * 为 null 时卡片点击退回详情弹窗。
+     */
     onBrowseVersions: ((Platform, String, PlatformClasses, String?) -> Unit)? = null,
 ) {
     var tab by remember { mutableStateOf(0) }
@@ -647,6 +669,7 @@ fun FavoritesScreen(
             when (tab) {
                 0 -> OnlineFavoritesContent(
                     installTargetVersion = installTargetVersion,
+                    entrySource = entrySource,
                     submitError = submitError,
                     onBrowseVersions = onBrowseVersions
                 )
@@ -675,7 +698,7 @@ private fun FavoritesTabSwitcher(
         listOf(R.string.favorites_tab_online, R.string.favorites_tab_local)
     }
 
-    Surface(
+    GlassSurface(
         modifier = modifier.clip(MaterialTheme.shapes.extraLarge),
         shape = MaterialTheme.shapes.extraLarge,
         color = cardColor(false),
@@ -742,7 +765,7 @@ private fun FavoritesRefreshButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    GlassSurface(
         modifier = modifier
             .clip(MaterialTheme.shapes.extraLarge)
             .alpha(if (enabled || refreshing) 1f else 0.5f),
@@ -830,10 +853,13 @@ private fun FavoritesEmptyCard(
 @Composable
 private fun OnlineFavoritesContent(
     installTargetVersion: String? = null,
+    /** 进入来源：只有从版本管理进来才显示快捷下载按钮，其它入口隐藏 */
+    entrySource: FavoritesEntrySource = FavoritesEntrySource.OTHER,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit = {},
-    /** 打开资源详情页（可查看/切换全部版本）；为 null 时不提供该入口，改用可读提示 */
+    /** 打开附加内容详情页；为 null 时卡片点击退回详情弹窗 */
     onBrowseVersions: ((Platform, String, PlatformClasses, String?) -> Unit)? = null,
 ) {
+    val showQuickDownload = entrySource == FavoritesEntrySource.VERSION_MANAGEMENT
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
@@ -1013,12 +1039,20 @@ private fun OnlineFavoritesContent(
             }
             val icon = remote?.platformIconUrl() ?: entry.project.iconUrl
 
-            Surface(
+            GlassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
                 color = cardColor(),
                 contentColor = onCardColor(),
-                onClick = { detail = entry }
+                onClick = {
+                    //点卡片直接进附加内容详情页（AssetInfo 独立导航栈），
+                    //不跳下载分类页；宿主没给详情入口时才退回详情弹窗
+                    val browse = onBrowseVersions
+                    if (browse != null) {
+                        browse(entry.platform, entry.project.projectId, entry.project.classes, icon)
+                    } else {
+                        detail = entry
+                    }
+                }
             ) {
                 Row(
                     modifier = Modifier
@@ -1077,26 +1111,30 @@ private fun OnlineFavoritesContent(
                         )
                     }
 
-                    //下载：做大的那个——点一下直接装进实例（含必需前置）
-                    val favoriteKey = onlineFavoriteKey(entry.platform, entry.project.projectId)
-                    val installing = installingKey == favoriteKey
-                    IconButton(
-                        modifier = Modifier.size(46.dp),
-                        enabled = !installing && installingKey == null,
-                        onClick = { startInstall(entry) }
-                    ) {
-                        if (installing) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Icon(
-                                modifier = Modifier.size(28.dp),
-                                painter = painterResource(R.drawable.ic_download_2_filled),
-                                tint = MaterialTheme.colorScheme.primary,
-                                contentDescription = stringResource(R.string.download_assets_quick_install)
-                            )
+                    //快捷下载：只在从版本管理进来时显示（目标实例明确，
+                    //点一下直接装进该实例，含必需前置）；其它入口隐藏，
+                    //安装走卡片点击进入的详情页。爱心按钮始终保留。
+                    if (showQuickDownload) {
+                        val favoriteKey = onlineFavoriteKey(entry.platform, entry.project.projectId)
+                        val installing = installingKey == favoriteKey
+                        IconButton(
+                            modifier = Modifier.size(46.dp),
+                            enabled = !installing && installingKey == null,
+                            onClick = { startInstall(entry) }
+                        ) {
+                            if (installing) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(24.dp),
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Icon(
+                                    modifier = Modifier.size(28.dp),
+                                    painter = painterResource(R.drawable.ic_download_2_filled),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    contentDescription = stringResource(R.string.download_assets_quick_install)
+                                )
+                            }
                         }
                     }
                 }

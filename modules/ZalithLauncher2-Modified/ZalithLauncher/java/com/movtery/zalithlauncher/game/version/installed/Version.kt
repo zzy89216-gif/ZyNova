@@ -46,6 +46,7 @@ import com.google.gson.JsonObject
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.game.path.getGameHome
+import com.movtery.zalithlauncher.game.renderer.SimpleRendererInfo
 import com.movtery.zalithlauncher.game.path.getVersionsHome
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager.getZalithVersionPath
 import com.movtery.zalithlauncher.game.renderer.Renderers
@@ -105,6 +106,15 @@ class Version(
     @IgnoredOnParcel
     var pinnedState by mutableStateOf(versionConfig.pinned)
         private set
+
+    /** 启动游戏前设置的渲染器信息（同步上游 #2259，不进 Parcel） */
+    @IgnoredOnParcel
+    var rendererInfo by mutableStateOf<SimpleRendererInfo?>(null)
+        private set
+
+    fun setRendererInfo(name: String, isPlugin: Boolean) {
+        this.rendererInfo = SimpleRendererInfo(name, isPlugin)
+    }
 
     /**
      * 设置版本的置顶状态并保存
@@ -231,6 +241,8 @@ class Version(
         if (!applyVersionResolve) return preferred
         return Renderers.resolveIdentifier(preferred, getVersionInfo()?.minecraftVersion)
     }
+
+    fun isZinkPreferSystemDriverEnabled(): Boolean = versionConfig.isZinkPreferSystemDriverEnabled()
 
     fun getDriver(): String = versionConfig.driver.getValueOrDefault(AllSettings.vulkanDriver.getValue())
 

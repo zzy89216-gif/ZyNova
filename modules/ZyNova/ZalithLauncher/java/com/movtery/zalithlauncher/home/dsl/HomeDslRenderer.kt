@@ -46,7 +46,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -64,8 +63,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,9 +73,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.game.account.AccountsManager
-import com.movtery.zalithlauncher.game.account.wardrobe.SkinModelType
-import com.movtery.zalithlauncher.game.account.yggdrasil.PlayerProfile
 import com.movtery.zalithlauncher.game.favorites.FavoriteEntry
 import com.movtery.zalithlauncher.game.favorites.FavoriteStore
 import com.movtery.zalithlauncher.game.home.HomeDataProvider
@@ -87,10 +81,11 @@ import com.movtery.zalithlauncher.game.home.HomeWorld
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.plugin.PluginManager
+import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.plugin.PluginRegistry
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.ModelAnimation
-import com.movtery.zalithlauncher.ui.components.PlayerSkin
+import com.movtery.zalithlauncher.ui.components.PlayerSkinPreview
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -137,7 +132,6 @@ fun DslHomePage(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                shape = RoundedCornerShape(16.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -409,7 +403,7 @@ private fun RenderNode(
         }
         "card" -> BackgroundCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape((node.radius ?: 16).dp)
+            shape = RoundedCornerShape((node.radius ?: AllSettings.launcherCornerRadius.state).dp)
         ) {
             Column(
                 modifier = Modifier.padding((node.padding ?: 16).dp),
@@ -580,7 +574,6 @@ private fun ItemGrid(
                 rowItems.forEach { (index, item) ->
                     BackgroundCard(
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(16.dp),
                         onClick = { onClick(index) }
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
@@ -623,7 +616,6 @@ private fun PluginCardsCompatSection() {
         cards.forEach { registered ->
             BackgroundCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
                 onClick = {
                     PluginManager.onCardClicked(
                         registered.pluginPackage, registered.card.id
@@ -736,62 +728,14 @@ private fun DslCanvas(node: HomeNode, vars: Map<String, String>) {
 }
 
 /**
- * 皮肤 3D 模型组件（skin_preview）：宿主用现成 PlayerSkin（skinview3d
- * WebView）渲染当前选中账号的皮肤与披风。插件/布局只能声明
- * height/animation/rotate/cape 样式，拿不到皮肤文件、账号 id 与令牌；
- * 无账号、无皮肤文件或加载失败时 PlayerSkin 回退默认 Steve，不空白不崩。
- * 只在首界面布局流内渲染，不绝对定位，不盖侧边栏/启动按钮/设置入口。
- * WebView 安全口径沿用 PlayerSkin：只许资产虚拟域名、关 file/content 访问。
+ * 皮肤 3D 模型组件（skin_preview）：渲染当前选中账号的皮肤与披风。
+ * 实际渲染走宿主共用的 [PlayerSkinPreview]（与新版主界面启动卡片
+ * 同一实现）；插件/布局只能声明 height/animation/rotate/cape 样式，
+ * 拿不到皮肤文件、账号 id 与令牌。只在首界面布局流内渲染，
+ * 不绝对定位，不盖侧边栏/启动按钮/设置入口。
  */
 @Composable
 private fun SkinPreviewNode(node: HomeNode) {
-    val context = LocalContext.current
-    val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
-    val refreshWardrobe by AccountsManager.refreshWardrobe.collectAsStateWithLifecycle()
-    val playerSkin = remember { PlayerSkin(context) }
-    var pageFinished by remember { mutableStateOf(false) }
-
-    DisposableEffect(Unit) {
-        onDispose { playerSkin.destroy() }
-    }
-
-    //账号切换/衣柜刷新/布局属性变化时重新加载；页面未就绪时等 onPageFinished 后由本效应补上
-    LaunchedEffect(
-        pageFinished,
-        account?.uniqueUUID,
-        refreshWardrobe,
-        node.animation,
-        node.rotate,
-        node.cape
-    ) {
-        if (!pageFinished) return@LaunchedEffect
-        runCatching {
-            val current = account
-            if (current != null && current.hasSkinFile) {
-                playerSkin.loadSkin(current.uniqueUUID, current.skinModelType)
-            } else {
-                playerSkin.loadSkin(null as String?, current?.skinModelType ?: SkinModelType.NONE)
-            }
-            val capeFile = current?.getCapeFile()
-            if (node.cape != false && capeFile != null && capeFile.isFile) {
-                capeFile.inputStream().use { playerSkin.loadCape(it) }
-            } else {
-                playerSkin.loadCape(null as PlayerProfile.Cape?)
-            }
-            when (node.animation ?: "idle") {
-                "none" -> playerSkin.stopAnim()
-                "walk" -> playerSkin.startAnim(ModelAnimation.Walking)
-                "run" -> playerSkin.startAnim(ModelAnimation.Running)
-                "fly" -> playerSkin.startAnim(ModelAnimation.Flying)
-                "wave" -> playerSkin.startAnim(ModelAnimation.Wave)
-                "crouch" -> playerSkin.startAnim(ModelAnimation.Crouch)
-                "hit" -> playerSkin.startAnim(ModelAnimation.Hit)
-                else -> playerSkin.startAnim(ModelAnimation.NewIdle)
-            }
-            playerSkin.setAutoRotate(node.rotate == true)
-        }
-    }
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -800,11 +744,20 @@ private fun SkinPreviewNode(node: HomeNode) {
             .then(node.background?.let { Modifier.background(parseColor(it)) }
                 ?: Modifier)
     ) {
-        AndroidView(
+        PlayerSkinPreview(
             modifier = Modifier.fillMaxWidth().height((node.height ?: 300).dp),
-            factory = { ctx ->
-                playerSkin.loadWebView(ctx) { pageFinished = true }
-            }
+            animation = when (node.animation ?: "idle") {
+                "none" -> null
+                "walk" -> ModelAnimation.Walking
+                "run" -> ModelAnimation.Running
+                "fly" -> ModelAnimation.Flying
+                "wave" -> ModelAnimation.Wave
+                "crouch" -> ModelAnimation.Crouch
+                "hit" -> ModelAnimation.Hit
+                else -> ModelAnimation.NewIdle
+            },
+            autoRotate = node.rotate == true,
+            showCape = node.cape != false
         )
     }
 }

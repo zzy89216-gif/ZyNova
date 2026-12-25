@@ -59,6 +59,7 @@ import com.movtery.zalithlauncher.ui.components.SimpleTextSlider
 import com.movtery.zalithlauncher.ui.components.SliderValueEditDialog
 import com.movtery.zalithlauncher.ui.components.TitleAndSummary
 import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
+import com.movtery.zalithlauncher.ui.theme.cardCornerRadius
 
 @Composable
 fun IntSliderSettingsCard(
@@ -66,7 +67,7 @@ fun IntSliderSettingsCard(
     title: String,
     position: CardPosition,
     modifier: Modifier = Modifier,
-    outerShape: Dp = 28.dp,
+    outerShape: Dp = cardCornerRadius,
     innerShape: Dp = 4.dp,
     summary: String? = null,
     valueRange: ClosedFloatingPointRange<Float>,
@@ -146,7 +147,7 @@ fun IntSliderSettingsCard(
     title: String,
     position: CardPosition,
     modifier: Modifier = Modifier,
-    outerShape: Dp = 28.dp,
+    outerShape: Dp = cardCornerRadius,
     innerShape: Dp = 4.dp,
     summary: String? = null,
     valueRange: ClosedFloatingPointRange<Float>,
@@ -193,7 +194,7 @@ fun IntSliderSettingsCard(
     title: String,
     position: CardPosition,
     modifier: Modifier = Modifier,
-    outerShape: Dp = 28.dp,
+    outerShape: Dp = cardCornerRadius,
     innerShape: Dp = 4.dp,
     summary: String? = null,
     valueRange: ClosedFloatingPointRange<Float>,

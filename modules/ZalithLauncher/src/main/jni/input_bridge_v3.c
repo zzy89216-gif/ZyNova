@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdatomic.h>
+#include <stdbool.h>
 #include <math.h>
 
 #include "logger/logger.h"
@@ -31,6 +32,20 @@
 #define EVENT_TYPE_SCROLL 1007
 
 static void registerFunctions(JNIEnv *env);
+
+// SDL 主窗口状态（同步上游 #2400）：sdl_hook（exithook）创建/销毁时同步到本库，
+// egl_bridge 据此判断 SDL 渲染是否激活，避免 GLFW 解绑 SDL 上下文。
+struct SDL_Window;
+static struct SDL_Window *sSdlPrimaryWindow = NULL;
+void sdlBridgeSetPrimaryWindow(struct SDL_Window *window) {
+    sSdlPrimaryWindow = window;
+}
+void sdlBridgeClearPrimaryWindow(struct SDL_Window *window) {
+    if (sSdlPrimaryWindow == window) sSdlPrimaryWindow = NULL;
+}
+bool sdlBridgeIsRenderActive(void) {
+    return sSdlPrimaryWindow != NULL;
+}
 
 
 JNIEXPORT jboolean JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeNotifyLauncher(JNIEnv* env, __attribute__((unused)) jclass clazz, jint type, jintArray action) {

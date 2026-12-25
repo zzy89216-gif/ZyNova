@@ -49,6 +49,11 @@ private const val LWJGL_LIB_NAME_ARG = "-Dorg.lwjgl.opengl.libname="
  * @param reloadAll 是否重新加载全部设置项
  */
 fun loadAllSettings(context: Context, reloadAll: Boolean = false) {
+    //「新版主界面」首次默认值必须最先落盘：判断新老用户要看设置存储
+    //是否已有其它键，一旦后面的迁移/初始化先写了键（RAM 分配等），
+    //全新安装的新用户就会被误判成老用户。键已存在时这里只刷新状态。
+    AllSettings.initializeNewMainInterfaceDefault()
+
     if (reloadAll) AllSettings.reloadAll()
 
     //AI Agent 的配置独立于启动器通用设置，但同样需要初始化

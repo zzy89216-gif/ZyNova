@@ -210,7 +210,6 @@ fun OpenFolderLayer(
                 BackgroundCard(
                     modifier = Modifier.padding(all = 12.dp),
                     influencedByBackground = false,
-                    shape = MaterialTheme.shapes.extraLarge
                 ) {
                     Column(
                         modifier = Modifier.fillMaxSize(),
@@ -368,7 +367,6 @@ private fun FileItem(
         modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
         color = color,
         contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
         onClick = onClick
     ) {
         BaseFileItem(

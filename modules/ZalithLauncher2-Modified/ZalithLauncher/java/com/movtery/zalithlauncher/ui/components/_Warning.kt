@@ -61,6 +61,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPosition
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.rememberSettingsCardShape
+import com.movtery.zalithlauncher.ui.theme.cardCornerRadius
 
 /**
  * 一个简单的警告/提示卡片，用于将信息以醒目的方式展示给用户看
@@ -82,7 +83,7 @@ fun WarningCard(
         )
     },
     position: CardPosition = CardPosition.Single,
-    outerShapeSize: Dp = 12.dp,
+    outerShapeSize: Dp = cardCornerRadius,
     innerShapeSize: Dp = 4.dp,
     influencedByBackground: Boolean = true,
     blur: Int = AllSettings.backgroundBlur.state,

@@ -9,6 +9,7 @@
 一句话结论：
 
 - **本项目自身：GPL-3.0（附加条款见 LICENSE）**（见仓库根目录 `LICENSE`）
+- **上游项目 Zalith Launcher 2（ZalithLauncher2）：GPL-3.0**，Copyright (C) MovTery and contributors；ZyNova 是其非官方修改版（见第 1.1 节）
 - **内置渲染器**：Ironized Zink = **GPL-3.0**、MobileGlues = **LGPL-2.1**、GL4ES = **MIT**、LTW-Turbo = **LGPL-3.0**
 - **Ironized Zink 承载的渲染引擎**：Mesa（其中的 **Zink** 驱动与 **Kopper** 窗口系统层）——
   主 Mesa / Gallium 代码为 **MIT**，GLX 客户端代码为 **SGI Free Software License B**，
@@ -43,6 +44,38 @@
 
 
 **引用开源项目**：本项目的 LICENSE 中保留了上游项目的署名信息，未做删除或替换。项目由 Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉演化而来，上游作者与贡献者的版权声明完整保留在源码头部与 `LICENSE` 中；源自上游的部分仍可从其原始来源按 GPL-3.0 获得。
+
+### 1.1 上游项目：Zalith Launcher 2（ZalithLauncher2）
+
+| | |
+|---|---|
+| 项目 | Zalith Launcher 2（ZalithLauncher2） |
+| 版权 | Copyright (C) MovTery and contributors |
+| 上游仓库 | https://github.com/ZalithLauncher/ZalithLauncher2 |
+| 上游许可证 | **GNU GPL-3.0**（上游部分按此分发，版权声明保留在各源文件头部） |
+| ZyNova 修改部分 | **GPL-3.0 + GPLv3 第七条附加条款**（见仓库根目录 `LICENSE` 与 `NOTICE`；附加条款仅适用于 ZyNova 原创与修改材料，不改变上游部分的 GPL-3.0） |
+| 关系标注 | ZyNova 是 Zalith Launcher 2 的**非官方修改版**，与上游官方无关，未获得其背书；不使用 Zalith Launcher 2 / ZalithLauncher2 名称作为应用名，不接入上游官方更新源 |
+
+主界面「新版主界面」启动卡片（人物模型 + 账号卡 + 版本行 + 启动按钮）的
+布局参考上游 Zalith Launcher 2 的右侧启动区；人物模型使用 ZyNova 现有的
+皮肤预览实现（skinview3d WebView，与插件主页 `skin_preview` 同一组件），
+**未引入**上游的 PetLib。旧版启动区保持原样，可在设置中切换。
+
+### 1.2 Fold Craft Launcher（FCL）
+
+| | |
+|---|---|
+| 项目 | Fold Craft Launcher（FCL） |
+| 上游仓库 | https://github.com/FCL-Team/FoldCraftLauncher |
+| 上游许可证 | **GNU GPL-3.0**（完整文本见应用内「设置 → 关于 → 致谢 → Fold Craft Launcher」旁的许可证入口，即 `modules/ZalithLauncher/src/main/res/raw/fcl_license.txt`） |
+| 关系标注 | ZyNova 与 Fold Craft Launcher 团队无隶属关系，未获得其背书 |
+
+主界面「长按人物模型弹出设置面板」（动画选择、皮肤外层开关、
+选择持久化）的交互灵感来自 FCL 主界面皮肤模型的设置菜单；
+ZyNova 改为长按触发，面板按 ZyNova 自己的 UI 重写，
+动画与渲染走 ZyNova 现有的皮肤预览实现，**未复制 FCL 的代码
+或界面**。本项目其它源自 FCL 的部分（如有）按 GPL-3.0 分发，
+版权声明保留在各源文件头部。在此感谢 FCL 团队。
 
 ---
 

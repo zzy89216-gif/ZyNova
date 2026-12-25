@@ -285,7 +285,6 @@ fun PclLinkInfo(
         ) {
             BackgroundCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -309,7 +308,6 @@ fun PclLinkInfo(
             TerracottaEnableCard(modifier = Modifier.fillMaxWidth())
             BackgroundCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),

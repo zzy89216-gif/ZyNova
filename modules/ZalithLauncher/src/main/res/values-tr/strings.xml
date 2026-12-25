@@ -1148,7 +1148,6 @@
     <string name="game_vulkan_check_title">Vulkan Kontrolü</string>
     <string name="game_vulkan_check_text">Cihazınızın Minecraft 26.4 Snapshot 1 sürümünü Vulkan ile çalıştırmayı destekleyip desteklemediğini kontrol edin. Sonuçlar yalnızca referans amaçlıdır.</string>
     <string name="game_vulkan_check_version">Vulkan sürümü: %s</string>
-    <string name="game_vulkan_check_turnip">Turnip Kullanımı: %s</string>
     <string name="game_vulkan_check_extensions">Gerekli eklentiler:</string>
     <string name="game_vulkan_check_missing_extensions">Eksik uzantılar:</string>
     <string name="game_vulkan_check_features">Gerekli özellikler:</string>

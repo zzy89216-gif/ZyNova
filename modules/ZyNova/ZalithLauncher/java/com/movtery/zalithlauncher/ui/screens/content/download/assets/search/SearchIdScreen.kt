@@ -443,7 +443,6 @@ private fun ResultLayout(
                     modifier = Modifier
                         .fillMaxWidth()
                         .graphicsLayer(scaleY = scale.value, scaleX = scale.value),
-                    shape = MaterialTheme.shapes.large,
                 ) {
                     Column(
                         modifier = Modifier
@@ -484,7 +483,7 @@ private fun ResultLayout(
                     .fillMaxWidth()
                     .graphicsLayer(scaleY = scale.value, scaleX = scale.value),
                 screenshot = screenshot,
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.medium,
             )
         }
     }

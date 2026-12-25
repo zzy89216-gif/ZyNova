@@ -93,6 +93,10 @@ class VersionConfig(
     @SerializedName("renderer")
     var renderer: String = ""
         get() = getStringNotNull(field)
+    //版本独立的“使用系统 Vulkan 驱动”（同步上游 #2324，FOLLOW_GLOBAL 跟随全局）
+    @SerializedName("zinkPreferSystemDriver")
+    var zinkPreferSystemDriver: SettingState = SettingState.FOLLOW_GLOBAL
+        get() = getSettingStateNotNull(field)
     @SerializedName("driver")
     var driver: String = ""
         get() = getStringNotNull(field)
@@ -127,6 +131,7 @@ class VersionConfig(
         javaRuntime: String = "",
         jvmArgs: String = "",
         renderer: String = "",
+        zinkPreferSystemDriver: SettingState = SettingState.FOLLOW_GLOBAL,
         driver: String = "",
         graphicsApi: GraphicsApi? = null,
         control: String = "",
@@ -143,6 +148,7 @@ class VersionConfig(
         this.javaRuntime = javaRuntime
         this.jvmArgs = jvmArgs
         this.renderer = renderer
+        this.zinkPreferSystemDriver = zinkPreferSystemDriver
         this.driver = driver
         this.graphicsApi = graphicsApi
         this.control = control
@@ -162,6 +168,7 @@ class VersionConfig(
         getStringNotNull(javaRuntime),
         getStringNotNull(jvmArgs),
         getStringNotNull(renderer),
+        getSettingStateNotNull(zinkPreferSystemDriver),
         getStringNotNull(driver),
         graphicsApi,
         getStringNotNull(control),
@@ -205,6 +212,8 @@ class VersionConfig(
 
     fun skipGameIntegrityCheck(): Boolean = skipGameIntegrityCheck.toBoolean(AllSettings.skipGameIntegrityCheck.getValue())
 
+    fun isZinkPreferSystemDriverEnabled(): Boolean = zinkPreferSystemDriver.toBoolean(AllSettings.zinkPreferSystemDriver.getValue())
+
     private fun SettingState.toBoolean(global: Boolean) = when(getSettingStateNotNull(this)) {
         SettingState.FOLLOW_GLOBAL -> global
         SettingState.ENABLE -> true
@@ -221,6 +230,7 @@ class VersionConfig(
             writeString(getStringNotNull(javaRuntime))
             writeString(getStringNotNull(jvmArgs))
             writeString(getStringNotNull(renderer))
+            writeInt(getSettingStateNotNull(zinkPreferSystemDriver).ordinal)
             writeString(getStringNotNull(driver))
             writeInt(graphicsApi?.ordinal ?: -1)
             writeString(getStringNotNull(control))
@@ -242,6 +252,7 @@ class VersionConfig(
             val javaRuntime = parcel.readString().orEmpty()
             val jvmArgs = parcel.readString().orEmpty()
             val renderer = parcel.readString().orEmpty()
+            val zinkPreferSystemDriver = SettingState.entries.getOrNull(parcel.readInt()) ?: SettingState.FOLLOW_GLOBAL
             val driver = parcel.readString().orEmpty()
             val graphicsApi = GraphicsApi.entries.getOrNull(parcel.readInt())
             val control = parcel.readString().orEmpty()
@@ -260,6 +271,7 @@ class VersionConfig(
                 javaRuntime,
                 jvmArgs,
                 renderer,
+                zinkPreferSystemDriver,
                 driver,
                 graphicsApi,
                 control,

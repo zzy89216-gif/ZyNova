@@ -99,6 +99,13 @@ open class JvmLauncher(
         )
     }
 
+    override fun initEnv(screenSize: IntSize): MutableMap<String, String> {
+        val envMap = super.initEnv(screenSize)
+        //无版本上下文时跟随全局开关（同步上游 #2324）
+        envMap["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = if (AllSettings.zinkPreferSystemDriver.getValue()) "1" else "0"
+        return envMap
+    }
+
     override fun chdir(): String {
         return getGameHome()
     }

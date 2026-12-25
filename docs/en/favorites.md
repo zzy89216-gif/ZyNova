@@ -26,12 +26,12 @@
 
 - Online favorites: project page → install to instance; dependencies are resolved automatically.
 - Local archive: install to instance; files that cannot be identified online are copied as-is, so add dependencies manually.
-- **The card itself has the download button**: entered from "Version settings → Resources" it installs into that instance, entered from the home screen resource center it installs into the current instance; required dependencies come along.
+- **Tapping a card opens the add-on detail page**, where you pick the version and instance to install.
+- **The quick-download button only appears when entered from version management** (the target instance is clear; one tap installs into it, required dependencies included). From Home, the download center and other entries it is hidden and the page is for browsing.
 
 ## Card appearance
 
-Favorites use a **simplified card**: icon on the left, title plus author / type in the middle, and on the right a big
-download button next to a small unfavorite ♥. No description, no download counts — it is obvious what to tap.
+Favorites use a **simplified card**: icon on the left, title plus author / type in the middle, and an unfavorite ♥ on the right; the quick-download button only appears when entered from version management. No description, no download counts — it is obvious what to tap.
 
 The "Online favorites / Local archive" switcher at the top and the refresh button in the top-right corner are now
 styled like the rest of the app (glass / pill), so they match the cards instead of a jarring black bar.

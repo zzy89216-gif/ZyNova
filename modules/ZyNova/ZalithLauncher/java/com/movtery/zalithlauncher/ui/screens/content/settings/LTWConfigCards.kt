@@ -58,7 +58,6 @@ fun LTWConfigCards(modifier: Modifier = Modifier) {
         BackgroundCard(
             modifier = Modifier.fillMaxWidth(),
             influencedByBackground = false,
-            shape = MaterialTheme.shapes.large
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(

@@ -212,7 +212,7 @@ private fun TaskItem(
 
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         color = itemColor(),
         contentColor = onItemColor(),
     ) {

@@ -289,9 +289,74 @@ function stopAnim() {
     skinViewer.animation = null;
 }
 
-function setAutoRotate(enabled) {
+function setAutoRotate(enabled, speed) {
     if (skinViewer.controls) {
         skinViewer.controls.autoRotate = !!enabled;
-        skinViewer.controls.autoRotateSpeed = 1.2;
+        skinViewer.controls.autoRotateSpeed =
+            (typeof speed === 'number' && isFinite(speed) && speed > 0) ? speed : 1.2;
     }
 }
+
+//皮肤外层（第二层）显隐：主界面人物模型设置面板的开关。
+//skinview3d 的 PlayerObject 暴露 setOuterLayerVisible，
+//只切外层网格可见性，换皮肤纹理后仍然有效。
+function setOuterLayerVisible(visible) {
+    if (skinViewer.playerObject && skinViewer.playerObject.skin) {
+        skinViewer.playerObject.skin.setOuterLayerVisible(!!visible);
+    }
+}
+
+//点按压扁回弹（好玩项，默认关；灵感来自 FCL 的点按压扁，
+//这里用画布 CSS 缩放重写，不动 3D 模型本身）。
+//只认短按：按下到抬起时间短、位移小才压扁；
+//拖动旋转与双击回正（dblclick）不受影响。
+let tapSquashEnabled = false;
+let tapDownTime = 0;
+let tapDownX = 0;
+let tapDownY = 0;
+let squashAnimationId = null;
+
+function setTapSquash(enabled) {
+    tapSquashEnabled = !!enabled;
+    if (!tapSquashEnabled) {
+        if (squashAnimationId) cancelAnimationFrame(squashAnimationId);
+        squashAnimationId = null;
+        skinViewer.canvas.style.transform = '';
+    }
+}
+
+container.addEventListener('pointerdown', (event) => {
+    tapDownTime = performance.now();
+    tapDownX = event.clientX;
+    tapDownY = event.clientY;
+});
+
+container.addEventListener('pointerup', (event) => {
+    if (!tapSquashEnabled) return;
+    const dt = performance.now() - tapDownTime;
+    const dx = event.clientX - tapDownX;
+    const dy = event.clientY - tapDownY;
+    if (dt > 300 || dx * dx + dy * dy > 100) return;
+    if (squashAnimationId) cancelAnimationFrame(squashAnimationId);
+    const canvas = skinViewer.canvas;
+    canvas.style.transformOrigin = '50% 100%';
+    const start = performance.now();
+    const DURATION = 450;
+    const animateSquash = (now) => {
+        const progress = Math.min((now - start) / DURATION, 1);
+        //阻尼弹簧：先压扁（scaleY 到约 0.82、横向拉宽），再过冲回弹
+        const decay = Math.exp(-6 * progress);
+        const wave = Math.cos(progress * Math.PI * 3);
+        const squash = decay * wave;
+        const scaleY = 1 - 0.18 * squash;
+        const scaleX = 1 + 0.10 * squash;
+        canvas.style.transform = `scale(${scaleX}, ${scaleY})`;
+        if (progress < 1) {
+            squashAnimationId = requestAnimationFrame(animateSquash);
+        } else {
+            canvas.style.transform = '';
+            squashAnimationId = null;
+        }
+    };
+    squashAnimationId = requestAnimationFrame(animateSquash);
+});

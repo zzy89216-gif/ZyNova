@@ -485,7 +485,7 @@ abstract class Launcher(
             map["ALSOFT_DRIVERS"] = "oboe,opensl"
 
             if (AllSettings.dumpShaders.getValue()) map["LIBGL_VGPU_DUMP"] = "1"
-            if (AllSettings.zinkPreferSystemDriver.getValue()) map["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = "1"
+            //POJAV_ZINK_PREFER_SYSTEM_DRIVER 由 GameLauncher（版本级）/ JvmLauncher（全局）写入，同步上游 #2324
             if (AllSettings.vsyncInZink.getValue()) map["POJAV_VSYNC_IN_ZINK"] = "1"
 
             if (FFmpegPluginManager.isAvailable) map["POJAV_FFMPEG_PATH"] = FFmpegPluginManager.executablePath!!

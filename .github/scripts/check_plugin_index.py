@@ -37,11 +37,10 @@ r"""校验 plugins/listings/ 下的插件工坊上架记录（一个插件一个
 - 插件仓库命名规范 zynova-(作者名)-(名称)：全小写，只许
   a-z、0-9、连字符；作者段必须等于仓库 owner 的小写形式，
   名称段为英文 kebab-case slug（不用中文/空格/下划线/大写），
-  如 zynova-zzy89216-gif-zl2-home、zynova-alice-weather-home；
+  如 zynova-alice-weather-home；
   作者段 official 保留给维护者官方插件，他人冒用拦截；
-  插件显示名（name）仍可中文。存量示例插件仓库
-  ZyNova-Plugin-Sample 为历史存量，仅警告并提示迁移，
-  新条目与改仓库的条目一律按规范拦截；
+  插件显示名（name）仍可中文。工坊当前为 0 条、无历史例外，
+  所有条目一律按规范拦截；
 - homepage/iconUrl 只允许 https、无用户信息、主机含点；iconUrl
   当前客户端不展示，填了只警告不报错；
 - JSON 顶层必须是对象，未知字段报错，重复键报错，BOM/NaN/Infinity
@@ -116,9 +115,6 @@ GIT_SHA_RE = re.compile(r"[0-9a-f]{40}")
 # 插件仓库命名规范：zynova-(作者名)-(名称)，全小写 kebab-case。
 PLUGIN_REPO_SLUG_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 MAINTAINER_OWNER = "zzy89216-gif"
-# 历史存量：规范发布前已上架的官方示例插件仓库，仅警告提示迁移，
-# 不擅自改远端仓库名；除此一条外新条目一律按规范拦截。
-LEGACY_REPO_ALLOWLIST = {("zzy89216-gif", "ZyNova-Plugin-Sample")}
 
 USER_AGENT = "ZyNova-Plugin-Listing-Check/1.0"
 # GitHub Release 资产重定向目标主机白名单（downloadUrl 本体固定 github.com）。
@@ -468,10 +464,8 @@ def repo_name_problem(owner, repo):
     规范格式 zynova-(作者名)-(名称)：全小写，只许 a-z、0-9、
     连字符；作者段 = 仓库 owner 小写；名称段为英文 kebab-case
     slug。作者段 official 保留给维护者官方插件。
-    例：zynova-zzy89216-gif-zl2-home、zynova-alice-weather-home。
+    例：zynova-alice-weather-home。
     """
-    if (owner, repo) in LEGACY_REPO_ALLOWLIST:
-        return None
     owner_l = owner.lower()
     prefix = f"zynova-{owner_l}-"
     hint = (f"请把插件仓库改名为 zynova-{owner_l}-<英文名称> 再上架"
@@ -604,15 +598,9 @@ def validate_entry(entry, file_name, repo_owner):
                  f"{problem}，实际为 {safe(download_url)}")
         elif parsed_repo:
             owner_seg, repo_seg = parsed_repo
-            if (owner_seg, repo_seg) in LEGACY_REPO_ALLOWLIST:
-                warn(f"{label}: 仓库 {repo_seg} 为命名规范发布前的历史"
-                     f"存量，建议迁移改名为 "
-                     f"zynova-{owner_seg.lower()}-sample 后同步更新"
-                     f"本记录 downloadUrl/homepage（改名走身份变更标签）")
-            else:
-                name_problem = repo_name_problem(owner_seg, repo_seg)
-                if name_problem:
-                    fail(name_problem)
+            name_problem = repo_name_problem(owner_seg, repo_seg)
+            if name_problem:
+                fail(name_problem)
     for field in ("homepage", "iconUrl"):
         value = text(field)
         if value:

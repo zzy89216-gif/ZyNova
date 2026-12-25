@@ -263,7 +263,13 @@ identity changes (package/author/download repo/rename/downgrade/
 touching others' records) need `identity-change-approved`. Labels
 bind to the reviewed head and drop on new pushes. Delisting removes
 the record and stops new downloads (CDN cache may lag); installed
-copies are not remotely disabled.
+copies are generally not remotely disabled. Exception: a plugin
+confirmed to crash the host goes on the host blocklist — after
+upgrading, the host no longer activates it, the home layout
+automatically reverts to the default home (a custom home the user
+set themselves is unaffected), and the user is prompted once to
+uninstall the old plugin; its entry stays in the manager with the
+reason shown.
 
 ### Plugin repository naming (enforced by CI)
 
@@ -272,15 +278,13 @@ The GitHub repository hosting your plugin Release must be named
 hyphens. The author segment is your GitHub username lowercased and
 must match the `downloadUrl` owner; the name segment is an English
 kebab-case slug (no Chinese, spaces, underscores or capitals).
-Examples: `zynova-zzy89216-gif-zl2-home`,
-`zynova-alice-weather-home`. The author segment `official` is
+Examples: `zynova-alice-weather-home`,
+`zynova-zzy89216-gif-weather-home`. The author segment `official` is
 reserved for maintainer plugins. The display name (`name`) may
 still be Chinese. CI rejects non-conforming repositories with
 rename instructions (rename in GitHub repo Settings; old links
 redirect; then update `downloadUrl`/`homepage`).
-The pre-existing sample repository `ZyNova-Plugin-Sample` is a
-legacy exception (warning only, migration target
-`zynova-zzy89216-gif-sample`); do not copy its naming.
+There are no legacy exceptions: the workshop currently lists 0 plugins, and every new listing is checked against this rule.
 
 
 ### Submission hard rules (anti-abuse; violations are rejected or delisted)

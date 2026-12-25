@@ -21,6 +21,7 @@
 package com.movtery.zalithlauncher.home.dsl
 
 import android.content.Context
+import com.movtery.zalithlauncher.plugin.PluginBlocklist
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -941,8 +942,11 @@ object HomeDslStore {
     @Synchronized
     fun init(context: Context) {
         if (initialized) return
+        //filesDir 是平台类型，极端情况下可为 null：守卫住，
+        //不置 initialized，下次进首界面/插件页还能重试
+        val filesDir = context.filesDir ?: return
         initialized = true
-        val file = File(File(context.filesDir, DIR_NAME), FILE_NAME)
+        val file = File(File(filesDir, DIR_NAME), FILE_NAME)
         if (file.isFile && file.length() in 1..HomeDsl.MAX_BYTES) {
             runCatching {
                 val json = file.readText()
@@ -980,9 +984,14 @@ object HomeDslStore {
 
     fun currentUserJson(): String? = userLayout?.json
 
-    /** 插件编程模式注册布局（已通过宿主校验）。后注册者胜。 */
+    /**
+     * 插件编程模式注册布局（已通过宿主校验）。后注册者胜。
+     * 已下架熔断的插件一律拒绝注册：升级后主页自动回退用户布局/
+     * 默认主页，任何残留连接都不能把熔断插件的主页重新顶上来。
+     */
     @Synchronized
     fun setPluginLayout(pluginPackage: String, label: String, json: String) {
+        if (PluginBlocklist.isBlocked(pluginPackage)) return
         pluginLayouts.remove(pluginPackage)
         pluginLayouts[pluginPackage] =
             ActiveHomeLayout.Plugin(json, label, pluginPackage)

@@ -79,7 +79,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.runtime.Composable
@@ -129,6 +128,7 @@ import com.movtery.zalithlauncher.game.version.multiplayer.description.ServerDes
 import com.movtery.zalithlauncher.game.version.multiplayer.description.StringDescription
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
+import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.EdgeDirection
 import com.movtery.zalithlauncher.ui.components.IconTextButton
 import com.movtery.zalithlauncher.ui.components.ImePanContainer
@@ -771,7 +771,7 @@ private fun ServerItem(
         onLoad()
     }
 
-    Surface(
+    GlassSurface(
         modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
         onClick = onClick,
         shape = shape,
@@ -1069,6 +1069,18 @@ private fun ServerIcon(
     size: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val sizeModifier = modifier.size(size)
+
+    //无图标时直接显示未知图标，不走图片加载（同步上游 #2205，图标被清空后不再残留旧图）
+    if (server.icon == null) {
+        Image(
+            modifier = sizeModifier,
+            painter = painterResource(R.drawable.ic_unknown_icon),
+            contentDescription = null
+        )
+        return
+    }
+
     val context = LocalContext.current
 
     val density = LocalDensity.current
@@ -1089,7 +1101,6 @@ private fun ServerIcon(
     )
 
     val state by painter.state.collectAsStateWithLifecycle()
-    val sizeModifier = modifier.size(size)
 
     when (state) {
         AsyncImagePainter.State.Empty -> {
@@ -1183,7 +1194,7 @@ private fun ServerEditDialog(
                 .fillMaxHeight(),
             contentAlignment = Alignment.Center
         ) {
-            Surface(
+            GlassSurface(
                 modifier = Modifier
                     .padding(all = 6.dp)
                     .heightIn(max = (maxHeight - 12.dp).coerceAtMost(rememberDialogMaxHeight()))

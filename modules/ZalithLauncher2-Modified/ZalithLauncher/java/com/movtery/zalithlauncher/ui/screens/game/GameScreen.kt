@@ -89,6 +89,8 @@ import com.movtery.layer_controller.layout.ControlLayout
 import com.movtery.layer_controller.layout.EmptyControlLayout
 import com.movtery.layer_controller.layout.loadLayoutFromFile
 import com.movtery.layer_controller.observable.ObservableControlLayout
+import com.movtery.zalithlauncher.ui.components.LittleTextLabel
+import com.movtery.zalithlauncher.game.renderer.SimpleRendererInfo
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.bridge.CURSOR_DISABLED
 import com.movtery.zalithlauncher.bridge.ZLBridgeStates
@@ -700,6 +702,7 @@ fun GameScreen(
                 .padding(all = 16.dp),
             versionName = version.getVersionName(),
             versionInfo = version.getVersionInfo()?.getInfoString(),
+            renderer = version.rendererInfo,
             visible = showGameInfo,
             onClose = onInfoBoxClose
         )
@@ -880,6 +883,7 @@ fun GameScreen(
 private fun GameInfoBox(
     versionName: String,
     versionInfo: String?,
+    renderer: SimpleRendererInfo?,
     visible: Boolean,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -897,7 +901,6 @@ private fun GameInfoBox(
             //这张居中悬浮的提示卡看起来就像「异常拉伸」（议题 #66）。
             influencedByBackground = false,
             fillContentWidth = false,
-            shape = MaterialTheme.shapes.extraLarge
         ) {
             Row {
                 Row(
@@ -930,6 +933,20 @@ private fun GameInfoBox(
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
+                        renderer?.let {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = stringResource(R.string.game_loading_renderer, it.name),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                                if (it.isPlugin) {
+                                    LittleTextLabel(
+                                        modifier = Modifier.padding(start = 6.dp),
+                                        text = stringResource(R.string.generic_plugin)
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -955,6 +972,7 @@ private fun PreviewGameInfoBox() {
         GameInfoBox(
             versionName = "1.21.11",
             versionInfo = "1.21.11",
+            renderer = SimpleRendererInfo(name = "Mobile Glues", isPlugin = true),
             visible = true,
             onClose = {}
         )

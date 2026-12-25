@@ -75,6 +75,68 @@ class OnboardingStateTest {
         assertFalse(OnboardingState.needsAgeConfirmation(ageConfirmed = true))
     }
 
+    /** 新版主界面默认值：全新安装（无任何既有记录）默认开 */
+    @Test
+    fun newMainInterfaceDefaultsOnForNewUser() {
+        assertFalse(
+            OnboardingState.hasExistingUserRecord(
+                accepted = false,
+                ageConfirmed = false,
+                acceptedLegalVersion = "",
+                hasOtherStoredSettings = false
+            )
+        )
+        assertTrue(
+            OnboardingState.defaultUseNewMainInterface(
+                accepted = false,
+                ageConfirmed = false,
+                acceptedLegalVersion = "",
+                hasOtherStoredSettings = false
+            )
+        )
+    }
+
+    /** 新版主界面默认值：老用户升级（任一既有记录）默认关，保持旧版 */
+    @Test
+    fun newMainInterfaceDefaultsOffForExistingUser() {
+        //已同意条款 / 已确认年龄 / 有条款版本记录
+        assertFalse(
+            OnboardingState.defaultUseNewMainInterface(
+                accepted = true,
+                ageConfirmed = true,
+                acceptedLegalVersion = OnboardingState.CURRENT_LEGAL_VERSION,
+                hasOtherStoredSettings = true
+            )
+        )
+        //只确认过年龄（条款重确认中途退出）
+        assertFalse(
+            OnboardingState.defaultUseNewMainInterface(
+                accepted = false,
+                ageConfirmed = true,
+                acceptedLegalVersion = "",
+                hasOtherStoredSettings = false
+            )
+        )
+        //只有条款版本记录
+        assertFalse(
+            OnboardingState.defaultUseNewMainInterface(
+                accepted = false,
+                ageConfirmed = false,
+                acceptedLegalVersion = "28.1.0",
+                hasOtherStoredSettings = false
+            )
+        )
+        //无 onboarding 记录但已有其它设置（条款流程上线前的老用户 / 备份恢复）
+        assertFalse(
+            OnboardingState.defaultUseNewMainInterface(
+                accepted = false,
+                ageConfirmed = false,
+                acceptedLegalVersion = "",
+                hasOtherStoredSettings = true
+            )
+        )
+    }
+
     /** 兜底：已确认版本等于当前标记时永不重弹；小改文案不提升标记即不折磨老用户 */
     @Test
     fun confirmedCurrentMarkerNeverReprompts() {

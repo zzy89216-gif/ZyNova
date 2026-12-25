@@ -163,7 +163,6 @@ fun ShellSidebarBar(
             if (horizontal) Modifier.fillMaxWidth()
             else Modifier.width(sidebar.width.dp).fillMaxHeight()
         ),
-        shape = RoundedCornerShape(20.dp)
     ) {
         if (horizontal) {
             Row(
@@ -209,7 +208,6 @@ fun ShellTopBarView(
     if (!topBar.show) return
     BackgroundCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp)
     ) {
         Row(
             modifier = Modifier

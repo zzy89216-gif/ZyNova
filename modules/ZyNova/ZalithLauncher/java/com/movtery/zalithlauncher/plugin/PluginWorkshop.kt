@@ -546,6 +546,11 @@ object PluginWorkshop {
         ) {
             return reject("packageName 格式不合法：$packageName")
         }
+        //已下架并被宿主熔断的插件：CDN / 本地缓存里的旧索引
+        //即使还带着它，也不再展示、不再给下载入口
+        if (PluginBlocklist.isBlocked(packageName)) {
+            return reject("该插件已下架并被宿主熔断：$packageName")
+        }
         if (versionName.length > MAX_VERSION_NAME_LENGTH ||
             !VERSION_NAME_RE.matches(versionName)
         ) {
@@ -614,14 +619,21 @@ object PluginWorkshop {
      * [WorkshopInstallState.SIGNATURE_MISMATCH]，不误报已装。
      */
     fun installState(context: Context, plugin: WorkshopPlugin): WorkshopInstallState {
+        //在工坊卡片组合期调用：PackageManager 任何异常都不能带崩页面，
+        //按未安装处理，下载时仍有包名/指纹全量校验兜底
         val info = try {
-            context.packageManager.getPackageInfo(
+            context.packageManager?.getPackageInfo(
                 plugin.packageName, signingFlags()
-            )
+            ) ?: return WorkshopInstallState.NOT_INSTALLED
         } catch (e: PackageManager.NameNotFoundException) {
             return WorkshopInstallState.NOT_INSTALLED
+        } catch (t: Throwable) {
+            Logger.warning(TAG, "查询工坊插件安装状态失败：${plugin.packageName}", t)
+            return WorkshopInstallState.NOT_INSTALLED
         }
-        val installedCert = PluginDiscovery.signingCertSha256(info)
+        val installedCert = runCatching {
+            PluginDiscovery.signingCertSha256(info)
+        }.getOrDefault("")
         if (installedCert.isEmpty() ||
             PluginDiscovery.normalizeFingerprint(installedCert) !=
             PluginDiscovery.normalizeFingerprint(plugin.certSha256)
@@ -653,7 +665,9 @@ object PluginWorkshop {
     /** 是否已获得「安装未知应用」授权（Android 8+ 按应用授权）。 */
     fun canRequestInstall(context: Context): Boolean {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
-            context.packageManager.canRequestPackageInstalls()
+            runCatching {
+                context.packageManager?.canRequestPackageInstalls() == true
+            }.getOrDefault(false)
     }
 
     /** 跳系统设置给本应用开「安装未知应用」授权。 */

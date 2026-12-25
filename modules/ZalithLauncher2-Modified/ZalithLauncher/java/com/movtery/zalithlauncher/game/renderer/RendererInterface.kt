@@ -90,6 +90,18 @@ interface RendererInterface {
     fun getDisplayMaxMCVersion(): String? = getMaxMCVersion()
 
     /**
+     * 渲染器是否基于 Mesa（OSMesa 桥需要 LIB_MESA_NAME 定位 Mesa 库）
+     * （同步上游 7d92a1562）
+     */
+    val mesaBased: Boolean get() = false
+
+    /**
+     * 渲染器是否依赖 Mesa zink 驱动，需要启动时注入驱动选择与桌面 GL 版本覆盖
+     * （同步上游 7d92a1562）
+     */
+    val needsZinkDriverOverride: Boolean get() = false
+
+    /**
      * 获取渲染器的环境变量
      */
     fun getRendererEnv(): Lazy<Map<String, String>>

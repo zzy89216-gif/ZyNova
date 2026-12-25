@@ -49,6 +49,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+import com.movtery.zalithlauncher.utils.device.Architecture
+import com.movtery.zalithlauncher.ui.screens.splash.ArchMismatchScreen
+import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.SplashException
 import com.movtery.zalithlauncher.components.Components
@@ -57,6 +60,7 @@ import com.movtery.zalithlauncher.components.UnpackComponentsTask
 import com.movtery.zalithlauncher.components.jre.Jre
 import com.movtery.zalithlauncher.components.jre.UnpackJnaTask
 import com.movtery.zalithlauncher.components.jre.UnpackJreTask
+import com.movtery.zalithlauncher.context.refreshContext
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.base.BaseAppCompatActivity
 import com.movtery.zalithlauncher.ui.screens.splash.SplashScreen
@@ -89,7 +93,21 @@ class SplashActivity : BaseAppCompatActivity() {
     private val unpackItems: MutableList<InstallableItem> = ArrayList()
     private val finishedTaskCount = AtomicInteger(0)
 
+    /**
+     * 待处理的外部导入（整合包 / 按键映射）。
+     *
+     * 冷启动流程（开场 → 条款 → 权限 → 解压）走完之前收到的导入都先暂存在这里，
+     * 流程结束时由 [finishSplash] 转交 MainActivity，不打断正在走的步骤、也不丢失。
+     * 冷启动本身就是导入 intent 时同样先暂存：之后即使用户点桌面图标
+     * （onNewIntent 换成 launcher intent），导入也不会被覆盖掉。
+     */
     private var pendingImportIntent: Intent? = null
+
+    /** 冷启动流程是否已经结束（已转交主界面 / 导入），防止重复跳转 */
+    private var flowFinished = false
+
+    /** 解压任务是否已经启动过，防止重复启动 */
+    private var unpackStarted = false
 
     private val backStackViewModel: SplashBackStackViewModel by viewModels()
 
@@ -111,13 +129,37 @@ class SplashActivity : BaseAppCompatActivity() {
             }
         }
 
-        initUnpackItems()
-        checkAllTask()
-
-        if (checkTasksToMain()) {
+        //架构不匹配拒绝进入（同步上游 #2245；通用包 BUILD_ARCH=all 不触发）
+        if (!Architecture.isBuildArchCompatible(BuildKeys.BUILD_ARCH, Architecture.getDeviceArchitecture())) {
+            setContent {
+                ZalithLauncherTheme {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = backgroundColor(),
+                        contentColor = onBackgroundColor()
+                    ) {
+                        ArchMismatchScreen()
+                    }
+                }
+            }
             return
         }
 
+        //只检查解压状态、不真正解压：新用户先走开场 → 条款 → 权限，
+        //解压排在最后且仅在有未完成任务时才展示（见 SplashScreen 流程状态机）。
+        initUnpackItems()
+        checkAllTask()
+        if (areAllTasksFinished()) {
+            Logger.info(TAG, "All content that needs to be extracted is already the latest version!")
+        }
+
+        //冷启动就是导入 intent：先暂存，流程走完再转交（开场可点跳过，导入不丢失）
+        if (isImportIntent(intent) && !isLauncherIntent(intent)) {
+            pendingImportIntent = intent
+        }
+
+        //每次冷启动都先展示开场页：即使解压已全部完成、条款/权限都不需要，
+        //也不能再像以前那样直接跳 MainActivity 绕过开场。
         setContent {
             ZalithLauncherTheme {
                 Surface(
@@ -128,7 +170,19 @@ class SplashActivity : BaseAppCompatActivity() {
                     SplashScreen(
                         startAllTask = { startAllTask() },
                         unpackItems = unpackItems,
-                        screenViewModel = backStackViewModel
+                        screenViewModel = backStackViewModel,
+                        needsUnpack = !areAllTasksFinished(),
+                        onFlowFinished = { finishSplash() },
+                        onStorageGranted = {
+                            //刚拿到公共目录权限：重新解析路径切到 /ZyNova，
+                            //与 MainActivity 权限门禁里的做法一致
+                            runCatching { refreshContext(this@SplashActivity) }
+                        },
+                        onExit = {
+                            //安全退出：不伪造崩溃，先结束任务栈再结束进程
+                            finishAffinity()
+                            android.os.Process.killProcess(android.os.Process.myPid())
+                        }
                     )
                 }
             }
@@ -139,18 +193,14 @@ class SplashActivity : BaseAppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
 
-        //若依赖未完成，暂存外部导入，待依赖完成后处理
-        if (!areAllTasksFinished()) {
-            if (isImportIntent(intent) && !isLauncherIntent(intent)) {
-                pendingImportIntent = intent
-                Logger.info(TAG, "Import intent received but dependencies are not ready, deferring.")
-            }
-            return
-        }
-
+        //流程进行中（开场 / 条款 / 权限 / 解压任一步）收到的外部导入一律暂存，
+        //等流程走完由 finishSplash() 转交：不打断用户正在走的步骤，
+        //也不因为解压恰好已完成就绕过条款/权限直接进主界面。
+        //流程已结束时本 Activity 正在 finish，后续导入会以新的冷启动进来，
+        //同样先走开场（可点跳过）再转交。
         if (isImportIntent(intent) && !isLauncherIntent(intent)) {
-            handleImportIntent(intent)
-            finish()
+            pendingImportIntent = intent
+            Logger.info(TAG, "Import intent received during startup flow, deferring until flow finishes.")
         }
     }
 
@@ -232,6 +282,8 @@ class SplashActivity : BaseAppCompatActivity() {
     }
 
     private fun startAllTask() {
+        if (unpackStarted) return
+        unpackStarted = true
         lifecycleScope.launch {
             val jobs = unpackItems
                 .filter {
@@ -252,7 +304,10 @@ class SplashActivity : BaseAppCompatActivity() {
                     }
                 }
             jobs.joinAll()
-        }.invokeOnCompletion {
+        }.invokeOnCompletion { cause ->
+            //解压失败时异常走崩溃处理，这里绝不能再跳主界面，
+            //否则失败与进主界面同时发生、缺组件还继续跑
+            if (cause != null) return@invokeOnCompletion
             AllSettings.javaRuntime.apply {
                 //检查并设置默认的Java环境
                 if (getValue().isEmpty()) save(Jre.JRE_8.jreName)
@@ -261,33 +316,25 @@ class SplashActivity : BaseAppCompatActivity() {
         }
     }
 
+    /**
+     * 冷启动流程结束的唯一出口：无需解压时由 SplashScreen 状态机回调，
+     * 需要解压时由解压任务全部完成回调。有暂存导入就转交导入，
+     * 否则进主界面。只执行一次，重复回调（点跳过与计时同时到达等）直接忽略。
+     */
     private fun finishSplash() {
+        if (flowFinished) return
+        flowFinished = true
+
         val import = pendingImportIntent
             ?.takeIf { isImportIntent(it) && !isLauncherIntent(it) }
             ?: intent.takeIf { isImportIntent(it) && !isLauncherIntent(it) }
+        pendingImportIntent = null
 
         if (import != null && handleImportIntent(import)) {
             finish()
         } else {
             swapToMain()
         }
-    }
-
-    private fun checkTasksToMain(): Boolean {
-        if (!areAllTasksFinished()) return false
-
-        Logger.info(TAG, "All content that needs to be extracted is already the latest version!")
-
-        if (isImportIntent(intent) && !isLauncherIntent(intent)) {
-            val success = handleImportIntent(intent)
-            if (success) {
-                finish()
-                return true
-            }
-        }
-
-        swapToMain()
-        return true
     }
 
     private fun swapToMain() {

@@ -40,20 +40,21 @@ import com.movtery.zalithlauncher.setting.AllSettings
  * 按「卡片圆角」设置生成新版形状体系
  *
  * 27.10.2 起圆角不再是写死的常量，而是外观相关设置暴露给用户的参数
- * （[AllSettings.launcherCornerRadius]，12~36dp，默认 28dp）。
+ * （[AllSettings.launcherCornerRadius]，12~36dp，默认 36dp）。
  * 其余槽位按固定比例跟随主圆角，保证「卡片圆了、对话框还是方的」不会出现：
  *
  * | 槽位 | 与主圆角的关系 |
  * |---|---|
  * | extraSmall | ×0.60 |
  * | small | ×0.85 |
- * | medium（小图标/徽章）| ×1.00 |
- * | large（卡片）| ×1.20 |
- * | extraLarge（面板/对话框）| ×1.45 |
+ * | medium（卡片）| ×1.00 |
+ * | large（按钮/菜单项等大控件）| ×1.20 |
+ * | extraLarge（面板/对话框/胶囊）| ×1.45 |
  *
- * ⚠️ 卡片槽位刻意比主圆角更大：圆角从「主圆角」直接等于卡片圆角时，
- * 转弯来得太急（直线突然拐进圆弧）。放大到 1.2 倍后，曲线更早开始、
- * 进入直角的过程更平缓，卡片看起来像是「顺着弯道并进主路」而不是原地急打方向。
+ * 卡片圆角就是设置值本身（medium 槽位）：设置文案「卡片与面板圆角」承诺的
+ * 数值与实际卡片一致。所有卡片（启动 / 收藏 / 设置 / 列表项等）统一走
+ * [cardShape] / [cardCornerRadius]，不要在界面里写死 dp 或借用 large/extraLarge，
+ * 否则用户改了圆角设置，只有部分界面跟随。
  */
 @Composable
 fun modernShapes(radius: Int = AllSettings.launcherCornerRadius.state): Shapes {
@@ -66,6 +67,18 @@ fun modernShapes(radius: Int = AllSettings.launcherCornerRadius.state): Shapes {
         extraLarge = RoundedCornerShape(card * 1.45f)
     )
 }
+
+/**
+ * 全局卡片形状：唯一规范入口（= [modernShapes] 的 medium 槽位）。
+ * BackgroundCard / GlassSurface 的默认形状即此值；界面里需要显式传
+ * shape 时也传它，不要写死 RoundedCornerShape(xx.dp)。
+ */
+val cardShape: RoundedCornerShape
+    @Composable get() = RoundedCornerShape(cardCornerRadius)
+
+/** 全局卡片圆角半径（分段拼接卡片的外角等需要 Dp 的场景用）。 */
+val cardCornerRadius: androidx.compose.ui.unit.Dp
+    @Composable get() = AllSettings.launcherCornerRadius.state.dp
 
 /**
  * ZyNova 经典形状体系（界面世代 = 旧版）

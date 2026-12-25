@@ -46,6 +46,7 @@ import com.movtery.zalithlauncher.setting.enums.HomeButtonMaterial
 import com.movtery.zalithlauncher.setting.enums.HomePageType
 import com.movtery.zalithlauncher.setting.enums.MirrorSourceType
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
+import com.movtery.zalithlauncher.setting.enums.PlayerModelAnimation
 import com.movtery.zalithlauncher.setting.enums.UiGeneration
 import com.movtery.zalithlauncher.setting.unit.AbstractSettingUnit
 import com.movtery.zalithlauncher.setting.unit.BooleanSettingUnit
@@ -700,6 +701,39 @@ object SettingDescriptions {
             summary = "启动器主页类型",
             hint = "Cards = 卡片主页（默认）；Blank = 空白",
             legal = enumNames<HomePageType>(),
+        ),
+        "newMainInterface" to SettingDescription(
+            summary = "新版主界面：右侧启动区显示人物模型、账号卡与版本行",
+            hint = "true = 新版启动卡片；false = 旧版启动区。只换启动区外观，不影响账号、版本与启动方式。新用户首次默认开、老用户升级默认关，之后以用户选择为准",
+        ),
+        "playerModelAnimation" to SettingDescription(
+            summary = "主界面人物模型动画（长按人物模型在面板里选）",
+            hint = "NewIdle = 新版待机（默认）；None = 静止；其余为行走/奔跑/飞行/挥手/潜行/受击。开启「减少动态效果」时模型强制静止，此项不生效",
+            legal = enumNames<PlayerModelAnimation>(),
+        ),
+        "playerModelOuterLayer" to SettingDescription(
+            summary = "主界面人物模型皮肤外层（第二层）开关",
+            hint = "true = 显示外层（默认）；false = 只显示内层皮肤，帽子/外套等第二层不显示",
+        ),
+        "playerModelShowCape" to SettingDescription(
+            summary = "主界面人物模型披风开关",
+            hint = "true = 显示当前账号披风（默认，有披风文件时）；false = 不显示披风",
+        ),
+        "playerModelAutoRotate" to SettingDescription(
+            summary = "主界面人物模型自动旋转开关",
+            hint = "默认关；开启后模型缓慢自转，拖动旋转与双击回正照常可用。开启「减少动态效果」时不自转",
+        ),
+        "playerModelRotateSpeed" to SettingDescription(
+            summary = "主界面人物模型自转速度（十分之一倍）",
+            hint = "范围 5~30，默认 12（1.2 倍）；只在自动旋转开启时有可见效果",
+        ),
+        "playerModelAnimationSpeed" to SettingDescription(
+            summary = "主界面人物模型动画速度（百分比）",
+            hint = "范围 50~200，默认 100（原速）；动画选「静止」时无可见效果",
+        ),
+        "playerModelTapSquash" to SettingDescription(
+            summary = "点按主界面人物模型时压扁回弹（好玩项）",
+            hint = "默认关；开启后短按模型会压扁一下再弹回来，拖动旋转与双击回正不受影响",
         ),
         "homeCardSize" to SettingDescription(
             summary = "卡片式主页的卡片大小（百分比）",

@@ -50,6 +50,36 @@ object PythonHomeStore {
     private const val META_FILE = "python-home.meta"
     private const val STORE_FILE = "python-home-store.json"
 
+    //必须排在 _state 之前初始化：State 的默认 script 读它，
+    //放后面时对象初始化顺序会让初始 State.script 实际为 null。
+    /** 空白起步最小示例：改文字就能跑，不依赖模板。 */
+    val DEFAULT_SCRIPT = """
+        # home.py —— Python 高级模式（实验性，只改首界面）
+        # 需要联网时把下一行取消注释，启用时会单独警告并验密：
+        # zynova: network
+        from zynova import home, ui
+
+        home.sidebar(position="bottom",
+                     items=["home", "instances", "download", "plugins", "settings"])
+        home.launch_button(position="bottom_right", text="▶ 启动")
+
+        @home.on_click("hello")
+        def hello(ctx):
+            home.store.set("clicks", home.store.get("clicks", 0) + 1)
+            home.toast("点了 %d 次" % home.store.get("clicks", 0))
+
+        def build(ctx):
+            return ui.column([
+                ui.title(ctx.greeting),
+                ui.text("共 %d 个实例 · ZyNova %s" % (len(ctx.instances), ctx.version)),
+                ui.button("点我计数", id="hello"),
+                ui.recent(count=4),
+                ui.instances(count=6, columns=3),
+            ])
+
+        home.page(build)
+    """.trimIndent()
+
     data class State(
         val script: String = DEFAULT_SCRIPT,
         val enabled: Boolean = false,
@@ -69,8 +99,11 @@ object PythonHomeStore {
     @Synchronized
     fun init(context: Context) {
         if (initialized) return
+        //filesDir 是平台类型，极端情况下可为 null：守卫住，
+        //不置 initialized，下次进页面还能重试，不带崩插件页
+        val filesDir = context.filesDir ?: return
         initialized = true
-        val dir = File(context.filesDir, DIR_NAME)
+        val dir = File(filesDir, DIR_NAME)
         val scriptFile = File(dir, SCRIPT_FILE)
         val script = if (scriptFile.isFile &&
             scriptFile.length() in 1..MAX_SCRIPT_BYTES
@@ -152,31 +185,4 @@ object PythonHomeStore {
      */
     const val PYTHON_RUNTIME_PACKAGE_HINT = "com.zynova.python.home"
 
-    /** 空白起步最小示例：改文字就能跑，不依赖模板。 */
-    val DEFAULT_SCRIPT = """
-        # home.py —— Python 高级模式（实验性，只改首界面）
-        # 需要联网时把下一行取消注释，启用时会单独警告并验密：
-        # zynova: network
-        from zynova import home, ui
-
-        home.sidebar(position="bottom",
-                     items=["home", "instances", "download", "plugins", "settings"])
-        home.launch_button(position="bottom_right", text="▶ 启动")
-
-        @home.on_click("hello")
-        def hello(ctx):
-            home.store.set("clicks", home.store.get("clicks", 0) + 1)
-            home.toast("点了 %d 次" % home.store.get("clicks", 0))
-
-        def build(ctx):
-            return ui.column([
-                ui.title(ctx.greeting),
-                ui.text("共 %d 个实例 · ZyNova %s" % (len(ctx.instances), ctx.version)),
-                ui.button("点我计数", id="hello"),
-                ui.recent(count=4),
-                ui.instances(count=6, columns=3),
-            ])
-
-        home.page(build)
-    """.trimIndent()
 }

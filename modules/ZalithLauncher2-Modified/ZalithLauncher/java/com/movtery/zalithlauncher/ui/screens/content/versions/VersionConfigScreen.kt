@@ -271,6 +271,22 @@ private fun VersionConfigs(
             }
         )
 
+        //版本独立的“使用系统 Vulkan 驱动”（同步上游 #2324）
+        val preferSystemDriver = config.isZinkPreferSystemDriverEnabled()
+        StatefulDropdownMenuFollowGlobal(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Middle,
+            currentValue = config.zinkPreferSystemDriver,
+            onValueChange = { type ->
+                if (config.zinkPreferSystemDriver != type) {
+                    config.zinkPreferSystemDriver = type
+                    config.saveOrShowError(submitError)
+                }
+            },
+            title = stringResource(R.string.settings_renderer_vulkan_driver_system_title),
+            summary = stringResource(R.string.settings_renderer_vulkan_driver_system_summary)
+        )
+
         val drivers = DriverPluginManager.getDriverList()
         val driversIdList = getIDList(drivers) { IDItem(it.id, it.name) }
         ListSettingsCard(
@@ -279,6 +295,7 @@ private fun VersionConfigs(
             items = driversIdList,
             currentId = config.driver,
             defaultId = "",
+            enabled = !preferSystemDriver,
             title = stringResource(R.string.versions_config_vulkan_driver),
             summary = stringResource(R.string.hint_version_config_vulkan_driver),
             getItemText = { it.title },

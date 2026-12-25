@@ -44,8 +44,10 @@ import com.movtery.zalithlauncher.coroutine.addTask
 import com.movtery.zalithlauncher.coroutine.buildPhase
 import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.download.assets.platform.getProjectByVersion
+import com.movtery.zalithlauncher.game.version.mod.DISABLED_MOD_SUFFIX
 import com.movtery.zalithlauncher.game.version.mod.ModProject
 import com.movtery.zalithlauncher.game.version.mod.RemoteMod
+import com.movtery.zalithlauncher.game.version.mod.isDisabled
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.utils.file.childWithinOrNull
@@ -295,7 +297,9 @@ class ModUpdater(
                         //M-27 同族：平台 API 文件名拼路径前过 canonical 校验，
                         //缓存与目标任一越界都跳过替换（旧文件保留，不删）
                         val cacheFile = tempModUpdaterDir.childWithinOrNull(newFileName)
-                        val newFile = modsDir.childWithinOrNull(newFileName)
+                        //更新模组时保持原文件的禁用状态（同步上游 #2206）
+                        val targetName = if (oldFile.isDisabled()) "$newFileName$DISABLED_MOD_SUFFIX" else newFileName
+                        val newFile = modsDir.childWithinOrNull(targetName)
 
                         task.updateProgress((index + 1).toFloat() / totalCount)
                         task.updateMessage(androidText(oldFile.name))

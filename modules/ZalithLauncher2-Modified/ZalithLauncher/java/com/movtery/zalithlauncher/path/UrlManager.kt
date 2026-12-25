@@ -111,7 +111,14 @@ const val URL_DISCORD: String = "https://discord.gg/dbHTApYNYJ"
  * 所以「关于」页要把这两个地址直接摆出来，不能只写进仓库文档。
  */
 const val URL_ZY_NOVA_LICENSE: String = "$URL_PROJECT/blob/main/LICENSE"
-const val URL_ZY_NOVA_NOTICES: String = "$URL_PROJECT/blob/main/THIRD_PARTY_NOTICES.md"
+const val URL_ZY_NOVA_NOTICES: String = "$URL_PROJECT/blob/main/meta/THIRD_PARTY_NOTICES.md"
+
+/**
+ * 上游项目 Zalith Launcher 2（ZalithLauncher2）的仓库。
+ * ZyNova 是其非官方修改版；关于页「开源与合规」的上游署名条目用此链接，
+ * 不要当作 ZyNova 自己的项目地址或更新源。
+ */
+const val URL_UPSTREAM_ZL2_PROJECT: String = "https://github.com/ZalithLauncher/ZalithLauncher2"
 const val URL_TERRACOTTA_SOURCE: String = "https://github.com/burningtnt/Terracotta"
 const val URL_ZY_NOVA_RELEASES: String = "$URL_PROJECT/releases"
 const val URL_ZY_NOVA_RELEASE_LATEST: String = "https://api.github.com/repos/zzy89216-gif/ZyNova/releases/latest"

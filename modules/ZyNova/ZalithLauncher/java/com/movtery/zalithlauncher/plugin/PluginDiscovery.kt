@@ -66,7 +66,8 @@ object PluginDiscovery {
 
     /** 发现全部已安装插件。单个插件解析失败只跳过它，不影响其他插件。 */
     fun discover(context: Context): List<DiscoveredPlugin> {
-        val pm = context.packageManager
+        //packageManager 是平台类型，极端情况下可为 null：当作没发现
+        val pm = context.packageManager ?: return emptyList()
         val services = queryServices(pm, null)
         val pageByPackage = queryPages(pm, null)
         val byPackage = LinkedHashMap<String, DiscoveredPlugin>()
@@ -89,7 +90,7 @@ object PluginDiscovery {
      */
     fun discoverOne(context: Context, packageName: String): DiscoveredPlugin? {
         if (packageName == context.packageName) return null
-        val pm = context.packageManager
+        val pm = context.packageManager ?: return null
         val serviceInfo = queryServices(pm, packageName)
             .firstOrNull { it.packageName == packageName } ?: return null
         val page = queryPages(pm, packageName)[packageName]

@@ -92,6 +92,22 @@ object Architecture {
         else -> "UNSUPPORTED_ARCH"
     }
 
+    /**
+     * APK 构建架构是否与设备匹配（同步上游 #2245）。
+     * ZyNova 只发通用包（BUILD_ARCH=all），恒为匹配；此判断为将来分架构包的防御。
+     */
+    fun isBuildArchCompatible(buildArch: String, deviceArch: Int): Boolean {
+        //构建架构可能是 "arm64" 也可能是 ABI 目录名 "arm64-v8a"，
+        //统一经 archAsInt 归一化再比，避免分架构包在匹配设备上被误拦
+        if (buildArch.trim().equals("all", ignoreCase = true)) return true
+        val build = archAsInt(buildArch)
+        return build != UNSUPPORTED_ARCH && build == deviceArch
+    }
+
+    fun archAsStringAndroid(buildArch: String): String =
+        if (buildArch.trim().equals("all", ignoreCase = true)) "all"
+        else archAsStringAndroid(archAsInt(buildArch))
+
     /** Android ABI 目录名 */
     fun archAsStringAndroid(arch: Int): String = when (arch) {
         ARCH_ARM64 -> "arm64-v8a"

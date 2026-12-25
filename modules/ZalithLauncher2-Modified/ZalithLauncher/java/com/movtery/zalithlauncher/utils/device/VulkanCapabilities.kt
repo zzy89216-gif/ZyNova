@@ -37,6 +37,7 @@
 package com.movtery.zalithlauncher.utils.device
 
 import androidx.annotation.Keep
+import com.movtery.zalithlauncher.game.plugin.driver.Driver
 import com.movtery.zalithlauncher.utils.logging.Logger
 import org.apache.commons.io.FileUtils
 import java.io.File
@@ -54,7 +55,9 @@ data class VulkanCapabilities(
     val apiVersionMinor: Int,
     val apiVersionPatch: Int,
     val extensions: List<String>,
-    val features: Map<String, Boolean>
+    val features: Map<String, Boolean>,
+    /** 本次枚举是否实际来自所选自定义驱动（false 表示已回落系统驱动） */
+    val usedCustomDriver: Boolean = false
 ) {
     /** Vulkan 版本字符串 */
     val versionString: String
@@ -148,25 +151,31 @@ object VulkanChecker {
     /**
      * 检测设备的 Vulkan 能力
      *
-     * @param driverPath 自定义驱动路径
-     * @param nativeDir 自定义驱动所在目录（为空时使用系统 Vulkan 驱动）
-     * @param cacheDir 驱动解压等操作使用的临时目录
+     * @param useCustomDriver 是否经 [driver] 声明的自定义驱动检测
+     *   （内置 Turnip / 插件驱动，如 PanVK；同步上游 d15fbaaca）
+     * @param driver 所选驱动，[useCustomDriver] 为 true 时必填
+     * @param cacheDir 驱动补丁文件等操作使用的临时目录
+     * @param requirement 本次检测对应的 Minecraft Vulkan 要求档案
      */
     fun checkCapabilities(
-        driverPath: String?,
-        nativeDir: String?,
-        cacheDir: String?
+        useCustomDriver: Boolean,
+        driver: Driver?,
+        cacheDir: File?,
+        requirement: VulkanRequirement = VulkanRequirements.CURRENT
     ): VulkanCheckResult {
-        val requirement = VulkanRequirements.CURRENT
-        val customDriver = !nativeDir.isNullOrBlank()
-        val useTurnip = customDriver
-        val deviceInfo = VulkanDeviceInfo.collect(nativeDir)
+        val customDriver = useCustomDriver && driver != null
+        val driverName = driver?.name?.takeIf { customDriver }
+        val deviceInfo = VulkanDeviceInfo.collect(driver?.path?.takeIf { customDriver })
 
         return try {
+            // 原生侧把该目录作为驱动补丁文件的输出目录，不存在时 dlopen 补丁会直接失败
+            cacheDir?.mkdirs()
             val caps = nativeCheckVulkan(
-                driverPath = driverPath,
-                nativeDir = nativeDir,
-                cacheDir = cacheDir,
+                useCustomDriver = customDriver,
+                nativeDir = driver?.path?.takeIf { customDriver },
+                driverLib = driver?.lib?.takeIf { customDriver },
+                driverGpu = driver?.gpu?.id?.takeIf { customDriver },
+                cacheDir = cacheDir?.absolutePath,
             )
 
             if (caps == null) {
@@ -181,7 +190,8 @@ object VulkanChecker {
                     missingFeatures = requirement.requiredFeatures,
                     requiredApiVersion = requirement.minApiVersionString,
                     deviceInfo = deviceInfo,
-                    useTurnip = useTurnip
+                    useCustomDriver = customDriver,
+                    driverName = driverName
                 )
             } else {
                 logCapabilities(caps, requirement)
@@ -196,7 +206,8 @@ object VulkanChecker {
                     VulkanCheckResult.Available(
                         capabilities = caps,
                         deviceInfo = deviceInfo,
-                        useTurnip = useTurnip
+                        useCustomDriver = customDriver,
+                        driverName = driverName
                     )
                 } else {
                     VulkanCheckResult.Unavailable(
@@ -206,7 +217,8 @@ object VulkanChecker {
                         missingFeatures = caps.missingFeaturesFor(requirement),
                         requiredApiVersion = requirement.minApiVersionString,
                         deviceInfo = deviceInfo,
-                        useTurnip = useTurnip
+                        useCustomDriver = customDriver,
+                        driverName = driverName
                     )
                 }
             }
@@ -216,19 +228,19 @@ object VulkanChecker {
             VulkanCheckResult.Failed(
                 message = e.message ?: e::class.qualifiedName,
                 deviceInfo = deviceInfo,
-                useTurnip = useTurnip
+                useCustomDriver = customDriver,
+                driverName = driverName
             )
         } catch (e: Exception) {
             Logger.error(TAG, "Native check failed", e)
             VulkanCheckResult.Failed(
                 message = e.message ?: e::class.qualifiedName,
                 deviceInfo = deviceInfo,
-                useTurnip = useTurnip
+                useCustomDriver = customDriver,
+                driverName = driverName
             )
         } finally {
-            if (nativeDir != null && cacheDir != null) {
-                FileUtils.deleteQuietly(File(cacheDir))
-            }
+            FileUtils.deleteQuietly(cacheDir)
         }
     }
 
@@ -255,8 +267,10 @@ object VulkanChecker {
     @Keep
     @JvmStatic
     private external fun nativeCheckVulkan(
-        driverPath: String?,
+        useCustomDriver: Boolean,
         nativeDir: String?,
+        driverLib: String?,
+        driverGpu: String?,
         cacheDir: String?
     ): VulkanCapabilities?
 }

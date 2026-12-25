@@ -119,6 +119,7 @@ import com.movtery.zalithlauncher.ui.activities.resumeGame
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.TextRailItem
@@ -132,6 +133,7 @@ import com.movtery.zalithlauncher.ai.ui.AIChatScreen
 import com.movtery.zalithlauncher.ui.screens.content.AccountManageScreen
 import com.movtery.zalithlauncher.ui.screens.content.DownloadScreen
 import com.movtery.zalithlauncher.ui.screens.content.FileSelectorScreen
+import com.movtery.zalithlauncher.ui.screens.content.FavoritesEntrySource
 import com.movtery.zalithlauncher.ui.screens.content.FavoritesScreen
 import com.movtery.zalithlauncher.ui.screens.content.FrpScreen
 import com.movtery.zalithlauncher.ui.screens.content.HomePageManageScreen
@@ -148,6 +150,7 @@ import com.movtery.zalithlauncher.ui.screens.content.VersionsManageScreen
 import com.movtery.zalithlauncher.ui.screens.content.WebViewScreen
 import com.movtery.zalithlauncher.ui.screens.content.WorldListScreen
 import com.movtery.zalithlauncher.ui.screens.content.assetinfo.AssetInfoScreen
+import com.movtery.zalithlauncher.ui.screens.content.navigateToAssetDetail
 import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
@@ -840,8 +843,18 @@ private fun NavigationUI(
                         screenKey = key,
                         currentKey = screenBackStackModel.mainScreen.currentKey,
                         //主页进收藏是「纯浏览」入口：没有实例上下文（installTargetVersion=null），
-                        //但错误提示要接上，否则安装失败只会在页面里留一行字
+                        //不显示快捷下载；点卡片直接进附加内容详情页，不跳下载页。
+                        //错误提示要接上，否则安装失败只会在页面里留一行字
+                        entrySource = FavoritesEntrySource.OTHER,
                         submitError = submitError,
+                        onBrowseVersions = { platform, projectId, classes, iconUrl ->
+                            screenBackStackModel.navigateToAssetDetail(
+                                platform = platform,
+                                projectId = projectId,
+                                classes = classes,
+                                iconUrl = iconUrl
+                            )
+                        }
                     )
                 }
                 entry<NormalNavKey.Music> {
@@ -1014,7 +1027,7 @@ private fun TaskItem(
     contentColor: Color = onCardColor(),
     onCancelClick: () -> Unit = {}
 ) {
-    Surface(
+    GlassSurface(
         modifier = modifier,
         shape = shape,
         color = color,

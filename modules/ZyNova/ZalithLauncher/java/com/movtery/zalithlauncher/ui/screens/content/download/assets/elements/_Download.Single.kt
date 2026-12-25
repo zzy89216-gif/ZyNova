@@ -55,7 +55,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.runtime.Composable
@@ -85,6 +84,7 @@ import com.movtery.zalithlauncher.game.download.assets.platform.PlatformVersion
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.ui.components.MarqueeText
+import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.fadeEdge
 import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
@@ -255,7 +255,7 @@ private fun DownloadDialog(
                     .fillMaxHeight(),
                 contentAlignment = Alignment.Center
             ) {
-                Surface(
+                GlassSurface(
                     modifier = Modifier
                         .padding(all = 6.dp)
                         .heightIn(max = (maxHeight - 12.dp).coerceAtMost(rememberDialogMaxHeight()))
@@ -423,7 +423,7 @@ private fun SelectVersionListItem(
     color: Color = itemColor(false),
     contentColor: Color = onItemColor(),
 ) {
-    Surface(
+    GlassSurface(
         modifier = modifier,
         shape = shape,
         color = color,
@@ -503,7 +503,7 @@ private fun AssetsVersionDependencyItem(
     val summary = remember { project.platformSummary() }
     val iconUrl = remember { project.platformIconUrl() }
 
-    Surface(
+    GlassSurface(
         modifier = modifier,
         onClick = onClick,
         shape = shape,

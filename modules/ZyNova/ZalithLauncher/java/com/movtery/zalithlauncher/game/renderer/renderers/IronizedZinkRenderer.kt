@@ -52,6 +52,12 @@ import com.movtery.zalithlauncher.setting.AllSettings
  * 注入游戏进程（见 [getRendererEnv]），因此不需要任何存储权限。
  */
 object IronizedZinkRenderer : RendererInterface {
+    // Mesa Zink + Kopper：与上游 Kopper Zink 同口径（7d92a1562），
+    // 启动时补 LIB_MESA_NAME 等 Mesa 环境变量（自有 env 已有的不覆盖）
+    override val mesaBased: Boolean = true
+
+    override val needsZinkDriverOverride: Boolean = true
+
     override fun getRendererId(): String = Zink.RENDERER_ID
 
     override fun getUniqueIdentifier(): String = IRONIZED_ZINK_UNIQUE_IDENTIFIER

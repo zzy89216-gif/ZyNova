@@ -55,6 +55,7 @@ import com.movtery.zalithlauncher.game.renderer.ironizedzink.ZinkPreset
 import com.movtery.zalithlauncher.game.renderer.mobileglues.MobileGluesGlVersion
 import com.movtery.zalithlauncher.game.renderer.mobileglues.MobileGluesMultidraw
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
+import com.movtery.zalithlauncher.setting.enums.PlayerModelAnimation
 import com.movtery.zalithlauncher.setting.enums.UiGeneration
 import com.movtery.zalithlauncher.ui.control.HotbarRule
 import com.movtery.zalithlauncher.ui.screens.content.MultiplayerMode
@@ -63,6 +64,7 @@ import com.movtery.zalithlauncher.ui.control.mouse.CENTER_HOTSPOT
 import com.movtery.zalithlauncher.ui.control.mouse.CursorHotspot
 import com.movtery.zalithlauncher.ui.control.mouse.LEFT_TOP_HOTSPOT
 import com.movtery.zalithlauncher.ui.theme.ColorThemeType
+import com.movtery.zalithlauncher.onboarding.OnboardingState
 import com.movtery.zalithlauncher.utils.animation.TransitionAnimationType
 
 object AllSettings : SettingsRegistry() {
@@ -80,6 +82,46 @@ object AllSettings : SettingsRegistry() {
             if (launcherCornerRadius.getValue() == 28) launcherCornerRadius.save(36)
             if (codexGlassStrength.getValue() == 8) codexGlassStrength.save(2)
             appearanceDefaultsMigrated.save(true)
+        }
+    }
+
+    /**
+     * 「新版主界面」开关的首次默认值落盘（只算一次）。
+     *
+     * 要求：新用户默认新版，老用户升级默认旧版、保持不变。
+     * 布尔设置只有一个静态默认值，表达不了「按新老用户分开」，
+     * 所以 [newMainInterface] 的静态默认取 false（旧版，安全侧：
+     * 任何在落盘前读到它的路径都先看到旧版），再由本函数在
+     * 设置初始化最早期（`loadAllSettings` 开头、其它迁移写键之前）
+     * 判断并把确定值写进 MMKV：
+     *
+     * - 键已存在 → 用户已经有确定值（首次落盘或手动切换过），
+     *   只刷新状态，绝不覆盖；
+     * - 键不存在 → 按既有记录判断新老用户
+     *   （[OnboardingState.defaultUseNewMainInterface]：已同意条款 /
+     *   已确认年龄 / 有条款版本记录 / 设置存储里已有其它键，
+     *   任一成立即老用户），新用户存 true、老用户存 false。
+     *
+     * 判断必须赶在其它初始化写键之前：全新安装此时 MMKV 为空，
+     * 一旦先写入 RAM 分配等键，「已有其它键」就会把新用户误判成老用户。
+     */
+    fun initializeNewMainInterfaceDefault() {
+        runCatching {
+            val mmkv = launcherMMKV()
+            if (mmkv.containsKey(newMainInterface.key)) {
+                newMainInterface.getValue()
+                return
+            }
+            val hasOtherStoredSettings = mmkv.allKeys()
+                ?.any { it != newMainInterface.key } == true
+            newMainInterface.save(
+                OnboardingState.defaultUseNewMainInterface(
+                    accepted = onboardingAccepted.getValue(),
+                    ageConfirmed = onboardingAgeConfirmed.getValue(),
+                    acceptedLegalVersion = onboardingLegalVersion.getValue(),
+                    hasOtherStoredSettings = hasOtherStoredSettings
+                )
+            )
         }
     }
 
@@ -852,6 +894,54 @@ object AllSettings : SettingsRegistry() {
 
 
     val homePageType = enumSetting("homePageType", HomePageType.Cards)
+
+    /**
+     * 新版主界面（右侧启动卡片 + 人物模型）
+     *
+     * 开：主界面右侧启动区换成新版卡片（人物模型 + 账号卡 +
+     * 版本行 + 启动按钮，见 `ui/screens/main/launch_card/NewLaunchCard.kt`）；
+     * 关：保持旧版启动区（头像 + 版本行 + 启动按钮），原样不变。
+     * 只换启动区外观，账号 / 版本 / 启动入口与主页其它部分都不变。
+     *
+     * 静态默认值 false 只是安全侧占位：首次启动由
+     * [initializeNewMainInterfaceDefault] 按新老用户落盘确定值
+     * （新用户 true、老用户 false），之后以用户在
+     * 设置 → 基础设置 → 主页里的开关选择为准。
+     */
+    val newMainInterface = boolSetting("newMainInterface", false)
+
+    /**
+     * 主界面人物模型设置（长按人物模型弹出面板，见
+     * `ui/screens/main/launch_card/PlayerModelSettingsDialog.kt`）。
+     *
+     * 交互灵感来自 Fold Craft Launcher（FCL）皮肤模型的设置菜单
+     * （选动画、皮肤层开关、持久化），ZyNova 改为长按触发、原生
+     * UI 重写，未复制 FCL 代码。默认值与加这组设置之前的写死
+     * 行为一致（新版待机、外层与披风显示、不自转、速度 1 倍），
+     * 老用户升级后外观不变。
+     */
+    val playerModelAnimation = enumSetting("playerModelAnimation", PlayerModelAnimation.NewIdle)
+
+    /** 人物模型皮肤外层（第二层）是否显示；关掉只剩内层皮肤 */
+    val playerModelOuterLayer = boolSetting("playerModelOuterLayer", true)
+
+    /** 人物模型是否显示当前账号披风（有披风文件时） */
+    val playerModelShowCape = boolSetting("playerModelShowCape", true)
+
+    /** 人物模型是否缓慢自转 */
+    val playerModelAutoRotate = boolSetting("playerModelAutoRotate", false)
+
+    /** 人物模型自转速度（十分之一倍，12 = 1.2 倍，与旧写死值一致） */
+    val playerModelRotateSpeed = intSetting("playerModelRotateSpeed", 12, 5..30)
+
+    /** 人物模型动画速度（百分比，100 = 原速） */
+    val playerModelAnimationSpeed = intSetting("playerModelAnimationSpeed", 100, 50..200)
+
+    /**
+     * 点按人物模型时压扁回弹（好玩项，灵感来自 FCL 的点按压扁）。
+     * 默认关：关时短按/拖动/双击回正与原来完全一致。
+     */
+    val playerModelTapSquash = boolSetting("playerModelTapSquash", false)
 
     /**
      * 卡片式主页的卡片大小（百分比）

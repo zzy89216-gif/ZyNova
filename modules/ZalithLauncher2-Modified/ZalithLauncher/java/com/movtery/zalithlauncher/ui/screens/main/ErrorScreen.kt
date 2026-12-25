@@ -366,7 +366,6 @@ private fun ErrorContent(
     BackgroundCard(
         modifier = modifier,
         influencedByBackground = false,
-        shape = MaterialTheme.shapes.extraLarge
     ) {
         Column(
             modifier = Modifier

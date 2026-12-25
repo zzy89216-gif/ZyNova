@@ -102,6 +102,28 @@ class PathManager {
         lateinit var FILE_LAUNCHER_BACKGROUND: File
         lateinit var FILE_TERRACOTTA_LOG: File
 
+        /**
+         * 启动器日志目录（同步上游 #2378 的时序口径）：初始化早期
+         * [DIR_LAUNCHER_LOGS] 尚未赋值时也能算出可用目录，崩溃处理不依赖 lateinit。
+         */
+        fun getLauncherLogsDir(context: Context): File {
+            if (::DIR_LAUNCHER_LOGS.isInitialized) return DIR_LAUNCHER_LOGS
+            val external = File(
+                context.getExternalFilesDir(null)
+                    ?: File(Environment.getExternalStorageDirectory(), "Android/data/${context.packageName}/files"),
+                "logs"
+            )
+            val publicLogs = File(publicRootDir(), PUBLIC_LOG_DIR_NAME)
+            val usable = runCatching { publicLogs.isDirectory || publicLogs.mkdirs() }.getOrDefault(false)
+            val dir = if (usable) publicLogs else external
+            runCatching { dir.mkdirs() }
+            return dir
+        }
+
+        fun getLauncherCrashFile(context: Context): File =
+            if (::FILE_CRASH_REPORT.isInitialized) FILE_CRASH_REPORT
+            else File(getLauncherLogsDir(context), "launcher_crash.log")
+
         fun refreshPaths(context: Context) {
             DIR_FILES_PRIVATE = context.filesDir
             DIR_FILES_EXTERNAL = context.getExternalFilesDir(null) ?: run {

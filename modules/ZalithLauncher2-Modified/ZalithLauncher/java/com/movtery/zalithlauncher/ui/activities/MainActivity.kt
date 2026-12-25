@@ -120,6 +120,7 @@ import com.movtery.zalithlauncher.ui.toAndroidString
 import com.movtery.zalithlauncher.ui.vulkan_checker.VCOperation
 import com.movtery.zalithlauncher.ui.vulkan_checker.VulkanChecker
 import com.movtery.zalithlauncher.upgrade.TooFrequentOperationException
+import com.movtery.zalithlauncher.upgrade.UpgradeNoticeHost
 import com.movtery.zalithlauncher.utils.compareLangTag
 import com.movtery.zalithlauncher.utils.copyText
 import com.movtery.zalithlauncher.utils.festival.getTodayFestivals
@@ -553,7 +554,25 @@ class MainActivity : BaseAppCompatActivity() {
                     return@ZalithLauncherTheme
                 }
 
-                //进主界面前先过存储权限门禁：没有「所有文件访问」就没法读写 /ZyNova。
+                //冷启动的条款/权限门禁已前移到 SplashActivity 的流程状态机
+                //（开场 → 条款/年龄 → 公共目录权限 → 解压 → 主界面），正常冷启动
+                //走到这里时两关都已通过、状态已落盘，下面两道门禁不会重复展示。
+                //这里保留它们只作兜底：MainActivity 被直接拉起（不经 Splash）、
+                //或运行中途权限被收回时，仍能拦住；顺序与 Splash 保持一致
+                //（先条款、后权限），迁移门禁仍在最后。
+                //
+                //首次启动：先看 3 份合并文档（每份滑到底并勾选）+ 选年龄，完成后才进主界面
+                val onboardingDone = androidx.compose.runtime.remember {
+                    androidx.compose.runtime.mutableStateOf(!OnboardingState.needsOnboarding())
+                }
+                if (!onboardingDone.value) {
+                    com.movtery.zalithlauncher.onboarding.OnboardingScreen(
+                        onDone = { onboardingDone.value = true }
+                    )
+                    return@ZalithLauncherTheme
+                }
+
+                //存储权限门禁：没有「所有文件访问」就没法读写 /ZyNova。
                 //⚠️ P0：这个状态挂在 Activity 上（不是 remember），并在 onResume 里重新求值——
                 //用户运行中途把权限关掉时，回到前台必须**重新弹出这一页**，
                 //否则整个界面还在用已经读不到的路径，看起来就是"数据全没了"。
@@ -572,18 +591,6 @@ class MainActivity : BaseAppCompatActivity() {
                             finishAffinity()
                             android.os.Process.killProcess(android.os.Process.myPid())
                         }
-                    )
-                    return@ZalithLauncherTheme
-                }
-
-
-                //首次启动：先看 3 份合并文档（每份滑到底并勾选）+ 选年龄，完成后才进主界面
-                val onboardingDone = androidx.compose.runtime.remember {
-                    androidx.compose.runtime.mutableStateOf(!OnboardingState.needsOnboarding())
-                }
-                if (!onboardingDone.value) {
-                    com.movtery.zalithlauncher.onboarding.OnboardingScreen(
-                        onDone = { onboardingDone.value = true }
                     )
                     return@ZalithLauncherTheme
                 }
@@ -628,6 +635,10 @@ class MainActivity : BaseAppCompatActivity() {
 
                     //公告通知：异步拉取不阻塞首屏，点空白处/返回键关闭
                     AnnouncementHost()
+
+                    //升级迁移一次性提示（熔断插件建议卸载/旧曲库已导出），
+                    //公告在场时排队等公告关闭后再弹，只弹一次
+                    UpgradeNoticeHost()
 
                     //启动游戏操作流程
                     LaunchGameOperation(

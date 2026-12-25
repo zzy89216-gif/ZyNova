@@ -7,4 +7,5 @@
 - Card material = a vertical low-alpha gradient plus a 1px edge; white on dark themes, black on light themes.
 - No looping animations: scrolling, dragging and page transitions never rebuild the background.
 - *Glass strength* lives under **Settings → Basics**, 2%–16%, default 8%.
+- Card corner radius is unified across the app, and the glass material covers areas such as the home launch card, favorites and settings cards.
 - If it stutters or heats up: drop *Background blur* to 0–8dp, or set *Background opacity* to 100% (blur is then skipped entirely).

@@ -622,7 +622,6 @@ private fun ProjectInfo(
     val context = LocalContext.current
     BackgroundCard(
         modifier = modifier,
-        shape = MaterialTheme.shapes.extraLarge
     ) {
         when (val result = projectResult) {
             is DownloadAssetsState.Getting -> {

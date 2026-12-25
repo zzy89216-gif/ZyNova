@@ -1148,7 +1148,6 @@
     <string name="game_vulkan_check_title">Cek Vulkan</string>
     <string name="game_vulkan_check_text">Periksa apakah perangkat kamu bisa menjalankan Minecraft 26.4 Snapshot 1 dengan Vulkan. Hasil ini hanya untuk referensi saja.</string>
     <string name="game_vulkan_check_version">Versi Vulkan: %s</string>
-    <string name="game_vulkan_check_turnip">Menggunakan Turnip: %s</string>
     <string name="game_vulkan_check_extensions">Ekstensi yang diperlukan:</string>
     <string name="game_vulkan_check_missing_extensions">Ekstensi yang tidak tersedia:</string>
     <string name="game_vulkan_check_features">Fitur yang diperlukan:</string>

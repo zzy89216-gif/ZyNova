@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.setting.unit.BooleanSettingUnit
 import com.movtery.zalithlauncher.ui.components.DefaultSwitch
 import com.movtery.zalithlauncher.ui.components.TitleAndSummary
+import com.movtery.zalithlauncher.ui.theme.cardCornerRadius
 
 @Composable
 fun SwitchSettingsCard(
@@ -60,7 +61,7 @@ fun SwitchSettingsCard(
     title: String,
     position: CardPosition,
     modifier: Modifier = Modifier,
-    outerShape: Dp = 28.dp,
+    outerShape: Dp = cardCornerRadius,
     innerShape: Dp = 4.dp,
     summary: String? = null,
     enabled: Boolean = true,
@@ -125,7 +126,7 @@ fun SwitchSettingsCard(
     onCheckedChange: (Boolean) -> Unit = {},
     title: String,
     position: CardPosition,
-    outerShape: Dp = 28.dp,
+    outerShape: Dp = cardCornerRadius,
     innerShape: Dp = 4.dp,
     summary: String? = null,
     enabled: Boolean = true,

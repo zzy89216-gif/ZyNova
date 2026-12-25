@@ -63,40 +63,64 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeSetLogCallback(
 
 #define LOAD_VK_FUNC(name) PFN_##name p##name = (PFN_##name)dlsym(vulkan_handle, #name)
 
-void *loadTurnipVulkan(const char *driver_path, const char *native_dir, const char *cache_dir);
+void *loadCustomVulkan(const char *driver_lib, const char *native_dir, const char *cache_dir, const char *gpu_family);
+const char *getCustomDriverError(void);
 
 JNIEXPORT jobject JNICALL
 Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
         JNIEnv *env,
         jclass clazz,
-        jstring jDriverPath,
+        jboolean jUseCustomDriver,
         jstring jNativeDir,
+        jstring jDriverLib,
+        jstring jDriverGpu,
         jstring jCacheDir
 ) {
     (void) clazz;
 
-    const char *driverPath = jDriverPath ? (*env)->GetStringUTFChars(env, jDriverPath, NULL) : NULL;
-    const char *nativeDir  = jNativeDir  ? (*env)->GetStringUTFChars(env, jNativeDir, NULL) : NULL;
-    const char *cacheDir   = jCacheDir   ? (*env)->GetStringUTFChars(env, jCacheDir, NULL) : NULL;
+    const char *nativeDir = jNativeDir ? (*env)->GetStringUTFChars(env, jNativeDir, NULL) : NULL;
+    const char *driverLib = jDriverLib ? (*env)->GetStringUTFChars(env, jDriverLib, NULL) : NULL;
+    const char *driverGpu = jDriverGpu ? (*env)->GetStringUTFChars(env, jDriverGpu, NULL) : NULL;
+    const char *cacheDir  = jCacheDir  ? (*env)->GetStringUTFChars(env, jCacheDir, NULL) : NULL;
 
     void *vulkan_handle = NULL;
-    if (nativeDir && cacheDir) {
-#ifdef ADRENO_POSSIBLE
-        vulkan_handle = loadTurnipVulkan(driverPath, nativeDir, cacheDir);
+    int customDriver = 0;
+    if (jUseCustomDriver == JNI_TRUE && nativeDir && cacheDir) {
+#ifdef CUSTOM_VKDRIVER_POSSIBLE
+        vulkan_handle = loadCustomVulkan(driverLib, nativeDir, cacheDir, driverGpu);
+        customDriver = vulkan_handle != NULL;
 #endif
     }
     if (!vulkan_handle) {
         vulkan_handle = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
     }
 
-    if (driverPath) (*env)->ReleaseStringUTFChars(env, jDriverPath, driverPath);
-    if (nativeDir)  (*env)->ReleaseStringUTFChars(env, jNativeDir, nativeDir);
-    if (cacheDir)   (*env)->ReleaseStringUTFChars(env, jCacheDir, cacheDir);
-
     if (!vulkan_handle) {
         LOG_E("Failed to load Vulkan library.");
+        if (nativeDir) (*env)->ReleaseStringUTFChars(env, jNativeDir, nativeDir);
+        if (driverLib) (*env)->ReleaseStringUTFChars(env, jDriverLib, driverLib);
+        if (driverGpu) (*env)->ReleaseStringUTFChars(env, jDriverGpu, driverGpu);
+        if (cacheDir)  (*env)->ReleaseStringUTFChars(env, jCacheDir, cacheDir);
         return NULL;
     }
+
+    if (customDriver) {
+        LOG_I("Vulkan library loaded: custom driver (%s)",
+              driverLib && *driverLib ? driverLib : "libvulkan_freedreno.so");
+    } else {
+        LOG_I("Vulkan library loaded: system loader");
+        if (jUseCustomDriver == JNI_TRUE) {
+            // 仅在实际尝试过加载时读取失败原因，避免读到上一次检测的旧值
+            const char *reason = (nativeDir && cacheDir) ? getCustomDriverError() : NULL;
+            LOG_W("Custom driver was not used, falling back to the system loader: %s",
+                  (reason && *reason) ? reason : "unknown reason");
+        }
+    }
+
+    if (nativeDir) (*env)->ReleaseStringUTFChars(env, jNativeDir, nativeDir);
+    if (driverLib) (*env)->ReleaseStringUTFChars(env, jDriverLib, driverLib);
+    if (driverGpu) (*env)->ReleaseStringUTFChars(env, jDriverGpu, driverGpu);
+    if (cacheDir)  (*env)->ReleaseStringUTFChars(env, jCacheDir, cacheDir);
 
     LOAD_VK_FUNC(vkEnumerateInstanceVersion);
     LOAD_VK_FUNC(vkCreateInstance);
@@ -277,6 +301,7 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
     jmethodID boolValueOf = (*env)->GetStaticMethodID(env, boolClass, "valueOf", "(Z)Ljava/lang/Boolean;");
 
     VkBool32 multiDrawIndirect                = VK_FALSE;
+    VkBool32 drawIndirectFirstInstance        = VK_FALSE;
     VkBool32 fillModeNonSolid                 = VK_FALSE;
     VkBool32 samplerAnisotropy                = VK_FALSE;
     VkBool32 shaderDrawParameters             = VK_FALSE;
@@ -318,6 +343,7 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
         pvkGetPhysicalDeviceFeatures2(physicalDevice, &feat2);
 
         multiDrawIndirect     = feat2.features.multiDrawIndirect;
+        drawIndirectFirstInstance = feat2.features.drawIndirectFirstInstance;
         fillModeNonSolid      = feat2.features.fillModeNonSolid;
         samplerAnisotropy     = feat2.features.samplerAnisotropy;
         shaderDrawParameters  = featShaderDraw.shaderDrawParameters;
@@ -333,6 +359,7 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
         VkPhysicalDeviceFeatures feat;
         pvkGetPhysicalDeviceFeatures(physicalDevice, &feat);
         multiDrawIndirect  = feat.multiDrawIndirect;
+        drawIndirectFirstInstance = feat.drawIndirectFirstInstance;
         fillModeNonSolid   = feat.fillModeNonSolid;
         samplerAnisotropy  = feat.samplerAnisotropy;
         LOG_W("vkGetPhysicalDeviceFeatures2 unavailable; only basic features queried.");
@@ -349,6 +376,7 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
     } while (0)
 
     PUT_FEAT("multiDrawIndirect",                multiDrawIndirect);
+    PUT_FEAT("drawIndirectFirstInstance",        drawIndirectFirstInstance);
     PUT_FEAT("fillModeNonSolid",                 fillModeNonSolid);
     PUT_FEAT("samplerAnisotropy",                samplerAnisotropy);
     PUT_FEAT("shaderDrawParameters",             shaderDrawParameters);
@@ -360,7 +388,7 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
 #undef PUT_FEAT
 
     jclass capClass = (*env)->FindClass(env, "com/movtery/zalithlauncher/utils/device/VulkanCapabilities");
-    jmethodID capInit = (*env)->GetMethodID(env, capClass, "<init>", "(IIILjava/util/List;Ljava/util/Map;)V");
+    jmethodID capInit = (*env)->GetMethodID(env, capClass, "<init>", "(IIILjava/util/List;Ljava/util/Map;Z)V");
 
     jint major = (jint) VK_API_VERSION_MAJOR(deviceApiVersion);
     jint minor = (jint) VK_API_VERSION_MINOR(deviceApiVersion);
@@ -370,7 +398,8 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
 
     jobject result = (*env)->NewObject(env, capClass, capInit,
                                        major, minor, patch,
-                                       extensionsList, featuresMap);
+                                       extensionsList, featuresMap,
+                                       (jboolean) customDriver);
 
     (*env)->DeleteLocalRef(env, listClass);
     (*env)->DeleteLocalRef(env, mapClass);

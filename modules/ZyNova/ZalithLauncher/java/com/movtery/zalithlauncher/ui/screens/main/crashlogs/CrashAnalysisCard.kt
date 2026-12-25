@@ -79,7 +79,6 @@ fun CrashAnalysisCard(
     BackgroundCard(
         modifier = modifier.fillMaxWidth(),
         influencedByBackground = false,
-        shape = MaterialTheme.shapes.extraLarge
     ) {
         Column(
             modifier = Modifier

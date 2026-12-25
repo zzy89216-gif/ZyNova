@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -66,8 +65,16 @@ import com.movtery.zalithlauncher.ui.components.BackgroundCard
 @Composable
 fun HomeCustomizationSection(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    LaunchedEffect(Unit) { HomeDslStore.init(context) }
-    val active by HomeDslStore.active.collectAsStateWithLifecycle()
+    //存储静态初始化/读盘失败只降级为默认主页，不带崩插件页
+    LaunchedEffect(Unit) { runCatching { HomeDslStore.init(context) } }
+    val activeFlow = remember {
+        runCatching { HomeDslStore.active }.getOrNull()
+    }
+    val active by activeFlow?.collectAsStateWithLifecycle()
+        ?: remember { mutableStateOf<ActiveHomeLayout?>(null) }
+    val templates = remember {
+        runCatching { HomeDsl.TEMPLATES }.getOrDefault(emptyList())
+    }
     var showEditor by remember { mutableStateOf(false) }
     var editorText by remember { mutableStateOf("") }
     var editorError by remember { mutableStateOf<String?>(null) }
@@ -129,7 +136,6 @@ fun HomeCustomizationSection(modifier: Modifier = Modifier) {
     ) {
     BackgroundCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -158,7 +164,7 @@ fun HomeCustomizationSection(modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodySmall
             )
             //预设一键套用：两列按钮，普通用户不用碰 JSON
-            HomeDsl.TEMPLATES.chunked(2).forEach { rowTemplates ->
+            templates.chunked(2).forEach { rowTemplates ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     rowTemplates.forEach { (name, json) ->
                         OutlinedButton(
@@ -292,8 +298,24 @@ fun HomeCustomizationSection(modifier: Modifier = Modifier) {
     @Composable
     private fun PythonHomeSection() {
         val context = LocalContext.current
-        LaunchedEffect(Unit) { PythonHomeStore.init(context) }
-        val state by PythonHomeStore.state.collectAsStateWithLifecycle()
+        LaunchedEffect(Unit) { runCatching { PythonHomeStore.init(context) } }
+        val stateFlow = remember {
+            runCatching { PythonHomeStore.state }.getOrNull()
+        }
+        if (stateFlow == null) {
+            //Python 存储静态初始化失败：只降级这一区，插件页照常打开
+            BackgroundCard(
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = stringResource(R.string.plugin_op_failed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+            return
+        }
+        val state by stateFlow.collectAsStateWithLifecycle()
         var showEditor by remember { mutableStateOf(false) }
         var editorText by remember { mutableStateOf("") }
         var showWarning by remember { mutableStateOf(false) }
@@ -360,7 +382,6 @@ fun HomeCustomizationSection(modifier: Modifier = Modifier) {
 
         BackgroundCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),

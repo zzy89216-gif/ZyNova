@@ -155,6 +155,7 @@ import com.movtery.zalithlauncher.path.URL_MINECRAFT_PURCHASE
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.BaseIconTextButton
+import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.IconTextButton
 import com.movtery.zalithlauncher.ui.components.ImePanContainer
 import com.movtery.zalithlauncher.ui.components.MarqueeText
@@ -370,13 +371,12 @@ fun AccountItem(
     LaunchedEffect(Unit) {
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
     }
-    Surface(
+    GlassSurface(
         modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
         color = color,
         contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
         onClick = {
-            if (selected || !enabled) return@Surface
+            if (selected || !enabled) return@GlassSurface
             onSelected(account)
         },
         enabled = enabled
@@ -384,7 +384,7 @@ fun AccountItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(shape = MaterialTheme.shapes.large)
+                .clip(shape = MaterialTheme.shapes.medium)
                 .padding(all = 8.dp)
         ) {
             RadioButton(
@@ -554,7 +554,7 @@ fun LoginMenuDialog(
                 .fillMaxWidth(0.6f),
             contentAlignment = Alignment.Center
         ) {
-            Surface(
+            GlassSurface(
                 modifier = Modifier
                     .padding(all = 6.dp)
                     .fillMaxWidth()
@@ -865,7 +865,7 @@ fun LocalLoginDialog(
                 .fillMaxHeight(),
             contentAlignment = Alignment.Center
         ) {
-            Surface(
+            GlassSurface(
                 modifier = Modifier
                     .padding(all = 6.dp)
                     .heightIn(max = (maxHeight - 12.dp).coerceAtMost(rememberDialogMaxHeight()))
@@ -997,7 +997,7 @@ fun LocalLoginDialog(
                                 )
 
                                 //关于 UUID 的提示
-                                Surface(
+                                GlassSurface(
                                     modifier = Modifier.fillMaxWidth(),
                                     color = MaterialTheme.colorScheme.secondaryContainer,
                                     shape = MaterialTheme.shapes.medium
@@ -1095,7 +1095,7 @@ fun OtherServerLoginDialog(
                 .fillMaxHeight(),
             contentAlignment = Alignment.Center
         ) {
-            Surface(
+            GlassSurface(
                 modifier = Modifier
                     .padding(all = 6.dp)
                     .heightIn(max = (maxHeight - 12.dp).coerceAtMost(rememberDialogMaxHeight()))
@@ -1297,7 +1297,7 @@ fun OtherAccountReloginDialog(
                 .fillMaxHeight(),
             contentAlignment = Alignment.Center
         ) {
-            Surface(
+            GlassSurface(
                 modifier = Modifier
                     .padding(all = 6.dp)
                     .heightIn(max = (maxHeight - 12.dp).coerceAtMost(rememberDialogMaxHeight()))
@@ -1514,7 +1514,7 @@ fun ChangeSkinDialog(
                 .fillMaxWidth(0.6f),
             contentAlignment = Alignment.Center
         ) {
-            Surface(
+            GlassSurface(
                 modifier = Modifier
                     .padding(all = 6.dp)
                     .heightIn(min = (maxHeight * 0.85f).coerceAtMost(rememberDialogMaxHeight()))
@@ -1858,7 +1858,7 @@ fun CapeListItem(
 
     Row(
         modifier = modifier
-            .clip(shape = MaterialTheme.shapes.large)
+            .clip(shape = MaterialTheme.shapes.medium)
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {

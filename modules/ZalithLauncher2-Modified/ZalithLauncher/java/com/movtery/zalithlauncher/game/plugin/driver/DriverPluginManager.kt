@@ -93,6 +93,19 @@ object DriverPluginManager: ApkPluginManager() {
                 val appName = info.loadLabel(packageManager).toString()
                 val appVersion = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
 
+                // PanVK 等自定义驱动插件可声明自己的驱动库与适配 GPU 家族，
+                // 未声明时保持旧口径：Turnip 库 + Adreno（同步上游 d15fbaaca）
+                //driver_lib 只许单个 .so 文件名：带路径分隔符/.. 的声明
+                //会让原生侧越出插件 native 目录加载任意库，一律回退默认库
+                val lib = metaData.getString("driver_lib")
+                    ?.trim()
+                    ?.takeIf {
+                        it.matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]*\\.so")) &&
+                            ".." !in it
+                    }
+                    ?: DEFAULT_DRIVER_LIB
+                val gpu = DriverGpu.fromMeta(metaData.getString("driver_gpu"))
+
                 val plugin = Driver(
                     id = packageName,
                     appName = appName,
@@ -100,7 +113,9 @@ object DriverPluginManager: ApkPluginManager() {
                     name = driver,
                     summary = context.getString(R.string.settings_renderer_from_plugins, appName),
                     path = nativeLibraryDir,
-                    isLauncher = false
+                    isLauncher = false,
+                    lib = lib,
+                    gpu = gpu,
                 )
 
                 driverList.add(plugin)

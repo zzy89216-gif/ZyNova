@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-24 更新至 28.7.10（预发布））。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-25 更新至 28.7.11（预发布））。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.7.11",
+    channel: "pre",
+    date: "2026-12-25",
+    notes: ["测试版（预发布）：开场页 v7——每次冷启动显示，图标约 0.7 秒后落版约 0.9 秒，可跳过；新用户依次完成初始三页与年龄验证、公共目录权限、解压后进入主界面。", "主界面新增新版启动卡片与人物模型（仅这两项），设置可切新版/旧版：新用户默认新版，老用户升级默认旧版；长按人物模型弹出设置。收藏卡片点击进详情页，快捷下载按钮仅从版本管理进入时显示；全局玻璃与卡片圆角统一。", "插件工坊当前为 0 条：原 zl2 移植插件与测试插件条目已下架；已装 zl2 插件的用户升级后自动回退默认主页并收到一次性卸载提示，插件界面崩溃已修复（单插件失败隔离）。同步上游 ZL2：Vulkan 检测更新、PanVK 自定义驱动、版本级系统 Vulkan 驱动设置、陀螺仪与环境变量等；关于页致谢 ZL2 与 FCL。正式版仍为 28.7.5。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.11",
+  },
   {
     version: "28.7.10",
     channel: "pre",

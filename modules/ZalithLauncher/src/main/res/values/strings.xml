@@ -57,6 +57,7 @@
     <string name="generic_follow_system">Follow System</string>
     <string name="generic_edit">Edit</string>
     <string name="generic_view">View</string>
+    <string name="generic_plugin">Plugin</string>
     <!-- Page Title -->
     <string name="page_title_version_list">Version List</string>
     <string name="page_title_version_manage">Manage Versions</string>
@@ -180,6 +181,12 @@
     <string name="splash_screen_unpack_desc">The launcher needs to install these files to ensure Minecraft runs properly. They are included in the app and must be extracted first. Click the button below to start extraction and update.</string>
     <string name="splash_screen_installing">The launcher is extracting these files. Once done, it will automatically enter the main screen. Please wait patiently.</string>
     <string name="splash_screen_agree">Install</string>
+    <string name="splash_arch_mismatch_title">It looks like you installed the wrong version!</string>
+    <string name="splash_arch_mismatch_package_arch">Installed launcher build architecture: %s</string>
+    <string name="splash_arch_mismatch_device_arch">Your device architecture: %s</string>
+    <string name="splash_arch_mismatch_desc1">The runtimes bundled in this APK do not match your device and cannot be used to launch the game.</string>
+    <string name="splash_arch_mismatch_desc2">Please download the APK for %s devices from the official channel and install it over the current one.</string>
+    <string name="splash_arch_mismatch_footer">Architecture info comes from the APK build configuration and the system, for reference only.</string>
     <!--  Notification  -->
     <string name="notification_title">Check Notification Permission</string>
     <string name="notification_request">Request Permission</string>
@@ -187,6 +194,7 @@
     <string name="notification_data_jvm_service_name">Foreground Installation Service</string>
     <string name="notification_data_jvm_service_running">Installing game via foreground service</string>
     <string name="notification_data_terracotta_message">During multiplayer sessions, the launcher uses a foreground service to display the current connection status, so notification permission is required.</string>
+    <string name="terracotta_permission_vpn">Unable to establish the VPN connection. Please grant the VPN permission and try again.</string>
     <string name="notification_jvm_running_name">JVM Keep-Alive Service</string>
     <!--  Microphone  -->
     <string name="microphone_check_title">Check Microphone Input</string>
@@ -461,6 +469,7 @@
     <string name="game_loading">The game is running. Waiting for the game screen to appear…</string>
     <string name="game_loading_version_name">Game Version: %s</string>
     <string name="game_loading_version_info">Game Info: %s</string>
+    <string name="game_loading_renderer">Renderer: %s</string>
     <string name="game_menu_title">Game Menu</string>
     <string name="game_menu_option_force_close_text">Forcing the currently running game to close may cause save data corruption or prevent settings from being saved. Avoid this action unless necessary.</string>
     <string name="game_menu_option_switch_log">Log Output</string>
@@ -484,20 +493,20 @@
     <string name="game_menu_option_controls_opacity">Control Layout Opacity</string>
     <string name="game_saponsorship_finished_game">The launcher has successfully launched the game %s times! If you find it useful, please consider supporting the developer! :)</string>
     <string name="game_vulkan_check_title">Vulkan Check</string>
-    <string name="game_vulkan_check_text">Check whether your device supports running Minecraft 26.4 Snapshot 1 with Vulkan. Results are for reference only.</string>
+    <string name="game_vulkan_check_text">Check whether your device supports running Minecraft 26.2+ with Vulkan. Results are for reference only.</string>
     <string name="game_vulkan_check_version">Vulkan version: %s</string>
-    <string name="game_vulkan_check_turnip">Using Turnip: %s</string>
     <string name="game_vulkan_check_extensions">Required extensions:</string>
     <string name="game_vulkan_check_missing_extensions">Missing extensions:</string>
     <string name="game_vulkan_check_features">Required features:</string>
     <string name="game_vulkan_check_missing_features">Missing features:</string>
-    <string name="game_vulkan_check_unsupp">Your device does not support running Minecraft 26.4 Snapshot 1 with Vulkan</string>
-    <string name="game_vulkan_check_supp">Your device supports running Minecraft 26.4 Snapshot 1 with Vulkan</string>
+    <string name="game_vulkan_check_unsupp">Your device does not support running Minecraft 26.2+ with Vulkan</string>
+    <string name="game_vulkan_check_supp">Your device supports running Minecraft 26.2+ with Vulkan</string>
     <string name="game_vulkan_check_target">Target: Minecraft %s</string>
     <string name="game_vulkan_check_gpu">GPU / Renderer: %s</string>
     <string name="game_vulkan_check_device">Device: %s</string>
     <string name="game_vulkan_check_driver">Vulkan driver: %s</string>
     <string name="game_vulkan_check_driver_system">System driver</string>
+    <string name="game_vulkan_check_driver_fallback">%s is not active</string>
     <string name="game_vulkan_check_required_api">Required Vulkan API: %s</string>
     <string name="game_vulkan_check_reasons">Reasons:</string>
     <string name="game_vulkan_check_failed_reason">The check could not be completed. Reason:</string>
@@ -1190,6 +1199,35 @@
     <string name="settings_launcher_home_page_title">Home Page</string>
     <string name="settings_launcher_home_card_size_title">Card Size</string>
     <string name="settings_launcher_home_card_size_summary">Adjust the card size on the card home page. Smaller cards fit more instances on one screen, larger cards are easier to tap. 100% keeps the original look.</string>
+    <string name="settings_launcher_new_main_interface_title">New main interface</string>
+    <string name="settings_launcher_new_main_interface_summary">On: the launch area on the main interface shows a character model with account and version cards. Off: keep the previous launch area. Only the look of the launch area changes; accounts, versions and launching work the same. New installs start with it on, upgrades keep it off until you turn it on.</string>
+    <string name="player_skin_preview_desc">Character model</string>
+    <string name="player_model_settings_title">Character model</string>
+    <string name="player_model_settings_subtitle">Long-press the model any time to come back here. Drag to rotate, double-tap to reset the view.</string>
+    <string name="player_model_settings_long_press_label">Character model settings</string>
+    <string name="player_model_settings_animation_title">Animation</string>
+    <string name="player_model_settings_animation_summary">What the model does on the main interface. Pick “Still” if you just want it to stand there.</string>
+    <string name="player_model_animation_none">Still</string>
+    <string name="player_model_animation_new_idle">Idle</string>
+    <string name="player_model_animation_default_idle">Classic idle</string>
+    <string name="player_model_animation_walking">Walking</string>
+    <string name="player_model_animation_running">Running</string>
+    <string name="player_model_animation_flying">Flying</string>
+    <string name="player_model_animation_wave">Waving</string>
+    <string name="player_model_animation_crouch">Sneaking</string>
+    <string name="player_model_animation_hit">Getting hit</string>
+    <string name="player_model_settings_outer_layer_title">Skin outer layer</string>
+    <string name="player_model_settings_outer_layer_summary">The second skin layer (hat, jacket and so on). Turn it off to see only the inner skin.</string>
+    <string name="player_model_settings_cape_title">Cape</string>
+    <string name="player_model_settings_cape_summary">Show the current account’s cape on the model, when the account has one.</string>
+    <string name="player_model_settings_auto_rotate_title">Auto-rotate</string>
+    <string name="player_model_settings_auto_rotate_summary">Slowly spin the model on its own. Dragging and double-tap reset still work.</string>
+    <string name="player_model_settings_rotate_speed_title">Rotation speed</string>
+    <string name="player_model_settings_animation_speed_title">Animation speed</string>
+    <string name="player_model_settings_tap_squash_title">Tap to squash</string>
+    <string name="player_model_settings_tap_squash_summary">A short tap squashes the model and it springs back. Purely for fun; dragging is unaffected.</string>
+    <string name="player_model_settings_reset">Reset defaults</string>
+    <string name="player_model_settings_credit">Inspired by the skin-model settings in Fold Craft Launcher (FCL) — here it opens with a long press instead. Thanks, FCL team!</string>
     <string name="settings_launcher_home_page_type_blank">Blank</string>
     <string name="settings_launcher_home_page_type_cards">Card Home</string>
     <string name="home_card_versions_title">Recent Versions</string>
@@ -1402,7 +1440,7 @@
     <string name="about_acknowledgements_title">Acknowledgements</string>
     <string name="about_acknowledgements_pojav_text">%s uses the launch backend from PojavLauncher</string>
     <string name="about_acknowledgements_pcl_text">%s references parts of the implementation from PCL2</string>
-    <string name="about_acknowledgements_fcl_text">%s incorporates code from FCL and references parts of its implementation</string>
+    <string name="about_acknowledgements_fcl_text">%s incorporates code from FCL and references parts of its implementation. The long-press character-model settings on the main interface were also inspired by FCL’s skin-model settings menu — thank you, FCL team!</string>
     <string name="about_acknowledgements_hmcl_text">%s incorporates code from HMCL and references parts of its implementation</string>
     <string name="about_acknowledgements_mcmod">MCMod (mcmod.cn)</string>
     <string name="about_acknowledgements_mcmod_text">%s uses Simplified Chinese translations of mods and modpacks from MCMod</string>
@@ -1729,6 +1767,9 @@
     <string name="plugin_experimental_badge">Experimental</string>
     <string name="plugin_manage_summary">Plugins are separately installed extension apps. They run in their own process and can add home cards, change theme colors, open their own page and receive launcher events, but they can never access your account tokens, API keys or other secrets. Enabling a plugin requires a warning confirmation and your lock-screen credential.</string>
     <string name="plugin_none">No plugins found. Tap the Plugin Workshop card at the top left to download one, or install an extension app that declares the ZyNova plugin interface and it will appear here.</string>
+    <string name="plugin_search_hint">Search plugins (name / description / package)</string>
+    <string name="plugin_search_workshop_hint">Search workshop plugins (name / description / author / package)</string>
+    <string name="plugin_search_no_results">No plugins match "%1$s". Try another keyword, or tap × in the search box to clear it.</string>
     <string name="plugin_enabled">Enabled</string>
     <string name="plugin_disabled">Disabled</string>
     <string name="plugin_connecting">Connecting</string>
@@ -1832,6 +1873,7 @@
     <string name="favorites_delete_confirm">This only removes the copy inside ZyNova; the original file on your phone is untouched. Continue?</string>
     <string name="favorites_total_size">Local archive uses %1$s</string>
     <string name="favorites_title">Favorites and local archive</string>
+    <string name="asset_detail_title">Add-on details</string>
     <string name="favorites_empty">Nothing archived yet. Tap "Import to favorites" and pick a mod, resource pack, shader or world.</string>
     <string name="favorites_uninstall_note">Archived files live in ZyNova\'s private storage and are removed together with the app when you uninstall it.</string>
     <string name="favorites_importing">Importing...</string>
@@ -2046,6 +2088,8 @@
     <string name="about_compliance_license_text">GPL-3.0 + Additional Terms text</string>
     <string name="about_compliance_agpl">⚠️ The bundled Terracotta is licensed under AGPL-3.0 and shipped unmodified. AGPL is stricter than GPL: if you modify it and redistribute, you must publish the corresponding source.</string>
     <string name="about_compliance_agpl_source">Terracotta source</string>
+    <string name="about_compliance_upstream_zl2">Upstream project: Zalith Launcher 2 (ZalithLauncher2), Copyright (C) MovTery and contributors. ZyNova is an unofficial modified version of it and is not affiliated with the upstream project. Upstream portions are distributed under GPL-3.0; ZyNova's original and modified portions are distributed under GPL-3.0 with Additional Terms under Section 7 (see LICENSE). The new main-interface launch card and character-model layout are modelled on the upstream launch area; the model itself uses ZyNova's existing skin preview, not PetLib.</string>
+    <string name="about_compliance_upstream_zl2_source">Zalith Launcher 2 source</string>
     <string name="frp_edit_name_locked">The official API cannot rename a tunnel — delete and recreate it to change the name</string>
     <string name="frp_field_note">Note (optional)</string>
     <string name="frp_warning_title">SakuraFrp notice</string>
@@ -2286,6 +2330,13 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="plugin_error_service_not_exported">The plugin service is not exported or is permission-protected, so the launcher cannot bind to it.</string>
     <string name="plugin_error_too_many_failures">The plugin kept failing to connect or crashing, so reconnecting was stopped. Tap Reload to retry, or update the plugin.</string>
     <string name="plugin_error_last_failure">Last failure: %1$s.</string>
+    <string name="plugin_error_blocked">This plugin was removed from the workshop because it crashed the plugin screen, so the launcher will no longer activate it. Please uninstall it; other plugins are unaffected.</string>
+    <string name="upgrade_blocked_plugin_title">A home plugin was disabled</string>
+    <string name="upgrade_blocked_plugin_body">The “ZL2-style home (unofficial)” plugin you installed was removed from the workshop because it crashed the plugin screen, so this version no longer activates it. Your home screen has automatically reverted to the default home (a custom home you set yourself is unaffected). Please uninstall the old plugin; it will not work again and other plugins are unaffected.</string>
+    <string name="upgrade_blocked_plugin_uninstall">Uninstall it</string>
+    <string name="plugin_error_load_failed">This plugin failed to load and was skipped so the plugin screen stays usable. Reason: %1$s. Disable or uninstall it, or update it and try again.</string>
+    <string name="plugin_op_failed">The plugin operation failed and was skipped so the launcher stays usable. Please try again, or disable or uninstall the plugin causing it.</string>
+    <string name="skin_preview_unavailable">The 3D skin preview could not be loaded on this device. The rest of the home screen is unaffected.</string>
     <string name="plugin_reload">Reload</string>
     <string name="plugin_action_unknown">Unknown action: %1$s</string>
     <string name="plugin_action_instance_invalid">Instance name is too long or contains invalid characters.</string>

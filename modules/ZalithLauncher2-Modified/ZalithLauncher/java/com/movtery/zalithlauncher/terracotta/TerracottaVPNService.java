@@ -50,6 +50,7 @@ import android.net.VpnService;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
 import android.util.Log;
+import android.widget.Toast;
 
 import com.movtery.zalithlauncher.R;
 import com.movtery.zalithlauncher.notification.NotificationChannelData;
@@ -146,7 +147,27 @@ public class TerracottaVPNService extends VpnService {
         }
 
         TerracottaAndroidAPI.VpnServiceRequest request = TerracottaAndroidAPI.getPendingVpnServiceRequest();
-        vpnInterface = request.startVpnService(vpnBuilder);
+
+        //隧道建立失败（如 VPN 权限被收回）时退出服务，不再崩溃启动器（同步上游 fbc69a119）
+        try {
+            //无待处理请求时 request 为 null，catch 里再 reject 会二次崩溃
+            if (request == null) throw new IllegalStateException("No pending VPN request");
+            vpnInterface = request.startVpnService(vpnBuilder);
+            //establish 失败返回 null：没有隧道就不能假装服务在跑
+            if (vpnInterface == null) throw new IllegalStateException("VPN interface is null");
+        } catch (Exception e) {
+            Log.w(TAG, "Cannot establish VPN connection.", e);
+            Toast.makeText(this, R.string.terracotta_permission_vpn, Toast.LENGTH_SHORT).show();
+            if (request != null) {
+                try {
+                    request.reject();
+                } catch (Exception ignored) {
+                }
+            }
+            Terracotta.INSTANCE.setWaiting(false);
+            stopSelf();
+            return Service.START_NOT_STICKY;
+        }
 
         return Service.START_STICKY;
     }

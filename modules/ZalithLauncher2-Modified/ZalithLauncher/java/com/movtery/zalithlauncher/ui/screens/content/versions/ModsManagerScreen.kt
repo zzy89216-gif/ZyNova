@@ -139,6 +139,7 @@ import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
+import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.EdgeDirection
 import com.movtery.zalithlauncher.ui.components.IconTextButton
 import com.movtery.zalithlauncher.ui.components.LittleTextLabel
@@ -1186,7 +1187,7 @@ private fun ModItemLayout(
         onLoad()
     }
 
-    Surface(
+    GlassSurface(
         modifier = modifier
             .graphicsLayer(scaleY = scale.value, scaleX = scale.value)
             .border(
@@ -1446,7 +1447,7 @@ private fun WarningItem(
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
     }
 
-    Surface(
+    GlassSurface(
         modifier = modifier
             .graphicsLayer(scaleY = scale.value, scaleX = scale.value),
         onClick = {},

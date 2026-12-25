@@ -68,7 +68,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.runtime.Composable
@@ -110,6 +109,7 @@ import com.movtery.zalithlauncher.setting.unit.floatRange
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedColumn
+import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.IconTextButton
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.RadioCard
@@ -457,6 +457,36 @@ fun LauncherSettingsScreen(
                                     }
                                 )
                             }
+                            //新版/旧版主界面开关：只换右侧启动区
+                            //（新版 = 启动卡片 + 人物模型，旧版 = 原启动区），
+                            //与卡片/空白主页类型无关，空白主页时也照常显示。
+                            //新用户首次默认开、老用户升级默认关，见
+                            //AllSettings.initializeNewMainInterfaceDefault；
+                            //切换后回主界面立即生效，不需要重载主页数据。
+                            Row(
+                                modifier = Modifier
+                                    .padding(top = 12.dp)
+                                    .fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.settings_launcher_new_main_interface_title),
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.settings_launcher_new_main_interface_summary),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Switch(
+                                    checked = AllSettings.newMainInterface.state,
+                                    onCheckedChange = { checked ->
+                                        AllSettings.newMainInterface.save(checked)
+                                    }
+                                )
+                            }
                         }
 
                         //卡片式主页专属：卡片大小
@@ -645,7 +675,7 @@ private fun CustomThemeDialog(
                 .fillMaxHeight(),
             contentAlignment = Alignment.Center
         ) {
-            Surface(
+            GlassSurface(
                 modifier = Modifier
                     .padding(all = 16.dp)
                     .heightIn(max = (maxHeight - 32.dp).coerceAtMost(rememberDialogMaxHeight()))

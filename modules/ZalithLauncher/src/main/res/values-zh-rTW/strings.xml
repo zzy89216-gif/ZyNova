@@ -54,6 +54,7 @@
     <string name="generic_follow_system">跟隨系統</string>
     <string name="generic_edit">編輯</string>
     <string name="generic_view">檢視</string>
+    <string name="generic_plugin">外掛</string>
     <!--  页面标题  -->
     <string name="page_title_version_list">版本列表</string>
     <string name="page_title_version_manage">管理版本</string>
@@ -138,6 +139,7 @@
     <string name="notification_data_jvm_service_name">前景安裝服務</string>
     <string name="notification_data_jvm_service_running">正在透過前景服務安裝遊戲中</string>
     <string name="notification_data_terracotta_message">在多人連線的過程中，啟動器會使用前台服務來顯示當前連線狀態，因此需要您開啟通知權限。</string>
+    <string name="terracotta_permission_vpn">無法建立 VPN 連線，請授予 VPN 權限後重試。</string>
     <string name="notification_jvm_running_name">JVM 保活服務</string>
     <!--  麥克風  -->
     <string name="microphone_check_title">檢查麥克風輸入</string>
@@ -368,6 +370,7 @@
     <string name="game_loading">遊戲正在執行，等待遊戲畫面出現中</string>
     <string name="game_loading_version_name">遊戲版本：%s</string>
     <string name="game_loading_version_info">遊戲資訊：%s</string>
+    <string name="game_loading_renderer">渲染器：%s</string>
     <string name="game_menu_title">遊戲選單</string>
     <string name="game_menu_option_force_close_text">強制關閉正在執行的遊戲可能會導致存檔損壞或設定無法儲存，除非特殊情況請避免此操作。</string>
     <string name="game_menu_option_switch_log">日誌輸出</string>
@@ -391,15 +394,14 @@
     <string name="game_menu_option_controls_opacity">控制佈局不透明度</string>
     <string name="game_saponsorship_finished_game">啟動器已成功執行遊戲 %s 次！如果您覺得好用，可以考慮贊助支持作者喔！qwq</string>
     <string name="game_vulkan_check_title">Vulkan 檢測</string>
-    <string name="game_vulkan_check_text">檢查您的裝置是否支援使用 Vulkan 執行 Minecraft 26.4 Snapshot 1，結果僅供參考</string>
+    <string name="game_vulkan_check_text">檢查您的裝置是否支援使用 Vulkan 執行 Minecraft 26.2+，結果僅供參考</string>
     <string name="game_vulkan_check_version">Vulkan 版本：%s</string>
-    <string name="game_vulkan_check_turnip">使用 Turnip：%s</string>
     <string name="game_vulkan_check_extensions">依賴的擴充功能：</string>
     <string name="game_vulkan_check_missing_extensions">缺少的擴充功能：</string>
     <string name="game_vulkan_check_features">依賴的功能：</string>
     <string name="game_vulkan_check_missing_features">缺少的功能：</string>
-    <string name="game_vulkan_check_unsupp">您的裝置不支援使用 Vulkan 執行 Minecraft 26.4 Snapshot 1</string>
-    <string name="game_vulkan_check_supp">您的裝置可以使用 Vulkan 執行 Minecraft 26.4 Snapshot 1</string>
+    <string name="game_vulkan_check_unsupp">您的裝置不支援使用 Vulkan 執行 Minecraft 26.2+</string>
+    <string name="game_vulkan_check_supp">您的裝置可以使用 Vulkan 執行 Minecraft 26.2+</string>
     <!--  渲染器  -->
     <string name="renderer_version_support">MC 版本支援：</string>
     <string name="renderer_version_unsupported_warning">目前渲染器 %s 不支援此遊戲版本，繼續使用可能導致渲染錯誤或遊戲崩潰！您確定要忽略風險並繼續嗎？</string>
@@ -1556,6 +1558,7 @@
     <string name="game_vulkan_check_device">裝置：%s</string>
     <string name="game_vulkan_check_driver">Vulkan 驅動：%s</string>
     <string name="game_vulkan_check_driver_system">系統驅動</string>
+    <string name="game_vulkan_check_driver_fallback">所選驅動 %s 未生效</string>
     <string name="game_vulkan_check_required_api">要求的 Vulkan API：%s</string>
     <string name="game_vulkan_check_reasons">原因：</string>
     <string name="game_vulkan_check_failed_reason">無法完成檢測，原因：</string>

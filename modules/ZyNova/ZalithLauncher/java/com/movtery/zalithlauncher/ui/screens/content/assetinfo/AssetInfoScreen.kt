@@ -47,6 +47,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.movtery.zalithlauncher.game.download.assets.downloadSingleForVersions
+import com.movtery.zalithlauncher.game.download.assets.platform.PlatformVersion
+import com.movtery.zalithlauncher.game.download.assets.quickInstallAsset
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
@@ -95,6 +97,15 @@ fun AssetInfoScreen(
             backStack.navigateTo(
                 NormalNavKey.DownloadAssets(dep.platform, dep.projectId, classes)
             )
+        },
+        doQuickInstall = { classes, version, _ ->
+            quickInstallAsset(
+                version = version,
+                classes = classes,
+                submitError = submitError,
+                //从版本管理进来时直接装进那个实例；纯浏览时详情页不给快捷入口
+                targetVersionName = key.installTargetVersion
+            )
         }
     )
 
@@ -128,6 +139,17 @@ fun AssetInfoScreen(
                             }
                         },
                         nestedNavKeyClass = NestedNavKey.AssetInfo::class.java,
+                        installTargetVersion = key.installTargetVersion,
+                        //只有带目标实例（从版本管理进来）才提供快捷安装
+                        onQuickInstall = key.installTargetVersion?.let { target ->
+                            { classes, version: PlatformVersion ->
+                                operation = DownloadSingleOperation.QuickInstall(
+                                    classes = classes,
+                                    version = version,
+                                    targetVersionName = target
+                                )
+                            }
+                        },
                         versionsUIWeight = 7f,
                         projectUIWeight = 3f,
                     )

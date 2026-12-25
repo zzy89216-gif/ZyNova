@@ -53,6 +53,7 @@ import com.movtery.zalithlauncher.setting.unit.StringSettingUnit
 import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
 import com.movtery.zalithlauncher.ui.components.SingleLineTextCheck
 import com.movtery.zalithlauncher.ui.components.TitleAndSummary
+import com.movtery.zalithlauncher.ui.theme.cardCornerRadius
 
 @Composable
 fun TextInputSettingsCard(
@@ -60,7 +61,7 @@ fun TextInputSettingsCard(
     title: String,
     position: CardPosition,
     modifier: Modifier = Modifier,
-    outerShape: Dp = 28.dp,
+    outerShape: Dp = cardCornerRadius,
     innerShape: Dp = 4.dp,
     summary: String? = null,
     onValueChange: (String) -> Unit = {},
@@ -122,7 +123,7 @@ fun TextInputSettingsCard(
     title: String,
     position: CardPosition,
     modifier: Modifier = Modifier,
-    outerShape: Dp = 28.dp,
+    outerShape: Dp = cardCornerRadius,
     innerShape: Dp = 4.dp,
     summary: String? = null,
     label: String? = null,

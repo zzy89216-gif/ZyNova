@@ -49,7 +49,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,6 +73,7 @@ import com.movtery.zalithlauncher.game.version.saves.Difficulty
 import com.movtery.zalithlauncher.game.version.saves.GameMode
 import com.movtery.zalithlauncher.game.version.saves.WorldCreator
 import com.movtery.zalithlauncher.ui.components.ImePanContainer
+import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
 import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
 import com.movtery.zalithlauncher.ui.theme.cardColor
@@ -383,7 +383,7 @@ private fun QuickCreateDialogFrame(
                 .fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
-            Surface(
+            GlassSurface(
                 modifier = Modifier
                     .padding(all = 10.dp)
                     .widthIn(max = 560.dp)

@@ -149,3 +149,65 @@ internal object PluginText {
             ch == '\u2028' || ch == '\u2029' || //行 / 段分隔符
             ch == '\u00AD' //软连字符
 }
+
+/**
+ * 已确认会把宿主带崩、已从工坊下架的插件熔断名单。
+ *
+ * 工坊下架只让新用户装不到；已经装在设备上、且此前已批准启用的
+ * 插件升级宿主后仍会被自动激活。名单内的包名宿主一律不再绑定 /
+ * 激活、不再请求首界面布局，管理页保留条目并写明原因，用户能
+ * 拨关、撤销或卸载；工坊解析也跳过名单内条目，CDN / 本地缓存
+ * 里的旧索引不会把它重新推给用户。
+ *
+ * 名单只按包名精确匹配（包名大小写敏感）：空 / 空白包名不命中，
+ * 不误伤其他插件。新增条目必须有真机崩溃证据并同步工坊下架。
+ */
+internal object PluginBlocklist {
+
+    private val BLOCKED_PACKAGES = setOf(
+        //「ZL2 风格主页（非官方）」1.0：打开插件界面即崩，已下架。
+        "com.zynova.plugin.zl2home"
+    )
+
+    /** 熔断包名集合（升级迁移检测已装用户、清残留主页布局用）。 */
+    val packages: Set<String> get() = BLOCKED_PACKAGES
+
+    fun isBlocked(packageName: String?): Boolean =
+        !packageName.isNullOrBlank() && packageName in BLOCKED_PACKAGES
+}
+
+/**
+ * 单插件失败隔离：加载 / 激活单个插件时抛出的异常只跳过该插件，
+ * 不拖垮插件页、首界面或其他插件。
+ *
+ * 静态初始化失败（[ExceptionInInitializerError] /
+ * [NoClassDefFoundError]，如单例初始化里对 null 调 getClass()）
+ * 必须被隔离——这类类初始化失败后已被毒化，后续触碰还会再抛，
+ * 放行它等于打开插件页必崩。取消与真正的虚拟机错误
+ * （OOM、栈溢出等）不吞，照常上抛。
+ *
+ * @return 成功时返回 [block] 的结果，失败时回调 [onFailure]
+ *   记录原因并返回 null；[onFailure] 自己抛异常也不会二次崩溃。
+ */
+internal object PluginFailureIsolation {
+
+    fun <T> runOrNull(onFailure: (Throwable) -> Unit, block: () -> T): T? =
+        try {
+            block()
+        } catch (t: Throwable) {
+            if (t is java.util.concurrent.CancellationException ||
+                t is ThreadDeath ||
+                (t is VirtualMachineError &&
+                    t !is ExceptionInInitializerError &&
+                    t !is NoClassDefFoundError)
+            ) {
+                throw t
+            }
+            try {
+                onFailure(t)
+            } catch (_: Throwable) {
+                //记录失败本身不能再把宿主带崩
+            }
+            null
+        }
+}

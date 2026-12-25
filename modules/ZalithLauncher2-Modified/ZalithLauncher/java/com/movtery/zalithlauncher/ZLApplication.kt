@@ -76,7 +76,12 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
     }
 
     override fun onCreate() {
-        refreshContext(this)
+        //初始化时序（同步上游 #2378）：路径刷新失败也要能写崩溃文件并提示，
+        //不能在崩溃处理就绪前直接死掉
+        runCatching { refreshContext(this) }.onFailure {
+            onLaunchFailed(it)
+            return
+        }
 
         Thread.setDefaultUncaughtExceptionHandler { _, th ->
             //停止所有任务
@@ -88,7 +93,7 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
             Logger.error("Startup", "An exception occurred", throwable)
 
             writeCrashFile(
-                file = PathManager.FILE_CRASH_REPORT,
+                file = PathManager.getLauncherCrashFile(this@ZLApplication),
                 throwable = throwable
             ) { t ->
                 Logger.error("AppCrash", "An exception occurred while saving the crash report", t)
@@ -116,15 +121,17 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
                 val originalJNIDirectory = applicationInfo.nativeLibraryDir
                 applicationInfo.nativeLibraryDir = originalJNIDirectory.take(originalJNIDirectory.lastIndexOf("/")) + "/x86"
             }
-        }.onFailure { launchTh ->
-            writeCrashFile(
-                file = PathManager.FILE_CRASH_REPORT,
-                throwable = launchTh
-            ) {
-                Log.w("ZLApplication", "An exception occurred while saving the crash report", it)
-            }
-            showFatalError(this, launchTh)
+        }.onFailure(::onLaunchFailed)
+    }
+
+    private fun onLaunchFailed(launchTh: Throwable) {
+        writeCrashFile(
+            file = PathManager.getLauncherCrashFile(this),
+            throwable = launchTh
+        ) {
+            Log.w("ZLApplication", "An exception occurred while saving the crash report", it)
         }
+        showFatalError(this, launchTh)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

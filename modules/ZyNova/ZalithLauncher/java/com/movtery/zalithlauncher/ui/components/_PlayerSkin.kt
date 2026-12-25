@@ -35,7 +35,12 @@ package com.movtery.zalithlauncher.ui.components
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Base64
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.webkit.ConsoleMessage
 import android.webkit.JsResult
 import android.webkit.WebChromeClient
@@ -141,9 +146,16 @@ class PlayerSkin(
         .append("steve.png")
         .toString()
 
+    /**
+     * @param onLongPress 长按模型回调（主界面人物模型设置面板入口，
+     * 灵感来自 FCL 皮肤模型设置菜单，ZyNova 改为长按触发）。
+     * 监听只观察不消费事件：短按、拖动旋转、双击回正与原来一致；
+     * 按住不动超过长按时长才触发，移动超过触摸阈值即取消。
+     */
     fun loadWebView(
         context: Context,
-        onPageFinished: () -> Unit = {}
+        onPageFinished: () -> Unit = {},
+        onLongPress: (() -> Unit)? = null
     ): WebView {
         val view = WebView(context).apply {
             settings.apply {
@@ -194,6 +206,50 @@ class PlayerSkin(
                 }
             }
 
+            if (onLongPress != null) {
+                val handler = Handler(Looper.getMainLooper())
+                val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+                var downX = 0f
+                var downY = 0f
+                var longPressRunnable: Runnable? = null
+                fun cancelLongPress() {
+                    longPressRunnable?.let { handler.removeCallbacks(it) }
+                    longPressRunnable = null
+                }
+                setOnTouchListener { view, event ->
+                    when (event.actionMasked) {
+                        MotionEvent.ACTION_DOWN -> {
+                            downX = event.x
+                            downY = event.y
+                            cancelLongPress()
+                            val runnable = Runnable {
+                                longPressRunnable = null
+                                view.performHapticFeedback(
+                                    HapticFeedbackConstants.LONG_PRESS
+                                )
+                                onLongPress()
+                            }
+                            longPressRunnable = runnable
+                            handler.postDelayed(
+                                runnable,
+                                ViewConfiguration.getLongPressTimeout().toLong()
+                            )
+                        }
+                        MotionEvent.ACTION_MOVE -> {
+                            val dx = event.x - downX
+                            val dy = event.y - downY
+                            if (dx * dx + dy * dy > touchSlop * touchSlop) {
+                                cancelLongPress()
+                            }
+                        }
+                        MotionEvent.ACTION_UP,
+                        MotionEvent.ACTION_CANCEL,
+                        MotionEvent.ACTION_POINTER_DOWN -> cancelLongPress()
+                    }
+                    //不消费：事件继续交给 WebView 做拖动旋转/双击回正
+                    false
+                }
+            }
             loadUrl(skinView)
         }
         this.webview = view
@@ -272,6 +328,22 @@ class PlayerSkin(
     /** 缓慢自转开关（skin_preview rotate）。 */
     fun setAutoRotate(enabled: Boolean) {
         webview?.evaluateJavascript("setAutoRotate($enabled)", null)
+    }
+
+    /** 自转开关 + 速度（人物模型设置面板；速度为倍数，如 1.2）。 */
+    fun setAutoRotate(enabled: Boolean, speed: Float) {
+        val safeSpeed = speed.takeIf { it.isFinite() }?.coerceIn(0.1f, 5f) ?: 1.2f
+        webview?.evaluateJavascript("setAutoRotate($enabled, $safeSpeed)", null)
+    }
+
+    /** 皮肤外层（第二层）显隐（人物模型设置面板）。 */
+    fun setOuterLayerVisible(visible: Boolean) {
+        webview?.evaluateJavascript("setOuterLayerVisible($visible)", null)
+    }
+
+    /** 点按压扁回弹开关（人物模型设置面板的好玩项，默认关）。 */
+    fun setTapSquash(enabled: Boolean) {
+        webview?.evaluateJavascript("setTapSquash($enabled)", null)
     }
 
     fun setAzimuthAndPitch(azimuthDeg: Int, pitchDeg: Int, distance: Int = 60) {

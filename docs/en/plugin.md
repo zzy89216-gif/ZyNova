@@ -8,10 +8,12 @@ A ZyNova plugin is a **separately installed extension app**. Once enabled in Set
 
 > **Since the 28.7.10 beta (experimental):** generating the whole home screen (layout, sidebar, launch button, top bar, background) and the Python authoring path ship in the 28.7.10 beta (prerelease); **stable 28.7.5 does not include them**. Home screen only — Download, Settings and other secondary pages stay official. Author guides: [APK plugin development guide](plugin-development.md), [JSON home layout](custom-home.md), [embedded Python](custom-home-python.md), [announcements](announcement.md).
 
+The workshop currently lists 0 plugins: the previous "ZL2-style home (unofficial)" and official sample listings were removed. If the former is installed, upgrading stops activating it, the home screen automatically reverts to the default home (a custom home you set yourself is unaffected), and a one-time prompt suggests uninstalling it; a single plugin failing to load is isolated instead of crashing the whole plugin screen.
+
 ## For users
 
 1. **Install the plugin** APK like any other app.
-2. **Enable it**: open ZyNova → Settings → Plugins (the installed list is shown by default), find it and turn it on. The list stays in sync in real time: installing, uninstalling or updating a plugin refreshes it automatically when you return to the page or the system installer finishes — no need to leave and re-enter.
+2. **Enable it**: open ZyNova → Settings → Plugins (the installed list is shown by default), find it and turn it on. With many plugins, use the search box above the list to filter live by name / description / package keywords (all keywords must match; tap × to clear). The list stays in sync in real time: installing, uninstalling or updating a plugin refreshes it automatically when you return to the page or the system installer finishes — no need to leave and re-enter.
 3. **Warning + password**: the first enable shows a warning explaining what the plugin can and cannot do. After continuing, you must verify with your **lock-screen password, PIN, pattern or biometrics**. This confirms that you personally agreed to enable this third-party extension.
    - If the device has no lock-screen credential, the plugin cannot be enabled. Set one in system settings first.
    - The same plugin does not need verification again later, but if its **signature changes** (for example it was repackaged by someone else), the warning and verification are required again.
@@ -85,7 +87,7 @@ A minimal sample project lives in `examples/plugin-sample/` in the repository. K
 ## Plugin Workshop
 
 Settings → Plugins, then tap the small "Plugin Workshop" card at the top
-left to browse published plugins. Tapping "Download" downloads the plugin
+left to browse published plugins; the search box above the list filters live by name / description / author / package keywords. Tapping "Download" downloads the plugin
 APK, verifies its package name and signing certificate fingerprint against
 the workshop listing, and only then opens the system installer; a mismatch
 is refused. Installed plugins show "Installed" and newer versions show

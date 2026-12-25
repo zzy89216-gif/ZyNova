@@ -54,7 +54,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -90,10 +89,12 @@ import com.movtery.zalithlauncher.path.URL_MCMOD
 import com.movtery.zalithlauncher.path.URL_PROJECT
 import com.movtery.zalithlauncher.path.URL_SUPPORT
 import com.movtery.zalithlauncher.path.URL_TERRACOTTA_SOURCE
+import com.movtery.zalithlauncher.path.URL_UPSTREAM_ZL2_PROJECT
 import com.movtery.zalithlauncher.path.URL_ZY_NOVA_NOTICES
 import com.movtery.zalithlauncher.path.URL_ZY_NOVA_SUPPORT
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedLazyColumn
+import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
@@ -229,6 +230,10 @@ fun AboutInfoScreen(
                                 }
                             }
                         )
+                        //FCL 致谢：既有代码引用署名（许可证按钮打开
+                        //fcl_license，GPL-3.0），主界面长按人物模型
+                        //设置面板的灵感也来自 FCL 皮肤模型设置菜单，
+                        //文案里一并感谢（未复制 FCL 代码/界面）。
                         LinkIconItem(
                             icon = painterResource(R.drawable.img_launcher_fcl),
                             title = "Fold Craft Launcher",
@@ -353,6 +358,28 @@ fun AboutInfoScreen(
                             )
                             Button(onClick = { openLink(URL_TERRACOTTA_SOURCE) }) {
                                 Text(text = stringResource(R.string.about_compliance_agpl_source))
+                            }
+                        }
+
+                        //上游署名：Zalith Launcher 2（ZalithLauncher2）。
+                        //ZyNova 是其非官方修改版，不用上游名称作应用名；
+                        //上游部分 GPL-3.0，ZyNova 原创/修改部分
+                        //GPL-3.0 + 第七条附加条款（见上方许可证全文）。
+                        //新版主界面启动卡片布局参考上游启动区，
+                        //人物模型为 ZyNova 现有皮肤预览，未引入 PetLib。
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                modifier = Modifier.weight(1f),
+                                text = stringResource(R.string.about_compliance_upstream_zl2),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                            )
+                            Button(onClick = { openLink(URL_UPSTREAM_ZL2_PROJECT) }) {
+                                Text(text = stringResource(R.string.about_compliance_upstream_zl2_source))
                             }
                         }
                     }
@@ -491,11 +518,10 @@ private fun LinkIconItem(
     contentColor: Color = onItemColor(),
     useImage: Boolean = true
 ) {
-    Surface(
+    GlassSurface(
         modifier = modifier,
         color = color,
         contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
         onClick = {}
     ) {
         Row(
@@ -574,11 +600,10 @@ private fun ButtonIconItem(
     color: Color = itemColor(),
     contentColor: Color = onItemColor(),
 ) {
-    Surface(
+    GlassSurface(
         modifier = modifier,
         color = color,
         contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
         onClick = {}
     ) {
         Row(
@@ -623,11 +648,10 @@ private fun PluginInfoItem(
     color: Color = itemColor(),
     contentColor: Color = onItemColor(),
 ) {
-    Surface(
+    GlassSurface(
         modifier = modifier,
         color = color,
         contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
         onClick = {}
     ) {
         val context = LocalContext.current
@@ -697,11 +721,10 @@ private fun LibraryInfoItem(
     openLicense: (Int) -> Unit,
     openLink: (url: String) -> Unit
 ) {
-    Surface(
+    GlassSurface(
         modifier = modifier,
         color = color,
         contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
         onClick = {}
     ) {
         Row(

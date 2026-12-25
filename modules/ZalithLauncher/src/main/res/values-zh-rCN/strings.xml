@@ -57,6 +57,7 @@
     <string name="generic_follow_system">跟随系统</string>
     <string name="generic_edit">编辑</string>
     <string name="generic_view">查看</string>
+    <string name="generic_plugin">插件</string>
     <!--  页面标题  -->
     <string name="page_title_version_list">版本列表</string>
     <string name="page_title_version_manage">管理版本</string>
@@ -181,6 +182,12 @@
     <string name="splash_screen_unpack_desc">启动器需要安装这些内容，才能够确保 Minecraft 能够正常启动。这些内容已经包含在应用中，需要解压之后才能正常使用，点击下方按钮，开始解压并更新这些内容。</string>
     <string name="splash_screen_installing">启动器正在解压这些内容，解压完成后将自动进入主界面，请耐心等待。</string>
     <string name="splash_screen_agree">同意并安装</string>
+    <string name="splash_arch_mismatch_title">看起来你安装了错误的版本！</string>
+    <string name="splash_arch_mismatch_package_arch">已安装启动器的构建架构：%s</string>
+    <string name="splash_arch_mismatch_device_arch">你的设备架构：%s</string>
+    <string name="splash_arch_mismatch_desc1">APK 内置的运行环境与你的设备不匹配，无法用于启动游戏。</string>
+    <string name="splash_arch_mismatch_desc2">请从官方渠道下载适用于 %s 设备的 APK，并覆盖安装。</string>
+    <string name="splash_arch_mismatch_footer">架构信息来自 APK 构建配置与系统结果，仅供参考。</string>
     <!--  通知  -->
     <string name="notification_title">检查通知权限</string>
     <string name="notification_request">申请权限</string>
@@ -188,6 +195,7 @@
     <string name="notification_data_jvm_service_name">前台安装服务</string>
     <string name="notification_data_jvm_service_running">正在前台服务安装游戏中</string>
     <string name="notification_data_terracotta_message">在多人联机的过程中，启动器会使用前台服务来显示当前联机状态，因此需要您开启通知权限。</string>
+    <string name="terracotta_permission_vpn">无法建立 VPN 连接，请授予 VPN 权限后重试。</string>
     <string name="notification_jvm_running_name">JVM 保活服务</string>
     <!--  麦克风  -->
     <string name="microphone_check_title">检查麦克风输入</string>
@@ -462,6 +470,7 @@
     <string name="game_loading">游戏正在运行，等待游戏画面出现中…</string>
     <string name="game_loading_version_name">游戏版本：%s</string>
     <string name="game_loading_version_info">游戏信息：%s</string>
+    <string name="game_loading_renderer">渲染器：%s</string>
     <string name="game_menu_title">游戏菜单</string>
     <string name="game_menu_option_force_close_text">强制关闭正在运行的游戏可能导致存档损坏或设置无法保存，除特殊情况外请避免此操作。</string>
     <string name="game_menu_option_switch_log">日志输出</string>
@@ -485,20 +494,20 @@
     <string name="game_menu_option_controls_opacity">控制布局不透明度</string>
     <string name="game_saponsorship_finished_game">启动器已经成功运行了 %s 次游戏！如果您觉得好用的话，可以考虑赞助支持一下作者喔！qwq</string>
     <string name="game_vulkan_check_title">Vulkan 检测</string>
-    <string name="game_vulkan_check_text">检查您的设备是否支持使用 Vulkan 运行 Minecraft 26.4 Snapshot 1，结果仅供参考。</string>
+    <string name="game_vulkan_check_text">检查您的设备是否支持使用 Vulkan 运行 Minecraft 26.2+，结果仅供参考。</string>
     <string name="game_vulkan_check_version">Vulkan 版本：%s</string>
-    <string name="game_vulkan_check_turnip">使用 Turnip：%s</string>
     <string name="game_vulkan_check_extensions">依赖的扩展：</string>
     <string name="game_vulkan_check_missing_extensions">缺失的扩展：</string>
     <string name="game_vulkan_check_features">依赖的功能：</string>
     <string name="game_vulkan_check_missing_features">缺失的功能：</string>
-    <string name="game_vulkan_check_unsupp">您的设备不支持使用 Vulkan 运行 Minecraft 26.4 Snapshot 1</string>
-    <string name="game_vulkan_check_supp">您的设备可以使用 Vulkan 运行 Minecraft 26.4 Snapshot 1</string>
+    <string name="game_vulkan_check_unsupp">您的设备不支持使用 Vulkan 运行 Minecraft 26.2+</string>
+    <string name="game_vulkan_check_supp">您的设备可以使用 Vulkan 运行 Minecraft 26.2+</string>
     <string name="game_vulkan_check_target">目标：Minecraft %s</string>
     <string name="game_vulkan_check_gpu">GPU / 渲染器：%s</string>
     <string name="game_vulkan_check_device">设备：%s</string>
     <string name="game_vulkan_check_driver">Vulkan 驱动：%s</string>
     <string name="game_vulkan_check_driver_system">系统驱动</string>
+    <string name="game_vulkan_check_driver_fallback">所选驱动 %s 未生效</string>
     <string name="game_vulkan_check_required_api">要求的 Vulkan API：%s</string>
     <string name="game_vulkan_check_reasons">原因：</string>
     <string name="game_vulkan_check_failed_reason">无法完成检测，原因：</string>
@@ -1190,6 +1199,35 @@
     <string name="settings_launcher_home_page_title">主页</string>
     <string name="settings_launcher_home_card_size_title">卡片大小</string>
     <string name="settings_launcher_home_card_size_summary">调整卡片式主页中卡片的大小：调小可以让更多实例同屏显示，调大更易点击；100% 保持原有外观。</string>
+    <string name="settings_launcher_new_main_interface_title">新版主界面</string>
+    <string name="settings_launcher_new_main_interface_summary">开启后主界面右侧启动区显示人物模型、账号卡与版本行；关闭时保持旧版启动区。只改变启动区外观，账号、版本与启动方式不变。新装默认开启，升级用户默认关闭、需要时再手动开启。</string>
+    <string name="player_skin_preview_desc">人物模型</string>
+    <string name="player_model_settings_title">人物模型</string>
+    <string name="player_model_settings_subtitle">随时长按人物模型就能回到这里。拖动可以旋转，双击回正视角。</string>
+    <string name="player_model_settings_long_press_label">人物模型设置</string>
+    <string name="player_model_settings_animation_title">动画</string>
+    <string name="player_model_settings_animation_summary">人物模型在主界面做什么动作。只想让它站着就选「静止」。</string>
+    <string name="player_model_animation_none">静止</string>
+    <string name="player_model_animation_new_idle">待机</string>
+    <string name="player_model_animation_default_idle">经典待机</string>
+    <string name="player_model_animation_walking">行走</string>
+    <string name="player_model_animation_running">奔跑</string>
+    <string name="player_model_animation_flying">飞行</string>
+    <string name="player_model_animation_wave">挥手</string>
+    <string name="player_model_animation_crouch">潜行</string>
+    <string name="player_model_animation_hit">受击</string>
+    <string name="player_model_settings_outer_layer_title">皮肤外层</string>
+    <string name="player_model_settings_outer_layer_summary">皮肤的第二层（帽子、外套等）。关掉后只显示内层皮肤。</string>
+    <string name="player_model_settings_cape_title">披风</string>
+    <string name="player_model_settings_cape_summary">当前账号有披风时，在人物模型上显示出来。</string>
+    <string name="player_model_settings_auto_rotate_title">自动旋转</string>
+    <string name="player_model_settings_auto_rotate_summary">让人物模型自己慢慢转。拖动旋转和双击回正照常可用。</string>
+    <string name="player_model_settings_rotate_speed_title">旋转速度</string>
+    <string name="player_model_settings_animation_speed_title">动画速度</string>
+    <string name="player_model_settings_tap_squash_title">点按压扁</string>
+    <string name="player_model_settings_tap_squash_summary">短按一下，人物模型会被压扁再弹回来。纯好玩，拖动旋转不受影响。</string>
+    <string name="player_model_settings_reset">恢复默认</string>
+    <string name="player_model_settings_credit">灵感来自 Fold Craft Launcher（FCL）的皮肤模型设置——这里改成长按弹出。感谢 FCL 团队！</string>
     <string name="settings_launcher_home_page_type_blank">空白</string>
     <string name="settings_launcher_home_page_type_cards">卡片主页</string>
     <string name="home_card_versions_title">最近使用的版本</string>
@@ -1402,7 +1440,7 @@
     <string name="about_acknowledgements_title">鸣谢</string>
     <string name="about_acknowledgements_pojav_text">%s 使用了 PojavLauncher 的启动后端</string>
     <string name="about_acknowledgements_pcl_text">%s 参考了 PCL2 部分代码实现</string>
-    <string name="about_acknowledgements_fcl_text">%s 引用了 FCL 部分代码，参考了部分代码实现</string>
+    <string name="about_acknowledgements_fcl_text">%s 引用了 FCL 部分代码，参考了部分代码实现。主界面长按人物模型弹出的设置面板也受 FCL 皮肤模型设置菜单启发——感谢 FCL 团队！</string>
     <string name="about_acknowledgements_hmcl_text">%s 引用了 HMCL 部分代码，参考了部分代码实现</string>
     <string name="about_acknowledgements_mcmod">MC 百科（mcmod.cn）</string>
     <string name="about_acknowledgements_mcmod_text">%s 使用了来自 MC 百科 的模组、整合包翻译</string>
@@ -1700,6 +1738,9 @@
     <string name="plugin_experimental_badge">实验性</string>
     <string name="plugin_manage_summary">插件是独立安装的扩展 APP，在自己的进程里运行：可以加主页卡片、改主题颜色、打开自己的页面、接收启动器事件，但永远碰不到你的账号令牌、API 密钥等敏感数据。启用插件需要先确认警告，再通过锁屏密码验证。</string>
     <string name="plugin_none">还没有发现插件。点左上角「插件工坊」卡片下载一个，或安装一个声明了 ZyNova 插件接口的扩展 APP，它就会出现在这里。</string>
+    <string name="plugin_search_hint">搜索插件（名称 / 简介 / 包名）</string>
+    <string name="plugin_search_workshop_hint">搜索工坊插件（名称 / 简介 / 作者 / 包名）</string>
+    <string name="plugin_search_no_results">没有找到与“%1$s”匹配的插件。换个关键词，或点搜索框右侧的 × 清空。</string>
     <string name="plugin_enabled">已启用</string>
     <string name="plugin_disabled">已禁用</string>
     <string name="plugin_connecting">连接中</string>
@@ -1803,6 +1844,7 @@
     <string name="favorites_delete_confirm">只删除 ZyNova 里的归档副本，不会动手机里的原文件。确定吗？</string>
     <string name="favorites_total_size">本地归档共占用 %1$s</string>
     <string name="favorites_title">收藏与本地归档</string>
+    <string name="asset_detail_title">附加内容详情</string>
     <string name="favorites_empty">还没有归档任何资源。点上面的「导入到收藏」，选一个模组 / 材质包 / 光影 / 存档都行。</string>
     <string name="favorites_uninstall_note">归档文件放在 ZyNova 的私有目录里，卸载应用时会被系统一起清掉。</string>
     <string name="favorites_importing">正在导入…</string>
@@ -2017,6 +2059,8 @@
     <string name="about_compliance_license_text">GPL-3.0 + 附加条款全文</string>
     <string name="about_compliance_agpl">⚠️ 内置的陶瓦联机（Terracotta）按 AGPL-3.0 分发，二进制未做修改。AGPL 比 GPL 更严格：如果你修改它并再分发，需要公开对应源码。</string>
     <string name="about_compliance_agpl_source">Terracotta 源码</string>
+    <string name="about_compliance_upstream_zl2">上游项目：Zalith Launcher 2（ZalithLauncher2），Copyright (C) MovTery and contributors。ZyNova 是其非官方修改版，与上游官方无关；上游部分按 GPL-3.0 分发，ZyNova 原创与修改部分按 GPL-3.0 + 第七条附加条款分发（见 LICENSE）。主界面新版启动卡片与人物模型布局参考上游启动区，人物模型使用 ZyNova 现有皮肤预览实现，未引入 PetLib。</string>
+    <string name="about_compliance_upstream_zl2_source">Zalith Launcher 2 源码</string>
     <string name="frp_edit_name_locked">官方接口不支持改名，需要改名请删除后重建</string>
     <string name="frp_field_note">备注（可选）</string>
     <string name="frp_warning_title">樱花提示</string>
@@ -2257,6 +2301,13 @@
     <string name="plugin_error_service_not_exported">插件 Service 未导出或受权限保护，启动器无法绑定。</string>
     <string name="plugin_error_too_many_failures">插件反复连接失败或崩溃，已停止自动重连。点「重新加载」可重试，或更新插件。</string>
     <string name="plugin_error_last_failure">最近一次：%1$s。</string>
+    <string name="plugin_error_blocked">这个插件已确认会让插件界面崩溃并已从工坊下架，启动器不再激活它。请卸载它；其他插件不受影响。</string>
+    <string name="upgrade_blocked_plugin_title">一个主页插件已被停用</string>
+    <string name="upgrade_blocked_plugin_body">你装的「ZL2 风格主页（非官方）」插件已确认会让插件界面崩溃并已从工坊下架，本版本不再激活它，主页已自动恢复为默认主页（你自己设置的自定义主页不受影响）。请卸载这个旧插件，它不会再恢复工作；其他插件不受影响。</string>
+    <string name="upgrade_blocked_plugin_uninstall">去卸载</string>
+    <string name="plugin_error_load_failed">这个插件加载失败，已跳过它以保证插件界面可用。原因：%1$s。请禁用或卸载它，或更新后再试。</string>
+    <string name="plugin_op_failed">插件操作失败，已跳过以保证启动器可用。请重试，或禁用/卸载出问题的插件。</string>
+    <string name="skin_preview_unavailable">这台设备上皮肤 3D 模型没能加载，首界面其他内容不受影响。</string>
     <string name="plugin_reload">重新加载</string>
     <string name="plugin_action_unknown">未知动作：%1$s</string>
     <string name="plugin_action_instance_invalid">实例名过长或含非法字符。</string>

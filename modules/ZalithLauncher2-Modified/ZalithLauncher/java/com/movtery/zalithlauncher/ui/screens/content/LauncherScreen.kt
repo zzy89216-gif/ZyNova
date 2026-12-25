@@ -102,6 +102,7 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoL
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.screens.main.custom_home.MarkdownBlock
 import com.movtery.zalithlauncher.ui.screens.main.card_home.cardHomePage
+import com.movtery.zalithlauncher.ui.screens.main.launch_card.NewLaunchCard
 import android.widget.Toast
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -451,7 +452,6 @@ private fun ContentMenu(
             item {
                 //debug版本关不掉的警告，防止有人把测试版当正式版用 XD
                 BackgroundCard(
-                    shape = MaterialTheme.shapes.extraLarge,
                     modifier = Modifier.padding(bottom = 12.dp)
                 ) {
                     Column(
@@ -731,21 +731,36 @@ private fun RightMenu(
                 scaleY = scale
             }
             .offset { IntOffset(x = xOffset.roundToPx(), y = 0) },
-        shape = MaterialTheme.shapes.extraLarge
     ) {
-        RightMenuContent(
-            modifier = Modifier.fillMaxSize(),
-            onLaunchGame = onLaunchGame,
-            toAccountManageScreen = toAccountManageScreen,
-            toVersionManageScreen = toVersionManageScreen,
-            toVersionSettingsScreen = toVersionSettingsScreen
-        ) { innerModifier, onClick, text ->
-            ScalingActionButton(
-                modifier = innerModifier,
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp),
-                onClick = onClick,
-                content = text
+        //新版/旧版主界面开关（设置 → 基础设置 → 主页）：
+        //新版只换右侧启动区为启动卡片 + 人物模型，旧版保持原样；
+        //两边接的是同一套账号/版本状态与启动入口（年龄门禁与
+        //「返回游戏」都在 onLaunchGame 的事件链上，不受开关影响）。
+        //新用户首次默认新版、老用户升级默认旧版，见
+        //AllSettings.initializeNewMainInterfaceDefault。
+        if (AllSettings.newMainInterface.state) {
+            NewLaunchCard(
+                modifier = Modifier.fillMaxSize(),
+                onLaunchGame = onLaunchGame,
+                toAccountManageScreen = toAccountManageScreen,
+                toVersionManageScreen = toVersionManageScreen,
+                toVersionSettingsScreen = toVersionSettingsScreen
             )
+        } else {
+            RightMenuContent(
+                modifier = Modifier.fillMaxSize(),
+                onLaunchGame = onLaunchGame,
+                toAccountManageScreen = toAccountManageScreen,
+                toVersionManageScreen = toVersionManageScreen,
+                toVersionSettingsScreen = toVersionSettingsScreen
+            ) { innerModifier, onClick, text ->
+                ScalingActionButton(
+                    modifier = innerModifier,
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp),
+                    onClick = onClick,
+                    content = text
+                )
+            }
         }
     }
 }
@@ -761,7 +776,7 @@ private fun VersionManagerLayout(
 ) {
     Row(
         modifier = modifier
-            .clip(shape = MaterialTheme.shapes.large)
+            .clip(shape = MaterialTheme.shapes.small)
             .combinedClickable(
                 role = Role.Button,
                 onClick = swapToVersionManage,

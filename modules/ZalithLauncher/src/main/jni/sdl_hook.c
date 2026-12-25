@@ -37,6 +37,9 @@ void *SDL_EGL_GetProcAddress(const char *proc);
 
 // egl_bridge.c（libpojavexec.so），SDL 路径下经 EGL 交换代理计帧
 void calculateFPS(void);
+// input_bridge_v3.c（libpojavexec.so）：同步 SDL 主窗口状态（同步上游 #2400）
+void sdlBridgeSetPrimaryWindow(struct SDL_Window *window);
+void sdlBridgeClearPrimaryWindow(struct SDL_Window *window);
 
 DECL_DLSYM(SDL_InitSubSystem)
 DECL_DLSYM(SDL_SetHint);
@@ -370,6 +373,7 @@ static bool releasePrimaryWindow(SDL_Window *window) {
 
 static void custom_SDL_DestroyWindow_Func(SDL_Window *window) {
     if (releasePrimaryWindow(window)) {
+        sdlBridgeClearPrimaryWindow(window);
         BYTEHOOK_CALL_PREV(custom_SDL_DestroyWindow_Func, SDL_DestroyWindow_t, window);
     }
     BYTEHOOK_POP_STACK();
@@ -469,6 +473,7 @@ static SDL_Window *custom_SDL_CreateWindow_Func(const char *title, int w, int h,
         return reusePrimaryWindow();
     }
     SDL_Window *wnd = BYTEHOOK_CALL_PREV(custom_SDL_CreateWindow_Func, SDL_CreateWindow_t, title, w, h, flags);
+    if (wnd != NULL) sdlBridgeSetPrimaryWindow(wnd);
     if (reuse && wnd != NULL) {
         sPrimaryWindow = wnd;
         sPrimaryWindowRefs = 1;
@@ -485,6 +490,7 @@ static SDL_Window *custom_SDL_CreateWindowWithProperties_Func(uint32_t props) {
         return reusePrimaryWindow();
     }
     SDL_Window *wnd = BYTEHOOK_CALL_PREV(custom_SDL_CreateWindowWithProperties_Func, SDL_CreateWindowWithProperties_t, props);
+    if (wnd != NULL) sdlBridgeSetPrimaryWindow(wnd);
     if (reuse && wnd != NULL) {
         sPrimaryWindow = wnd;
         sPrimaryWindowRefs = 1;

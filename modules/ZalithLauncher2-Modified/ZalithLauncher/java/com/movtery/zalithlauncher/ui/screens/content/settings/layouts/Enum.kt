@@ -58,6 +58,7 @@ import com.movtery.zalithlauncher.setting.unit.EnumSettingUnit
 import com.movtery.zalithlauncher.ui.components.TitleAndSummary
 import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
+import com.movtery.zalithlauncher.ui.theme.cardCornerRadius
 import kotlin.enums.EnumEntries
 
 @Composable
@@ -67,7 +68,7 @@ fun <E: Enum<E>> EnumSettingsCard(
     title: String,
     position: CardPosition,
     modifier: Modifier = Modifier,
-    outerShape: Dp = 28.dp,
+    outerShape: Dp = cardCornerRadius,
     innerShape: Dp = 4.dp,
     summary: String? = null,
     getRadioText: @Composable (E) -> String,
@@ -134,7 +135,7 @@ fun <E: Enum<E>> EnumSettingsCard(
     title: String,
     position: CardPosition,
     modifier: Modifier = Modifier,
-    outerShape: Dp = 28.dp,
+    outerShape: Dp = cardCornerRadius,
     innerShape: Dp = 4.dp,
     summary: String? = null,
     getRadioText: @Composable (E) -> String,

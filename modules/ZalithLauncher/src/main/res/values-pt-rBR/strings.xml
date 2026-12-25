@@ -1148,7 +1148,6 @@
     <string name="game_vulkan_check_title">Verificar Vulkan</string>
     <string name="game_vulkan_check_text">Verifique se seu dispositivo é compatível com a execução do Minecraft 26.4 Snapshot 1 ou superior com Vulkan. Os resultados são apenas para referência.</string>
     <string name="game_vulkan_check_version">Versão do Vulkan: %s</string>
-    <string name="game_vulkan_check_turnip">Usando Turnip: %s</string>
     <string name="game_vulkan_check_extensions">Extensões necessárias:</string>
     <string name="game_vulkan_check_missing_extensions">Extensões ausentes:</string>
     <string name="game_vulkan_check_features">Recursos necessários:</string>

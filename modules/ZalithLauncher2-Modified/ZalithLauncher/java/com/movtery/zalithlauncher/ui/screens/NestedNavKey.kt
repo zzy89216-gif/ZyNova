@@ -139,18 +139,27 @@ sealed interface NestedNavKey {
             backStack.addIfEmpty(NormalNavKey.SearchShaders)
         }
     }
-    /** 查看Addons资源信息屏幕 */
+    /**
+     * 附加内容详情屏幕：独立于下载分类页的导航栈，
+     * 从收藏卡片 / 版本管理的「更多信息」直接进入，返回回到进入前的位置。
+     *
+     * @param iconUrl 已知图标时带上，详情页首帧不用等远端数据
+     * @param installTargetVersion 从版本管理进来时的目标实例名称；
+     * 为 null 表示纯浏览，详情页不提供快捷安装、选版本时再选实例
+     */
     @Serializable
     class AssetInfo(
         val platform: Platform,
         val projectId: String,
-        val classes: PlatformClasses
+        val classes: PlatformClasses,
+        val iconUrl: String? = null,
+        val installTargetVersion: String? = null
     ) : BackStackNavKey<TitledNavKey>(
-        androidText(R.string.generic_download)
+        androidText(R.string.asset_detail_title)
     ) {
         init {
             backStack.addIfEmpty(
-                NormalNavKey.DownloadAssets(platform, projectId, classes)
+                NormalNavKey.DownloadAssets(platform, projectId, classes, iconUrl)
             )
         }
     }

@@ -68,6 +68,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.game.download.assets.platform.Platform
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformClasses
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.fadeEdge
@@ -89,6 +90,7 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.CategoryItem
 import com.movtery.zalithlauncher.ui.screens.navigateOnce
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
+import com.movtery.zalithlauncher.ui.screens.removeAndNavigateTo
 import com.movtery.zalithlauncher.utils.animation.swapAnimateDpAsState
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
@@ -110,6 +112,34 @@ fun ScreenBackStackViewModel.navigateToDownload(
     //否则「设置 → 返回」会退回到栈里残留的 AI 页面（27.10.2 的乱跳问题）。
     mainScreen.backStack.removeIf { it !is NormalNavKey.LauncherMain }
     mainScreen.navigateTo(downloadScreen, useClassEquality = true)
+}
+
+/**
+ * 直接打开附加内容详情页（独立的 AssetInfo 导航栈），不经下载分类页。
+ *
+ * 压在当前主栈之上：从收藏卡片点进来，返回就回到收藏页；
+ * 旧的 AssetInfo 先移除，避免详情页叠详情页。
+ *
+ * @param installTargetVersion 从版本管理进来时的目标实例名称，
+ * 详情页据此提供快捷安装；纯浏览传 null
+ */
+fun ScreenBackStackViewModel.navigateToAssetDetail(
+    platform: Platform,
+    projectId: String,
+    classes: PlatformClasses,
+    iconUrl: String? = null,
+    installTargetVersion: String? = null
+) {
+    mainScreen.removeAndNavigateTo(
+        NestedNavKey.AssetInfo::class,
+        NestedNavKey.AssetInfo(
+            platform = platform,
+            projectId = projectId,
+            classes = classes,
+            iconUrl = iconUrl,
+            installTargetVersion = installTargetVersion
+        )
+    )
 }
 
 @Composable
@@ -286,28 +316,22 @@ private fun NavigationUI(
                         //带上进入资源页面时的实例上下文：从「版本设置 → 资源管理」进来时，
                         //收藏页可以直接把资源（含必需前置）下载进该实例
                         installTargetVersion = backScreenViewModel.resourceInstallTarget,
+                        //resourceInstallTarget 只在「版本设置 → 资源管理」进入下载时被赋值，
+                        //有值即从版本管理来：收藏卡片显示快捷下载；否则隐藏
+                        entrySource = if (backScreenViewModel.resourceInstallTarget != null) {
+                            FavoritesEntrySource.VERSION_MANAGEMENT
+                        } else {
+                            FavoritesEntrySource.OTHER
+                        },
                         submitError = submitError,
-                        //收藏里点击「查看全部版本」时：切到对应类别的资源页并打开该项目的详情页，
-                        //实例上下文一并保留，用户选好版本就能直接装进同一个实例
+                        //点收藏卡片 /「查看全部版本」：直接进附加内容详情页，
+                        //不跳下载分类页；实例上下文带进详情，选好版本可快捷装进同一实例
                         onBrowseVersions = { platform, projectId, classes, iconUrl ->
-                            val targetStack = when (classes) {
-                                PlatformClasses.MOD -> backScreenViewModel.downloadModScreen
-                                PlatformClasses.MOD_PACK -> backScreenViewModel.downloadModPackScreen
-                                PlatformClasses.RESOURCE_PACK -> backScreenViewModel.downloadResourcePackScreen
-                                PlatformClasses.SAVES -> backScreenViewModel.downloadSavesScreen
-                                PlatformClasses.SHADERS -> backScreenViewModel.downloadShadersScreen
-                            }
-                            backScreenViewModel.navigateToDownload(
-                                targetScreen = targetStack.apply {
-                                    navigateTo(
-                                        NormalNavKey.DownloadAssets(
-                                            platform = platform,
-                                            projectId = projectId,
-                                            classes = classes,
-                                            iconUrl = iconUrl
-                                        )
-                                    )
-                                },
+                            backScreenViewModel.navigateToAssetDetail(
+                                platform = platform,
+                                projectId = projectId,
+                                classes = classes,
+                                iconUrl = iconUrl,
                                 installTargetVersion = backScreenViewModel.resourceInstallTarget
                             )
                         }

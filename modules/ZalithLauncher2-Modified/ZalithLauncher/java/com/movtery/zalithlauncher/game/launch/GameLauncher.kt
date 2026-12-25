@@ -42,6 +42,9 @@ import android.os.Parcelable
 import android.widget.Toast
 import androidx.annotation.Keep
 import androidx.compose.ui.unit.IntSize
+import com.movtery.zalithlauncher.utils.string.compareVersion
+import com.movtery.zalithlauncher.components.jre.findJnaNativeDir
+import com.movtery.zalithlauncher.components.jre.findFallbackJnaNativeDir
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ZLApplication
@@ -63,9 +66,6 @@ import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
 import com.movtery.zalithlauncher.game.plugin.renderer.RendererPluginManager
 import com.movtery.zalithlauncher.game.renderer.RendererLaunchHistory
 import com.movtery.zalithlauncher.game.renderer.Renderers
-import com.movtery.zalithlauncher.game.renderer.renderers.GL4ESRenderer
-import com.movtery.zalithlauncher.game.renderer.renderers.IronizedZinkRenderer
-import com.movtery.zalithlauncher.game.renderer.renderers.MobileGluesRenderer
 import com.movtery.zalithlauncher.game.support.touch_controller.ControllerProxy
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionInfoParser
@@ -147,7 +147,8 @@ class GameLauncher(
 
         //重读后无条件重新解析一次渲染器：上面那份快照可能已经把旧渲染器设进了
         //[Renderers]，只判断 `isCurrentRendererValid()` 会直接沿用旧值。
-        Renderers.setCurrentRenderer(version.getRenderer())
+        val currentRenderer = Renderers.setCurrentRenderer(version.getRenderer())
+        version.setRendererInfo(currentRenderer.getRendererName(), currentRenderer is Plugin)
 
         val manifest = GSON.fromJson(File(version.getVersionPath(), "${version.getVersionName()}.json").readText(), GameManifest::class.java)
         val clientJar = manifest.inheritsFrom?.let { inheritsFrom ->
@@ -164,14 +165,13 @@ class GameLauncher(
         lwjglVersion = detectLwjglVersion(gameManifest)
         Logger.info(TAG, "Detected LWJGL requirement version=$lwjglVersion, using component=${getLwjglVersionDir()}")
 
-        //jna
-        jnaDir = gameManifest.libraries?.find { library ->
-            library.name.startsWith("net.java.dev.jna:jna:")
-        }?.let { library ->
-            parseLibraryComponents(library.name).version
-        }?.let { jnaVersion ->
-            File(LibPath.JNA, jnaVersion)
-        }?.takeIf { it.exists() }
+        //jna：多条声明时取最高版本（同步上游 #2354）；精确目录缺失时回退本地已有版本
+        val jnaVersion = gameManifest.libraries
+            ?.filter { it.name.startsWith("net.java.dev.jna:jna:") }
+            ?.map { parseLibraryComponents(it.name).version }
+            ?.maxWithOrNull { a, b -> a.compareVersion(b) }
+        jnaDir = jnaVersion?.let { findJnaNativeDir(LibPath.JNA, it) }
+            ?: findFallbackJnaNativeDir(LibPath.JNA)
 
         CallbackBridge.nativeSetUseInputStackQueue(gameManifest.arguments != null)
 
@@ -216,7 +216,14 @@ class GameLauncher(
     override fun initEnv(screenSize: IntSize): MutableMap<String, String> {
         val envMap = super.initEnv(screenSize)
 
-        envMap["DRIVER_PATH"] = DriverPluginManager.getDriver(version.getDriver()).path
+        val driver = DriverPluginManager.getDriver(version.getDriver())
+        envMap["DRIVER_PATH"] = driver.path
+        // PanVK 等自定义驱动插件声明的驱动库与适配 GPU 家族，原生侧据此加载/门控
+        // （同步上游 d15fbaaca；未声明时为 Turnip 库 + adreno，行为不变）
+        envMap["DRIVER_LIB"] = driver.lib
+        envMap["DRIVER_GPU"] = driver.gpu.id
+        //版本独立的系统 Vulkan 驱动开关（同步上游 #2324，显式写 0/1 覆盖全局口径）
+        envMap["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = if (version.isZinkPreferSystemDriverEnabled()) "1" else "0"
 
         checkAndUsedJSPH(envMap, runtime)
         version.getVersionInfo()?.loaderInfo?.getLoaderEnvKey()?.let { loaderKey ->
@@ -512,21 +519,26 @@ private fun setRendererEnv(envMap: MutableMap<String, String>) {
 
     if (RendererPluginManager.selectedRendererPlugin != null) return
 
-    // Ironized Zink 与 MobileGlues 自带完整的图形环境变量（含 MESA_GL_VERSION_OVERRIDE
-    // 等可由用户在渲染器设置里调整的项），不能再被这里的通用兜底值覆盖。
-    if (
-        renderer != GL4ESRenderer &&
-        renderer != MobileGluesRenderer &&
-        renderer != IronizedZinkRenderer
-    ) {
-        envMap["MESA_LOADER_DRIVER_OVERRIDE"] = "zink"
-        envMap["MESA_GLSL_CACHE_DIR"] = PathManager.DIR_CACHE.absolutePath
-        envMap["MESA_GL_VERSION_OVERRIDE"] = "4.6"
-        envMap["MESA_GLSL_VERSION_OVERRIDE"] = "460"
-        envMap["force_glsl_extensions_warn"] = "true"
-        envMap["allow_higher_compat_version"] = "true"
-        envMap["allow_glsl_extension_directive_midshader"] = "true"
-        envMap["LIB_MESA_NAME"] = getRendererLibrary() ?: "null"
+    // Mesa 系 / Zink 渲染器的环境变量（同步上游 7d92a1562 的拆分口径）：
+    // - mesaBased：OSMesa 桥依据 LIB_MESA_NAME 定位 Mesa 库，并需要 GLSL 缓存目录；
+    // - needsZinkDriverOverride：额外注入 zink 驱动选择与桌面 GL 版本覆盖。
+    // Ironized Zink 自带完整的图形环境变量（含用户可调的 MESA_GL_VERSION_OVERRIDE），
+    // 因此这里只补缺失项（putIfAbsent 语义），绝不覆盖渲染器自己的值；
+    // 非 Mesa 渲染器（GL4ES / MobileGlues / LTW）不再被误注入 zink 变量。
+    fun putEnvIfAbsent(key: String, value: String) {
+        if (!envMap.containsKey(key)) envMap[key] = value
+    }
+    if (renderer.mesaBased) {
+        putEnvIfAbsent("LIB_MESA_NAME", getRendererLibrary() ?: "null")
+        putEnvIfAbsent("MESA_GLSL_CACHE_DIR", PathManager.DIR_CACHE.absolutePath)
+    }
+    if (renderer.needsZinkDriverOverride) {
+        putEnvIfAbsent("MESA_LOADER_DRIVER_OVERRIDE", "zink")
+        putEnvIfAbsent("MESA_GL_VERSION_OVERRIDE", "4.6")
+        putEnvIfAbsent("MESA_GLSL_VERSION_OVERRIDE", "460")
+        putEnvIfAbsent("force_glsl_extensions_warn", "true")
+        putEnvIfAbsent("allow_higher_compat_version", "true")
+        putEnvIfAbsent("allow_glsl_extension_directive_midshader", "true")
     }
 
     if (!envMap.containsKey("LIBGL_ES")) {

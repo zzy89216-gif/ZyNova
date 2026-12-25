@@ -52,7 +52,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -76,6 +75,7 @@ import com.movtery.zalithlauncher.game.link.hongshi.HongshiProtocol
 import com.movtery.zalithlauncher.game.link.hongshi.HongshiTunnelManager
 import com.movtery.zalithlauncher.game.link.hongshi.HongshiTunnelState
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.GlassSurface
 import kotlinx.coroutines.launch
 
 /**
@@ -194,7 +194,6 @@ private fun HongshiLinkContent(
         // ---------------------------------------------------------- 房主
         BackgroundCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -344,7 +343,7 @@ private fun HongshiLinkContent(
                         HongshiTunnelState.Phase.OPEN -> {
                             val address = current.publicAddress
                             if (address != null) {
-                                Surface(
+                                GlassSurface(
                                     color = MaterialTheme.colorScheme.primaryContainer,
                                     shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.fillMaxWidth()
@@ -406,7 +405,6 @@ private fun HongshiLinkContent(
         // ---------------------------------------------------------- 访客
         BackgroundCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),

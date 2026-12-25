@@ -1018,7 +1018,6 @@
     <string name="download_install_warning_mobile_data">Đang dùng mạng di động, tốn data đó.</string>
     <string name="game_vulkan_check_title">Kiểm tra Vulkan</string>
     <string name="game_vulkan_check_version">Vulkan: %s</string>
-    <string name="game_vulkan_check_turnip">Dùng Turnip: %s</string>
     <string name="game_vulkan_check_unsupp">Thiết bị không hỗ trợ Vulkan chạy MC 26.4 Snapshot 1</string>
     <string name="game_vulkan_check_supp">Thiết bị có thể dùng Vulkan chạy MC 26.4 Snapshot 1</string>
     <string name="account_label_server_url">URL server</string>

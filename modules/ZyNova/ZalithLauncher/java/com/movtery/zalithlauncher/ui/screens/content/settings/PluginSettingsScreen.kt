@@ -52,7 +52,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -71,7 +75,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -85,8 +91,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.plugin.DiscoveredPlugin
 import com.movtery.zalithlauncher.plugin.PluginAuth
+import com.movtery.zalithlauncher.plugin.PluginBlocklist
 import com.movtery.zalithlauncher.plugin.PluginLoadState
 import com.movtery.zalithlauncher.plugin.PluginManager
+import com.movtery.zalithlauncher.plugin.PluginSearch
 import com.movtery.zalithlauncher.plugin.PluginStatus
 import com.movtery.zalithlauncher.plugin.PluginTrustStore
 import com.movtery.zalithlauncher.plugin.PluginWorkshop
@@ -96,11 +104,13 @@ import com.zynova.plugin.api.ZyNovaPluginApi
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedColumn
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
+import com.movtery.zalithlauncher.ui.theme.cardShape
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -122,7 +132,14 @@ fun PluginSettingsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val statuses by PluginManager.statuses.collectAsStateWithLifecycle()
+    //插件管理器静态初始化若失败（如单例初始化 NPE），类会被毒化、
+    //每次触碰都抛：这里守住首次触碰，失败就降级为空列表，
+    //页面其余部分（工坊/自定义主页/卸载入口）照常打开不崩
+    val statusesFlow = remember {
+        runCatching { PluginManager.statuses }.getOrNull()
+    }
+    val statuses by statusesFlow?.collectAsStateWithLifecycle()
+        ?: remember { mutableStateOf<List<PluginStatus>>(emptyList()) }
 
     var warningPlugin by remember { mutableStateOf<DiscoveredPlugin?>(null) }
     var showNoLock by remember { mutableStateOf(false) }
@@ -132,6 +149,10 @@ fun PluginSettingsScreen(
     var busyPackages by remember { mutableStateOf<Set<String>>(emptySet()) }
     //默认直接是已安装列表；工坊是左上角小卡片点进去的子页面
     var showWorkshop by remember { mutableStateOf(false) }
+    //已安装 / 工坊各自的关键词搜索，状态放父页面，
+    //两个列表来回切不丢输入；实时过滤见 PluginSearch
+    var installedQuery by remember { mutableStateOf("") }
+    var workshopQuery by remember { mutableStateOf("") }
     //回前台 / 包安装卸载时自增，驱动列表与工坊状态实时刷新，
     //不用退出页面重进（真机反馈：装完插件回来列表还是旧的）
     var resumeTick by remember { mutableIntStateOf(0) }
@@ -148,6 +169,8 @@ fun PluginSettingsScreen(
     val uninstallFailed = stringResource(R.string.plugin_uninstall_failed)
     val identityChangedText = stringResource(R.string.plugin_identity_changed)
     val openPageFailedText = stringResource(R.string.plugin_open_page_failed)
+    val opFailedText = stringResource(R.string.plugin_op_failed)
+    val blockedText = stringResource(R.string.plugin_error_blocked)
     //警告弹窗里按声明列出的能力文案（顺序固定）
     val capabilityLabels = linkedMapOf(
         ZyNovaPluginApi.CAPABILITY_HOME_CARD to
@@ -174,7 +197,15 @@ fun PluginSettingsScreen(
     //进页面 / 回前台（从系统安装器、卸载确认框回来）自动刷新：
     //已安装发现结果 + 工坊上架列表。已有工坊列表时不闪 Loading。
     LaunchedEffect(resumeTick, workshopTick) {
-        withContext(Dispatchers.IO) { PluginManager.refresh(context) }
+        //刷新异常（含插件管理器静态初始化失败）只提示跳过，
+        //绝不让打开插件页直接崩；工坊列表照常继续拉
+        try {
+            withContext(Dispatchers.IO) { PluginManager.refresh(context) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            Toast.makeText(context, opFailedText, Toast.LENGTH_LONG).show()
+        }
         val forceRefresh = workshopForceRefresh
         workshopForceRefresh = false
         workshopState = try {
@@ -241,6 +272,11 @@ fun PluginSettingsScreen(
                     Toast.makeText(context, identityChangedText, Toast.LENGTH_LONG)
                         .show()
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                //单个插件启停/批准/撤销异常只提示跳过，不崩插件页
+                Toast.makeText(context, opFailedText, Toast.LENGTH_LONG).show()
             } finally {
                 busyPackages = busyPackages - plugin.packageName
             }
@@ -249,10 +285,16 @@ fun PluginSettingsScreen(
 
     fun requestEnable(plugin: DiscoveredPlugin) {
         if (plugin.packageName in busyPackages || warningPlugin != null) return
+        //已下架熔断的插件不进警告+验密流程，直接写明原因
+        if (PluginBlocklist.isBlocked(plugin.packageName)) {
+            Toast.makeText(context, blockedText, Toast.LENGTH_LONG).show()
+            return
+        }
         when {
             //读不到签名指纹：批准无从绑定，明确解释，不进警告循环
             plugin.certSha256.isEmpty() -> showCertUnknown = true
-            PluginTrustStore(context).isApproved(plugin) ->
+            runCatching { PluginTrustStore(context).isApproved(plugin) }
+                .getOrDefault(false) ->
                 runPluginOp(plugin) {
                     PluginManager.enable(context, plugin)
                     true
@@ -301,6 +343,8 @@ fun PluginSettingsScreen(
                         Spacer(Modifier.height(8.dp))
                         PluginWorkshopSection(
                             state = workshopState,
+                            query = workshopQuery,
+                            onQueryChange = { workshopQuery = it },
                             installTick = packageTick + resumeTick,
                             onRefresh = {
                                 workshopForceRefresh = true
@@ -328,13 +372,36 @@ fun PluginSettingsScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        } else {
+                            PluginSearchField(
+                                query = installedQuery,
+                                onQueryChange = { installedQuery = it },
+                                hintRes = R.string.plugin_search_hint
+                            )
+                            Spacer(Modifier.height(12.dp))
                         }
-                        PluginCardGrid(statuses) { status, cardModifier ->
+                        val filteredStatuses = PluginSearch.filterInstalled(
+                            statuses, installedQuery
+                        )
+                        if (statuses.isNotEmpty() && filteredStatuses.isEmpty()) {
+                            Text(
+                                text = stringResource(
+                                    R.string.plugin_search_no_results,
+                                    installedQuery.trim()
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        PluginCardGrid(filteredStatuses) { status, cardModifier ->
                             PluginCard(
                                 modifier = cardModifier,
                                 status = status,
-                                approved = PluginTrustStore(context)
-                                    .isApproved(status.plugin),
+                                //组合期查询批准状态失败按未批准降级，不崩页面
+                                approved = runCatching {
+                                    PluginTrustStore(context)
+                                        .isApproved(status.plugin)
+                                }.getOrDefault(false),
                                 actionsEnabled =
                                     status.plugin.packageName !in busyPackages &&
                                         warningPlugin == null,
@@ -482,6 +549,58 @@ fun PluginSettingsScreen(
     }
 }
 
+/**
+ * 插件关键词搜索框（已安装 / 工坊共用）：与其它界面一致走
+ * OwnOutlinedTextField，圆角跟随全局卡片圆角
+ * （launcherCornerRadius 经 cardShape），半透明主题色底配玻璃
+ * 卡片；输入实时过滤，有内容时右侧 × 一键清空。
+ */
+@Composable
+private fun PluginSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    hintRes: Int
+) {
+    OwnOutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        shape = cardShape,
+        placeholder = {
+            Text(text = stringResource(hintRes))
+        },
+        leadingIcon = {
+            Icon(
+                painter = painterResource(R.drawable.ic_search),
+                contentDescription = stringResource(R.string.generic_search),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        trailingIcon = if (query.isNotEmpty()) {
+            {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = stringResource(R.string.generic_clear),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        } else {
+            null
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor =
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+            unfocusedContainerColor =
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+        ),
+        hidePlaceholderOnFocus = true
+    )
+}
+
 /** 插件系统实验性小标签（标题旁）。 */
 @Composable
 private fun ExperimentalBadge() {
@@ -585,12 +704,19 @@ private fun PluginCard(
     }
     //紧凑规格与工坊卡片统一：12dp 内边距、16dp 圆角、简介两行省略，
     //玻璃 BackgroundCard 不变。按钮行可换行，保证双列窄卡也点得到。
-    BackgroundCard(modifier = modifier, shape = RoundedCornerShape(16.dp)) {
+    BackgroundCard(modifier = modifier) {
         Column(modifier = Modifier.padding(all = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                icon?.let {
+                //坏插件图标转换失败只不显示图标，不带崩插件页
+                val iconBitmap = remember(icon) {
+                    icon?.let {
+                        runCatching { it.toBitmap(96, 96).asImageBitmap() }
+                            .getOrNull()
+                    }
+                }
+                iconBitmap?.let { bitmap ->
                     Image(
-                        bitmap = remember(it) { it.toBitmap(96, 96).asImageBitmap() },
+                        bitmap = bitmap,
                         contentDescription = null,
                         modifier = Modifier.size(32.dp)
                     )
@@ -767,6 +893,8 @@ private fun WorkshopEntryCard(
 @Composable
 private fun PluginWorkshopSection(
     state: WorkshopUiState,
+    query: String,
+    onQueryChange: (String) -> Unit,
     installTick: Int,
     onRefresh: () -> Unit
 ) {
@@ -899,8 +1027,27 @@ private fun PluginWorkshopSection(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                } else {
+                    PluginSearchField(
+                        query = query,
+                        onQueryChange = onQueryChange,
+                        hintRes = R.string.plugin_search_workshop_hint
+                    )
+                    Spacer(Modifier.height(12.dp))
                 }
-                PluginCardGrid(current.plugins) { plugin, cardModifier ->
+                val filteredPlugins = PluginSearch.filterWorkshop(
+                    current.plugins, query
+                )
+                if (current.plugins.isNotEmpty() && filteredPlugins.isEmpty()) {
+                    Text(
+                        text = stringResource(
+                            R.string.plugin_search_no_results, query.trim()
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                PluginCardGrid(filteredPlugins) { plugin, cardModifier ->
                     WorkshopCard(
                         modifier = cardModifier,
                         plugin = plugin,
@@ -933,7 +1080,7 @@ private fun WorkshopCard(
     val context = LocalContext.current
     //紧凑规格与已安装卡片统一：12dp 内边距、16dp 圆角、简介两行省略，
     //玻璃 BackgroundCard 不变；状态与按钮同一行，按钮独立胶囊拉开间距。
-    BackgroundCard(modifier = modifier, shape = RoundedCornerShape(16.dp)) {
+    BackgroundCard(modifier = modifier) {
         Column(modifier = Modifier.padding(all = 12.dp)) {
             Text(
                 text = plugin.name,

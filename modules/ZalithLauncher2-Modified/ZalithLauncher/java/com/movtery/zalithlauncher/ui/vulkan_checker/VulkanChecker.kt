@@ -82,6 +82,10 @@ fun VulkanChecker(
         is VCOperation.Result -> {
             val result = operation.result
             val version = operation.version
+            //按该实例的 Minecraft 版本展示对应要求档案
+            val requirement = VulkanRequirements.forMcVersion(
+                version.getVersionInfo()?.minecraftVersion
+            )
             //用于在非 Composable 的 lambda 中解析资源文案
             val context = LocalContext.current
 
@@ -112,7 +116,7 @@ fun VulkanChecker(
                             Text(
                                 stringResource(
                                     R.string.game_vulkan_check_target,
-                                    VulkanRequirements.CURRENT.minecraftVersion
+                                    requirement.minecraftVersion
                                 )
                             )
 
@@ -129,19 +133,34 @@ fun VulkanChecker(
                                     result.deviceInfo.deviceModel
                                 )
                             )
+                            //实际使用的驱动：所选自定义驱动未生效（GPU 家族不匹配等）
+                            //回落系统驱动时明确标注（同步上游 d15fbaaca）
+                            val usedCustomDriver = when (result) {
+                                is VulkanCheckResult.Available -> result.capabilities.usedCustomDriver
+                                is VulkanCheckResult.Unavailable -> result.capabilities?.usedCustomDriver == true
+                                is VulkanCheckResult.Failed -> false
+                            }
                             Text(
                                 stringResource(
                                     R.string.game_vulkan_check_driver,
-                                    result.deviceInfo.driverPath
-                                        ?: stringResource(R.string.game_vulkan_check_driver_system)
+                                    if (usedCustomDriver) {
+                                        result.driverName
+                                            ?: stringResource(R.string.game_vulkan_check_driver_system)
+                                    } else {
+                                        stringResource(R.string.game_vulkan_check_driver_system)
+                                    }
                                 )
                             )
-                            Text(
-                                stringResource(
-                                    R.string.game_vulkan_check_turnip,
-                                    result.useTurnip.toString()
-                                )
-                            )
+                            if (result.useCustomDriver && !usedCustomDriver) {
+                                result.driverName?.let { name ->
+                                    Text(
+                                        stringResource(
+                                            R.string.game_vulkan_check_driver_fallback,
+                                            name
+                                        )
+                                    )
+                                }
+                            }
 
                             when (result) {
                                 is VulkanCheckResult.Available -> {
@@ -153,11 +172,11 @@ fun VulkanChecker(
                                     )
                                     TextGroup(
                                         text = stringResource(R.string.game_vulkan_check_extensions),
-                                        columns = VulkanRequirements.CURRENT.requiredExtensions
+                                        columns = requirement.requiredExtensions
                                     )
                                     TextGroup(
                                         text = stringResource(R.string.game_vulkan_check_features),
-                                        columns = VulkanRequirements.CURRENT.requiredFeatures
+                                        columns = requirement.requiredFeatures
                                     )
                                 }
 

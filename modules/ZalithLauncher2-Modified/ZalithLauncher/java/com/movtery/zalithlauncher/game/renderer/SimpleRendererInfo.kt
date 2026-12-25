@@ -1,0 +1,47 @@
+/*
+ * Provenance: ZalithLauncher2-Modified （上游修改）
+ * Source: based on the corresponding ZalithLauncher2 upstream file,
+ * modified by ZyNova. Changes: see diff against the upstream
+ * counterpart and this repository's git history (per-file summary
+ * not stated where not determinable).
+ * Copyright: upstream authors for upstream portions; ZyNova
+ * contributors for ZyNova modifications.
+ * License: upstream portions GPL-3.0; ZyNova modifications GPL-3.0
+ * with Additional Terms 1-6 under GPLv3 Section 7 (see LICENSE/NOTICE).
+ */
+/*
+ * Zalith Launcher 2
+ * Copyright (C) 2025 MovTery <movtery228@qq.com> and contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
+ *
+ * As distributed in ZyNova, ZyNova's contributions to this file are
+ * licensed under GPL-3.0 with Additional Terms under Section 7 (see LICENSE) — see the LICENSE
+ * file and NOTICE for the Additional Terms (Terms 1-6 under
+ * GPLv3 Section 7; trademark reserved). Upstream portions remain
+ * available under
+ * GPL-3.0 from their original sources.
+ */
+
+package com.movtery.zalithlauncher.game.renderer
+
+/**
+ * 简易渲染器信息，仅记录渲染器名称，和是否属于插件（同步上游 #2259）
+ * @param name 当前游戏使用的渲染器的名称
+ * @param isPlugin 当前使用的渲染器是否为插件
+ */
+class SimpleRendererInfo(
+    val name: String,
+    val isPlugin: Boolean,
+)

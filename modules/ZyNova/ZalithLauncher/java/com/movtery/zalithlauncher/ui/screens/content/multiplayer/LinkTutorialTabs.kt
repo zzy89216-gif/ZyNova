@@ -77,7 +77,6 @@ fun LinkTutorialTabs(
         modifier = modifier
             .fillMaxHeight()
             .padding(vertical = 12.dp),
-        shape = MaterialTheme.shapes.extraLarge
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             SecondaryScrollableTabRow(

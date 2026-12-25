@@ -80,6 +80,48 @@ object OnboardingState {
     fun needsAgeConfirmation(): Boolean =
         needsAgeConfirmation(AllSettings.onboardingAgeConfirmed.getValue())
 
+    /**
+     * 本机是否已有「老用户」记录（纯逻辑，便于单测）。
+     *
+     * 判据（任一成立即老用户）：
+     * - 已同意过条款（[accepted]）；
+     * - 已确认过年龄段（[ageConfirmed]）；
+     * - 存有已同意的条款版本记录（[acceptedLegalVersion] 非空）；
+     * - 启动器设置存储里已有其它键（[hasOtherStoredSettings]）——
+     *   兜底条款流程上线前就装过、或备份恢复带回设置的老用户，
+     *   他们没有 onboarding 记录，但显然不是新装。
+     *
+     * 全新安装在首次启动、任何设置落盘之前，四项皆空。
+     */
+    fun hasExistingUserRecord(
+        accepted: Boolean,
+        ageConfirmed: Boolean,
+        acceptedLegalVersion: String,
+        hasOtherStoredSettings: Boolean
+    ): Boolean {
+        if (accepted) return true
+        if (ageConfirmed) return true
+        if (acceptedLegalVersion.isNotBlank()) return true
+        return hasOtherStoredSettings
+    }
+
+    /**
+     * 「新版主界面」开关的首次默认值（纯逻辑，便于单测）：
+     * 新用户（无既有记录）默认开，老用户升级默认关、保持旧版不变。
+     * 只在该设置键尚不存在时算一次并落盘，之后以用户选择为准。
+     */
+    fun defaultUseNewMainInterface(
+        accepted: Boolean,
+        ageConfirmed: Boolean,
+        acceptedLegalVersion: String,
+        hasOtherStoredSettings: Boolean
+    ): Boolean = !hasExistingUserRecord(
+        accepted = accepted,
+        ageConfirmed = ageConfirmed,
+        acceptedLegalVersion = acceptedLegalVersion,
+        hasOtherStoredSettings = hasOtherStoredSettings
+    )
+
     /** 已确认的年龄段是否为未成年（老用户重确认条款时原样保留，不重置） */
     fun isMinor(): Boolean = AllSettings.onboardingIsMinor.getValue()
 

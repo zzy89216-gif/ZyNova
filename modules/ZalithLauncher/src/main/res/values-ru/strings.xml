@@ -1168,7 +1168,6 @@
     <string name="game_vulkan_check_title">Vulkan проверен</string>
     <string name="game_vulkan_check_text">Проверьте, поддерживает ли ваше устройство запуск Minecraft 26.4 Snapshot 1 с Vulkan. Результаты приведены только для справки.</string>
     <string name="game_vulkan_check_version">Vulkan версия: %s</string>
-    <string name="game_vulkan_check_turnip">Использование Turnip: %s</string>
     <string name="game_vulkan_check_extensions">Необходимые расширения:</string>
     <string name="game_vulkan_check_missing_extensions">Отсутствующие расширения:</string>
     <string name="game_vulkan_check_features">Необходимые функции:</string>

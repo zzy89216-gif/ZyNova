@@ -108,8 +108,11 @@ sealed interface VulkanCheckResult {
     /** 本次检测收集到的设备信息 */
     val deviceInfo: VulkanDeviceInfo
 
-    /** 是否使用了自定义（Turnip）驱动 */
-    val useTurnip: Boolean
+    /** 本次检测是否要求使用所选自定义驱动（内置 Turnip / 插件驱动，如 PanVK） */
+    val useCustomDriver: Boolean
+
+    /** 所选驱动名；使用系统驱动检测时为 null */
+    val driverName: String?
 
     /**
      * 可用：设备实际具备 Minecraft 所需的 Vulkan 能力
@@ -117,7 +120,8 @@ sealed interface VulkanCheckResult {
     data class Available(
         val capabilities: VulkanCapabilities,
         override val deviceInfo: VulkanDeviceInfo,
-        override val useTurnip: Boolean
+        override val useCustomDriver: Boolean,
+        override val driverName: String?
     ) : VulkanCheckResult
 
     /**
@@ -136,7 +140,8 @@ sealed interface VulkanCheckResult {
         val missingFeatures: List<String>,
         val requiredApiVersion: String,
         override val deviceInfo: VulkanDeviceInfo,
-        override val useTurnip: Boolean
+        override val useCustomDriver: Boolean,
+        override val driverName: String?
     ) : VulkanCheckResult
 
     /**
@@ -147,6 +152,7 @@ sealed interface VulkanCheckResult {
     data class Failed(
         val message: String?,
         override val deviceInfo: VulkanDeviceInfo,
-        override val useTurnip: Boolean
+        override val useCustomDriver: Boolean,
+        override val driverName: String?
     ) : VulkanCheckResult
 }
