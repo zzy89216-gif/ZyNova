@@ -83,7 +83,7 @@ export const en: Dict = {
       items: [
         { t: 'AI Agent', d: 'DeepSeek by default, with 53 tools: install games / modpacks / mods, change settings, read logs, launch the game and control music.', chips: ['53 tools', 'DeepSeek'] },
         { t: 'One-tap install', d: 'Resources and modpacks install in one step; required dependencies are resolved and downloaded automatically.' },
-        { t: 'Built-in renderers', d: 'Six renderers and three Vulkan drivers, chosen by device and game version.', chips: ['6 renderers', 'PanVK / PurpleVK'] },
+        { t: 'Built-in renderers', d: 'Six renderers and three Vulkan drivers, chosen by device and game version.', chips: ['6 renderers', 'Turnip / PanVK / PurpleVK'] },
         { t: 'System integration', d: 'High refresh rate requests and one-tap game-space entries for major brands.', chips: ['High refresh', 'Game Cube'] },
         { t: 'Content & multiplayer', d: 'Favorites and local archives, music player, recently played worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer.', chips: ['Terracotta', 'PCL', 'Hongshi', 'Sakura'] },
         { t: 'Data & network', d: 'Game data lives in the public directory, logs in /ZyNova/logs; mirrors are used on demand, missing files fall back to official sources.' },
@@ -144,7 +144,7 @@ export const en: Dict = {
   },
   download: {
     latest: { eyebrow: 'Latest stable', lead: 'Minecraft: Java Edition is required. After installation, follow the prompts for region check, storage permission, the three notices and age selection.', note: "Download only from this repository's Releases; installers from other sources are not ZyNova.", github: 'GitHub Releases' },
-    pre: { title: 'Pre-release', text: 'The latest pre-release is {v} ({d}), with the experimental plugin system and workshop (also in the stable release; protocol not frozen, workshop currently lists 0). Pre-releases validate changes early and may be unstable; the workshop in 28.7.6 / 28.7.7 no longer works — use the latest pre-release.', none: 'No confirmed pre-release at the moment.', cta: 'View in Releases' },
+    pre: { title: 'Pre-release', text: 'The latest pre-release is {v} ({d}), with the experimental plugin system and workshop (also in the stable release; protocol not frozen, workshop currently lists 0). Pre-releases validate changes early and may be unstable; the workshop in 28.7.6 / 28.7.7 no longer works — use the latest stable release.', none: 'No confirmed pre-release at the moment.', cta: 'View in Releases' },
     single: { title: 'The website links only the universal package', text: 'The website and intro pages link only the universal APK so nobody picks the wrong architecture; per-ABI packages (arm64-v8a / armeabi-v7a / x86 / x86_64) with identical features are in the Release assets.' },
     launch: { title: 'First launch', text: 'Install the APK (Android 8.0+), then follow the on-screen prompts: region check, storage permission, three notices and age selection.' },
     verify: { title: 'Verify the package', intro: 'Release APKs are signed by the same certificate; verify the certificate SHA-256 with the commands below (use the second line without the SDK):', label: 'Certificate fingerprint:', note: 'If the fingerprint does not match, do not install; go back to', releasesLink: 'Releases' },
@@ -177,7 +177,7 @@ export const en: Dict = {
     ] as { t: string; d: string; label: string; key: string }[],
   },
   about: {
-    ideal: { t: 'Positioning', d: 'Decide automatically where possible: renderer auto-pick, dependency resolution.', d2: 'Based on ZalithLauncher2, maintained and released independently.' },
+    ideal: { t: 'Positioning', d: 'Decide automatically where possible: dependency resolution and one-step installs.', d2: 'Based on ZalithLauncher2, maintained and released independently.' },
     version: { t: 'Version', d: 'Current stable is {v} ({d}), Android 8.0+, universal APK.' },
     tech: { t: 'Built with', d: 'Kotlin, Java, C, NDK, Gradle; CI on GitHub Actions.' },
     maintain: { t: 'Maintained by', d: 'Maintainer: zzy89216-gif. Repository and releases live on GitHub:', link: 'ZyNova' },

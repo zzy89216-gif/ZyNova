@@ -35,14 +35,13 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -78,6 +77,7 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.components.GlassSurface
+import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.PlayerSkinPreview
 import com.movtery.zalithlauncher.ui.components.ScalingActionButton
 import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoLayout
@@ -94,7 +94,8 @@ import com.movtery.zalithlauncher.ui.theme.onItemColor
  *
  * 布局参考上游 Zalith Launcher 2 的右侧启动区，只搬这一块：
  * 人物模型裸站吃满列宽（不套背景卡、不裁切），下方依次是
- * 玻璃账号卡与玻璃版本卡，圆形启动按钮并入版本行右侧，
+ * 玻璃账号卡与玻璃版本卡，下方整宽大「启动游戏」按钮
+ * （唯一的启动入口，版本行右侧没有多余圆形按钮），
  * 主界面其它部分（卡片主页、顶栏、背景等）一律不动。
  * 人物模型不用上游的 PetLib，复用 ZyNova 现有的皮肤预览
  * [PlayerSkinPreview]（与插件主页 `skin_preview` 同一实现），
@@ -225,7 +226,7 @@ fun NewLaunchCard(
             }
         }
 
-        //版本行：版本图标卡 + 版本名/摘要 + 版本设置 + 播放启动按钮。
+        //版本行：版本图标卡 + 版本名/摘要 + 版本设置（无启动按钮）。
         //单击进版本管理，长按下拉切换版本（与旧版启动区同一套行为）。
         var showList by remember { mutableStateOf(false) }
         var versionRowCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -233,7 +234,6 @@ fun NewLaunchCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
-                .padding(bottom = 10.dp)
                 .actionMenuDragExclusion()
                 .onGloballyPositioned { coordinates ->
                     versionRowCoordinates = coordinates
@@ -321,23 +321,6 @@ modifier = Modifier.alpha(0.7f),
                         )
                     }
                 }
-
-                //圆形启动按钮并入版本行右侧（唯一的启动入口，
-                //不再有整宽启动行；null = 当前版本，游戏在后台时
-                //由启动链路转为「返回游戏」）
-                ScalingActionButton(
-                    modifier = Modifier.size(44.dp),
-                    shape = CircleShape,
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp),
-                    contentPadding = PaddingValues(0.dp),
-                    onClick = { onLaunchGame(null) }
-                ) {
-                    Icon(
-                        modifier = Modifier.size(22.dp),
-                        painter = painterResource(R.drawable.ic_play_arrow_filled),
-                        contentDescription = stringResource(R.string.main_launch_game)
-                    )
-                }
             }
             }
 
@@ -397,5 +380,28 @@ modifier = Modifier.alpha(0.7f),
             }
         }
 
+        //整宽大「启动游戏」按钮（主界面唯一的启动入口，与旧版一致：
+        //文字 + 图标，null = 当前版本，走 onLaunchGame 正常启动链路；
+        //游戏在后台时由启动链路转为「返回游戏」）。
+        //人物区 weight(1f) 自适应让高，相机距离 42 保持人物完整不裁切。
+        ScalingActionButton(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp)
+                .padding(bottom = 10.dp)
+                .height(56.dp),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp),
+            onClick = { onLaunchGame(null) }
+        ) {
+            Icon(
+                modifier = Modifier.size(24.dp),
+                painter = painterResource(R.drawable.ic_play_arrow_filled),
+                contentDescription = null
+            )
+            MarqueeText(
+                modifier = Modifier.padding(start = 8.dp),
+                text = stringResource(R.string.main_launch_game)
+            )
+        }
     }
 }

@@ -14,7 +14,7 @@ running in the background, "Launch game" returns to the existing session; the to
 Terracotta and SakuraFrp are stable; PCL and Hongshi are experimental and still need real-device verification.
 
 **Best renderer?** MobileGlues by default; GL4ES as fallback, Ironized Zink for desktop OpenGL 4.x / shaders when Vulkan works. On Minecraft 26.3 and later MobileGlues always crashes; use Ironized Zink there.
-**Where is Ironized Zink?** It is built in again (Settings → Renderer → Ironized Zink). Its OpenGL version (3.3–4.6) is chosen separately and is never reset by presets.
+**Where is Ironized Zink?** It is built in: pick Ironized Zink in Settings → Render settings; its OpenGL version (3.3–4.6) and other parameters are chosen separately in Settings → Advanced settings → Ironized Zink and is never reset by presets.
 **Which APK should I download?** The universal `ZyNova-<version>.apk` (all ABIs) if unsure. Per-ABI packages in the Release assets are smaller with the same features.
 **Does uninstalling delete games?** **No.** Instances, worlds and mods live in `/ZyNova/.Minecraft` and stay.
 Only private app storage is removed: Java runtimes, the favourites archive, accounts and settings.

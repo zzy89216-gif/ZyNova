@@ -57,7 +57,7 @@
 | 关系标注 | ZyNova 是 Zalith Launcher 2 的**非官方修改版**，与上游官方无关，未获得其背书；不使用 Zalith Launcher 2 / ZalithLauncher2 名称作为应用名，不接入上游官方更新源 |
 
 主界面「新版主界面」右侧大人物模型（裸站完整显示）+ 账号卡 + 版本卡
-（圆形启动按钮并入版本行右侧）的布局参考上游 Zalith Launcher 2 的
+与下方整宽大「启动游戏」按钮的布局参考上游 Zalith Launcher 2 的
 右侧启动区；人物模型使用 ZyNova 现有的皮肤预览实现（skinview3d
 WebView，与插件主页 `skin_preview` 同一组件），**未引入**上游的
 PetLib。旧版启动区保持原样，可在设置中切换。

@@ -54,7 +54,7 @@ Latest stable <b>28.8.0</b> · Android 8.0+ · universal APK (per-ABI packages i
 - **System integration**: high refresh rate requests and one-tap game-space entries for major brands.
 - **Content and multiplayer**: favourites, local archive and a music player; Terracotta / PCL / Hongshi / Sakura multiplayer.
 - **Plugins (experimental)**: separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification, and plugins never see account tokens or API keys. The workshop currently lists 0 plugins and the protocol is not frozen. See the [plugin docs](plugins/README.md).
-- **Home screen**: new large player model on the right (fully shown, never cropped) with account and version cards (circular launch button in the version row); long-press the model for animation and sound settings, with a new/old switch in Settings.
+- **Home screen**: new large player model on the right (fully shown, never cropped) with account and version cards with a full-width "Launch game" button below (the only launch entry); long-press the model for animation and sound settings, with a new/old switch in Settings.
 - **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors on demand.
 
 ## Verify the APK

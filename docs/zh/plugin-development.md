@@ -481,7 +481,7 @@ apksigner verify --print-certs plugin.apk
 
 ## 真机安装调试
 
-1. 手机装 ZyNova 预发行版 + 你的插件 APK（`adb install -r plugin.apk`
+1. 手机装 ZyNova 最新正式版 + 你的插件 APK（`adb install -r plugin.apk`
    或文件管理器安装；首次可能要允许安装未知应用）。
 2. ZyNova → 设置 → 插件，找到你的插件开开关：核对警告弹窗里
    包名、签名指纹短码、能力清单与你声明的一致，锁屏验密启用。

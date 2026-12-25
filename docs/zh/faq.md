@@ -20,7 +20,7 @@ A：多人联机页底部可切换 陶瓦 / PCL / 红石 / 樱花。陶瓦与樱
 A：默认 MobileGlues。老版本或异常时换 GL4ES；想要桌面级 OpenGL 4.x / 光影且 Vulkan 可用时选 Ironized Zink。Minecraft 26.3 及之后 MobileGlues 必崩，请用 Ironized Zink。
 
 **Q：Ironized Zink 去哪了？**
-A：内置了（设置 → 渲染设置 → Ironized Zink）。它的 OpenGL 版本（3.3 – 4.6）单独选择，
+A：内置了，在设置 → 渲染设置里选 Ironized Zink；它的 OpenGL 版本（3.3 – 4.6）等参数在设置 → 高级设置 → Ironized Zink 单独选择，
 切换预设不会把它重置回 4.6。
 
 **Q：下载哪个 APK？**
