@@ -346,6 +346,11 @@ class PlayerSkin(
         webview?.evaluateJavascript("setTapSquash($enabled)", null)
     }
 
+    /** 人物模型音效开关（点击/压扁/动画配套音效，默认开）。 */
+    fun setModelSound(enabled: Boolean) {
+        webview?.evaluateJavascript("setModelSound($enabled)", null)
+    }
+
     fun setAzimuthAndPitch(azimuthDeg: Int, pitchDeg: Int, distance: Int = 60) {
         webview?.evaluateJavascript(
             "setAzimuthAndPitch($azimuthDeg, $pitchDeg, $distance)",
@@ -384,7 +389,14 @@ enum class ModelAnimation {
     Flying,
     Wave,
     Crouch,
-    Hit
+    Hit,
+    Swimming,
+    SpinJump,
+    HandsUpRunning,
+    HandsUpJumping,
+    Sitting,
+    FriendWine,
+    IdleVariants
 }
 
 private class AssetsUrlBuilder {

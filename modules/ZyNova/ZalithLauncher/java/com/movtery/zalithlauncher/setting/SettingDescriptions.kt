@@ -708,7 +708,7 @@ object SettingDescriptions {
         ),
         "playerModelAnimation" to SettingDescription(
             summary = "主界面人物模型动画（长按人物模型在面板里选）",
-            hint = "NewIdle = 新版待机（默认）；None = 静止；其余为行走/奔跑/飞行/挥手/潜行/受击。开启「减少动态效果」时模型强制静止，此项不生效",
+            hint = "NewIdle = 新版待机（默认）；None = 静止；其余为行走/奔跑/飞行/挥手/潜行/受击/游泳/旋转跳/举手奔跑/举手跳跃/坐姿/FriendWine（「邦友的酒」彩蛋）/IdleVariants（待机随机变体）。开启「减少动态效果」时模型强制静止，此项不生效",
             legal = enumNames<PlayerModelAnimation>(),
         ),
         "playerModelOuterLayer" to SettingDescription(
@@ -734,6 +734,10 @@ object SettingDescriptions {
         "playerModelTapSquash" to SettingDescription(
             summary = "点按主界面人物模型时压扁回弹（好玩项）",
             hint = "默认关；开启后短按模型会压扁一下再弹回来，拖动旋转与双击回正不受影响",
+        ),
+        "playerModelSound" to SettingDescription(
+            summary = "主界面人物模型音效开关（点击/压扁/动画配套音效）",
+            hint = "默认开；关掉后点按与动画都不出声。音效为自制合成，无音频素材",
         ),
         "homeCardSize" to SettingDescription(
             summary = "卡片式主页的卡片大小（百分比）",

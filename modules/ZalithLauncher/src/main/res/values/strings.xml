@@ -1215,6 +1215,15 @@
     <string name="player_model_animation_wave">Waving</string>
     <string name="player_model_animation_crouch">Sneaking</string>
     <string name="player_model_animation_hit">Getting hit</string>
+    <string name="player_model_animation_swimming">Swimming</string>
+    <string name="player_model_animation_spin_jump">Spin jump</string>
+    <string name="player_model_animation_hands_up_running">Hands-up running</string>
+    <string name="player_model_animation_hands_up_jumping">Hands-up jumping</string>
+    <string name="player_model_animation_sitting">Sitting</string>
+    <string name="player_model_animation_friend_wine">Friend’s wine</string>
+    <string name="player_model_animation_idle_variants">Idle variants</string>
+    <string name="player_model_settings_sound_title">Model sounds</string>
+    <string name="player_model_settings_sound_summary">Tap, squash and animation sound effects. On by default; turn them off if you prefer quiet.</string>
     <string name="player_model_settings_outer_layer_title">Skin outer layer</string>
     <string name="player_model_settings_outer_layer_summary">The second skin layer (hat, jacket and so on). Turn it off to see only the inner skin.</string>
     <string name="player_model_settings_cape_title">Cape</string>

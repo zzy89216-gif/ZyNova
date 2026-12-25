@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -87,7 +88,8 @@ fun PlayerModelSettingsDialog(
                 .widthIn(max = 440.dp)
                 .fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
-            //不透明实色背景：底下主界面不透出来，保证文字清晰
+            //不透明实色背景（维护者明确要求不要透明）：
+            //无半透明、无玻璃透视，底下主界面不透出来，深浅色都清晰
             color = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
         ) {
@@ -106,7 +108,7 @@ fun PlayerModelSettingsDialog(
                     Text(
                         text = stringResource(R.string.player_model_settings_subtitle),
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.alpha(0.7f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -127,6 +129,17 @@ fun PlayerModelSettingsDialog(
                     ) {
                         PlayerModelAnimation.entries.forEach { animation ->
                             CheckChip(
+                                //选项芯片也用不透明实色底，不透面板背景
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor =
+                                        MaterialTheme.colorScheme.surfaceVariant,
+                                    labelColor =
+                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    selectedContainerColor =
+                                        MaterialTheme.colorScheme.secondaryContainer,
+                                    selectedLabelColor =
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                ),
                                 selected = AllSettings.playerModelAnimation.state == animation,
                                 label = {
                                     Text(text = stringResource(animation.textRes))
@@ -200,6 +213,17 @@ fun PlayerModelSettingsDialog(
 
                 SwitchRow(
                     title = stringResource(
+                        R.string.player_model_settings_sound_title
+                    ),
+                    summary = stringResource(
+                        R.string.player_model_settings_sound_summary
+                    ),
+                    checked = AllSettings.playerModelSound.state,
+                    onCheckedChange = { AllSettings.playerModelSound.save(it) }
+                )
+
+                SwitchRow(
+                    title = stringResource(
                         R.string.player_model_settings_tap_squash_title
                     ),
                     summary = stringResource(
@@ -212,7 +236,7 @@ fun PlayerModelSettingsDialog(
                 Text(
                     text = stringResource(R.string.player_model_settings_credit),
                     style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.alpha(0.6f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Row(
@@ -231,6 +255,7 @@ fun PlayerModelSettingsDialog(
                             AllSettings.playerModelRotateSpeed.save(12)
                             AllSettings.playerModelAnimationSpeed.save(100)
                             AllSettings.playerModelTapSquash.save(false)
+                            AllSettings.playerModelSound.save(true)
                         }
                     ) {
                         MarqueeText(
@@ -262,7 +287,7 @@ private fun SettingLabel(
         Text(
             text = summary,
             style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.alpha(0.7f)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

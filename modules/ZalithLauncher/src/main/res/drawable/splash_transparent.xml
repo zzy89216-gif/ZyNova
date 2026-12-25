@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ ZyNova Launcher
+  ~ Copyright (C) 2026 ZyNova Contributors
+  ~
+  ~ ZyNova is licensed under GPL-3.0 with Additional Terms under Section 7
+  ~ (see LICENSE): the GPL-3.0 terms apply together with the Additional
+  ~ Terms in the LICENSE file and NOTICE (Additional Terms 1-6 under
+  ~ GPLv3 Section 7; trademark reserved, see TRADEMARK.md).
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  -->
+<!-- 系统启动页透明图标：Android 12+ 系统启动页无法完全移除，
+     用全透明图标 + 与开场页 v7 同色背景，做到视觉上删掉、
+     冷启动直接进开场页，不先闪大图标。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M0,0h108v108h-108z"
+        android:fillColor="#00000000" />
+</vector>

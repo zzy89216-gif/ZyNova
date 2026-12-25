@@ -8,8 +8,13 @@
     </style>
     <style name="AppTheme.SplashScreen" parent="@style/Theme.SplashScreen">
         <item name="postSplashScreenTheme">@style/AppTheme.ZalithLauncher</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_launcher</item>
-        <item name="windowSplashScreenAnimationDuration">200</item>
+        <!-- 删掉系统启动页大图标：透明图标 + 与开场页 v7 同色背景，
+             冷启动视觉上直接进开场页（Android 12+ 系统启动页无法完全移除） -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+        <item name="windowSplashScreenAnimationDuration">0</item>
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="windowSplashScreenIconBackgroundColor">#000000</item>
+        <item name="android:windowBackground">#000000</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:windowFullscreen">true</item>

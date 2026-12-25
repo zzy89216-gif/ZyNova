@@ -74,6 +74,354 @@ class IdleAnimation extends skinview3d.PlayerAnimation {
     }
 }
 
+// ============================================================
+// 人物模型音效（自制合成，无音频素材）
+// 灵感来自 FCL 皮肤模型的点击音效；这里全部用 WebAudio 现场
+// 合成（振荡器 + 噪声），不搬任何音频文件，无版权素材。
+// 浏览器自动播放策略：AudioContext 只能在用户手势后出声，
+// 所以动画配套音效在首次点按模型之后才开始响，属正常现象。
+// ============================================================
+let modelSoundEnabled = true;
+let audioCtx = null;
+
+function setModelSound(enabled) {
+    modelSoundEnabled = !!enabled;
+}
+
+function ensureAudio() {
+    if (!modelSoundEnabled) return null;
+    try {
+        if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        return audioCtx.state === 'running' ? audioCtx : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+//手势解锁音频（点按/拖动模型都算）
+container.addEventListener('pointerdown', () => { ensureAudio(); });
+
+function synthTone(freqStart, freqEnd, duration, type, volume, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, t0);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(freqEnd, 1), t0 + duration);
+    gain.gain.setValueAtTime(volume, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+}
+
+function synthNoise(duration, filterFreqStart, filterFreqEnd, volume, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + delay;
+    const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(filterFreqStart, t0);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(filterFreqEnd, 10), t0 + duration);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(volume, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    source.connect(filter).connect(gain).connect(ctx.destination);
+    source.start(t0);
+}
+
+//音效清单：点击 / 压扁 / 受击 / 挥手 / 弹跳（邦友的酒）/
+//水花（游泳）/ 旋转呼啸 / 跳跃 / 落地 / 坐下
+function playModelSound(name) {
+    if (!modelSoundEnabled) return;
+    switch (name) {
+        case 'click':
+            synthTone(880, 660, 0.07, 'triangle', 0.08);
+            break;
+        case 'squash':
+            synthTone(320, 90, 0.16, 'sine', 0.14);
+            synthTone(120, 260, 0.18, 'sine', 0.10, 0.14);
+            break;
+        case 'hit':
+            synthNoise(0.12, 900, 300, 0.16);
+            synthTone(160, 60, 0.15, 'sine', 0.16);
+            break;
+        case 'wave':
+            synthNoise(0.28, 600, 1400, 0.05);
+            break;
+        case 'bounce':
+            synthTone(240, 520, 0.14, 'sine', 0.10);
+            break;
+        case 'splash':
+            synthNoise(0.22, 1800, 700, 0.07);
+            break;
+        case 'whoosh':
+            synthNoise(0.4, 400, 1600, 0.06);
+            break;
+        case 'jump':
+            synthTone(300, 720, 0.18, 'triangle', 0.08);
+            break;
+        case 'land':
+            synthTone(140, 70, 0.12, 'sine', 0.12);
+            synthNoise(0.08, 500, 200, 0.06);
+            break;
+        case 'sit':
+            synthTone(200, 110, 0.16, 'sine', 0.09);
+            break;
+    }
+}
+
+// ============================================================
+// 人物模型动画预设（补全 FCL 动画集，借鉴重写）
+// FCL 的动画集：待机/行走/奔跑/潜行/旋转跳/举手奔跑/举手跳跃/
+// 游泳/飞行/受击/挥手 +「邦友的酒」彩蛋 + 坐姿 + 待机随机变体。
+// 以下全部按 skinview3d 的关节模型重新写，未复制 FCL 代码。
+// ============================================================
+
+function resetModelPose(player) {
+    if (player.resetJoints) player.resetJoints();
+    player.position.set(0, 0, 0);
+    player.rotation.set(0, 0, 0);
+    player.scale.set(1, 1, 1);
+}
+
+//周期触发器：phase 每跨过一个整数周期触发一次音效
+class CycleSound {
+    constructor(sound) {
+        this.sound = sound;
+        this.lastCycle = -1;
+    }
+    tick(phase) {
+        const cycle = Math.floor(phase);
+        if (cycle !== this.lastCycle) {
+            if (this.lastCycle >= 0) playModelSound(this.sound);
+            this.lastCycle = cycle;
+        }
+    }
+}
+
+//游泳：身体放平、自由泳划臂、双腿打水、头抬起
+class SwimmingAnimation extends skinview3d.PlayerAnimation {
+    constructor() {
+        super();
+        this.strokeSound = new CycleSound('splash');
+    }
+    animate(player) {
+        const t = this.progress * 4.5;
+        player.rotation.x = Math.PI / 2 * 0.92;
+        player.position.y = Math.sin(t * 2) * 0.5;
+        player.skin.head.rotation.x = -0.85;
+        player.skin.rightArm.rotation.x = t;
+        player.skin.leftArm.rotation.x = t + Math.PI;
+        player.skin.rightArm.rotation.z = -0.15;
+        player.skin.leftArm.rotation.z = 0.15;
+        player.skin.rightLeg.rotation.x = Math.sin(t * 2) * 0.45;
+        player.skin.leftLeg.rotation.x = Math.sin(t * 2 + Math.PI) * 0.45;
+        player.skin.body.rotation.z = Math.sin(t) * 0.12;
+        if (player.cape) player.cape.rotation.x = 0.4 + Math.sin(t * 2) * 0.08;
+        this.strokeSound.tick(t / Math.PI);
+    }
+}
+
+//旋转跳：起跳的同时转一整圈，落地小停顿再跳
+class SpinJumpAnimation extends skinview3d.PlayerAnimation {
+    constructor() {
+        super();
+        this.jumpSound = new CycleSound('jump');
+        this.landSound = new CycleSound('land');
+    }
+    animate(player) {
+        const cycle = 1.4;
+        const phase = (this.progress % cycle) / cycle;
+        const jumpPhase = Math.min(phase / 0.72, 1);
+        const height = Math.sin(jumpPhase * Math.PI) * 7;
+        player.position.y = height;
+        player.rotation.y = jumpPhase * Math.PI * 2;
+        const air = Math.sin(jumpPhase * Math.PI);
+        player.skin.rightArm.rotation.z = -0.25 - air * 1.15;
+        player.skin.leftArm.rotation.z = 0.25 + air * 1.15;
+        player.skin.rightArm.rotation.x = -air * 0.5;
+        player.skin.leftArm.rotation.x = -air * 0.5;
+        player.skin.rightLeg.rotation.x = air * 0.55;
+        player.skin.leftLeg.rotation.x = -air * 0.55;
+        player.skin.head.rotation.x = -air * 0.15;
+        this.jumpSound.tick(this.progress / cycle);
+        this.landSound.tick((this.progress - cycle * 0.72) / cycle);
+    }
+}
+
+//举手奔跑：双手举高高地跑
+class HandsUpRunningAnimation extends skinview3d.PlayerAnimation {
+    animate(player) {
+        const t = 15 * this.progress + Math.PI / 2;
+        player.skin.leftLeg.rotation.x = 1.3 * Math.cos(t + Math.PI);
+        player.skin.rightLeg.rotation.x = 1.3 * Math.cos(t);
+        player.skin.leftArm.rotation.z = Math.PI - 0.25 + Math.sin(t) * 0.18;
+        player.skin.rightArm.rotation.z = -Math.PI + 0.25 + Math.sin(t + Math.PI) * 0.18;
+        player.skin.leftArm.rotation.x = Math.cos(t) * 0.25;
+        player.skin.rightArm.rotation.x = Math.cos(t + Math.PI) * 0.25;
+        player.position.y = Math.abs(Math.cos(t)) * 1.2;
+        player.rotation.z = 0.03 * Math.cos(t + Math.PI);
+        player.skin.head.rotation.x = -0.12;
+        if (player.cape) player.cape.rotation.x = 0.1 * Math.sin(2 * t) + 0.3 * Math.PI;
+    }
+}
+
+//举手跳跃：原地蹦跳，双手举高，落地屈膝缓冲
+class HandsUpJumpingAnimation extends skinview3d.PlayerAnimation {
+    constructor() {
+        super();
+        this.jumpSound = new CycleSound('jump');
+        this.landSound = new CycleSound('land');
+    }
+    animate(player) {
+        const cycle = 0.9;
+        const phase = (this.progress % cycle) / cycle;
+        const air = Math.sin(phase * Math.PI);
+        player.position.y = air * 5.5;
+        player.skin.leftArm.rotation.z = Math.PI - 0.35 + air * 0.3;
+        player.skin.rightArm.rotation.z = -Math.PI + 0.35 - air * 0.3;
+        player.skin.leftLeg.rotation.x = air * 0.5 - (1 - air) * 0.18;
+        player.skin.rightLeg.rotation.x = -air * 0.5 - (1 - air) * 0.18;
+        player.skin.body.rotation.x = (1 - air) * 0.16;
+        player.skin.head.rotation.x = -air * 0.18;
+        this.jumpSound.tick(this.progress / cycle);
+        this.landSound.tick((this.progress - cycle * 0.92) / cycle);
+    }
+}
+
+//坐姿：双腿前抬微开随节奏晃动、身体轻微下沉（FCL 坐姿口径）
+class SittingAnimation extends skinview3d.PlayerAnimation {
+    constructor() {
+        super();
+        this.playedSitSound = false;
+    }
+    animate(player) {
+        const t = this.progress * 2.4;
+        if (!this.playedSitSound) {
+            playModelSound('sit');
+            this.playedSitSound = true;
+        }
+        player.position.y = -5.2 + Math.sin(t * 2) * 0.18;
+        player.skin.rightLeg.rotation.x = -1.38 + Math.sin(t) * 0.14;
+        player.skin.leftLeg.rotation.x = -1.38 + Math.sin(t + Math.PI) * 0.14;
+        player.skin.rightLeg.rotation.z = -0.13;
+        player.skin.leftLeg.rotation.z = 0.13;
+        player.skin.body.rotation.x = 0.10 + Math.sin(t * 2) * 0.03;
+        player.skin.rightArm.rotation.x = -0.55 + Math.sin(t + Math.PI) * 0.12;
+        player.skin.leftArm.rotation.x = -0.55 + Math.sin(t) * 0.12;
+        player.skin.rightArm.rotation.z = -0.18;
+        player.skin.leftArm.rotation.z = 0.18;
+        player.skin.head.rotation.y = Math.sin(t * 0.5) * 0.22;
+        player.skin.head.rotation.x = Math.sin(t * 2) * 0.05;
+        if (player.cape) player.cape.rotation.x = 0.25;
+    }
+}
+
+//「邦友的酒」彩蛋：匀速自转 + 果冻式压扁回弹。
+//压扁相位横向拉宽至 1.18，弹起相位恢复原宽不再收窄（FCL 口径）。
+class FriendWineAnimation extends skinview3d.PlayerAnimation {
+    constructor() {
+        super();
+        this.bounceSound = new CycleSound('bounce');
+    }
+    animate(player) {
+        const t = this.progress;
+        player.rotation.y = t * 2.6;
+        const bouncePhase = t * 2.2;
+        const squash = Math.pow(Math.max(Math.sin(bouncePhase * Math.PI), 0), 1.4);
+        const scaleY = 1 - 0.26 * squash;
+        const scaleXZ = 1 + 0.18 * squash;
+        player.scale.set(scaleXZ, scaleY, scaleXZ);
+        player.position.y = Math.abs(Math.cos(bouncePhase * Math.PI)) * 1.6;
+        player.skin.rightArm.rotation.z = -0.7 - squash * 0.5;
+        player.skin.leftArm.rotation.z = 0.7 + squash * 0.5;
+        player.skin.rightArm.rotation.x = Math.sin(t * 4.4) * 0.35;
+        player.skin.leftArm.rotation.x = Math.sin(t * 4.4 + Math.PI) * 0.35;
+        player.skin.head.rotation.z = Math.sin(t * 4.4) * 0.14;
+        player.skin.rightLeg.rotation.x = Math.sin(t * 4.4) * 0.3;
+        player.skin.leftLeg.rotation.x = Math.sin(t * 4.4 + Math.PI) * 0.3;
+        if (player.cape) player.cape.rotation.x = 0.35 + squash * 0.25;
+        this.bounceSound.tick(bouncePhase);
+    }
+}
+
+//待机随机变体：基础待机 8~15 秒后随机插播一个变体动作
+//（挥手/旋转跳/举手跳跃/坐姿/受击，避开上一次），播完回待机。
+class IdleVariantsAnimation extends skinview3d.PlayerAnimation {
+    constructor() {
+        super();
+        this.idle = new IdleAnimation();
+        this.variant = null;
+        this.variantName = null;
+        this.variantEnd = 0;
+        this.lastVariantName = null;
+        this.nextVariantAt = 8 + Math.random() * 7;
+        this.variantFactories = {
+            wave: () => new skinview3d.WaveAnimation(),
+            spinJump: () => new SpinJumpAnimation(),
+            handsUpJump: () => new HandsUpJumpingAnimation(),
+            sitting: () => new SittingAnimation(),
+            hit: () => new skinview3d.HitAnimation()
+        };
+        this.variantDurations = {
+            wave: 2.4,
+            spinJump: 2.8,
+            handsUpJump: 2.7,
+            sitting: 3.6,
+            hit: 1.6
+        };
+    }
+    animate(player, delta) {
+        const now = this.progress;
+        if (!this.variant && now >= this.nextVariantAt) {
+            const names = Object.keys(this.variantFactories)
+                .filter((name) => name !== this.lastVariantName);
+            const name = names[Math.floor(Math.random() * names.length)];
+            this.variantName = name;
+            this.lastVariantName = name;
+            this.variant = this.variantFactories[name]();
+            this.variantEnd = now + this.variantDurations[name];
+            resetModelPose(player);
+            if (name === 'wave') playModelSound('wave');
+            if (name === 'hit') playModelSound('hit');
+            if (name === 'spinJump') playModelSound('whoosh');
+        }
+        if (this.variant) {
+            if (now >= this.variantEnd) {
+                this.variant = null;
+                this.variantName = null;
+                this.nextVariantAt = now + 8 + Math.random() * 7;
+                resetModelPose(player);
+                this.idle.reset();
+            } else {
+                this.variant.progress += delta;
+                this.variant.animate(player, delta);
+                return;
+            }
+        }
+        this.idle.animate(player, delta);
+    }
+}
+
+
 function startAnim(name, speed) {
     if (typeof name !== 'string' || name.trim() === '') {
         console.warn('The animation name must be a non-empty string');
@@ -111,11 +459,39 @@ function startAnim(name, speed) {
         case "Hit":
             anim = new skinview3d.HitAnimation();
             break;
+        case "Swimming":
+            anim = new SwimmingAnimation();
+            break;
+        case "SpinJump":
+            anim = new SpinJumpAnimation();
+            break;
+        case "HandsUpRunning":
+            anim = new HandsUpRunningAnimation();
+            break;
+        case "HandsUpJumping":
+            anim = new HandsUpJumpingAnimation();
+            break;
+        case "Sitting":
+            anim = new SittingAnimation();
+            break;
+        case "FriendWine":
+            anim = new FriendWineAnimation();
+            break;
+        case "IdleVariants":
+            anim = new IdleVariantsAnimation();
+            break;
         default:
             return;
     }
 
+    if (skinViewer.playerObject) {
+        skinViewer.playerObject.scale.set(1, 1, 1);
+    }
     skinViewer.animation = anim;
+    //动画配套音效：受击/挥手在起播时响一次
+    if (name === "Hit") playModelSound('hit');
+    if (name === "Wave") playModelSound('wave');
+    if (name === "SpinJump") playModelSound('whoosh');
     if (speed0 !== null && skinViewer.animation) {
         skinViewer.animation.speed = speed0;
     }
@@ -287,6 +663,9 @@ function loadCape(capeUrl) {
 
 function stopAnim() {
     skinViewer.animation = null;
+    if (skinViewer.playerObject) {
+        resetModelPose(skinViewer.playerObject);
+    }
 }
 
 function setAutoRotate(enabled, speed) {
@@ -332,11 +711,13 @@ container.addEventListener('pointerdown', (event) => {
 });
 
 container.addEventListener('pointerup', (event) => {
-    if (!tapSquashEnabled) return;
     const dt = performance.now() - tapDownTime;
     const dx = event.clientX - tapDownX;
     const dy = event.clientY - tapDownY;
     if (dt > 300 || dx * dx + dy * dy > 100) return;
+    //点击音效（FCL 口径，默认开，面板可关）
+    playModelSound(tapSquashEnabled ? 'squash' : 'click');
+    if (!tapSquashEnabled) return;
     if (squashAnimationId) cancelAnimationFrame(squashAnimationId);
     const canvas = skinViewer.canvas;
     canvas.style.transformOrigin = '50% 100%';

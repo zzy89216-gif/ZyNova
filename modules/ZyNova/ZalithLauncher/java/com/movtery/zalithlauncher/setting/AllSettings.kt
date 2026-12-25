@@ -944,6 +944,14 @@ object AllSettings : SettingsRegistry() {
     val playerModelTapSquash = boolSetting("playerModelTapSquash", false)
 
     /**
+     * 人物模型音效（点击/点按压扁/动画配套音效，全部自制合成，
+     * 无音频素材；灵感来自 FCL 的点击音效）。
+     * 默认开，与 FCL 点击音效默认开的口径一致；面板里可关。
+     * 浏览器自动播放策略下，首次点按模型后动画音效才出声。
+     */
+    val playerModelSound = boolSetting("playerModelSound", true)
+
+    /**
      * 卡片式主页的卡片大小（百分比）
      *
      * 100% 表示与既有外观完全一致；

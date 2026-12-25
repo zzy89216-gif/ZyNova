@@ -151,6 +151,7 @@ fun NewLaunchCard(
             animationSpeed = AllSettings.playerModelAnimationSpeed.state / 100f,
             autoRotateSpeed = AllSettings.playerModelRotateSpeed.state / 10f,
             tapSquash = AllSettings.playerModelTapSquash.state,
+            modelSound = !reduceMotion && AllSettings.playerModelSound.state,
             //对齐 ZL2 启动区比例：相机拉近，人物模型占满上部
             cameraDistance = 36,
             onLongPress = { showPlayerModelSettings = true }
