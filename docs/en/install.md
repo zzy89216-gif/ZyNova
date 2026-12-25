@@ -9,7 +9,7 @@ Every release ships one universal APK:
 | `ZyNova-<version>.apk` | All Android devices | Universal: arm64-v8a / armeabi-v7a / x86 / x86_64 |
 
 The old `-arm64-v8a` slim build has been dropped; the universal build has the full feature set on arm64 phones too.
-The experimental LTW renderer only ships arm64 libraries, so it never shows up on 32-bit / x86 devices.
+LTW-Turbo, Krypton Wrapper and MobileGL only ship arm64 libraries, so it never shows up on 32-bit / x86 devices.
 
 ## 2. Install
 
@@ -21,7 +21,7 @@ The experimental LTW renderer only ships arm64 libraries, so it never shows up o
 
 1. Choose language and theme (Settings → Basics).
 2. Open the Download page, pick a Minecraft version and loader, and install the game.
-3. Check Settings → Renderer: keep "Auto" unless you hit graphics problems.
+3. Check Settings → Renderer: keep the default MobileGlues unless you hit graphics problems.
 4. Sign in on the Accounts page (Microsoft / offline / third-party).
 5. Go back home, pick the instance and start it.
 

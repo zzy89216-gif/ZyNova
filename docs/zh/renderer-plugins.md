@@ -1,6 +1,6 @@
 # 渲染器插件
 
-内置渲染器有自动、MobileGlues、Ironized Zink、GL4ES 与 LTW（实验性），覆盖不到的设备靠**渲染器插件**补。
+内置渲染器有 MobileGlues、Ironized Zink、GL4ES、LTW-Turbo、Krypton Wrapper 与 MobileGL，覆盖不到的设备靠**渲染器插件**补。
 插件以 APK 形式安装，启动器读到后会自动出现在渲染器列表里，**不需要重启启动器**。
 
 ## 从哪里装
@@ -37,5 +37,5 @@
 
 - 不要同时启用多个会改同一套 GL 环境的插件（例如两个 Zink 系），容易互相覆盖环境变量。
 - 插件更新后直接生效，启动器不缓存版本号，也不校验最低版本——**渲染器能不能用，以实际进游戏为准**。
-- 进游戏黑屏 / 闪退时，先换回「自动」或内置渲染器试一次（Minecraft 26.3+ 用 Ironized Zink，不要用 MobileGlues），再判断是不是插件的问题。
+- 进游戏黑屏 / 闪退时，先换回内置渲染器试一次（Minecraft 26.3+ 用 Ironized Zink，不要用 MobileGlues），再判断是不是插件的问题。
 - 老设备想降 OpenGL 版本：用 Ironized Zink 插件自带的「OpenGL 版本 / 预设」，不要指望启动器替它改。

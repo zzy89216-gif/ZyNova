@@ -54,7 +54,7 @@ English: [docs/en/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [自动渲染器](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/renderer-auto.md) |
 | [MobileGlues](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/mobileglues.md) |
 | [GL4ES](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/gl4es.md) |
-| [LTW（实验性）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/ltw.md) |
+| [LTW-Turbo（实验性）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/ltw.md) |
 | [渲染器插件](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/renderer-plugins.md) |
 | [Vulkan 驱动](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/vulkan-driver.md) |
 

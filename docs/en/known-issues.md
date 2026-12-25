@@ -8,7 +8,7 @@
   readable notice, never starts a duplicate and is no longer reported as an error; trust the top task bar
   for progress.
 - Ironized Zink needs a working Vulkan driver; if it fails, lower its OpenGL version or use MobileGlues / GL4ES.
-- LTW is arm64-only and experimental.
+- LTW-Turbo and MobileGL are arm64-only and experimental.
 - **PCL multiplayer / Hongshi multiplayer are experimental**: the protocol and UI are in place, but
   cross-client interoperability has not been verified on two real devices. Hongshi needs a direct network:
   if the system resolves the node domain to `198.18.x.x` (proxy / VPN fake-IP), the tunnel fails with
