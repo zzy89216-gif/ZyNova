@@ -64,9 +64,6 @@ import com.movtery.zalithlauncher.setting.enums.PlayerModelAnimation
 import com.movtery.zalithlauncher.ui.components.CheckChip
 import com.movtery.zalithlauncher.ui.components.DefaultSwitch
 import com.movtery.zalithlauncher.ui.components.MarqueeText
-import com.movtery.zalithlauncher.ui.components.codexGlass
-import com.movtery.zalithlauncher.ui.theme.cardColor
-import com.movtery.zalithlauncher.ui.theme.onCardColor
 import java.util.Locale
 
 /**
@@ -74,7 +71,7 @@ import java.util.Locale
  *
  * 灵感来自 Fold Craft Launcher（FCL）主界面皮肤模型的设置菜单
  * （点模型开菜单、选动画、皮肤层开关、选择持久化）；ZyNova 改为
- * 长按触发，面板按 ZyNova 自己的 UI 重写（卡片色 + 玻璃材质 +
+ * 长按触发，面板按 ZyNova 自己的 UI 重写（不透明实色卡片 +
  * 主题圆角 extraLarge + 主题配色），未复制 FCL 代码与界面。
  * 设置项只放 ZyNova 现有皮肤预览真实支持的能力，改动立即生效
  * 并持久化到 [AllSettings]（`playerModel*` 一组）。
@@ -90,15 +87,12 @@ fun PlayerModelSettingsDialog(
                 .widthIn(max = 440.dp)
                 .fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
-            color = cardColor(),
-            contentColor = onCardColor()
+            //不透明实色背景：底下主界面不透出来，保证文字清晰
+            color = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ) {
             Column(
                 modifier = Modifier
-                    .codexGlass(
-                        shape = MaterialTheme.shapes.extraLarge,
-                        strength = AllSettings.codexGlassStrength.state / 100f
-                    )
                     .heightIn(max = 640.dp)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 18.dp),

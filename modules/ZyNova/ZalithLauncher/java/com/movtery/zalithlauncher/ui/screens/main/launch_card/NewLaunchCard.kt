@@ -31,7 +31,6 @@
 package com.movtery.zalithlauncher.ui.screens.main.launch_card
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +47,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -153,6 +151,8 @@ fun NewLaunchCard(
             animationSpeed = AllSettings.playerModelAnimationSpeed.state / 100f,
             autoRotateSpeed = AllSettings.playerModelRotateSpeed.state / 10f,
             tapSquash = AllSettings.playerModelTapSquash.state,
+            //对齐 ZL2 启动区比例：相机拉近，人物模型占满上部
+            cameraDistance = 36,
             onLongPress = { showPlayerModelSettings = true }
         )
         if (showPlayerModelSettings) {
@@ -166,7 +166,7 @@ fun NewLaunchCard(
             modifier = Modifier.fillMaxWidth(),
             color = itemColor(),
             contentColor = onItemColor(),
-            shape = MaterialTheme.shapes.small,
+            shape = MaterialTheme.shapes.large,
             onClick = toAccountManageScreen
         ) {
             Row(
@@ -237,7 +237,7 @@ fun NewLaunchCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.small)
+                    .clip(MaterialTheme.shapes.large)
                     .background(itemColor())
                     .combinedClickable(
                         role = Role.Button,
@@ -272,23 +272,22 @@ fun NewLaunchCard(
                     val currentVersion = version
                     if (currentVersion == null) {
                         Text(
-                            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                             text = stringResource(R.string.versions_manage_no_versions),
+                            overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.labelLarge,
                             maxLines = 1
                         )
                     } else {
                         Text(
-                            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                             text = currentVersion.getVersionName(),
+                            overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.labelLarge,
                             maxLines = 1
                         )
                         if (currentVersion.isValid()) {
                             Text(
-                                modifier = Modifier
-                                    .basicMarquee(iterations = Int.MAX_VALUE)
-                                    .alpha(0.7f),
+modifier = Modifier.alpha(0.7f),
+                                overflow = TextOverflow.Ellipsis,
                                 text = currentVersion.getVersionSummary(),
                                 style = MaterialTheme.typography.labelSmall,
                                 maxLines = 1
@@ -313,16 +312,6 @@ fun NewLaunchCard(
                     }
                 }
 
-                //播放启动按钮：启动当前版本（与下方启动按钮同一入口）
-                FilledIconButton(
-                    modifier = Modifier.size(40.dp),
-                    onClick = { onLaunchGame(null) }
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_play_arrow_filled),
-                        contentDescription = stringResource(R.string.main_launch_game)
-                    )
-                }
             }
 
             //长按下拉切换版本：点条目切换为当前版本，

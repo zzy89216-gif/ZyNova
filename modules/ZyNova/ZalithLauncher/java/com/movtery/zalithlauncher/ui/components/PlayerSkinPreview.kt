@@ -89,6 +89,7 @@ fun PlayerSkinPreview(
     animationSpeed: Float = 1f,
     autoRotateSpeed: Float = 1.2f,
     tapSquash: Boolean = false,
+    cameraDistance: Int = 60,
     onLongPress: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -120,7 +121,8 @@ fun PlayerSkinPreview(
         outerLayerVisible,
         animationSpeed,
         autoRotateSpeed,
-        tapSquash
+        tapSquash,
+        cameraDistance
     ) {
         val skin = playerSkin ?: return@LaunchedEffect
         if (!pageFinished) return@LaunchedEffect
@@ -146,6 +148,7 @@ fun PlayerSkinPreview(
             }
             skin.setAutoRotate(autoRotate, autoRotateSpeed)
             skin.setTapSquash(tapSquash)
+            skin.setAzimuthAndPitch(0, 10, cameraDistance)
         }
     }
 

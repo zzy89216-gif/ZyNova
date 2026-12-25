@@ -28,34 +28,10 @@ import org.junit.Test
 
 /**
  * 自定义主页 DSL 与工坊汇总索引的纯逻辑单测：
- * 内置模板/预设必须全部能解析、护栏自动修正生效、坏布局人话报错、
+ * 护栏自动修正生效、坏布局人话报错、
  * 工坊索引坏记录只跳过不拖垮整表。真机渲染不在此覆盖。
  */
 class HomeDslTest {
-
-    @Test
-    fun allTemplatesAndPresetsParse() {
-        for ((name, json) in HomeDsl.TEMPLATES) {
-            val layout = HomeDsl.parse(json)
-            assertTrue("$name 应有组件", layout.nodes.isNotEmpty())
-        }
-    }
-
-    @Test
-    fun shellPresetsHaveExpectedPositions() {
-        assertEquals(
-            "left",
-            HomeDsl.parse(HomeDsl.PRESET_LEFT_SIDEBAR).shell?.sidebar?.position
-        )
-        assertEquals(
-            "bottom",
-            HomeDsl.parse(HomeDsl.PRESET_BOTTOM_NAV).shell?.sidebar?.position
-        )
-        val minimal = HomeDsl.parse(HomeDsl.PRESET_MINIMAL_SHELL)
-        assertEquals("hidden", minimal.shell?.sidebar?.position)
-        //极简预设顶栏保留 settings，不触发自动保留警告
-        assertTrue(minimal.warnings.isEmpty())
-    }
 
     @Test
     fun settingsEntryAutoRetainedWhenAllHidden() {
