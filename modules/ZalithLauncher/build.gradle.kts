@@ -61,24 +61,24 @@ android {
                 "../ZalithLauncher2-Original/ZalithLauncher/java",
                 "../ZyNova/ZalithLauncher/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher/java"
-            ).map { file(it) })
+            )
             kotlin.directories.addAll(listOf(
                 "../ZalithLauncher2-Original/ZalithLauncher/java",
                 "../ZyNova/ZalithLauncher/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher/java"
-            ).map { file(it) })
+            )
         }
         getByName("test") {
             java.directories.addAll(listOf(
                 "../ZalithLauncher2-Original/ZalithLauncher-test/java",
                 "../ZyNova/ZalithLauncher-test/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher-test/java"
-            ).map { file(it) })
+            )
             kotlin.directories.addAll(listOf(
                 "../ZalithLauncher2-Original/ZalithLauncher-test/java",
                 "../ZyNova/ZalithLauncher-test/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher-test/java"
-            ).map { file(it) })
+            )
         }
     }
     namespace = zalithPackageName
@@ -264,8 +264,8 @@ val extractStarlingNative by tasks.registering(Copy::class) {
 android {
     sourceSets {
         getByName("arm64") {
-            jniLibs.directories.add(starlingGenerated.get().dir("jniLibs").asFile)
-            assets.directories.add(starlingGenerated.get().dir("assets").asFile)
+            jniLibs.directories.add(starlingGenerated.get().dir("jniLibs").asFile.absolutePath)
+            assets.directories.add(starlingGenerated.get().dir("assets").asFile.absolutePath)
         }
     }
 }
