@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.2（测试版），正式版 28.8.1）。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.3（测试版），正式版 28.8.1）。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.8.3",
+    channel: "pre",
+    date: "2026-12-26",
+    notes: ["测试版（预发布）：主界面启动区整块移植 Zalith Launcher 2 界面并适配——右侧人物模型、账号卡、版本卡与圆形启动按钮，卡片玻璃材质与圆角同步 ZyNova 主题，长按版本区可选择版本并直接启动；启动逻辑不变，仍走原有启动链路。", "升级影响：圣诞帽彩蛋与 Starling 内置移除，下载页不再有 Starling 入口，各架构包功能一致；旧版留下的 ZyNova/Starling 数据不会被删除。设置、账号、版本与渲染器配置全部保留。插件开发教程与示范补齐。正式版仍为 28.8.1，官网与介绍页只链正式版通用包，本测试版分架构包只在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.3",
+  },
   {
     version: "28.8.2",
     channel: "pre",

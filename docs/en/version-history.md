@@ -104,4 +104,5 @@ release branch, so any historical version can be reviewed as complete source cod
 | 28.7.12 | Beta | 2026-12-25 | — | [release/v28.7.12](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.12) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12) |
 | 28.8.0 | Stable | 2026-12-25 | — | [release/v28.8.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.0) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0) |
 | 28.8.2 | Pre-release | 2026-12-26 | — | [release/v28.8.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.2) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.2) |
+| 28.8.3 | Pre-release | 2026-12-26 | — | [release/v28.8.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.3) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.3) |
 | 28.8.1 | Stable | 2026-12-26 | — | [release/v28.8.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.1) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.1) |
