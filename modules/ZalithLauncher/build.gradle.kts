@@ -57,28 +57,28 @@ android {
     // 代码物理分离：三类来源目录同属一个源集，包名不变（见 meta/CODE_PROVENANCE.md）
     sourceSets {
         getByName("main") {
-            java.srcDirs(
+            java.directories.addAll(listOf(
                 "../ZalithLauncher2-Original/ZalithLauncher/java",
                 "../ZyNova/ZalithLauncher/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher/java"
-            )
-            kotlin.srcDirs(
+            ).map { file(it) })
+            kotlin.directories.addAll(listOf(
                 "../ZalithLauncher2-Original/ZalithLauncher/java",
                 "../ZyNova/ZalithLauncher/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher/java"
-            )
+            ).map { file(it) })
         }
         getByName("test") {
-            java.srcDirs(
+            java.directories.addAll(listOf(
                 "../ZalithLauncher2-Original/ZalithLauncher-test/java",
                 "../ZyNova/ZalithLauncher-test/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher-test/java"
-            )
-            kotlin.srcDirs(
+            ).map { file(it) })
+            kotlin.directories.addAll(listOf(
                 "../ZalithLauncher2-Original/ZalithLauncher-test/java",
                 "../ZyNova/ZalithLauncher-test/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher-test/java"
-            )
+            ).map { file(it) })
         }
     }
     namespace = zalithPackageName
@@ -239,8 +239,8 @@ androidComponents {
 // Rust 原生库（单个 .so 超过 GitHub 100MB 文件上限，不能直接入库）与
 // 资产在构建时从仓库内哈希固定的官方 Starling 0.9.3 包解出到生成目录，
 // 再随 arm64-v8a 包一起打包——运行时直接在 ZyNova 内启动，不二次安装。
-// 官方包本身不进 APK（assets 源集排除 starling/**）。
-val starlingApk = file("src/arm64/assets/starling/starling-0.9.3-arm64-v8a.apk")
+// 官方包本身不进 APK（放在模块 starling/ 目录，不在 assets 源集）。
+val starlingApk = file("starling/starling-0.9.3-arm64-v8a.apk")
 val starlingGenerated = layout.buildDirectory.dir("generated/starling")
 val extractStarlingNative by tasks.registering(Copy::class) {
     description = "Extract Starling native libraries and assets from the pinned official package"
@@ -264,9 +264,8 @@ val extractStarlingNative by tasks.registering(Copy::class) {
 android {
     sourceSets {
         getByName("arm64") {
-            jniLibs.srcDir(starlingGenerated.map { it.dir("jniLibs") })
-            assets.srcDir(starlingGenerated.map { it.dir("assets") })
-            assets.exclude("starling/**")
+            jniLibs.directories.add(starlingGenerated.get().dir("jniLibs").asFile)
+            assets.directories.add(starlingGenerated.get().dir("assets").asFile)
         }
     }
 }
