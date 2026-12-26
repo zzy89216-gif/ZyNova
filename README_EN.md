@@ -43,13 +43,13 @@ Latest stable <b>28.8.0</b> · Android 8.0+ · universal APK (per-ABI packages i
 </table>
 
 <p align="center">
-  <img src="docs/assets/readme/features.png" width="860" alt="53 AI tools · 6 renderers · one-tap install">
+  <img src="docs/assets/readme/features.png" width="860" alt="53 AI tools · 6 renderers · automatic required dependencies">
 </p>
 
 ## What it does
 
 - **AI agent**: 53 tools — install games, change settings, read logs and launch, in one sentence. Bring your own API key; see the [AI tools docs](docs/en/ai-tools.md).
-- **One-tap install**: games, modpacks and mods in one step, required dependencies resolved automatically.
+- **Automatic required dependencies**: installing mods and other resources resolves and downloads required dependencies automatically; quick download into an instance is available when entered from version management, other entries pick a version and instance first.
 - **Renderers**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL, the latter three arm64 only; launch falls back automatically by game version and device capability; built-in Vulkan drivers Turnip / PanVK / PurpleVK. See the [renderer docs](docs/en/renderers.md).
 - **System integration**: high refresh rate requests and one-tap game-space entries for major brands.
 - **Content and multiplayer**: favourites, local archive and a music player; Terracotta / PCL / Hongshi / Sakura multiplayer.

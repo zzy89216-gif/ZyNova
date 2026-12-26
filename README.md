@@ -43,13 +43,13 @@
 </table>
 
 <p align="center">
-  <img src="docs/assets/readme/features.png" width="860" alt="53 个 AI 工具 · 6 个渲染器 · 一键安装">
+  <img src="docs/assets/readme/features.png" width="860" alt="53 个 AI 工具 · 6 个渲染器 · 自动下载前置依赖">
 </p>
 
 ## 能做什么
 
 - **AI Agent**：53 个工具，一句话装游戏、改设置、读日志、启动游戏。需自备 API Key，详见[AI 工具文档](docs/zh/ai-tools.md)。
-- **一键安装**：游戏、整合包与模组一步装完，必需前置自动解析下载。
+- **自动下载前置依赖**：安装模组等资源时自动解析并下载必需前置；从版本管理进入收藏 / 资源管理时可快捷下载到该实例，其它入口先选版本与实例。
 - **渲染器**：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL，后三者仅 arm64；启动时按游戏版本与设备能力自动回退到能跑的渲染器；内置 Vulkan 驱动 Turnip / PanVK / PurpleVK。详见[渲染器文档](docs/zh/renderers.md)。
 - **系统适配**：高刷新率请求与各品牌游戏空间一键入口。
 - **内容与联机**：收藏、本地归档、音乐播放器；陶瓦 / PCL / 红石 / 樱花联机。

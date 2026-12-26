@@ -63,7 +63,7 @@ export const zh = {
       shots: [
         { src: 'shots/home.jpg', cap: '主界面（截图为旧版界面，当前版为大人物模型与账号/版本卡）：最近游玩、新闻与启动入口在一屏内。', alt: 'ZyNova 主界面截图' },
         { src: 'shots/ai-install.jpg', cap: 'AI 助手动手安装：53 个工具，需自备 API Key。', alt: 'AI 助手正在安装 Fabric 与 Fabric API' },
-        { src: 'shots/download.jpg', cap: '下载与管理版本：依赖自动解析，一步装完。', alt: '下载与管理游戏版本界面' },
+        { src: 'shots/download.jpg', cap: '下载与管理版本：必需前置自动解析下载。', alt: '下载与管理游戏版本界面' },
         { src: 'shots/multiplayer.jpg', cap: '四种联机：陶瓦 / PCL / 红石 / 樱花（PCL、红石为实验性），按网络选。', alt: '多人联机界面' },
       ] as { src: string; cap: string; alt: string }[],
     },
@@ -71,7 +71,7 @@ export const zh = {
       eyebrow: '产品', title: '三步，各干一件事',
       steps: [
         { t: '说一句话', d: 'AI 助手动手安装、改设置、看日志。需自备 API Key。' },
-        { t: '一键装完', d: '游戏、整合包与模组自动解析依赖，一步到位。' },
+        { t: '自动补前置', d: '安装模组等资源时自动解析并下载必需前置。' },
         { t: '打开就玩', d: '6 个渲染器可选，联机与内容都在手边。' },
       ] as { t: string; d: string }[],
       alt: 'ZyNova 主界面',
@@ -81,7 +81,7 @@ export const zh = {
       lead: '以下为功能节选（完全免费、无广告）；AI 需自备 API Key，PCL 与红石联机、插件系统为实验性（正式版已包含，协议未冻结，工坊当前 0 条）。',
       items: [
         { t: 'AI Agent', d: '默认接入 DeepSeek，内置 53 个工具：安装游戏 / 整合包 / 模组、修改设置、查看日志、启动游戏与控制音乐。', chips: ['53 个工具', 'DeepSeek'] },
-        { t: '一键安装', d: '资源与整合包一步装完，自动解析并下载必需前置，少一步选择，多一步直达。' },
+        { t: '自动下载前置依赖', d: '安装模组等资源时自动解析并下载必需前置；从版本管理进入收藏 / 资源管理时可快捷下载到该实例，其它入口先选版本与实例。' },
         { t: '内置渲染器', d: '6 个渲染器与 3 个 Vulkan 驱动，按设备与游戏版本选择。', chips: ['6 个渲染器', 'Turnip / PanVK / PurpleVK'] },
         { t: '系统适配', d: '高刷新率请求与各品牌游戏空间一键入口。', chips: ['高刷新率', '游戏空间入口'] },
         { t: '内容与联机', d: '收藏与本地归档、音乐播放器、最近游玩世界与自定义卡片；陶瓦 / PCL / 红石 / 樱花联机。', chips: ['陶瓦', 'PCL 实验性', '红石实验性', '樱花'] },
@@ -125,7 +125,7 @@ export const zh = {
   product: {
     cards: [
       ['AI Agent', '默认 DeepSeek，53 个工具：安装游戏 / 整合包 / 模组、修改设置、查看日志、启动游戏与控制音乐。'],
-      ['一键安装', '资源与整合包一步装完，自动解析并下载必需前置。'],
+      ['自动下载前置依赖', '安装模组等资源时自动解析并下载必需前置；快捷下载仅在从版本管理进入时显示。'],
       ['内置渲染器', '6 个渲染器与 3 个 Vulkan 驱动，默认 MobileGlues，可按版本单独指定。'],
       ['系统适配', '高刷新率请求与各品牌游戏空间一键入口。'],
       ['内容与联机', '收藏与本地归档、音乐播放器、最近游玩世界与自定义卡片；陶瓦 / PCL / 红石 / 樱花联机。'],
@@ -177,7 +177,7 @@ export const zh = {
     ] as { t: string; d: string; label: string; key: string }[],
   },
   about: {
-    ideal: { t: '定位', d: '能一步就不拆两步：依赖自动解析、安装一步到位。', d2: '基于 ZalithLauncher2，独立维护与发布。' },
+    ideal: { t: '定位', d: '能自动判断就不让用户选：必需前置自动解析下载。', d2: '基于 ZalithLauncher2，独立维护与发布。' },
     version: { t: '版本', d: '当前正式版 {v}（{d}），Android 8.0+，通用 APK。' },
     tech: { t: '技术基础', d: 'Kotlin、Java、C、NDK、Gradle；CI 使用 GitHub Actions。' },
     maintain: { t: '维护与发布', d: '维护者：zzy89216-gif。仓库与发布均在 GitHub：', link: 'ZyNova' },

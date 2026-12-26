@@ -51,7 +51,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 ## 主要差异化功能
 
 - 内置 AI 助手（需用户自备 API Key），含多类工具调用。
-- 一键安装与依赖解析：游戏、模组、整合包、资源包、光影，CurseForge / Modrinth。
+- 自动下载前置依赖与依赖解析：模组、整合包、资源包、光影，CurseForge / Modrinth；收藏快捷下载只在从版本管理进入时显示，其它入口为浏览模式（README features 图第三卡已由「1-TAP INSTALL」改为「AUTO DEPENDENCIES」，官网/README/i18n 同口径）。
 - 六种渲染器（MobileGlues 默认/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper/MobileGL）+ 3 个 Vulkan 驱动（Turnip/PanVK/PurpleVK，驱动入口常显）、分辨率缩放、多人联机（陶瓦 / PCL / 红石 / 樱花，后两者未经双端真机互通验证，
   文档与文案不得写成「已验证可用」）。
 - 液态玻璃 UI、自定义主题、i18n 23 个语言介绍页（含中英主版共 25）、中英双语用户文档（`docs/zh` + `docs/en` 成对）。

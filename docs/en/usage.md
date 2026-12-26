@@ -59,8 +59,9 @@ To add your own content: Settings → Basics → Home → Manage news cards, the
 
 - Tap ♥ on a search result card or project page to save it.
 - The favorites page has "online favorites" (links) and "local archive" (copies stored in private app storage).
-- A favorites card has a big download button on the right — one tap installs it (required dependencies included);
-  the small ♥ is the unfavorite button.
+- The favorites quick-download button only appears when entered from version management (one tap installs into
+  that instance, required dependencies included); other entries only show the unfavorite ♥ — tap a card to pick
+  a version and instance.
 - See `favorites.md`.
 
 ## Common entries

@@ -64,7 +64,7 @@ export const en: Dict = {
       shots: [
         { src: 'shots/home.jpg', cap: 'Home screen (older UI screenshot; current builds show a large character model with account/version cards): recent worlds, news and the launch entry on one screen.', alt: 'ZyNova home screen' },
         { src: 'shots/ai-install.jpg', cap: 'The AI assistant installs for you: 53 tools, bring your own API key.', alt: 'AI assistant installing Fabric and Fabric API' },
-        { src: 'shots/download.jpg', cap: 'Download and manage versions: dependencies resolved, installed in one step.', alt: 'Download and version management screen' },
+        { src: 'shots/download.jpg', cap: 'Download and manage versions: required dependencies resolved and downloaded automatically.', alt: 'Download and version management screen' },
         { src: 'shots/multiplayer.jpg', cap: 'Four multiplayer modes: Terracotta / PCL / Hongshi / Sakura, picked by network.', alt: 'Multiplayer screen' },
       ] as { src: string; cap: string; alt: string }[],
     },
@@ -72,7 +72,7 @@ export const en: Dict = {
       eyebrow: 'Product', title: 'Three steps, three jobs',
       steps: [
         { t: 'Say it once', d: 'The AI assistant installs, configures and reads logs. Bring your own API key.' },
-        { t: 'Install in one tap', d: 'Games, modpacks and mods with dependencies resolved automatically.' },
+        { t: 'Dependencies handled', d: 'Installing mods and other resources resolves and downloads required dependencies automatically.' },
         { t: 'Just play', d: 'Six renderers to choose from; multiplayer and content within reach.' },
       ] as { t: string; d: string }[],
       alt: 'ZyNova home screen',
@@ -82,7 +82,7 @@ export const en: Dict = {
       lead: 'Selected features (completely free, no ads); AI needs your own API key, and PCL / Hongshi multiplayer and the plugin system are experimental (plugins are in the stable release; protocol not frozen, workshop currently lists 0).',
       items: [
         { t: 'AI Agent', d: 'DeepSeek by default, with 53 tools: install games / modpacks / mods, change settings, read logs, launch the game and control music.', chips: ['53 tools', 'DeepSeek'] },
-        { t: 'One-tap install', d: 'Resources and modpacks install in one step; required dependencies are resolved and downloaded automatically.' },
+        { t: 'Automatic required dependencies', d: 'Installing mods and other resources resolves and downloads required dependencies automatically; quick download into an instance is available when entered from version management, other entries pick a version and instance first.' },
         { t: 'Built-in renderers', d: 'Six renderers and three Vulkan drivers, chosen by device and game version.', chips: ['6 renderers', 'Turnip / PanVK / PurpleVK'] },
         { t: 'System integration', d: 'High refresh rate requests and one-tap game-space entries for major brands.', chips: ['High refresh', 'Game-space entry'] },
         { t: 'Content & multiplayer', d: 'Favorites and local archives, music player, recently played worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer.', chips: ['Terracotta', 'PCL experimental', 'Hongshi experimental', 'Sakura'] },
@@ -126,7 +126,7 @@ export const en: Dict = {
   product: {
     cards: [
       ['AI Agent', 'DeepSeek by default with 53 tools: install games / modpacks / mods, change settings, read logs, launch the game and control music.'],
-      ['One-tap install', 'Resources and modpacks install in one step; required dependencies are resolved and downloaded automatically.'],
+      ['Automatic required dependencies', 'Installing mods and other resources resolves and downloads required dependencies automatically; quick download only appears when entered from version management.'],
       ['Built-in renderers', 'Six renderers and three Vulkan drivers; MobileGlues by default, settable per version.'],
       ['System integration', 'High refresh rate requests and one-tap game-space entries for major brands.'],
       ['Content & multiplayer', 'Favorites and local archives, music player, recently played worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer.'],
@@ -178,7 +178,7 @@ export const en: Dict = {
     ] as { t: string; d: string; label: string; key: string }[],
   },
   about: {
-    ideal: { t: 'Positioning', d: 'Decide automatically where possible: dependency resolution and one-step installs.', d2: 'Based on ZalithLauncher2, maintained and released independently.' },
+    ideal: { t: 'Positioning', d: 'Decide automatically where possible: required dependencies are resolved and downloaded automatically.', d2: 'Based on ZalithLauncher2, maintained and released independently.' },
     version: { t: 'Version', d: 'Current stable is {v} ({d}), Android 8.0+, universal APK.' },
     tech: { t: 'Built with', d: 'Kotlin, Java, C, NDK, Gradle; CI on GitHub Actions.' },
     maintain: { t: 'Maintained by', d: 'Maintainer: zzy89216-gif. Repository and releases live on GitHub:', link: 'ZyNova' },
