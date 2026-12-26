@@ -3,7 +3,7 @@
 > **Version note: the home-screen and Python capabilities are
 > available since the 28.7.10 beta (experimental)**; **the current stable release includes them (stable 28.7.5 did not)**. The base plugin system
 > (cards/theme/page/events/actions) is in the stable release and
-> still experimental; the workshop currently lists 0 plugins; the protocol is not frozen, but
+> still experimental; the workshop currently lists 1 plugin (Starling Rust); the protocol is not frozen, but
 > upgrades are additive and do not break old plugins.
 >
 > **Plugins are APKs only** — independently installed extension apps
@@ -219,7 +219,7 @@ the same versionCode.
 
 JDK 17, Android SDK (compileSdk 35, minSdk 26, targetSdk 35 as in
 the sample), Android Studio or Gradle (the sample ships no wrapper;
-Studio generates one). Test on a real device with a ZyNova stable release (plugins are experimental, protocol not frozen; the workshop currently lists 0 plugins)
+Studio generates one). Test on a real device with a ZyNova stable release (plugins are experimental, protocol not frozen; the workshop currently lists 1 plugin (Starling Rust))
 and a lock-screen credential set — without one, no plugin can be
 enabled. Sign with a fixed release keystore from day one and back it
 up: changing signature forces every user to re-approve and needs
@@ -461,7 +461,7 @@ reserved for maintainer plugins. The display name (`name`) may
 still be Chinese. CI rejects non-conforming repositories with
 rename instructions (rename in GitHub repo Settings; old links
 redirect; then update `downloadUrl`/`homepage`).
-There are no legacy exceptions: the workshop currently lists 0 plugins, and every new listing is checked against this rule.
+There are no legacy exceptions: the workshop currently lists 1 plugin (Starling Rust), and every new listing is checked against this rule.
 
 
 ### Submission hard rules (anti-abuse; violations are rejected or delisted)

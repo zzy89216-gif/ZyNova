@@ -64,7 +64,7 @@ host calls `build(ctx)`. No infinite loops or heavy top-level work.
 ## Local preview (not distribution)
 
 Install and enable the official Python support plugin APK first
-(warning + lock-screen verification). **The workshop currently lists 0 plugins and the official Python support plugin is not listed there**: for local preview, build the repository's `examples/python-home-support/` project yourself and install its APK; do not look for it in the workshop. without it the
+(warning + lock-screen verification). **The workshop currently lists 1 plugin (Starling Rust) and the official Python support plugin is not listed there**: for local preview, build the repository's `examples/python-home-support/` project yourself and install its APK; do not look for it in the workshop. without it the
 preview area says so plainly and the home keeps the last good or
 default layout. Then Settings → Plugins → Python home dev preview:
 edit or import `home.py`, enable the preview (warning, separate

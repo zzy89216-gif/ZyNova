@@ -53,7 +53,7 @@ Latest stable <b>28.8.0</b> · Android 8.0+ · universal APK (per-ABI packages i
 - **Renderers**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL, the latter three arm64 only; launch falls back automatically by game version and device capability; built-in Vulkan drivers Turnip / PanVK / PurpleVK. See the [renderer docs](docs/en/renderers.md).
 - **System integration**: high refresh rate requests and one-tap game-space entries for major brands.
 - **Content and multiplayer**: favourites, local archive and a music player; Terracotta / PCL / Hongshi / Sakura multiplayer.
-- **Plugins (experimental)**: separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification, and the protocol never provides account tokens or API keys to plugins. The workshop currently lists 0 plugins and the protocol is not frozen. See the [plugin docs](plugins/README.md).
+- **Plugins (experimental)**: separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification, and the protocol never provides account tokens or API keys to plugins. The workshop currently lists 1 plugin (Starling Rust) and the protocol is not frozen. See the [plugin docs](plugins/README.md).
 - **Home screen**: new large player model on the right (fully shown, never cropped) with account and version cards and a full-width Launch button below (stable 28.8.0 layout; since the 28.8.3 beta the launch area uses a round launch button matching Zalith Launcher 2); long-press the model for animation and sound settings, with a new/old switch in Settings.
 - **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors on demand.
 

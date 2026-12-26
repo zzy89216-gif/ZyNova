@@ -79,7 +79,7 @@ export const en: Dict = {
     },
     features: {
       eyebrow: 'Capabilities', title: 'Feature list',
-      lead: 'Selected features (completely free, no ads); AI needs your own API key, and PCL / Hongshi multiplayer and the plugin system are experimental (plugins are in the stable release; protocol not frozen, workshop currently lists 0).',
+      lead: 'Selected features (completely free, no ads); AI needs your own API key, and PCL / Hongshi multiplayer and the plugin system are experimental (plugins are in the stable release; protocol not frozen, workshop currently lists 1 (Starling Rust)).',
       items: [
         { t: 'AI Agent', d: 'DeepSeek by default, with 53 tools: install games / modpacks / mods, change settings, read logs, launch the game and control music.', chips: ['53 tools', 'DeepSeek'] },
         { t: 'Automatic required dependencies', d: 'Installing mods and other resources resolves and downloads required dependencies automatically; quick download into an instance is available when entered from version management, other entries pick a version and instance first.' },
@@ -89,7 +89,7 @@ export const en: Dict = {
         { t: 'Data & network', d: 'Game data lives in the public directory, logs in /ZyNova/logs; mirrors are used on demand, missing files fall back to official sources.' },
         { t: 'Resources & crash analysis', d: 'Modrinth / CurseForge search and install; built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.' },
         { t: 'Home screen & player model', d: 'Stable 28.8.0 new home screen: large player model fully shown on the right, account and version cards, full-width Launch button; animation presets and sounds, long-press the model for settings.' },
-        { t: 'Plugins (experimental)', d: 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 0 plugins.', chips: ['Experimental', 'In stable'] },
+        { t: 'Plugins (experimental)', d: 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 1 (Starling Rust) plugins.', chips: ['Experimental', 'In stable'] },
       ] as { t: string; d: string; chips?: string[] }[],
     },
     ai: {
@@ -133,7 +133,7 @@ export const en: Dict = {
       ['Data & network', 'Game data in the public directory, logs in /ZyNova/logs; mirrors on demand, missing files fall back to official sources.'],
       ['Resources & downloads', 'Modrinth / CurseForge search, dependency resolution, checksum verification and install; import modpacks, resource packs, shaders and worlds.'],
       ['Crash analysis', 'Built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.'],
-      ['Plugins (experimental)', 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 0 plugins and the protocol is not frozen.'],
+      ['Plugins (experimental)', 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 1 (Starling Rust) plugins and the protocol is not frozen.'],
       ['Platform & licensing', 'Android 8.0+ (minSdk 26), GPL-3.0 + Additional Terms; unofficial project, not affiliated with upstream.'],
     ] as [string, string][],
     note: 'This page matches the repository README; see',
