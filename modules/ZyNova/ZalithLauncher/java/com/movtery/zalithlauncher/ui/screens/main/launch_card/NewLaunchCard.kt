@@ -1,9 +1,16 @@
 /*
- * Provenance: ZyNova （原创新增）
- * Source: original ZyNova material, no upstream counterpart.
- * Copyright: ZyNova contributors.
- * License: GPL-3.0 with Additional Terms 1-6 under GPLv3 Section 7
- * (see LICENSE and NOTICE; trademark reserved, see TRADEMARK.md).
+ * Provenance: ZyNova （原创新增，界面结构移植自上游）
+ * Source: launch-area UI structure ported from ZalithLauncher2
+ * upstream LauncherScreen (ActionMenuContent / AccountAvatarRow /
+ * VersionsContent / VersionListMenu), adapted to ZyNova: the pet
+ * model area uses ZyNova's PlayerSkinPreview (animations, long-press
+ * settings, easter eggs), cards use ZyNova's glass BackgroundCard
+ * and theme corner radius, and upstream guide/drag anchors are
+ * dropped. Launch behaviour is unchanged.
+ * Copyright: upstream authors for upstream portions; ZyNova
+ * contributors for ZyNova modifications.
+ * License: upstream portions GPL-3.0; ZyNova modifications GPL-3.0
+ * with Additional Terms 1-6 under GPLv3 Section 7 (see LICENSE/NOTICE).
  */
 /*
  * ZyNova Launcher
@@ -30,28 +37,28 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.launch_card
 
+import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,14 +67,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.account.AccountsManager
@@ -76,23 +88,32 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.enums.PlayerModelAnimation
-import kotlinx.coroutines.delay
-import com.movtery.zalithlauncher.ui.components.GlassSurface
+import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.CutoutBox
+import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.PlayerSkinPreview
+import com.movtery.zalithlauncher.ui.components.ScalingIconButton
 import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoLayout
 import com.movtery.zalithlauncher.ui.screens.content.elements.PlayerFace
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.screens.content.home.actionMenuDragExclusion
-import com.movtery.zalithlauncher.ui.theme.itemColor
-import com.movtery.zalithlauncher.ui.theme.onItemColor
+import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPosition
+import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.rememberSettingsCardShape
+import kotlinx.coroutines.delay
 
 /**
- * 新版主界面右侧启动区（2026-12-26 全新重写，不套旧实现）。
+ * 新版主界面右侧启动区：人物模型 + 账号卡 + 版本卡 + 圆形启动按钮。
  *
- * 排布按维护者给的参考图：人物模型居中完整显示，下方账号卡
- * （头像 + 用户名 + 账号类型），再下方一行是版本图标卡与版本卡
- * （版本号 + 摘要 + 右侧圆形启动按钮），版本设置小齿轮叠在
- * 版本图标右下角。玻璃与圆角用 ZyNova 自己的主题。
+ * 界面结构直接移植 Zalith Launcher 2 上游 LauncherScreen 的
+ * ActionMenuContent（ConstraintLayout 人物区占满上部、底部卡片组
+ * 2dp 间距、账号卡上圆角、版本行下圆角、版本图标卡带齿轮缺口、
+ * 版本名/摘要跑马灯、长按版本区弹出版本选择菜单、圆形缩放启动
+ * 按钮），做 ZyNova 适配：
+ * - 人物区用 ZyNova 自己的 [PlayerSkinPreview]（动画预设、长按
+ *   设置面板、彩蛋、隐藏动画解锁），不用上游 PetLib；
+ * - 卡片用 ZyNova 玻璃 [BackgroundCard]，圆角走主题
+ *   [rememberSettingsCardShape]（同步自己的圆角设置）；
+ * - 上游的新手引导锚点与拖拽停泊不搬（ZyNova 启动区固定右侧）。
  *
  * 启动按钮只换外观：点击仍调用 [onLaunchGame]（null = 当前版本），
  * 走原有已修复的启动链路（年龄门禁、后台返回游戏、渲染器
@@ -106,10 +127,6 @@ fun NewLaunchCard(
     toVersionManageScreen: () -> Unit,
     toVersionSettingsScreen: () -> Unit
 ) {
-    val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
-    val version by VersionsManager.currentVersion.collectAsStateWithLifecycle()
-    val versions by VersionsManager.versions.collectAsStateWithLifecycle()
-    val refreshing by VersionsManager.isRefreshing.collectAsStateWithLifecycle()
     val reduceMotion = AllSettings.launcherReduceMotion.state
     var modelSettings by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -128,19 +145,25 @@ fun NewLaunchCard(
             Toast.makeText(context, unlockedText, Toast.LENGTH_LONG).show()
         }
     }
-    var versionMenu by remember { mutableStateOf(false) }
 
-    Column(
+    ConstraintLayout(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 12.dp)
-            .padding(bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(bottom = 10.dp)
     ) {
+        val (versionLayout, petModel) = createRefs()
+
         PlayerSkinPreview(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
+                .constrainAs(petModel) {
+                    start.linkTo(parent.start)
+                    end.linkTo(parent.end)
+                    top.linkTo(parent.top)
+                    bottom.linkTo(anchor = versionLayout.top)
+                    height = Dimension.fillToConstraints
+                }
                 .actionMenuDragExclusion(),
             animation = if (reduceMotion) null
             else AllSettings.playerModelAnimation.state.modelAnimation,
@@ -158,198 +181,321 @@ fun NewLaunchCard(
             PlayerModelSettingsDialog(onDismiss = { modelSettings = false })
         }
 
-        GlassSurface(
-            modifier = Modifier.fillMaxWidth(),
-            color = itemColor(),
-            contentColor = onItemColor(),
-            shape = RoundedCornerShape(28.dp),
-            onClick = toAccountManageScreen
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .constrainAs(versionLayout) {
+                    bottom.linkTo(anchor = parent.bottom)
+                },
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            val accShape = rememberSettingsCardShape(CardPosition.Top)
+            val bottomShape = rememberSettingsCardShape(CardPosition.Bottom)
+
+            BackgroundCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = accShape,
+                onClick = toAccountManageScreen,
             ) {
-                val current = account
-                if (current != null) {
-                    PlayerFace(account = current, avatarSize = 44.dp)
+                AccountAvatarRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    avatarSize = 38.dp,
+                    placeholderSize = 34.dp,
+                    textSpacer = 0.dp,
+                )
+            }
+
+            val isRefreshing by VersionsManager.isRefreshing.collectAsStateWithLifecycle()
+            val version0 by VersionsManager.currentVersion.collectAsStateWithLifecycle()
+            val version = version0
+
+            Row(
+                modifier = Modifier
+                    .height(IntrinsicSize.Min)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                if (isRefreshing) {
+                    BackgroundCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = bottomShape,
+                    ) {
+                        LinearProgressIndicator(
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp, vertical = 26.dp)
+                                .fillMaxWidth()
+                        )
+                    }
                 } else {
-                    Icon(
-                        modifier = Modifier.size(44.dp),
-                        painter = painterResource(R.drawable.ic_add),
-                        contentDescription = null
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = account?.username
-                            ?: stringResource(R.string.account_add_new_account),
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    account?.let {
-                        Text(
-                            text = getAccountTypeName(it),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.alpha(0.7f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                    // 版本图标
+                    version?.let {
+                        BackgroundCard(
+                            modifier = Modifier.fillMaxHeight(),
+                            shape = rememberSettingsCardShape(CardPosition.BottomStart),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .clickable(onClick = toVersionSettingsScreen)
+                                    .padding(start = 12.dp, end = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CutoutBox(
+                                    modifier = Modifier.size(38.dp),
+                                    cutoutRadius = 20.dp,
+                                    overlayAlignment = Alignment.BottomEnd,
+                                    overlay = {
+                                        Icon(
+                                            modifier = Modifier.size(16.dp),
+                                            painter = painterResource(R.drawable.ic_settings_filled),
+                                            contentDescription = stringResource(R.string.versions_manage_settings)
+                                        )
+                                    }
+                                ) {
+                                    VersionIconImage(
+                                        modifier = Modifier.fillMaxSize(),
+                                        version = version,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    BackgroundCard(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        shape = if (version == null) {
+                            bottomShape
+                        } else {
+                            rememberSettingsCardShape(CardPosition.BottomEnd)
+                        },
+                    ) {
+                        VersionsContent(
+                            modifier = Modifier.fillMaxWidth(),
+                            version = version,
+                            onLaunchGame = onLaunchGame,
+                            toVersionManageScreen = toVersionManageScreen,
                         )
                     }
                 }
             }
         }
+    }
+}
 
-        Box(modifier = Modifier.actionMenuDragExclusion()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                GlassSurface(
-                    modifier = Modifier.size(72.dp),
-                    color = itemColor(),
-                    contentColor = onItemColor(),
-                    shape = RoundedCornerShape(24.dp)
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (refreshing) {
-                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                        } else {
-                            VersionIconImage(
-                                version = version,
-                                modifier = Modifier.size(40.dp)
-                            )
-                        }
-                        version?.takeIf { !refreshing && it.isValid() }?.let {
-                            IconButton(
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .size(22.dp),
-                                onClick = toVersionSettingsScreen
-                            ) {
-                                Icon(
-                                    modifier = Modifier.size(15.dp),
-                                    painter = painterResource(
-                                        R.drawable.ic_settings_filled
-                                    ),
-                                    contentDescription = stringResource(
-                                        R.string.versions_manage_settings
-                                    )
-                                )
-                            }
-                        }
-                    }
-                }
+@Composable
+private fun AccountAvatarRow(
+    modifier: Modifier = Modifier,
+    avatarSize: Dp = 48.dp,
+    placeholderSize: Dp = 40.dp,
+    textSpacer: Dp = 4.dp,
+    refreshKey: Any? = null,
+) {
+    val account0 by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
+    val account = account0
 
-                GlassSurface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(72.dp),
-                    color = itemColor(),
-                    contentColor = onItemColor(),
-                    shape = RoundedCornerShape(24.dp)
-                ) {
+    Row(
+        modifier = modifier.padding(all = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (account != null) {
+            PlayerFace(
+                modifier = Modifier.padding(horizontal = 4.dp),
+                account = account,
+                avatarSize = avatarSize,
+                refreshKey = refreshKey
+            )
+        } else {
+            Icon(
+                modifier = Modifier
+                    .padding(start = 8.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
+                    .size(placeholderSize),
+                painter = painterResource(R.drawable.ic_add),
+                contentDescription = null
+            )
+        }
+
+        Column(
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.spacedBy(textSpacer)
+        ) {
+            Text(
+                text = account?.username ?: stringResource(R.string.account_add_new_account),
+                maxLines = 1,
+                style = MaterialTheme.typography.titleSmall
+            )
+            if (account != null) {
+                Text(
+                    text = getAccountTypeName(account),
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun VersionListMenu(
+    show: Boolean,
+    versions: List<Version>,
+    menuAnchor: LayoutCoordinates?,
+    version: Version?,
+    onLaunchGame: (Version?) -> Unit,
+    onDismissRequest: () -> Unit,
+) {
+    val menuAnchorBounds = menuAnchor?.boundsInParent()
+    val menuAnchorX = menuAnchorBounds?.left ?: 0f
+    val menuAnchorHeight = menuAnchorBounds?.height ?: 0f
+
+    DropdownMenu(
+        expanded = show && menuAnchor != null && versions.isNotEmpty(),
+        onDismissRequest = onDismissRequest,
+        modifier = Modifier.width(260.dp),
+        offset = DpOffset(
+            x = with(LocalDensity.current) { menuAnchorX.toDp() },
+            y = with(LocalDensity.current) { (-menuAnchorHeight).toDp() } - 8.dp
+        ),
+        shape = MaterialTheme.shapes.extraLarge
+    ) {
+        versions.forEach { version0 ->
+            DropdownMenuItem(
+                text = {
                     Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(24.dp))
-                            .combinedClickable(
-                                role = Role.Button,
-                                onClick = toVersionManageScreen,
-                                onLongClick = {
-                                    if (version != null) versionMenu = true
-                                }
-                            )
-                            .padding(start = 14.dp, end = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            val current = version
-                            Text(
-                                text = current?.getVersionName()
-                                    ?: stringResource(
-                                        R.string.versions_manage_no_versions
-                                    ),
-                                style = MaterialTheme.typography.titleSmall,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            current?.takeIf { it.isValid() }?.let {
-                                Text(
-                                    text = it.getVersionSummary(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.alpha(0.7f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                        CommonVersionInfoLayout(
+                            modifier = Modifier.weight(1f),
+                            version = version0,
+                            iconSize = 28.dp
+                        )
+                        IconButton(
+                            onClick = {
+                                onLaunchGame(version0)
+                                onDismissRequest()
                             }
-                        }
-                        FilledIconButton(
-                            modifier = Modifier.size(52.dp),
-                            shape = CircleShape,
-                            onClick = { onLaunchGame(null) }
                         ) {
                             Icon(
-                                modifier = Modifier.size(28.dp),
-                                painter = painterResource(
-                                    R.drawable.ic_play_arrow_filled
-                                ),
-                                contentDescription = stringResource(
-                                    R.string.main_launch_game
-                                )
+                                painter = painterResource(R.drawable.ic_play_arrow_filled),
+                                contentDescription = stringResource(R.string.main_launch_game),
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
+                    }
+                },
+                onClick = {
+                    if (version == version0) return@DropdownMenuItem
+                    VersionsManager.saveVersion(version0)
+                    onDismissRequest()
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun Modifier.versionLayout(
+    swapToVersionManage: () -> Unit,
+    requestOpenVersionList: () -> Unit,
+) = this
+    .actionMenuDragExclusion()
+    .combinedClickable(
+        role = Role.Button,
+        onClick = swapToVersionManage,
+        onLongClick = requestOpenVersionList,
+    )
+
+@Composable
+private fun VersionsContent(
+    version: Version?,
+    onLaunchGame: (Version?) -> Unit,
+    toVersionManageScreen: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.height(IntrinsicSize.Max),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        var showList by remember { mutableStateOf(false) }
+        var versionManagerRow by remember { mutableStateOf<LayoutCoordinates?>(null) }
+
+        if (version == null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .clickable(onClick = toVersionManageScreen)
+                    .padding(all = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MarqueeText(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.versions_manage_no_versions),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_right_rounded),
+                    contentDescription = stringResource(R.string.versions_manage_install_new)
+                )
+            }
+        } else {
+            val versions by VersionsManager.versions.collectAsStateWithLifecycle()
+
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // 版本列表
+                VersionListMenu(
+                    show = showList,
+                    versions = versions,
+                    menuAnchor = versionManagerRow,
+                    version = version,
+                    onLaunchGame = onLaunchGame,
+                    onDismissRequest = { showList = false },
+                )
+
+                // 版本名称/描述
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .versionLayout(
+                            swapToVersionManage = toVersionManageScreen,
+                            requestOpenVersionList = { showList = versions.isNotEmpty() }
+                        )
+                        .padding(horizontal = 8.dp, vertical = 12.dp)
+                        .onGloballyPositioned { coordinates ->
+                            versionManagerRow = coordinates
+                        }
+                ) {
+                    MarqueeText(
+                        text = version.getVersionName(),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                    if (version.isValid()) {
+                        MarqueeText(
+                            text = version.getVersionSummary(),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
                     }
                 }
             }
 
-            DropdownMenu(
-                expanded = versionMenu,
-                onDismissRequest = { versionMenu = false },
-                modifier = Modifier.width(260.dp),
-                shape = MaterialTheme.shapes.extraLarge
-            ) {
-                versions.forEach { item ->
-                    DropdownMenuItem(
-                        text = {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                CommonVersionInfoLayout(
-                                    modifier = Modifier.weight(1f),
-                                    version = item,
-                                    iconSize = 28.dp
-                                )
-                                IconButton(
-                                    onClick = {
-                                        onLaunchGame(item)
-                                        versionMenu = false
-                                    }
-                                ) {
-                                    Icon(
-                                        painter = painterResource(
-                                            R.drawable.ic_play_arrow_filled
-                                        ),
-                                        contentDescription = stringResource(
-                                            R.string.main_launch_game
-                                        ),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        },
-                        onClick = {
-                            if (version != item) VersionsManager.saveVersion(item)
-                            versionMenu = false
-                        }
-                    )
+            // 启动游戏按钮
+            ScalingIconButton(
+                modifier = Modifier.padding(end = 8.dp),
+                onClick = {
+                    onLaunchGame(null)
                 }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_play_arrow_filled),
+                    contentDescription = stringResource(R.string.main_launch_game),
+                )
             }
         }
     }

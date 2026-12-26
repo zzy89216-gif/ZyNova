@@ -935,6 +935,7 @@
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/code_editor/scheme/SchemeIDEALight.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/BackgroundCard.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/Buttons.kt`
+- `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/CutoutBox.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/CheckBoxs.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/ColorPicker.kt`
 - `modules/ZalithLauncher2-Modified/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/Colors.kt`
