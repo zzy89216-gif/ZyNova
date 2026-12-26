@@ -290,6 +290,8 @@ modules 层三类类别目录 `ZalithLauncher2-Original/`（上游原样）/ `Zy
 
 ## 四、发版：完整流程与坑（照做即可）
 
+> **小更新不发版、攒批再发（维护者 2026-12-26 定）**：标点、错别字、文案对齐、文档修正、单行小修等小更新只提交推送并记入 `meta/CHANGELOG.md`「未发布」，不要为一个标点或一处小改就升版本号、建 Release/tag/版本分支或走发版流程；攒到一批有实际用户价值的改动、或维护者明确说发版时，再按第四节全量流程发版。严重崩溃、数据丢失、安全问题等需紧急热修的除外。
+
 ### 0. 前置
 - 版本号只改 `modules/ZalithLauncher/gradle.properties`（name + code），**别处不要写死版本号**。
 - 同步：`meta/CHANGELOG.md`、`meta/HANDOFF.md`、`meta/HANDOFF_BRIEF.md`、`docs/`，以及介绍页 `README.md`（中文默认）/ `README_EN.md`（英文版） + `i18n/*/README.md`（23 个语言，含中英主版共 25，索引见 `i18n/README.md`）；**官网内容见本节第 7 步**。
