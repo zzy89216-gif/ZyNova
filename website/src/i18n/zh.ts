@@ -52,6 +52,19 @@ export const zh = {
       lead: '独立的名称、包名、仓库与发布流程；与上游无隶属关系。许可证 GPL-3.0 + 附加条款。',
       chips: ['基于 ZalithLauncher2', '独立维护', 'GPL-3.0 + 附加条款', '非官方'],
     },
+    compare: {
+      eyebrow: '30 秒看懂', title: '和 ZalithLauncher2 差在哪',
+      lead: '最新正式版 28.8.0（整宽大启动按钮，官网主下载即此版）；圆形启动按钮是 28.8.3 起的测试版布局。插件工坊当前 1 条（Starling Rust 版）。',
+      cols: ['ZyNova', 'ZalithLauncher2（上游）'],
+      rows: [
+        ['AI 助手', '53 个工具，需自备 API Key', '无内置 AI Agent'],
+        ['装模组', '必需前置自动解析下载', '手动处理前置'],
+        ['渲染器', '6 个 + 3 个 Vulkan 驱动，自动回退', '以上游内置为准'],
+        ['联机', '陶瓦 / 樱花正式；PCL / 红石实验性', '陶瓦'],
+        ['插件', '实验性，工坊 1 条', '无此插件工坊'],
+      ] as [string, string, string][],
+      pick: '按用途选：只玩原版/整合包用默认设置即可；爱装模组用自动前置；联机先试陶瓦/樱花；爱折腾再看实验性功能。',
+    },
     stats: [
       { n: '53', label: 'AI 工具', d: '安装、设置、日志、启动，一句话动手。需自备 API Key。' },
       { n: '6', label: '渲染器', d: 'MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL。' },
@@ -95,7 +108,7 @@ export const zh = {
       eyebrow: 'AI Agent', h2a: '53 个工具，', h2b: '一句话调用。',
       lead: '默认 DeepSeek，需自备 API Key。53 个工具覆盖安装、设置、日志、启动与音乐，写操作有范围限制并记审计日志。',
       chips: ['53 个工具', 'DeepSeek', '自然语言执行', '审计日志脱敏'],
-      note: 'AI 写操作有范围限制并记录审计日志；删除文件会先进入回收站，删错可恢复。',
+      note: '门槛说清：API Key 自备，启动器不提供、不收费，费用按所选服务商计价从你的账户扣，不用 AI 不花钱。使用时对话与工具结果（如相关设置、日志片段）会发送到你配置的服务商；落盘前脱敏。写操作有范围限制并记审计日志，删除文件先进回收站。',
       alt: 'AI 助手正在执行安装任务',
     },
     renderer: {

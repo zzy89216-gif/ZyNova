@@ -128,6 +128,7 @@ export default function App() {
           <div className="lang-switch">
             <span>{t.footer.langLabel}</span>
             <a className="btn small" href={langUrl(other)}>{otherLangLabel}</a>
+            <a className="btn small" href={`${LINKS.repo}/blob/main/i18n/ja/README.md`} target="_blank" rel="noopener noreferrer">日本語</a>
           </div>
         </div>
       </footer>

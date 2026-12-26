@@ -53,6 +53,19 @@ export const en: Dict = {
       lead: 'Its own name, package, repository and release pipeline; no affiliation with upstream. Licensed GPL-3.0 + Additional Terms.',
       chips: ['Built on ZalithLauncher2', 'Independently maintained', 'GPL-3.0 + Additional Terms', 'Unofficial'],
     },
+    compare: {
+      eyebrow: '30-second comparison', title: 'How it differs from ZalithLauncher2',
+      lead: 'Latest stable is 28.8.0 (full-width Launch button; the website main download is this build). The round launch button is the beta layout since 28.8.3. The plugin workshop currently lists 1 plugin (Starling Rust).',
+      cols: ['ZyNova', 'ZalithLauncher2 (upstream)'],
+      rows: [
+        ['AI agent', '53 tools, bring your own API key', 'No built-in AI agent'],
+        ['Mods', 'Required dependencies downloaded automatically', 'Handle dependencies manually'],
+        ['Renderers', '6 renderers + 3 Vulkan drivers, automatic fallback', 'Whatever upstream ships'],
+        ['Multiplayer', 'Terracotta / Sakura stable; PCL / Hongshi experimental', 'Terracotta'],
+        ['Plugins', 'Experimental, 1 workshop listing', 'No such workshop'],
+      ] as [string, string, string][],
+      pick: 'Pick by use case: vanilla/modpacks — defaults are fine; lots of mods — automatic dependencies; multiplayer — try Terracotta/Sakura first; tinkering — then experimental features.',
+    },
     stats: [
       { n: '53', label: 'AI tools', d: 'Install, configure, read logs, launch — by saying it once. Bring your own API key.' },
       { n: '6', label: 'Renderers', d: 'MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL.' },
@@ -96,7 +109,7 @@ export const en: Dict = {
       eyebrow: 'AI Agent', h2a: '53 tools,', h2b: 'called by one sentence.',
       lead: 'DeepSeek by default, your own API key required. 53 tools cover installation, settings, logs, launching and music; writes are scoped and audit-logged.',
       chips: ['53 tools', 'DeepSeek', 'Natural language', 'Redacted audit logs'],
-      note: 'AI writes are scoped and audited; deleted files go to the recycle bin first, so mistakes can be undone.',
+      note: 'Plainly: bring your own API key — the launcher provides none and charges nothing; your provider bills your account by usage, and not using AI costs nothing. When used, your conversation and tool results (e.g. settings, log excerpts) go to the provider you configured, redacted before hitting disk. Writes are scoped and audited; deletions go to the recycle bin first.',
       alt: 'The AI assistant running an install task',
     },
     renderer: {

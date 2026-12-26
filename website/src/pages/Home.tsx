@@ -23,11 +23,20 @@ export default function Home() {
       </section>
 
       <section className="wrap sec">
+        <Reveal><div className="sec-head"><p className="eyebrow">{h.compare.eyebrow}</p><h2>{h.compare.title}</h2><p className="lead">{h.compare.lead}</p></div></Reveal>
+        <div className="compare-table" role="table">
+          <div className="compare-row compare-head" role="row"><span></span><span>{h.compare.cols[0]}</span><span>{h.compare.cols[1]}</span></div>
+          {h.compare.rows.map(r => <div className="compare-row" role="row" key={r[0]}><span>{r[0]}</span><span>{r[1]}</span><span>{r[2]}</span></div>)}
+        </div>
+        <p className="note">{h.compare.pick}</p>
+      </section>
+
+      <section className="wrap sec">
         <Reveal><div className="sec-head"><p className="eyebrow">{h.features.eyebrow}</p><h2>{h.features.title}</h2><p className="lead">{h.features.lead}</p></div></Reveal>
         <div className="chapter-list">
           {h.features.items.map((f, i) => (
             <Reveal key={f.t} delay={Math.min(i, 4) * 40}>
-              <article className="chapter-row">
+              <article className={`chapter-row${/experimental|实验性/.test(f.t) ? ' exp' : ''}`}>
                 <span className="cnum">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{f.t}</h3>
                 <div><p>{f.d}</p>

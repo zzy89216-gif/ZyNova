@@ -11,8 +11,8 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.8.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
-> 🧪 **Test build: 28.8.6** (pre-release; per-ABI packages in Release assets) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.6)
+> 📌 **最新安定版：28.8.0**（ユニバーサル APK、Android 8.0+）· [ダウンロード](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
+> 🧪 **テスト版：28.8.6**（プレリリース。アーキテクチャ別パッケージは Release アセット内）· [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.6)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
 [![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
@@ -20,23 +20,41 @@
 Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 のソースから独立して開発・配布しています（公式ビルドではありません）。
 
 
-## ダウンロード
+## ダウンロードとインストール手順
 
-- **Latest stable 28.8.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>
-- Test build 28.8.6 (pre-release): <https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.6>
+1. 最新安定版 **28.8.0** のユニバーサル APK をダウンロード：<https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>（Android 8.0 以降。テスト版 28.8.6 は [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.6) から）
+2. APK をそのままインストールします（不明なアプリのインストール許可を求められたら許可してください）。
+3. 初回起動時は画面の案内に従い、初期設定・年齢区分の確認・共通ストレージ権限・リソース展開を完了します。
+4. Microsoft アカウントでログインし、バージョンを選んで「ゲームを起動」を押します。Minecraft: Java Edition の所有が別途必要です。
 
-Android 8.0 以降。APK をそのままインストールし、初回起動時は画面の案内に従ってください。
+安定版 28.8.0 の起動ボタンは横幅いっぱいの大きなボタンです。丸い起動ボタンは 28.8.3 以降のテスト版レイアウトです。公式サイトとこのページの主ダウンロードは安定版です。
 
-## 主な機能
+## 30 秒でわかる：ZalithLauncher2 との違い
 
-- **AI Agent**: 53 tools — install games, change settings, read logs, launch. DeepSeek by default; bring your own API key.
-- **Renderers**: MobileGlues (default) / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL (last three arm64 only), with automatic fallback by game version and device; Vulkan drivers Turnip / PanVK / PurpleVK.
-- **Automatic required dependencies**: installing mods and other resources resolves and downloads required dependencies automatically; quick download into an instance is available when entered from version management, other entries pick a version and instance first. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
-- **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
-- **Home screen**: large character model with account and version cards (stable 28.8.0 uses a full-width launch button; test builds from 28.8.3 use a round launch button).
-- **Plugins (experimental)**: separate-process extensions, home cards and themes; activation needs warning + lock-screen verification; account tokens and API keys are never provided to plugins. Workshop currently has 0 listings, protocol not frozen; test builds add plugin entry cards plus download-mirror and launch-argument hooks.
-- **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
-- **Completely free, no ads.**
+| | ZyNova | ZalithLauncher2（上流） |
+|---|---|---|
+| 位置づけ | 上流を大幅改変し独立メンテナンス | 上流オリジナル |
+| AI アシスタント | 53 ツール（API キーは各自用意） | 内蔵 AI なし |
+| MOD 導入 | 必須前提 MOD を自動解決・ダウンロード | 前提は手動対応 |
+| レンダラー | 6 種 + Vulkan ドライバ 3 種、自動フォールバック | 上流内蔵のもの |
+| マルチプレイ | 陶瓦 / 桜（安定）、PCL / 紅石（実験的） | 陶瓦 |
+| プラグイン | 実験的、ワークショップ 1 件 | ワークショップなし |
+
+**用途別おすすめ**：バニラ／MODパック中心なら安定版の既定設定で十分。MOD を多く入れるなら自動前提ダウンロード、マルチプレイはまず陶瓦／桜、実験的機能は慣れてから。
+
+**AI の費用とプライバシー**：API キーは各自で用意して入力します。ランチャーはキーを提供せず、料金も請求しません。利用料は選択した事業者の料金体系であなたの口座に課金され、AI を使わなければ費用はかかりません。使用時は会話とツール結果（関連設定やログの抜粋など）が、あなたが設定した事業者へ送信されます。会話と監査ログは保存前にマスキングされ、アカウントトークンや API キーがプラグインに渡ることはありません。気になる場合は AI をオフのままにしてください。他の機能はそのまま使えます。
+
+## 主な機能（安定機能）
+
+- **AI Agent**：53 ツール。ゲームのインストール、設定変更、ログ確認、起動を一文で。既定は DeepSeek、API キーは各自用意。
+- **レンダラー**：MobileGlues（既定）/ Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL（後三者は arm64 のみ）。ゲームバージョンと端末能力で自動フォールバック。Vulkan ドライバ Turnip / PanVK / PurpleVK 内蔵。
+- **必須前提の自動ダウンロード**：MOD などの導入時に必須前提を自動解決・ダウンロード。バージョン管理から入った場合のみインスタンスへのクイックダウンロードが使え、それ以外は先にバージョンとインスタンスを選びます。
+- **コンテンツとマルチプレイ**：お気に入り、ローカルアーカイブ、音楽プレイヤー。陶瓦 / 桜マルチプレイ。
+- **ホーム画面**：大きなキャラクターモデルとアカウント／バージョンカード（安定版 28.8.0 は横幅いっぱいの起動ボタン、28.8.3 以降のテスト版は丸い起動ボタン）。
+- **データ**：ゲームデータは共通ストレージの `/ZyNova/.Minecraft` にあり、アンインストールしても残ります。ローカルアーカイブはアプリ専用フォルダに SHA-256 重複排除で保存され、アンインストールで消えます。
+- **完全無料、広告なし。**
+
+> ⚠️ **実験的機能（安定機能とは分けて考えてください）**：PCL / 紅石マルチプレイ、プラグイン（別プロセス拡張、ホームカードとテーマ。有効化には警告とロック画面認証が必要。アカウントトークンと API キーはプラグインに渡りません。ワークショップ現在 1 件（Starling Rust 版）、プロトコル未凍結。テスト版ではプラグイン入口カードとダウンロードミラー／起動引数フックが追加されます）、LTW-Turbo / MobileGL レンダラー。不安定だったりバージョンで変わる場合があります。大事なセーブは先にバックアップしてください。
 
 ## インストールパッケージの検証
 
@@ -48,7 +66,7 @@ Release APK は常に同じ証明書で署名されています。`apksigner ver
 
 ## ドキュメント
 
-[ドキュメント](../../docs/en/README.md) · [CHANGELOG](../../meta/CHANGELOG.md)
+[ドキュメント（英語）](../../docs/en/README.md) · [CHANGELOG](../../meta/CHANGELOG.md)
 
 ## サポート
 

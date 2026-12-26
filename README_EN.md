@@ -46,16 +46,33 @@ Latest stable <b>28.8.0</b> · Android 8.0+ · universal APK (per-ABI packages i
   <img src="docs/assets/readme/features.png" width="860" alt="53 AI tools · 6 renderers · automatic required dependencies">
 </p>
 
-## What it does
+
+## 30-second comparison: how it differs from ZalithLauncher2
+
+| | ZyNova | ZalithLauncher2 (upstream) |
+|---|---|---|
+| Positioning | Heavily modified fork, maintained independently | Upstream original |
+| AI agent | 53 tools in one sentence (bring your own API key) | No built-in AI agent |
+| Mods | Required dependencies resolved and downloaded automatically | Handle dependencies manually |
+| Renderers | 6 renderers + 3 Vulkan drivers, automatic fallback | Whatever upstream ships |
+| Multiplayer | Terracotta / Sakura (stable); PCL / Hongshi (experimental, below) | Terracotta |
+| Plugins | Experimental, 1 workshop listing | No such workshop |
+
+**Pick by use case**: vanilla/modpacks → stable universal APK, defaults are fine; lots of mods → automatic dependencies + favourites; multiplayer → try Terracotta/Sakura first; tinkering → then look at experimental features. Latest stable is **28.8.0** (full-width Launch button); the round launch button is the beta layout since 28.8.3. Main downloads here and on the website are the stable build.
+
+**AI cost and privacy, plainly**: you supply and enter your own API key; the launcher provides none and charges nothing. Usage is billed by your chosen provider to your account, depending on model and usage; not using AI costs nothing. When used, your conversation and tool results (e.g. relevant settings, log excerpts) are sent to the model provider you configured; conversations and audit logs are redacted before hitting disk, and account tokens / API keys are never provided to plugins. If that bothers you, leave AI off — everything else still works.
+
+## What it does (stable features)
 
 - **AI agent**: 53 tools — install games, change settings, read logs and launch, in one sentence. Bring your own API key; see the [AI tools docs](docs/en/ai-tools.md).
 - **Automatic required dependencies**: installing mods and other resources resolves and downloads required dependencies automatically; quick download into an instance is available when entered from version management, other entries pick a version and instance first.
 - **Renderers**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL, the latter three arm64 only; launch falls back automatically by game version and device capability; built-in Vulkan drivers Turnip / PanVK / PurpleVK. See the [renderer docs](docs/en/renderers.md).
 - **System integration**: high refresh rate requests and one-tap game-space entries for major brands.
-- **Content and multiplayer**: favourites, local archive and a music player; Terracotta / PCL / Hongshi / Sakura multiplayer.
-- **Plugins (experimental)**: separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification, and the protocol never provides account tokens or API keys to plugins. The workshop currently lists 1 plugin (Starling Rust) and the protocol is not frozen. See the [plugin docs](plugins/README.md).
+- **Content and multiplayer**: favourites, local archive and a music player; Terracotta / Sakura multiplayer.
 - **Home screen**: new large player model on the right (fully shown, never cropped) with account and version cards and a full-width Launch button below (stable 28.8.0 layout; since the 28.8.3 beta the launch area uses a round launch button matching Zalith Launcher 2); long-press the model for animation and sound settings, with a new/old switch in Settings.
 - **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors on demand.
+
+> ⚠️ **Experimental (separate from the stable features above; keep expectations low)**: PCL / Hongshi multiplayer, the plugin system (separate-process extensions; enabling needs warning + lock-screen verification; account tokens and API keys are never provided to plugins; workshop currently lists 1 plugin (Starling Rust); protocol not frozen — see [plugin docs](plugins/README.md)), and the LTW-Turbo / MobileGL renderers. These may be unstable or change between versions; back up important saves first.
 
 ## Verify the APK
 
