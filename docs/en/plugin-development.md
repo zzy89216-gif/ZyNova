@@ -588,13 +588,15 @@ repository `plugins/README.md`, `examples/plugin-sample/`,
 `examples/python-home-support/`
 
 
-## API v2 full openness (Java / Kotlin / C / C++)
+## API v2 full openness (Java / Kotlin / C / C++ / Rust)
 
-Three language routes, one protocol: Java/Kotlin plugin APKs use the
-Messenger protocol; C/C++ builds an NDK `.so` that runs in the
-plugin process via JNI and hands results to the Java layer
-(see `examples/plugin-sample/app/src/main/cpp/`), declaring the
-`native_code` capability. Game-side native libraries keep using the
+Multiple language routes, one protocol: Java/Kotlin plugin APKs use
+the Messenger protocol; C/C++ builds an NDK `.so`
+(see `examples/plugin-sample/app/src/main/cpp/`) and Rust builds a
+`.so` with `cargo-ndk` (see `examples/plugin-sample/rust/`, zero
+third-party dependencies, direct JNI exports; build steps in that
+README). Both run in the plugin process via JNI and hand results to
+the Java layer, declaring the `native_code` capability (Native tier). Game-side native libraries keep using the
 existing `FCLNativePlugin` metadata. Native code never enters the
 host process.
 
@@ -618,10 +620,10 @@ warning + lock-screen verification unchanged):
 
 The secret boundary is unchanged: account tokens, AI API keys,
 signing material and the host private directory never enter the
-protocol, for Java and C/C++ alike. Disabling/revoking/uninstalling
+protocol, for Java, C/C++ and Rust alike. Disabling/revoking/uninstalling
 a plugin withdraws all its extension contributions. Message numbers
 2012-2022 and keys live in `ZyNovaPlugin.kt`; the sample plugin
-demonstrates engine/entry registration and the C/C++ bridge.
+demonstrates engine/entry registration and the C/C++ and Rust bridges.
 
 ### Openness checklist mapping
 
@@ -643,11 +645,11 @@ demonstrates engine/entry registration and the C/C++ bridge.
   renderer/driver plugin mechanisms unchanged.
 - Network: `network_hooks` proxy/cache policy declarations.
 - Versions: `version_hooks` parsing/install/update entries.
-- Low level: `native_code` C/C++, JNI and Rust engines (`engine`)
+- Low level: `native_code` C/C++/Rust, JNI and Rust engines (`engine`)
   through controlled interfaces, code in the plugin process.
 - Events: `events` covers launch/exit/instance/download/settings/
   account/renderer/version/plugin-registration events.
-- Languages: Java, Kotlin, C, C++, Python (`python_extensions`;
+- Languages: Java, Kotlin, C, C++, Rust, Python (`python_extensions`;
   scripts declare all of the above via the `launcher` object).
 
 ### Permission tiers

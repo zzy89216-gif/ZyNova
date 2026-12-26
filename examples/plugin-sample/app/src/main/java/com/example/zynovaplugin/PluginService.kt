@@ -84,7 +84,7 @@ class PluginService : Service() {
 
     override fun onBind(intent: Intent?): IBinder = incoming.binder
 
-    /** API v2 全面开放示范：Java 注册 + C/C++ 原生信息。 */
+    /** API v2 全面开放示范：Java 注册 + C/C++ / Rust 原生信息。 */
     private fun registerExtensions() {
         send(ZyNovaPluginApi.MSG_REGISTER_ENGINE, Bundle().apply {
             putString(ZyNovaPluginApi.KEY_ENGINE_ID, "native_sample")
@@ -92,6 +92,14 @@ class PluginService : Service() {
             putString(
                 ZyNovaPluginApi.KEY_SUBTITLE,
                 NativeBridge.engineInfoOrFallback()
+            )
+        })
+        send(ZyNovaPluginApi.MSG_REGISTER_ENGINE, Bundle().apply {
+            putString(ZyNovaPluginApi.KEY_ENGINE_ID, "rust_sample")
+            putString(ZyNovaPluginApi.KEY_TITLE, "Rust 引擎示范")
+            putString(
+                ZyNovaPluginApi.KEY_SUBTITLE,
+                RustBridge.engineInfoOrFallback()
             )
         })
         send(ZyNovaPluginApi.MSG_REGISTER_NAV_ENTRY, Bundle().apply {

@@ -956,12 +956,14 @@ socket 拦截、步数限额、报错行号），`zynova.py` 是 home/ui API，
 `examples/plugin-sample/` 与 `examples/python-home-support/`（示范工程）
 
 
-## API v2 全面开放（Java / Kotlin / C / C++）
+## API v2 全面开放（Java / Kotlin / C / C++ / Rust）
 
-语言三套，协议一套：Java/Kotlin 插件 APK 走 Messenger 协议；
-C/C++ 用 NDK 编 `.so`，在插件自己进程经 JNI 运行、把结果交给
-Java 层注册（示例 `examples/plugin-sample/app/src/main/cpp/`），
-声明 `native_code` 能力。游戏侧原生库另走既有
+语言多套，协议一套：Java/Kotlin 插件 APK 走 Messenger 协议；
+C/C++ 用 NDK 编 `.so`（示例 `examples/plugin-sample/app/src/main/cpp/`），
+Rust 用 `cargo-ndk` 编 `.so`（示例 `examples/plugin-sample/rust/`，
+零第三方依赖、直接 JNI 导出，构建见该目录 README），都在插件
+自己进程经 JNI 运行、把结果交给 Java 层注册，声明
+`native_code` 能力（Native 级）。游戏侧原生库另走既有
 `FCLNativePlugin` 元数据。原生代码不进宿主进程。
 
 权限分级（批准页逐项人话列出，启用警告 + 锁屏验密不变）：
@@ -981,9 +983,9 @@ Java 层注册（示例 `examples/plugin-sample/app/src/main/cpp/`），
   等密钥字样的 `-D` 参数一律拒绝）、`native_code`。
 
 密钥硬边界不变：账号令牌、AI 接口密钥、签名材料、宿主私有目录
-永不进入协议，Java 与 C/C++ 都拿不到。插件禁用/撤销/卸载时
+永不进入协议，Java、C/C++ 与 Rust 都拿不到。插件禁用/撤销/卸载时
 全部扩展贡献整包撤销。消息号 2012–2022 与键名见协议文件
-`ZyNovaPlugin.kt`，示例插件已示范引擎/入口注册与 C/C++ 桥。
+`ZyNovaPlugin.kt`，示例插件已示范引擎/入口注册与 C/C++、Rust 桥。
 
 ### 开放清单对照
 
@@ -1001,11 +1003,11 @@ Java 层注册（示例 `examples/plugin-sample/app/src/main/cpp/`），
   插件机制不变。
 - 网络系统：`network_hooks` 代理/缓存策略声明。
 - 版本管理：`version_hooks` 版本解析/安装/更新入口。
-- 底层能力：`native_code` C/C++、JNI、Rust 引擎（`engine`），
+- 底层能力：`native_code` C/C++/Rust、JNI、Rust 引擎（`engine`），
   受控接口接入，代码在插件进程。
 - 事件系统：`events` 监听启动/退出/实例/下载/设置/账户/渲染/
   版本/插件注册事件。
-- 语言：Java、Kotlin、C、C++、Python（`python_extensions`，
+- 语言：Java、Kotlin、C、C++、Rust、Python（`python_extensions`，
   脚本用 `launcher` 对象声明以上全部扩展）。
 
 ### 权限等级分权

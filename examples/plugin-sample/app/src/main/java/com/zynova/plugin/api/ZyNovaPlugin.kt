@@ -128,7 +128,7 @@ object ZyNovaPluginApi {
     const val CAPABILITY_LAUNCH_HOOKS: String = "launch_hooks"
     /** Python 接口全开放：脚本声明 extensions（界面/引擎/下载/启动/条目），宿主逐项校验注册，密钥不进 ctx。 */
     const val CAPABILITY_PYTHON_EXTENSIONS: String = "python_extensions"
-    /** C/C++ 原生代码：插件自带 .so 在插件自己进程经 JNI 运行（不进宿主进程，碰不到密钥）；游戏侧原生库另走 FCLNativePlugin。 */
+    /** C/C++/Rust 原生代码：插件自带 .so 在插件自己进程经 JNI 运行（不进宿主进程，碰不到密钥）；游戏侧原生库另走 FCLNativePlugin。 */
     const val CAPABILITY_NATIVE_CODE: String = "native_code"
     /** Python 接口：脚本声明 extensions，宿主逐项校验注册，密钥不进 ctx。 */
     /** L3：自定义文件浏览器/文件操作流程入口。 */

@@ -17,6 +17,8 @@
 - `app/src/main/AndroidManifest.xml`：声明插件 Service 与全屏页面。
 - `PluginService.kt`：跨进程通信入口，注册卡片 / 主题 / 事件订阅。
 - `PluginPageActivity.kt`：插件自己的全屏页面。
+- `app/src/main/cpp/`：C/C++ 原生示范（NDK `.so`，插件进程 JNI）。
+- `rust/`：Rust 原生示范（cargo-ndk 编 `.so`，见 `rust/README.md`）。
 - `com/zynova/plugin/api/ZyNovaPlugin.kt`：协议常量，从 ZyNova 仓库复制，
   升级协议时同步更新这一份。
 

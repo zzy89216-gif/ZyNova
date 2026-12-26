@@ -1,0 +1,17 @@
+[package]
+name = "zynova-rust-sample"
+version = "0.1.0"
+edition = "2021"
+description = "ZyNova 插件 Rust 示范：原生代码只在插件自己进程运行"
+license = "GPL-3.0-or-later"
+
+[lib]
+name = "zynova_rust_sample"
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
