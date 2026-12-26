@@ -4,9 +4,11 @@
     <!-- 引擎数据在公共目录 ZyNova/Starling/，需要存储权限；
          宿主私有目录与密钥永不授权。 -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <queries><package android:name="io.github.juanluci.starling" /></queries>
 
     <application
-        android:label="Starling Rust 版（示范插件）"
+        android:label="Starling Rust 版插件"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
         <!-- 插件 Service：宿主绑定它并通过 Messenger 通信。
@@ -33,10 +35,18 @@
         <activity
             android:name=".StarlingPageActivity"
             android:exported="true"
-            android:label="Starling Rust 版（示范插件）">
+            android:label="Starling Rust 版插件">
             <intent-filter>
                 <action android:name="com.zynova.plugin.EXTENSION_PAGE" />
             </intent-filter>
         </activity>
+            <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

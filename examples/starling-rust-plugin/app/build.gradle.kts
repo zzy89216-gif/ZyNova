@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.starlingplugin"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1.0"
         // Starling 目前只有 arm64-v8a 原生库，只打这一架构；
         // 其它架构设备装不上是预期，入口文案已写明。
         ndk {

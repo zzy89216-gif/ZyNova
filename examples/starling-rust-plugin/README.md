@@ -1,13 +1,15 @@
 # Starling Rust 版示范插件（非官方）
 
 用 ZyNova 插件接口把 Starling（Rust 重写的 Minecraft Java 版，
-只玩 Minecraft 26.3）做成**独立插件**的示范工程：引擎成本
+只玩 Minecraft 26.3）做成**独立插件**的真插件工程：引擎成本
 由插件承担，ZyNova 本体不再内置 Starling。插件在自己进程
 运行，宿主只负责入口与启动。
 
-> 本目录是示范骨架，**不随包分发 Starling 本体二进制**。
-> 正式做这个插件的人按下面「把 Starling 本体放进来」把官方
-> 构建产物放进插件包，并自行承担许可证合规与真机验证。
+> 本目录是真插件：云端构建时下载 Starling 官方 v0.9.3 arm64
+> 构建产物并校验 SHA-256 后内嵌进插件包（不把 91MB 二进制
+> 提交进仓库）。点开已装直接启动，未装解出到 ZyNova/Starling/
+> 调系统安装器。工坊上架准备见 workshop-listing.json，正式签名
+> 后填 certSha256 并发布到插件仓库 Release。
 
 ## 它示范了什么
 
@@ -48,7 +50,7 @@
 4. 改包名、固定 release 签名、递增 versionCode 后分发；
    换签名用户需重新批准。工坊上架走 `plugins/README.md`。
 
-当前 Starling 只有 arm64-v8a 原生库，本示范工程
+当前 Starling 只有 arm64-v8a 原生库，本真插件工程
 `abiFilters` 只打 arm64-v8a；其它架构设备装不上是预期，
 入口文案已写明。
 

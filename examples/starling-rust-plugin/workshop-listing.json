@@ -1,0 +1,11 @@
+{
+  "name": "Starling Rust 版",
+  "description": "非官方插件：Rust 重写版引擎，只玩 26.3，数据独立，免费无广告",
+  "author": "zzy89216-gif",
+  "packageName": "com.example.starlingplugin",
+  "versionName": "1.1.0",
+  "versionCode": 2,
+  "downloadUrl": "https://github.com/zzy89216-gif/zynova-zzy89216-gif-starling-rust/releases/download/v1.1.0/starling-rust-plugin.apk",
+  "certSha256": "TODO: 正式签名后用 keytool -printcert -jarfile 填入",
+  "homepage": "https://github.com/starling-client/starling"
+}
