@@ -384,8 +384,8 @@ POST /repos/zzy89216-gif/ZyNova/releases
 4. **清掉该目录里的其他文件**：干净 APK、测试包、链接页、旧版本包等一律不留在本地；
 5. 两者只给维护者自用，不发布 Release、不公开分发；正式防盗版 APK 由维护者自行从 Releases 下载。
 
-> 如果临时需要干净 APK，可用 `Build Clean APK (no integrity check)` 构建后自行使用，
-> 但**不要把 APK 常驻在交付目录**。
+> 干净 APK 不再单独构建（`build_clean.yml` 已于 2026-12-26 删除）；需要时基于纯净源码自行构建，
+> 且**不要把 APK 常驻在交付目录**。
 
 ### 6. 修 Bug 必须升版本号
 已发布的 tag **不覆盖、不改写**。修 Bug → 升 code/name → 正常发新版本。
@@ -504,8 +504,10 @@ PY
   `code_check.yml`（编译 + 单测，不打 APK，改代码几分钟出结果）、
   `commit_check.yml`（提交审议：密钥 / 超大文件 / 提交信息 / 作者）、
   `build_apk.yml`（main 或手动触发时打 APK）、`release_ci.yml` + `build.yml`（发布时打 Release 资产）、
-  `cache_cleanup.yml`（每天清理 2 天前的 Actions 编译缓存，手动触发可改天数）。
-  这几个工作流**不要删**、不要合并成一个大工作流；脚本在 `.github/scripts/`，本地也能直接跑。
+  `website.yml`（官网双站部署）、`plugin_index_check.yml`（插件工坊上架校验）。
+  这 8 个工作流**不要删**、不要合并成一个大工作流；脚本在 `.github/scripts/`，本地也能直接跑。
+  冗余工作流已于 2026-12-26 删除：`starling_plugin.yml`（插件仓库已删除、不内置）、
+  `build_clean.yml`（手动干净包，非编译/发版必需）、`cache_cleanup.yml`（GitHub 自动淘汰缓存）。
 - 维护者要「正常维护、正常修 Bug、正常发版」，**不要**在标题、版本名、文档里加「LTS / 长期支持」这类标签。
 - **所有文档一律严肃写实**（`README.md` / `README_EN.md` / `i18n` 各语言介绍页 / `docs/` / `meta/CHANGELOG.md` / `meta/HANDOFF.md` / `meta/HANDOFF_BRIEF.md` / `meta/THIRD_PARTY_NOTICES.md` / GitHub Release 说明）：不玩梗、不用颜文字 / 亚文化用语 / 段子；只写事实，不写预期；不能写不存在的功能，也不能把没修的写成修好了。
 - **发版待办不再写进文档**，统一放在 Issue 里跟踪。<br>

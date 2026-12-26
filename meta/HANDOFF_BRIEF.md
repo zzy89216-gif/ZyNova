@@ -98,7 +98,8 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 `docs_check.yml`（文档成对 / 索引 / 坏链 / i18n）、`code_check.yml`（编译 + 单测）、
 `commit_check.yml`（密钥 / 超大文件 / 提交信息）、`build_apk.yml`、`release_ci.yml` + `build.yml`、
-`website.yml`（双站部署）、`cache_cleanup.yml`。不要删除或合并这些工作流。
+`website.yml`（双站部署）、`plugin_index_check.yml`（工坊上架校验）。共 8 个，不要删除或合并这些工作流；
+冗余的 `starling_plugin.yml` / `build_clean.yml` / `cache_cleanup.yml` 已于 2026-12-26 删除。
 
 ## 接手顺序
 

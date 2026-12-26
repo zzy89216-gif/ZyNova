@@ -275,7 +275,7 @@
 
 | 产物 | 来源 | 命名 | 规则 |
 |---|---|---|---|
-| 纯净全量源码 | `git archive <最近无防盗版提交>`（当前基线 `11e442e`），再叠加当前版本的非防盗版改动；<br>**28.6.1 起的做法**：直接基于 main 移除 `IntegrityHooks` / `PiracyWarningActivity` / `official-signature.json` / `build_clean.yml` 与全部调用点后打包 | `ZyNova-clean-src-<版本>.tar.gz` | 放维护者手机；**不发布 Release**；打包前确认无 `IntegrityHooks` 等引用 |
+| 纯净全量源码 | `git archive <最近无防盗版提交>`（当前基线 `11e442e`），再叠加当前版本的非防盗版改动；<br>**28.6.1 起的做法**：直接基于 main 移除 `IntegrityHooks` / `PiracyWarningActivity` / `official-signature.json` 与全部调用点后打包（`build_clean.yml` 已于 2026-12-26 删除） | `ZyNova-clean-src-<版本>.tar.gz` | 放维护者手机；**不发布 Release**；打包前确认无 `IntegrityHooks` 等引用 |
 | 说明文件 | 手写纯文本 | `说明.txt` | 说明源码包是什么、怎么解压/构建、只给维护者自用、正式包去哪下载 |
 
 补充：
