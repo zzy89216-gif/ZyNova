@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.3（测试版），正式版 28.8.1）。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.4（测试版），正式版 28.8.1）。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.8.4",
+    channel: "pre",
+    date: "2026-12-26",
+    notes: ["测试版（预发布）：插件全部开放不留保留项（隐私除外）——十个界面面逐页渲染接线，导航与设置条目、引擎入口、领域扩展全部有渲染与点击回调；插件 API v2 支持 Java/Kotlin/C/C++/Rust，下载镜像规则只追加镜像源且哈希校验不变，启动参数钩子拒绝含密钥字样的参数。", "升级影响：设置、账号、版本与渲染器配置全部保留；不装插件时启动与下载行为与上一版一致。密钥、账号令牌、接口密钥与签名材料永不开放给插件。启用声明引擎的插件后，版本管理可直接看到并选择引擎版本条目。正式版仍为 28.8.1，官网与介绍页只链正式版通用包，本测试版分架构包只在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.4",
+  },
   {
     version: "28.8.3",
     channel: "pre",

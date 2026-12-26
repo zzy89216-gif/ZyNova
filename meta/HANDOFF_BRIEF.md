@@ -178,6 +178,6 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 - 渲染器更新（28.7.11 后续）：删除自动渲染器，旧 auto 配置全局与版本级迁移 MobileGlues；内置 6 渲染器（MobileGlues/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper 0.4.5/MobileGL 实验性，后三者仅 arm64）+ 3 Vulkan 驱动（Turnip 24.3.4/PanVK r11 Mali Android 12+/PurpleVK T-31v2 Adreno Android 11+）；渲染设置页删高级参数折叠与详细入口，参数在设置 → 高级设置全部开放，版本级可选渲染器与驱动。启动解析已改版本+设备能力双门控回退（见上④）。未真机验证：Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动、26.4.1 点启动全链路。
 
-- 插件全部开放不留保留项（隐私除外）：十个界面面逐页渲染接线完成，条目/引擎/领域扩展全有渲染与点击回调；密钥、账号令牌、接口密钥、签名材料永不开放。先不发版。
+- 插件全部开放不留保留项（隐私除外）：十个界面面逐页渲染接线完成，条目/引擎/领域扩展全有渲染与点击回调；密钥、账号令牌、接口密钥、签名材料永不开放。随 28.8.4 测试版发布。
 
-- Starling Rust 版示范插件：`examples/starling-rust-plugin/` 用插件接口注册 starling 引擎（下载页入口）、数据独立 ZyNova/Starling/、账号只用 logged_in 布尔不读密钥、许可证声明免费无广告；示范不带 Starling 本体，本体不恢复内置，未编译未真机验证。先不发版。
+- Starling Rust 版示范插件：`examples/starling-rust-plugin/` 用插件接口注册 starling 引擎（下载页入口）、数据独立 ZyNova/Starling/、账号只用 logged_in 布尔不读密钥、许可证声明免费无广告；示范不带 Starling 本体，本体不恢复内置，未真机验证。随 28.8.4 测试版发布（示范工程随仓库分发）。
