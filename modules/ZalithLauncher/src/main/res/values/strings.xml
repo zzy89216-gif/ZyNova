@@ -1222,6 +1222,8 @@
     <string name="player_model_animation_hands_up_running">Hands-up running</string>
     <string name="player_model_animation_hands_up_jumping">Hands-up jumping</string>
     <string name="player_model_animation_friend_wine">Friend’s wine</string>
+    <string name="player_model_animation_hidden_dance">Hidden · Star dance</string>
+    <string name="player_model_hidden_unlocked">Hidden animation unlocked: Star dance (long-press the model to pick it)</string>
     <string name="player_model_animation_idle_variants">Idle variants</string>
     <string name="player_model_settings_sound_title">Model sounds</string>
     <string name="player_model_settings_sound_summary">Tap, squash and animation sound effects. On by default; turn them off if you prefer quiet.</string>
@@ -1434,6 +1436,8 @@
     <string name="about_contact_email">Project email</string>
     <string name="about_contact_copied">Copied to clipboard</string>
     <string name="about_launcher_version">Launcher Version: %s</string>
+    <string name="about_easter_egg_title">You found an easter egg</string>
+    <string name="about_easter_egg_text">Thanks for tapping the version seven times. ZyNova is built on Zalith Launcher 2, with the player model animations referencing Fold Craft Launcher. More easter eggs are hiding in the launcher — try tapping the model ten times, or letting Friend’s wine play for a full minute.</string>
     <string name="about_launcher_unofficial_notice">ZyNova is an unofficial modified version of ZalithLauncher2, independently maintained by zzy, and is not an official release.</string>
     <string name="about_launcher_license">License</string>
     <string name="about_launcher_author_movtery_title">MovTery</string>

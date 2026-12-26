@@ -127,7 +127,11 @@ fun PlayerModelSettingsDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        PlayerModelAnimation.entries.forEach { animation ->
+                        //隐藏动画解锁前不显示条目
+                        PlayerModelAnimation.entries.filter { animation ->
+                            animation != PlayerModelAnimation.HiddenDance ||
+                                AllSettings.playerModelHiddenUnlocked.state
+                        }.forEach { animation ->
                             CheckChip(
                                 //选项芯片也用不透明实色底，不透面板背景
                                 colors = FilterChipDefaults.filterChipColors(

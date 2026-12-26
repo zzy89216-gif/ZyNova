@@ -51,7 +51,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -72,6 +75,8 @@ import com.movtery.zalithlauncher.game.account.getAccountTypeName
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.setting.enums.PlayerModelAnimation
+import kotlinx.coroutines.delay
 import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.PlayerSkinPreview
 import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoLayout
@@ -107,6 +112,22 @@ fun NewLaunchCard(
     val refreshing by VersionsManager.isRefreshing.collectAsStateWithLifecycle()
     val reduceMotion = AllSettings.launcherReduceMotion.state
     var modelSettings by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val unlockedText = stringResource(R.string.player_model_hidden_unlocked)
+
+    //彩蛋：「邦友的酒」在主界面连续播放满 1 分钟，解锁隐藏动画。
+    //切走动画/开减少动态效果/离开主界面都会取消计时，不碰启动路径。
+    val currentAnimation = AllSettings.playerModelAnimation.state
+    val hiddenUnlocked = AllSettings.playerModelHiddenUnlocked.state
+    LaunchedEffect(currentAnimation, reduceMotion, hiddenUnlocked) {
+        if (currentAnimation == PlayerModelAnimation.FriendWine &&
+            !reduceMotion && !hiddenUnlocked
+        ) {
+            delay(60_000)
+            AllSettings.playerModelHiddenUnlocked.save(true)
+            Toast.makeText(context, unlockedText, Toast.LENGTH_LONG).show()
+        }
+    }
     var versionMenu by remember { mutableStateOf(false) }
 
     Column(

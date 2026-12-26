@@ -716,7 +716,7 @@ object SettingDescriptions {
         ),
         "playerModelAnimation" to SettingDescription(
             summary = "主界面人物模型动画（长按人物模型在面板里选）",
-            hint = "NewIdle = 新版待机（默认）；None = 静止；其余为行走/奔跑/飞行/挥手/潜行/受击/游泳/举手奔跑/举手跳跃/FriendWine（「邦友的酒」：坐姿抖动+自转+果冻压扁，与 FCL 的 spin_jump 一致，无单独坐姿/旋转跳条目）/IdleVariants（待机随机变体）。开启「减少动态效果」时模型强制静止，此项不生效",
+            hint = "NewIdle = 新版待机（默认）；None = 静止；其余为行走/奔跑/飞行/挥手/潜行/受击/游泳/举手奔跑/举手跳跃/FriendWine（「邦友的酒」：坐姿抖动+自转+果冻压扁，与 FCL 的 spin_jump 一致，无单独坐姿/旋转跳条目）/IdleVariants（待机随机变体）/HiddenDance（隐藏动画，连续播满 1 分钟「邦友的酒」解锁后才在面板显示）。开启「减少动态效果」时模型强制静止，此项不生效",
             legal = enumNames<PlayerModelAnimation>(),
         ),
         "playerModelOuterLayer" to SettingDescription(
@@ -746,6 +746,10 @@ object SettingDescriptions {
         "playerModelSound" to SettingDescription(
             summary = "主界面人物模型音效开关（点击/压扁/动画配套音效）",
             hint = "默认开；关掉后点按与动画都不出声。音效为自制合成，无音频素材",
+        ),
+        "playerModelHiddenUnlocked" to SettingDescription(
+            summary = "隐藏动画「星光舞」是否已解锁（彩蛋标记）",
+            hint = "「邦友的酒」在主界面连续播放满 1 分钟自动解锁；解锁后长按人物模型的面板里多一个隐藏动画条目。AI 不要改",
         ),
         "homeCardSize" to SettingDescription(
             summary = "卡片式主页的卡片大小（百分比）",

@@ -966,6 +966,9 @@ object AllSettings : SettingsRegistry() {
      */
     val playerModelSound = boolSetting("playerModelSound", true)
 
+    /** 隐藏动画「星光舞」是否已解锁（「邦友的酒」连续播满 1 分钟） */
+    val playerModelHiddenUnlocked = boolSetting("playerModelHiddenUnlocked", false)
+
     /**
      * 卡片式主页的卡片大小（百分比）
      *

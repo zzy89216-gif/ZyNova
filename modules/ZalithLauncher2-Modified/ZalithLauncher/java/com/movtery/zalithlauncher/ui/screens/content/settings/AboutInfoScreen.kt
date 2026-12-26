@@ -50,13 +50,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -118,6 +124,22 @@ fun AboutInfoScreen(
 ) {
     //议题 #69 / #70：这一屏的四颗操作按钮共用一个固定宽度（见 rememberAboutActionButtonsWidth），
     //这样「检查更新 / 赞助支持」与「项目地址 / Discord」等宽、等高，右边缘也落在同一列上。
+    //彩蛋：连点版本卡 7 次弹出致谢小窗
+    var versionTapCount by remember { mutableIntStateOf(0) }
+    var showEasterEgg by remember { mutableStateOf(false) }
+    if (showEasterEgg) {
+        AlertDialog(
+            onDismissRequest = { showEasterEgg = false },
+            title = { Text(text = stringResource(R.string.about_easter_egg_title)) },
+            text = { Text(text = stringResource(R.string.about_easter_egg_text)) },
+            confirmButton = {
+                TextButton(onClick = { showEasterEgg = false }) {
+                    Text(text = stringResource(R.string.generic_done))
+                }
+            }
+        )
+    }
+
     val actionButtonWidth = rememberAboutActionButtonsWidth(
         stringResource(R.string.upgrade_title),
         stringResource(R.string.about_sponsor),
@@ -144,6 +166,13 @@ fun AboutInfoScreen(
                             icon = painterResource(R.drawable.img_launcher),
                             title = BuildKeys.LAUNCHER_NAME,
                             text = stringResource(R.string.about_launcher_version, BuildConfig.VERSION_NAME),
+                            onClick = {
+                                versionTapCount += 1
+                                if (versionTapCount >= 7) {
+                                    versionTapCount = 0
+                                    showEasterEgg = true
+                                }
+                            },
                             button = {
                                 AboutActionButton(
                                     buttonWidth = actionButtonWidth,
@@ -522,7 +551,7 @@ private fun LinkIconItem(
         modifier = modifier,
         color = color,
         contentColor = contentColor,
-        onClick = {}
+        onClick = onClick
     ) {
         Row(
             modifier = Modifier
@@ -596,6 +625,7 @@ private fun ButtonIconItem(
     icon: Painter,
     title: String,
     text: String,
+    onClick: () -> Unit = {},
     button: @Composable RowScope.() -> Unit,
     color: Color = itemColor(),
     contentColor: Color = onItemColor(),

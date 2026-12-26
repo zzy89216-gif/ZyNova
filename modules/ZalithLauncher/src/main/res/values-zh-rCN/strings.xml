@@ -1222,6 +1222,8 @@
     <string name="player_model_animation_hands_up_running">举手奔跑</string>
     <string name="player_model_animation_hands_up_jumping">举手跳跃</string>
     <string name="player_model_animation_friend_wine">邦友的酒</string>
+    <string name="player_model_animation_hidden_dance">隐藏·星光舞</string>
+    <string name="player_model_hidden_unlocked">隐藏动画已解锁：星光舞（长按人物模型可选）</string>
     <string name="player_model_animation_idle_variants">待机变体</string>
     <string name="player_model_settings_sound_title">模型音效</string>
     <string name="player_model_settings_sound_summary">点击、点按压扁和动画配套音效。默认开，不喜欢可以关掉。</string>
@@ -1434,6 +1436,8 @@
     <string name="about_contact_email">项目邮箱</string>
     <string name="about_contact_copied">已复制到剪贴板</string>
     <string name="about_launcher_version">启动器版本：%s</string>
+    <string name="about_easter_egg_title">你发现了一个彩蛋</string>
+    <string name="about_easter_egg_text">谢谢你连点版本号七次。ZyNova 基于 Zalith Launcher 2，人物模型动画参考 Fold Craft Launcher。启动器里还藏着别的彩蛋：试试连点人物模型十次，或者让「邦友的酒」连续播满一分钟。</string>
     <string name="about_launcher_unofficial_notice">ZyNova 是 ZalithLauncher2 的非官方修改版本，由 zzy 独立维护，并非官方发布。</string>
     <string name="about_launcher_license">许可证</string>
     <string name="about_launcher_author_movtery_title">墨北MovTery</string>

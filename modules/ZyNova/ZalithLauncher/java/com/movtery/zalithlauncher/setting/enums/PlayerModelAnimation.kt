@@ -76,5 +76,10 @@ enum class PlayerModelAnimation(
     IdleVariants(
         R.string.player_model_animation_idle_variants,
         ModelAnimation.IdleVariants
+    ),
+    //隐藏动画：「邦友的酒」连续播放满 1 分钟解锁，解锁前不在面板显示
+    HiddenDance(
+        R.string.player_model_animation_hidden_dance,
+        ModelAnimation.HiddenDance
     )
 }

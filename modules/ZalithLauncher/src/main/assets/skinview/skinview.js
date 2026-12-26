@@ -9,7 +9,15 @@ const skinViewer = new skinview3d.SkinViewer({
     height: getHeight()
 });
 
-container.appendChild(skinViewer.canvas);
+//彩蛋层容器：画布包一层，方便连点转圈/摇一摇晃动与
+//点击压扁的画布缩放叠乘，互不覆盖
+const modelWrap = document.createElement('div');
+modelWrap.id = 'model-wrap';
+modelWrap.appendChild(skinViewer.canvas);
+container.appendChild(modelWrap);
+const eggOverlay = document.createElement('div');
+eggOverlay.id = 'egg-overlay';
+container.appendChild(eggOverlay);
 
 //参考 Modrinth 启动器默认的 idle 动画
 //https://github.com/modrinth/code/blob/e71a8c10fac3eda05ff9bc34381178f3d11c41de/packages/assets/models/slim-player.gltf#L1653-L1755
@@ -318,6 +326,26 @@ class FriendWineAnimation extends skinview3d.PlayerAnimation {
     }
 }
 
+//隐藏动画「星光舞」：「邦友的酒」连续播放满 1 分钟解锁
+//（解锁判定与条目显隐在原生侧，见 NewLaunchCard 与
+//PlayerModelSettingsDialog）。自转 + 蹦跳 + 双手挥舞。
+class HiddenDanceAnimation extends skinview3d.PlayerAnimation {
+    animate(player) {
+        const t = this.progress;
+        player.rotation.y = t * Math.PI * 2 / 1.2;
+        player.position.y = Math.abs(Math.sin(t * Math.PI / 0.6)) * 4;
+        const wave = Math.sin(t * Math.PI * 2 / 0.6);
+        player.skin.rightArm.rotation.z = -2.6 + wave * 0.5;
+        player.skin.leftArm.rotation.z = 2.6 - wave * 0.5;
+        player.skin.rightArm.rotation.x = wave * 0.4;
+        player.skin.leftArm.rotation.x = -wave * 0.4;
+        player.skin.rightLeg.rotation.x = wave * 0.6;
+        player.skin.leftLeg.rotation.x = -wave * 0.6;
+        player.skin.head.rotation.z = wave * 0.12;
+        if (player.cape) player.cape.rotation.x = 0.5 + wave * 0.15;
+    }
+}
+
 //待机随机变体：基础待机 8~15 秒后随机插播一个变体动作
 //（挥手/举手跳跃/受击，避开上一次），播完回待机。
 class IdleVariantsAnimation extends skinview3d.PlayerAnimation {
@@ -372,6 +400,9 @@ class IdleVariantsAnimation extends skinview3d.PlayerAnimation {
 }
 
 
+let baseAnimationSpeed = 1;
+let eggSpeedFactor = 1;
+
 function startAnim(name, speed) {
     if (typeof name !== 'string' || name.trim() === '') {
         console.warn('The animation name must be a non-empty string');
@@ -422,6 +453,9 @@ function startAnim(name, speed) {
         //旧名一律落到「邦友的酒」（FCL 的 spin_jump）
         case "SpinJump":
         case "Sitting":
+        case "HiddenDance":
+            anim = new HiddenDanceAnimation();
+            break;
         case "FriendWine":
             anim = new FriendWineAnimation();
             break;
@@ -441,8 +475,10 @@ function startAnim(name, speed) {
     //动画配套音效：受击/挥手在起播时响一次
     if (name === "Hit") playModelSound('hit');
     if (name === "Wave") playModelSound('wave');
-    if (speed0 !== null && skinViewer.animation) {
-        skinViewer.animation.speed = speed0;
+    baseAnimationSpeed = speed0 !== null ? speed0 : 1;
+    if (skinViewer.animation) {
+        skinViewer.animation.speed =
+            baseAnimationSpeed * eggSpeedFactor;
     }
 }
 
@@ -669,6 +705,7 @@ container.addEventListener('pointerup', (event) => {
     if (dt >= 250 || dx * dx + dy * dy > 100) return;
     //点击音效（默认开，面板可关）
     playModelSound('click');
+    registerEggTap();
     if (!tapSquashEnabled) return;
     if (squashAnimationId) cancelAnimationFrame(squashAnimationId);
     const canvas = skinViewer.canvas;
@@ -694,3 +731,180 @@ container.addEventListener('pointerup', (event) => {
     };
     squashAnimationId = requestAnimationFrame(animateSquash);
 });
+
+
+// ============================================================
+// 彩蛋（纯视觉/音效，不碰启动路径）：
+// 圣诞帽（12 月 20 日至 1 月 1 日自动戴、过期自动摘）、
+// 连点模型 10 次转圈冒星星、深夜打哈欠、摇一摇晃人物、
+// 低电量动作变慢。隐藏动画解锁在原生侧计时。
+// ============================================================
+const eggBubble = document.createElement('div');
+eggBubble.id = 'egg-bubble';
+eggOverlay.appendChild(eggBubble);
+let eggBubbleTimer = null;
+function showEggBubble(text, ms = 2600) {
+    eggBubble.textContent = text;
+    eggBubble.style.opacity = '1';
+    if (eggBubbleTimer) clearTimeout(eggBubbleTimer);
+    eggBubbleTimer = setTimeout(() => {
+        eggBubble.style.opacity = '0';
+    }, ms);
+}
+
+//--- 圣诞帽：SVG 叠加层，每帧按头部三维位置投影定位 ---
+const eggHat = document.createElement('div');
+eggHat.id = 'egg-hat';
+eggHat.innerHTML =
+    '<svg viewBox="0 0 100 80" width="100%" height="100%">' +
+    '<path d="M18 68 Q22 22 62 8 Q88 2 92 20 Q70 26 66 44 L74 68 Z" fill="#d8262c"/>' +
+    '<rect x="12" y="62" width="68" height="14" rx="7" fill="#ffffff"/>' +
+    '<circle cx="92" cy="22" r="10" fill="#ffffff"/></svg>';
+eggOverlay.appendChild(eggHat);
+
+function isChristmasSeason(now = new Date()) {
+    const month = now.getMonth();
+    const day = now.getDate();
+    return (month === 11 && day >= 20) || (month === 0 && day === 1);
+}
+
+//把世界坐标点投影到容器像素坐标（手动乘矩阵，不依赖 THREE 全局）
+function projectToContainer(x, y, z) {
+    const camera = skinViewer.camera;
+    if (!camera || !camera.matrixWorldInverse || !camera.projectionMatrix) {
+        return null;
+    }
+    const view = camera.matrixWorldInverse.elements;
+    const proj = camera.projectionMatrix.elements;
+    const vx = view[0] * x + view[4] * y + view[8] * z + view[12];
+    const vy = view[1] * x + view[5] * y + view[9] * z + view[13];
+    const vz = view[2] * x + view[6] * y + view[10] * z + view[14];
+    const vw = view[3] * x + view[7] * y + view[11] * z + view[15];
+    const cx = proj[0] * vx + proj[4] * vy + proj[8] * vz + proj[12] * vw;
+    const cy = proj[1] * vx + proj[5] * vy + proj[9] * vz + proj[13] * vw;
+    const cw = proj[3] * vx + proj[7] * vy + proj[11] * vz + proj[15] * vw;
+    if (!cw || cw <= 0) return null;
+    return {
+        x: (cx / cw * 0.5 + 0.5) * container.clientWidth,
+        y: (-cy / cw * 0.5 + 0.5) * container.clientHeight
+    };
+}
+
+function updateEggHat() {
+    if (!isChristmasSeason()) {
+        eggHat.style.display = 'none';
+        return;
+    }
+    const head = skinViewer.playerObject &&
+        skinViewer.playerObject.skin &&
+        skinViewer.playerObject.skin.head;
+    if (!head || !head.matrixWorld) {
+        eggHat.style.display = 'none';
+        return;
+    }
+    const e = head.matrixWorld.elements;
+    const center = projectToContainer(e[12], e[13], e[14]);
+    const top = projectToContainer(e[12], e[13] + 8, e[14]);
+    if (!center || !top) {
+        eggHat.style.display = 'none';
+        return;
+    }
+    const headPx = Math.max(24, Math.abs(center.y - top.y));
+    const hatW = headPx * 1.5;
+    const hatH = hatW * 0.8;
+    eggHat.style.display = 'block';
+    eggHat.style.width = hatW + 'px';
+    eggHat.style.height = hatH + 'px';
+    eggHat.style.left = (center.x - hatW / 2) + 'px';
+    eggHat.style.top = (top.y - hatH * 0.72) + 'px';
+    eggHat.style.transform = 'rotate(-10deg)';
+}
+(function eggHatLoop() {
+    try { updateEggHat(); } catch (e) { /* 彩蛋失败不影响模型 */ }
+    requestAnimationFrame(eggHatLoop);
+})();
+
+//--- 连点 10 次：转圈 + 星星 ---
+let eggTapCount = 0;
+let eggTapLastAt = 0;
+function registerEggTap() {
+    const now = performance.now();
+    eggTapCount = (now - eggTapLastAt <= 1200) ? eggTapCount + 1 : 1;
+    eggTapLastAt = now;
+    if (eggTapCount < 10) return;
+    eggTapCount = 0;
+    playModelSound('whoosh');
+    showEggBubble('晕乎乎…');
+    modelWrap.classList.remove('egg-dizzy');
+    void modelWrap.offsetWidth;
+    modelWrap.classList.add('egg-dizzy');
+    setTimeout(() => modelWrap.classList.remove('egg-dizzy'), 1700);
+    const cx = container.clientWidth / 2;
+    const cy = container.clientHeight * 0.32;
+    for (let i = 0; i < 16; i++) {
+        const star = document.createElement('div');
+        star.className = 'egg-star';
+        star.textContent = '✦';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 50 + Math.random() * 90;
+        star.style.left = cx + 'px';
+        star.style.top = cy + 'px';
+        star.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        star.style.setProperty('--dy', Math.sin(angle) * dist - 30 + 'px');
+        eggOverlay.appendChild(star);
+        setTimeout(() => star.remove(), 1500);
+    }
+}
+
+//--- 深夜打哈欠：23 点至次日 5 点，约每 45 秒冒一次 ---
+function checkLateNightYawn() {
+    const hour = new Date().getHours();
+    if (hour >= 23 || hour < 5) {
+        showEggBubble('哈欠…这么晚还不睡 Zzz', 3400);
+    }
+}
+setInterval(checkLateNightYawn, 45000);
+setTimeout(checkLateNightYawn, 4000);
+
+//--- 摇一摇：晃人物（设备不支持传感器时静默无事） ---
+let lastShakeAt = 0;
+let lastAccel = null;
+window.addEventListener('devicemotion', (event) => {
+    const acc = event.accelerationIncludingGravity;
+    if (!acc || acc.x === null) return;
+    const magnitude = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
+    if (lastAccel !== null &&
+        Math.abs(magnitude - lastAccel) > 16 &&
+        performance.now() - lastShakeAt > 2200) {
+        lastShakeAt = performance.now();
+        showEggBubble('晃晕了…');
+        modelWrap.classList.remove('egg-wobble');
+        void modelWrap.offsetWidth;
+        modelWrap.classList.add('egg-wobble');
+        setTimeout(() => modelWrap.classList.remove('egg-wobble'), 1300);
+    }
+    lastAccel = magnitude;
+});
+
+//--- 低电量：电量低于 15% 且未充电时动作变慢 ---
+if (navigator.getBattery) {
+    navigator.getBattery().then((battery) => {
+        let warned = false;
+        const update = () => {
+            const low = battery.level < 0.15 && !battery.charging;
+            eggSpeedFactor = low ? 0.5 : 1;
+            if (skinViewer.animation) {
+                skinViewer.animation.speed =
+                    baseAnimationSpeed * eggSpeedFactor;
+            }
+            if (low && !warned) {
+                warned = true;
+                showEggBubble('电量不足，动作都变慢了…', 3400);
+            }
+            if (!low) warned = false;
+        };
+        battery.addEventListener('levelchange', update);
+        battery.addEventListener('chargingchange', update);
+        update();
+    }).catch(() => { /* 不支持就当没有这个彩蛋 */ });
+}

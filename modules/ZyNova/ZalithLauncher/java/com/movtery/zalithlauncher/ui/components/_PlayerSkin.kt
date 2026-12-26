@@ -394,7 +394,8 @@ enum class ModelAnimation {
     HandsUpRunning,
     HandsUpJumping,
     FriendWine,
-    IdleVariants
+    IdleVariants,
+    HiddenDance
 }
 
 private class AssetsUrlBuilder {
