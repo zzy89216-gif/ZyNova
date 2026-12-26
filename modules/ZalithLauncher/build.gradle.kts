@@ -62,7 +62,7 @@ android {
                 "../ZyNova/ZalithLauncher/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher/java"
             )
-            kotlin.directories.addAll(listOf(
+            `kotlin`.directories.addAll(listOf(
                 "../ZalithLauncher2-Original/ZalithLauncher/java",
                 "../ZyNova/ZalithLauncher/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher/java"
@@ -74,7 +74,7 @@ android {
                 "../ZyNova/ZalithLauncher-test/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher-test/java"
             )
-            kotlin.directories.addAll(listOf(
+            `kotlin`.directories.addAll(listOf(
                 "../ZalithLauncher2-Original/ZalithLauncher-test/java",
                 "../ZyNova/ZalithLauncher-test/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher-test/java"
