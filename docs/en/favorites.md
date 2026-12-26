@@ -24,7 +24,7 @@
 
 ## Installing
 
-- Online favorites: project page → install to instance; dependencies are resolved automatically.
+- Online favorites: project page → install to instance installs only the chosen file, dependencies are listed in the dialog to open and install manually; favorites quick download (entered from version management) brings required dependencies automatically.
 - Local archive: install to instance; files that cannot be identified online are copied as-is, so add dependencies manually.
 - **Tapping a card opens the add-on detail page**, where you pick the version and instance to install.
 - **The quick-download button only appears when entered from version management** (the target instance is clear; one tap installs into it, required dependencies included). From Home, the download center and other entries it is hidden and the page is for browsing.

@@ -2,7 +2,7 @@
 
 1. Download → Mods, pick a platform and game version.
 2. Search, open the project and install it to an instance.
-3. Dependencies are resolved automatically; check the task panel if a dependency is missing.
+3. Installing from a project page installs only the chosen file; required/optional dependencies are listed in the install dialog — open each one to install it. Only quick install from version management, favorites quick download and AI installs download required dependencies recursively. Check the task panel if a dependency is missing.
 4. Tapping the same resource again never starts a duplicate; a notice says it is already downloading / installing.
    Progress and cancel live in the top task bar.
 

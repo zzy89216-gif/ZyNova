@@ -47,25 +47,38 @@ Latest stable <b>28.9.0</b> · Android 8.0+ · universal APK (per-ABI packages i
 </p>
 
 
-## 30-second comparison: how it differs from ZalithLauncher2
+## Full comparison: every gap vs ZalithLauncher2
 
 | | ZyNova | ZalithLauncher2 (upstream) |
 |---|---|---|
-| Positioning | Heavily modified fork, maintained independently | Upstream original |
-| AI agent | 53 tools in one sentence (bring your own API key) | No built-in AI agent |
-| Mods | Required dependencies resolved and downloaded automatically | Handle dependencies manually |
-| Renderers | 6 renderers + 3 Vulkan drivers, automatic fallback | Whatever upstream ships |
-| Multiplayer | Terracotta / Sakura (stable); PCL / Hongshi (experimental, below) | Terracotta |
-| Plugins | Experimental, 1 workshop listing | No such workshop |
+| Positioning | Deeply modified fork with its own name, package, repository and releases; unofficial. GPL-3.0 + additional terms | The upstream original. GPL-3.0 + additional naming terms |
+| AI assistant | 53 tools for versions, resources, settings and crash analysis; bring your own API key, billed by your provider | No built-in AI agent |
+| Mod dependencies | Quick install (entered from version management), favorites quick download and AI installs resolve required dependencies recursively; installing from a project page installs only the chosen file, dependencies are listed in the dialog to open and install manually | The normal download dialog pre-checks required dependencies (already-installed ones unchecked), optional ones unchecked, and installs them recursively with the main resource; quick download also brings required dependencies automatically |
+| Favorites & archive | Resource favorites + quick download (only when entered from version management); local archive imports into private storage with SHA-256 dedupe | Resource favorites + quick download; no local archive |
+| Renderers | 6: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo (experimental, arm64) / Krypton Wrapper (arm64) / MobileGL (experimental, arm64); launch falls back by game version and device | 7: Krypton Wrapper / GL4ES / Kopper Zink / MobileGlues / VirGL / Freedreno (Adreno) / Panfrost (Mali), plus renderer plugins |
+| Vulkan drivers | Turnip / PanVK / PurpleVK built in, falls back to the system driver on GPU mismatch | Turnip 24.3.4 built in; PanVK and others via FCL driver plugins, system driver selectable |
+| Multiplayer | Terracotta and Sakura frp (stable); PCL and Redstone multiplayer (experimental) | Terracotta |
+| Plugins | Renderer / driver / native / FFmpeg plugins + general extension plugins (experimental, workshop currently has 0 listings, warning + password check on enable) | Renderer / driver / native / FFmpeg plugins; no general extension workshop |
+| Music | General player: MP3 / AAC / FLAC / OGG / Opus / WAV + LRC lyrics, controllable in game; no NBS | Note Weaver note-block player, NBS files only; no general music player |
+| Home & player model | Glass UI, new/old home switch, FCL animation presets and easter eggs, long-press model settings | Card home screen, draggable action menu, PetLib GPU player rendering |
+| Content management | Mods / resource packs / saves / shaders / screenshots (older backend) | Same categories + unified content-manager backend (remembers sorting, small actions do not fully refresh) |
+| Crashes & logs | Heuristic crash analysis (missing dependencies / mods / Java / memory / renderer) + logs | Log parsing/highlighting + log sharing; no crash analyzer |
+| First run & compliance | Splash screen, three notices, age/region checks, announcement system (experimental) | Welcome / unpack / agreement consent (official builds), onboarding guide; no age verification or announcements |
+| System adaptation | High-refresh-rate request, OEM game-space entries | High-refresh-rate request; no game-space entries |
+| In-game menu | FPS + memory overlay on by default, music controls | FPS on by default, memory off by default, Note Weaver panel |
+| Data directory | Public `/ZyNova/.Minecraft`, needs all-files access, game data kept on uninstall | App external files directory by default, game directory selectable |
+| Java runtimes | Built-in 8 / 17 / 21 / 25 (upstream 2.9 built-in JRE update batch not synced) | Built-in 8 / 17 / 21 / 25, built-in versions updated from 2.9 |
+| Accounts & secrets | Microsoft / offline / third-party accounts + wardrobe; account, AI and Sakura secrets field-encrypted with Android Keystore | Microsoft / offline / third-party accounts + wardrobe; account tokens in a Room database (no field encryption) |
+| Docs & languages | 85 user-doc pages each in Chinese and English, intro pages in 23 languages (incl. Japanese landing page); app languages same as upstream | README in Chinese / English / Traditional Chinese, app translations via Weblate |
 
-**Pick by use case**: vanilla/modpacks → stable universal APK, defaults are fine; lots of mods → automatic dependencies + favourites; multiplayer → try Terracotta/Sakura first; tinkering → then look at experimental features. Latest stable is **28.9.0** (player model, account and version cards on the right, round launch button on the version card, long-press the version area to pick a version). Main downloads here and on the website are the stable universal APK.
+**Pick by use case**: vanilla/modpacks → stable universal APK, defaults are fine; lots of mods → quick install / favorites quick download from version management (required dependencies included); multiplayer → try Terracotta/Sakura first; tinkering → then look at experimental features. Latest stable is **28.9.0** (player model, account and version cards on the right, round launch button on the version card, long-press the version area to pick a version). Main downloads here and on the website are the stable universal APK.
 
 **AI cost and privacy, plainly**: you supply and enter your own API key; the launcher provides none and charges nothing. Usage is billed by your chosen provider to your account, depending on model and usage; not using AI costs nothing. When used, your conversation and tool results (e.g. relevant settings, log excerpts) are sent to the model provider you configured; conversations and audit logs are redacted before hitting disk, and account tokens / API keys are never provided to plugins. If that bothers you, leave AI off — everything else still works.
 
 ## What it does (stable features)
 
 - **AI agent**: 53 tools — install games, change settings, read logs and launch, in one sentence. Bring your own API key; see the [AI tools docs](docs/en/ai-tools.md).
-- **Automatic required dependencies**: installing mods and other resources resolves and downloads required dependencies automatically; quick download into an instance is available when entered from version management, other entries pick a version and instance first.
+- **Automatic required dependencies (quick paths)**: quick install from version management, favorites quick download and AI installs resolve and download required dependencies recursively; installing from a project page installs only the chosen file, with dependencies listed in the dialog to open and install manually.
 - **Renderers**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL, the latter three arm64 only; launch falls back automatically by game version and device capability; built-in Vulkan drivers Turnip / PanVK / PurpleVK. See the [renderer docs](docs/en/renderers.md).
 - **System integration**: high refresh rate requests and one-tap game-space entries for major brands.
 - **Content and multiplayer**: favourites, local archive and a music player; Terracotta / Sakura multiplayer.
