@@ -839,7 +839,7 @@ object SettingDescriptions {
         ),
         "showMemory" to SettingDescription(
             summary = "游戏菜单悬浮窗上显示内存占用",
-            hint = "默认关",
+            hint = "默认开",
         ),
         "showMenuBall" to SettingDescription(
             summary = "在游戏画面上显示菜单悬浮窗",

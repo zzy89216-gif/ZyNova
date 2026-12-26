@@ -364,10 +364,13 @@ private fun GameActionContent(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.game_menu_option_switch_fps),
                 switch = AllSettings.showFPS.state,
-                onSwitch = { AllSettings.showFPS.save(it) },
+                onSwitch = { value ->
+                    AllSettings.showFPS.save(value)
+                    //打开帧率就必须有悬浮球承载显示，避免开关开了却看不到
+                    if (value) AllSettings.showMenuBall.save(true)
+                },
                 color = color,
-                contentColor = contentColor,
-                enabled = AllSettings.showMenuBall.state
+                contentColor = contentColor
             )
         }
         //内存显示
@@ -376,10 +379,13 @@ private fun GameActionContent(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.game_menu_option_switch_memory),
                 switch = AllSettings.showMemory.state,
-                onSwitch = { AllSettings.showMemory.save(it) },
+                onSwitch = { value ->
+                    AllSettings.showMemory.save(value)
+                    //打开内存就必须有悬浮球承载显示，避免开关开了却看不到
+                    if (value) AllSettings.showMenuBall.save(true)
+                },
                 color = color,
-                contentColor = contentColor,
-                enabled = AllSettings.showMenuBall.state
+                contentColor = contentColor
             )
         }
         //游戏窗口分辨率

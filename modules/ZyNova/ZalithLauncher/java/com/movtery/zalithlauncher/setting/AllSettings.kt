@@ -97,6 +97,28 @@ object AllSettings : SettingsRegistry() {
     }
 
     /**
+     * 游戏内侧边栏与帧率/内存显示的一次性恢复。
+     *
+     * 维护者要求侧边栏必须显示且能正常使用，帧率与内存显示保留；
+     * 键位不依赖侧边栏（虚拟按键布局独立，Starling 键位走其原生一套）。
+     * 旧版本内存显示默认关、且用户可能把菜单悬浮球关掉后找不到入口，
+     * 这里只恢复一次：悬浮球、帧率、内存三项打开。迁移标记落盘后
+     * 用户再手动关闭会被尊重，不会每次启动强行打开。
+     */
+    fun migrateGameSidebarDisplayDefaults() {
+        if (gameSidebarDisplayDefaultsMigrated.getValue()) return
+        runCatching {
+            showMenuBall.save(true)
+            showFPS.save(true)
+            showMemory.save(true)
+            gameSidebarDisplayDefaultsMigrated.save(true)
+        }
+    }
+
+    private val gameSidebarDisplayDefaultsMigrated =
+        boolSetting("gameSidebarDisplayDefaultsMigrated", false)
+
+    /**
      * 「新版主界面」开关的首次默认值落盘（只算一次）。
      *
      * 要求：新用户默认新版，老用户升级默认旧版、保持不变。
@@ -1098,7 +1120,7 @@ object AllSettings : SettingsRegistry() {
     /**
      * 在游戏菜单悬浮窗上显示内存
      */
-    val showMemory = boolSetting("showMemory", false)
+    val showMemory = boolSetting("showMemory", true)
 
     /**
      * 在游戏画面上展示菜单悬浮窗
