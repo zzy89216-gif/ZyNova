@@ -66,7 +66,11 @@ fun PluginSurfaceSection(
             (it.surface == null && it.kind == "settings" &&
                 surface == com.zynova.plugin.api.ZyNovaPluginApi.SURFACE_SETTINGS)
     }
-    val myEngines = if (surface == PluginSurfaceMapping.ENGINE_SURFACE) {
+    //引擎入口在下载页与版本管理（instances）都显示：
+    //启用插件后版本管理直接看到版本条目，点击选择启动。
+    val myEngines = if (surface == PluginSurfaceMapping.ENGINE_SURFACE ||
+        surface == com.zynova.plugin.api.ZyNovaPluginApi.SURFACE_INSTANCES
+    ) {
         engines
     } else {
         emptyList()

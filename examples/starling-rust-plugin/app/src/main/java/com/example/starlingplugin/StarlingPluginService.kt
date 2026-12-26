@@ -35,6 +35,7 @@ class StarlingPluginService : Service() {
                     ?.getBoolean(ZyNovaPluginApi.STATE_LOGGED_IN) ?: false
                 registerEngine(loggedIn)
                 registerDownloadEntry()
+                registerVersionEntry()
                 registerDownloadSurface(loggedIn)
                 registerAccountType()
                 send(ZyNovaPluginApi.MSG_SUBSCRIBE_EVENTS, Bundle().apply {
@@ -91,7 +92,8 @@ class StarlingPluginService : Service() {
         })
     }
 
-    private fun registerDownloadEntry() {
+    private fun registerDownloadEntry()
+                registerVersionEntry() {
         send(ZyNovaPluginApi.MSG_REGISTER_NAV_ENTRY, Bundle().apply {
             putString(ZyNovaPluginApi.KEY_ENTRY_ID, "starling_download")
             putString(ZyNovaPluginApi.KEY_TITLE, "Starling Rust 版")
@@ -100,6 +102,19 @@ class StarlingPluginService : Service() {
                 "下载页入口 · 只玩 26.3 · arm64-v8a"
             )
             putString(ZyNovaPluginApi.KEY_SURFACE, ZyNovaPluginApi.SURFACE_DOWNLOAD)
+        })
+    }
+
+    private fun registerVersionEntry() {
+        //版本管理直接看到 Rust 版条目，可选择启动
+        send(ZyNovaPluginApi.MSG_REGISTER_NAV_ENTRY, Bundle().apply {
+            putString(ZyNovaPluginApi.KEY_ENTRY_ID, "starling_version")
+            putString(ZyNovaPluginApi.KEY_TITLE, "Starling Rust 版 26.3")
+            putString(
+                ZyNovaPluginApi.KEY_SUBTITLE,
+                "版本管理条目 · 只玩 26.3 · arm64-v8a · 点击启动"
+            )
+            putString(ZyNovaPluginApi.KEY_SURFACE, ZyNovaPluginApi.SURFACE_INSTANCES)
         })
     }
 
