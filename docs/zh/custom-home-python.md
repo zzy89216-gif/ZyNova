@@ -57,7 +57,7 @@ home.page(build)
 
 ## 本地预览调试（不是分发）
 
-1. 先装并启用**官方 Python 支持插件** APK（警告 + 锁屏验密）。**工坊当前为 1 条（Starling Rust 版），官方 Python 支持插件尚未上架工坊**：本地预览需先自行构建仓库 `examples/python-home-support/` 工程并安装其 APK，不要去工坊找。
+1. 先装并启用**官方 Python 支持插件** APK（警告 + 锁屏验密）。**工坊当前为 0 条（Starling Rust 版插件已下架、独立仓库已删除），官方 Python 支持插件尚未上架工坊**：本地预览需先自行构建仓库 `examples/python-home-support/` 工程并安装其 APK，不要去工坊找。
    没装时预览区会明确提示「还没连上 Python 支持插件」，首界面保持
    上次好布局或默认，不会假装能跑。支持插件工程在仓库
    `examples/python-home-support/`，它同时是内嵌分发的模板。
@@ -401,7 +401,7 @@ home.page(build)
 
 | 现象 | 原因与改法 |
 |---|---|
-| 还没连上 Python 支持插件 | 本地预览没装/没启用官方支持插件 APK。工坊当前为 1 条（Starling Rust 版）、Python 支持插件未上架，需自行构建 `examples/python-home-support/` 安装并启用（警告+验密）；内嵌分发不依赖它，查自己插件是否声明 `home_layout` 并响应请求 |
+| 还没连上 Python 支持插件 | 本地预览没装/没启用官方支持插件 APK。工坊当前为 0 条（Starling Rust 版插件已下架、独立仓库已删除）、Python 支持插件未上架，需自行构建 `examples/python-home-support/` 安装并启用（警告+验密）；内嵌分发不依赖它，查自己插件是否声明 `home_layout` 并响应请求 |
 | SyntaxError + 行号 | Python 语法错：缩进混用、少冒号、中文标点。按行号看那一行 |
 | NameError | 变量/函数没定义或拼错；`home/ui` 要先 `from zynova import home, ui` |
 | ImportError 不能 import xxx | 不在标准库子集白名单。换白名单模块或把代码写进脚本；联网模块看下一行 |

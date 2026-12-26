@@ -72,7 +72,7 @@ Latest stable <b>28.8.0</b> · Android 8.0+ · universal APK (per-ABI packages i
 - **Home screen**: new large player model on the right (fully shown, never cropped) with account and version cards and a full-width Launch button below (stable 28.8.0 layout; since the 28.8.3 beta the launch area uses a round launch button matching Zalith Launcher 2); long-press the model for animation and sound settings, with a new/old switch in Settings.
 - **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors on demand.
 
-> ⚠️ **Experimental (separate from the stable features above; keep expectations low)**: PCL / Hongshi multiplayer, the plugin system (separate-process extensions; enabling needs warning + lock-screen verification; account tokens and API keys are never provided to plugins; workshop currently lists 1 plugin (Starling Rust); protocol not frozen — see [plugin docs](plugins/README.md)), and the LTW-Turbo / MobileGL renderers. These may be unstable or change between versions; back up important saves first.
+> ⚠️ **Experimental (separate from the stable features above; keep expectations low)**: PCL / Hongshi multiplayer, the plugin system (separate-process extensions; enabling needs warning + lock-screen verification; account tokens and API keys are never provided to plugins; workshop currently lists 0 plugins (the Starling Rust plugin was removed and its repository deleted); protocol not frozen — see [plugin docs](plugins/README.md)), and the LTW-Turbo / MobileGL renderers. These may be unstable or change between versions; back up important saves first.
 
 ## Verify the APK
 
