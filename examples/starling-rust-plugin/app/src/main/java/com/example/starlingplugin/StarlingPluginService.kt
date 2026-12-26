@@ -92,8 +92,7 @@ class StarlingPluginService : Service() {
         })
     }
 
-    private fun registerDownloadEntry()
-                registerVersionEntry() {
+    private fun registerDownloadEntry() {
         send(ZyNovaPluginApi.MSG_REGISTER_NAV_ENTRY, Bundle().apply {
             putString(ZyNovaPluginApi.KEY_ENTRY_ID, "starling_download")
             putString(ZyNovaPluginApi.KEY_TITLE, "Starling Rust 版")
