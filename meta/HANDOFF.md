@@ -4437,3 +4437,5 @@ font 字段 + font-family 引用段，单独用时把 body 换成一段
   23 语言介绍页未同步本轮功能，翻译未逐字校对。
 
 - 渲染器更新（28.7.11 后续）：删除自动渲染器，旧 auto 配置全局与版本级迁移 MobileGlues；内置 6 渲染器（MobileGlues/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper 0.4.5/MobileGL 实验性，后三者仅 arm64）+ 3 Vulkan 驱动（Turnip 24.3.4/PanVK r11 Mali Android 12+/PurpleVK T-31v2 Adreno Android 11+）；渲染设置页删高级参数折叠与详细入口，参数在设置 → 高级设置全部开放，版本级可选渲染器与驱动。启动解析已改版本+设备能力双门控回退（见上④）。未真机验证：Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动、26.4.1 点启动全链路。
+
+- **Starling 内置（2026-12-26，未发版）**：下载游戏版本页顶部与 26.3 放在一起的第三方入口。官方 Starling 0.9.3 arm64-v8a 原包（91MB，SHA-256 见 `meta/THIRD_PARTY_NOTICES.md` 2.9）只内嵌 arm64 flavor 资产，通用包不带；`androidComponents` 关 universal flavor 的 arm64 split 与 arm64 flavor 的通用输出，arm64 包由 arm64 flavor 出。ZyNova 只负责启动（已装直接拉起、未装解出到公共目录 `ZyNova/Starling/` 校验哈希后系统安装），账号/存档/键位/触控全是 Starling 独立一套；`PathManager` 平铺迁移豁免 `Starling` 目录。PolyForm Shield + 附加条款：整产品免费无广告、声明基于 Starling 并链回原仓库、不用其标志。未编译、未真机验证（flavor 输出开关、首次安装、拉起）。

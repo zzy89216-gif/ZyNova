@@ -278,8 +278,10 @@ class PathManager {
                 public.mkdirs()
                 root.listFiles()?.forEach { child ->
                     val name = child.name
-                    //logs 与 .Minecraft 本来就该留在根目录
-                    if (name == PUBLIC_GAME_DIR_INNER || name == PUBLIC_LOG_DIR_NAME) return@forEach
+                    //logs 与 .Minecraft 本来就该留在根目录；
+                    //Starling 是独立一套（ZyNova/Starling，与 .Minecraft、logs 并列），
+                    //同样留在根目录，绝不能被平铺迁移搬进 .Minecraft
+                    if (name == PUBLIC_GAME_DIR_INNER || name == PUBLIC_LOG_DIR_NAME || name == "Starling") return@forEach
                     val target = File(public, name)
                     if (target.exists()) return@forEach
                     if (!child.renameTo(target)) {

@@ -107,6 +107,7 @@ English: [docs/en/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | 文档 |
 |---|
 | [下载与任务](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/downloads.md) |
+| [Starling（第三方）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/starling.md) |
 | [下载失败](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/download-errors.md) |
 | [镜像与网络](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/mirrors.md) |
 

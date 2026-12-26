@@ -168,3 +168,48 @@ private fun copyToClipboard(context: Context, text: String) {
     manager?.setPrimaryClip(ClipData.newPlainText("ZyNova", text))
     Toast.makeText(context, R.string.about_contact_copied, Toast.LENGTH_SHORT).show()
 }
+
+/**
+ * 「Starling（第三方）」致谢与合规声明：基于 Starling、链回原仓库、
+ * 免费无广告口径。下载页入口只负责启动，剩下的全是它独立的一套。
+ */
+@Composable
+fun StarlingCreditSection(
+    modifier: Modifier = Modifier,
+    openLink: (String) -> Unit
+) {
+    SettingsCard(
+        modifier = modifier,
+        position = CardPosition.Single
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            CardTitleLayout {
+                Text(
+                    modifier = Modifier.padding(all = 16.dp),
+                    text = stringResource(R.string.about_starling_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(all = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    modifier = Modifier.alpha(0.8f),
+                    text = stringResource(R.string.about_starling_text),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                ContactItem(
+                    icon = painterResource(R.drawable.ic_link),
+                    title = "Starling",
+                    value = "github.com/starling-client/starling",
+                    onClick = { openLink("https://github.com/starling-client/starling") },
+                    onLongClick = { openLink("https://github.com/starling-client/starling") }
+                )
+            }
+        }
+    }
+}

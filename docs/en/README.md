@@ -107,6 +107,7 @@ Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | Document |
 |---|
 | [Downloads and tasks](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/downloads.md) |
+| [Starling (third-party)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/starling.md) |
 | [Download failures](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/download-errors.md) |
 | [Mirrors and network](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/mirrors.md) |
 

@@ -2390,4 +2390,19 @@
     <string name="settings_krypton_no_error_summary">LIBGL_NOERROR —— 默认开启，稍快一点，但更难排查画面问题；出问题时关闭。</string>
     <string name="settings_mobilegl_sfpew_title">SimpleFPEWrapper 模式</string>
     <string name="settings_mobilegl_sfpew_summary">经 SimpleFPEWrapper 加载 MobileGL，适合旧版本（1.16.5 及以下）。关闭为 MobileGL 直连模式。</string>
+
+    <!-- Starling 内置入口（下载页，与 26.3 版本放在一起） -->
+    <string name="starling_title">Starling（Minecraft %1$s）</string>
+    <string name="starling_badge">第三方 · 独立一套</string>
+    <string name="starling_summary">Rust 重写的 Minecraft Java 版，只玩 26.3。ZyNova 只负责启动：账号、存档、模组、键位与触控全是 Starling 自己的，与 ZyNova 数据不互通；首次打开需单独登录微软账号并准备约 2GB 游戏文件。基于 Starling（第三方项目），ZyNova 完全免费、无广告。</string>
+    <string name="starling_state_installed">已安装 %1$s，点按直接启动</string>
+    <string name="starling_state_embedded">已内置官方 %1$s，点按安装后直接启动（独立目录 ZyNova/Starling）</string>
+    <string name="starling_state_not_embedded">本包未内置（仅 arm64-v8a 分包内置），点按打开官方下载页</string>
+    <string name="starling_preparing">正在准备 Starling…</string>
+    <string name="starling_prepare_failed">Starling 准备失败：%1$s</string>
+    <string name="starling_install_failed">无法打开系统安装器，请到 ZyNova/Starling 目录手动安装</string>
+    <string name="starling_install_permission_hint">请先允许 ZyNova 安装未知应用，装好 Starling 后点按即可直接启动</string>
+    <string name="starling_launch_failed">Starling 启动失败，可能已被卸载，点按重新安装</string>
+    <string name="about_starling_title">Starling（第三方）</string>
+    <string name="about_starling_text">下载页内置的 Starling 是第三方独立应用（Rust 重写的 Minecraft Java 版，只玩 26.3），基于 Starling 项目，官方包原样内嵌、未修改未重新签名。ZyNova 只负责启动，账号、存档、模组、键位与触控全是它自己独立的一套。ZyNova 完全免费、无广告、无付费解锁。</string>
 </resources>

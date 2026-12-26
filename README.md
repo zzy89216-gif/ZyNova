@@ -51,6 +51,7 @@
 - **AI Agent**：53 个工具，一句话装游戏、改设置、读日志、启动游戏。需自备 API Key，详见[AI 工具文档](docs/zh/ai-tools.md)。
 - **一键安装**：游戏、整合包与模组一步装完，必需前置自动解析下载。
 - **渲染器**：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL，后三者仅 arm64；启动时按游戏版本与设备能力自动回退到能跑的渲染器；内置 Vulkan 驱动 Turnip / PanVK / PurpleVK。详见[渲染器文档](docs/zh/renderers.md)。
+- **Starling（第三方）**：下载页与 Minecraft 26.3 放在一起，Rust 重写的 Java 版、只玩 26.3；ZyNova 只负责启动，账号、存档、键位与触控全是它独立的一套。官方包仅内嵌 arm64 分包，通用包不带。详见 [Starling 文档](docs/zh/starling.md)。基于 [Starling](https://github.com/starling-client/starling)，ZyNova 完全免费、无广告。
 - **系统适配**：高刷新率请求与各品牌游戏空间一键入口。
 - **内容与联机**：收藏、本地归档、音乐播放器；陶瓦 / PCL / 红石 / 樱花联机。
 - **插件（实验性）**：独立进程扩展，可定制主页；启用需警告与锁屏验密，碰不到账号令牌与 API 密钥。工坊当前 0 条，协议未冻结。详见[插件文档](plugins/README.md)。

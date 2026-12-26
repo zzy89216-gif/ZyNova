@@ -327,6 +327,14 @@ fun AboutInfoScreen(
                 )
             }
 
+            //Starling 第三方致谢与合规声明（基于 Starling、链回原仓库、免费无广告）
+            animatedItem(scope) { yOffset ->
+                StarlingCreditSection(
+                    modifier = Modifier.offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
+                    openLink = openLink
+                )
+            }
+
             //开源与合规板块
             //⚠️ 这一块是「公开发布」的硬要求，不要删：
             //本项目按 GPL-3.0 + 第七条附加条款分发，内置组件还包含 AGPL-3.0 / LGPL / Apache-2.0 等，

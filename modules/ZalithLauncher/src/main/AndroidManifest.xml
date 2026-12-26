@@ -280,6 +280,8 @@
     </application>
     <queries>
         <package android:name="net.kdt.pojavlaunch.ffmpeg"/>
+        <!-- Starling 内置入口：查是否已安装、直接拉起它自己的启动器 -->
+        <package android:name="io.github.juanluci.starling"/>
         <intent>
             <action android:name="android.intent.action.MAIN" />
         </intent>

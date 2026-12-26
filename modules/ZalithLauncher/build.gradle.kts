@@ -117,6 +117,17 @@ android {
         create("universal") {
             dimension = "abi"
         }
+        //Starling 内置只进 arm64-v8a 分包：官方 Starling 包约 91MB，
+        //塞进通用包会让官网只链的通用包白涨体积，其它架构也用不上。
+        //arm64 flavor 的资产在 src/arm64/assets/starling/，splits 产出的
+        //arm64-v8a 包改由这个 flavor 出（见 androidComponents 输出开关），
+        //universal flavor 的 arm64-v8a split 关闭，避免同名重复包。
+        create("arm64") {
+            dimension = "abi"
+            ndk {
+                abiFilters += "arm64-v8a"
+            }
+        }
     }
 
     splits {
@@ -193,6 +204,15 @@ androidComponents {
                 //通用包无后缀（官网/README 只链它）；分架构包带 ABI 后缀，只进 Release 资产
                 val abi = output.filters.firstOrNull { it.filterType.name == "ABI" }?.identifier
                 output.outputFileName = if (abi.isNullOrBlank()) "$baseName.apk" else "$baseName-$abi.apk"
+                //Starling 内嵌包只在 arm64 flavor 的 arm64-v8a 输出里：
+                //arm64 flavor 的通用输出关掉（内容只有 arm64 且带内嵌包，
+                //不能冒充通用包），universal flavor 的 arm64-v8a split 关掉
+                //(由 arm64 flavor 出同名包，避免重复资产互相覆盖)
+                output.enable = if (variant.flavorName == "arm64") {
+                    abi == "arm64-v8a"
+                } else {
+                    abi != "arm64-v8a"
+                }
             }
         }
     }
