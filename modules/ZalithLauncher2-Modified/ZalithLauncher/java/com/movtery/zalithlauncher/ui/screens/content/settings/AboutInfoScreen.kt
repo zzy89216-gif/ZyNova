@@ -559,7 +559,7 @@ private fun LinkIconItem(
         modifier = modifier,
         color = color,
         contentColor = contentColor,
-        onClick = openLink ?: openLicense
+        onClick = openLink ?: openLicense ?: {}
     ) {
         Row(
             modifier = Modifier
