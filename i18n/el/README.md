@@ -16,6 +16,8 @@
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
 [![Release](https://img.shields.io/badge/Stable-28.9.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 
+> Οι συνολικές εγκαταστάσεις του ZyNova ξεπέρασαν τις **6.000** — ευχαριστούμε κάθε χρήστη.
+
 Ένας launcher για **Minecraft: Java Edition** σε Android, που συντηρείται ανεξάρτητα με βάση τον κώδικα του ZalithLauncher2. Δεν είναι επίσημη έκδοση.
 
 

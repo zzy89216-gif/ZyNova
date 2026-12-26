@@ -58,6 +58,7 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#main">{t.nav.skip}</a>
+      <div className="celebrate-banner" role="status">{t.banner}</div>
       <nav className={`nav${scrolled ? ' scrolled' : ''}${open ? ' open' : ''}`} aria-label="Main">
         <Link to="/" className="brand" aria-label="ZyNova"><StarMark className="brand-star" />ZyNova</Link>
         <div className="nav-links">

@@ -16,6 +16,8 @@
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
 [![Release](https://img.shields.io/badge/Stable-28.9.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 
+> ZyNova 累計裝機已逾 **六千**，謹謝諸君。
+
 夫 ZyNova 者，Android 之上 **Minecraft: Java Edition** 之啟動器也。本 ZalithLauncher2 之源，別加修治而自布之，非官物也。
 
 **28.7.5 更新**：許可證已改為 GPL-3.0（附加条款见 LICENSE）；舊用戶升級時須再確認三條款（年齡驗證不重走）。

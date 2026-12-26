@@ -11,6 +11,7 @@ export const ja: Dict = {
     notfound: 'ページが見つかりません · ZyNova',
   },
   nav: { product: '製品', download: 'ダウンロード', changelog: '更新履歴', docs: 'ドキュメント', community: 'コミュニティ', about: '概要', github: 'GitHub ↗', menu: 'メニュー', skip: 'コンテンツへスキップ' },
+  banner: 'ZyNova の累計インストール数が 6,000 を突破しました。すべてのユーザーの皆さま、ありがとうございます。',
   footer: {
     tagline: 'Android向け Minecraft: Java Edition ランチャー。', tagline2: 'ZalithLauncher2 ベース · 非公式プロジェクト · GPL-3.0 + 追加条項 · 完全無料、広告なし',
     project: 'プロジェクト', community: 'コミュニティ', resources: 'リソース',

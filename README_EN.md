@@ -16,6 +16,8 @@ Languages: <a href="README.md">简体中文</a> · <b>English</b> · <a href="i1
   <sub>Built on ZalithLauncher2 · Unofficial · GPL-3.0 + Section 7 Additional Terms</sub>
 </p>
 
+> **ZyNova has passed 6,000 total installs — thank you to every user.**
+
 <p align="center">
   <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk"><img src="docs/assets/readme/download.png" width="680" alt="Download the latest stable APK (Android 8.0+)"></a>
 </p>

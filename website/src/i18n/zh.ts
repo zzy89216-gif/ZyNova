@@ -10,6 +10,7 @@ export const zh = {
     notfound: '页面不存在 · ZyNova',
   },
   nav: { product: '产品', download: '下载', changelog: '更新日志', docs: '文档', community: '社区', about: '关于', github: 'GitHub ↗', menu: '菜单', skip: '跳到内容' },
+  banner: 'ZyNova 累计装机量突破 6,000，感谢每一位用户。',
   footer: {
     tagline: 'Android 上的 Minecraft: Java Edition 启动器。', tagline2: '基于 ZalithLauncher2 · 非官方项目 · GPL-3.0 + 附加条款 · 完全免费、无广告',
     project: '项目', community: '社区', resources: '资源',

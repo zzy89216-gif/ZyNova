@@ -11,6 +11,7 @@ export const en: Dict = {
     notfound: 'Page not found · ZyNova',
   },
   nav: { product: 'Product', download: 'Download', changelog: 'Changelog', docs: 'Docs', community: 'Community', about: 'About', github: 'GitHub ↗', menu: 'Menu', skip: 'Skip to content' },
+  banner: 'ZyNova has passed 6,000 total installs — thank you to every user.',
   footer: {
     tagline: 'A Minecraft: Java Edition launcher for Android.', tagline2: 'Based on ZalithLauncher2 · Unofficial · GPL-3.0 + Additional Terms · Completely free, no ads',
     project: 'Project', community: 'Community', resources: 'Resources',
