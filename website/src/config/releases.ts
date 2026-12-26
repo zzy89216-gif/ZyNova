@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.5（测试版），正式版 28.8.0）。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.6（测试版），正式版 28.8.0）。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.8.6",
+    channel: "pre",
+    date: "2026-12-26",
+    notes: ["测试版（预发布）：修复新版主界面右侧版本行只剩版本图标、版本名与圆形启动按钮整块空白的问题，版本名、长按选版本与启动按钮恢复显示；启动逻辑不变。", "升级影响：设置、账号、版本与渲染器配置全部保留。插件工坊上架第 1 条「Starling Rust 版」（固定正式签名，旧 debug 试用包需先卸载再装）；过时的一键安装宣称已改为自动下载前置依赖口径。正式版仍为 28.8.0，官网与介绍页只链正式版通用包，本测试版分架构包只在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.6",
+  },
   {
     version: "28.8.5",
     channel: "pre",

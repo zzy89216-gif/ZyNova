@@ -43,7 +43,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -209,22 +208,33 @@ fun NewLaunchCard(
             val version0 by VersionsManager.currentVersion.collectAsStateWithLifecycle()
             val version = version0
 
+            // 版本行定高：不要用 IntrinsicSize 测量。右卡内容里有
+            // fillMaxHeight 的版本文字列与跑马灯，固有尺寸测量会把
+            // 内容量到卡片外并裁掉，真机表现为版本名、长按选版本
+            // 区域与圆形启动按钮整块空白（只剩左侧版本图标）。
             Row(
                 modifier = Modifier
-                    .height(IntrinsicSize.Min)
+                    .height(64.dp)
                     .fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (isRefreshing) {
                     BackgroundCard(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fillMaxHeight(),
                         shape = bottomShape,
                     ) {
-                        LinearProgressIndicator(
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp, vertical = 26.dp)
-                                .fillMaxWidth()
-                        )
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LinearProgressIndicator(
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp)
+                                    .fillMaxWidth()
+                            )
+                        }
                     }
                 } else {
                     // 版本图标
@@ -272,7 +282,7 @@ fun NewLaunchCard(
                         },
                     ) {
                         VersionsContent(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxSize(),
                             version = version,
                             onLaunchGame = onLaunchGame,
                             toVersionManageScreen = toVersionManageScreen,
@@ -415,7 +425,7 @@ private fun VersionsContent(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.height(IntrinsicSize.Max),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         var showList by remember { mutableStateOf(false) }
@@ -424,8 +434,7 @@ private fun VersionsContent(
         if (version == null) {
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight()
+                    .fillMaxSize()
                     .clickable(onClick = toVersionManageScreen)
                     .padding(all = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -467,17 +476,20 @@ private fun VersionsContent(
                             swapToVersionManage = toVersionManageScreen,
                             requestOpenVersionList = { showList = versions.isNotEmpty() }
                         )
-                        .padding(horizontal = 8.dp, vertical = 12.dp)
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
                         .onGloballyPositioned { coordinates ->
                             versionManagerRow = coordinates
-                        }
+                        },
+                    verticalArrangement = Arrangement.Center
                 ) {
                     MarqueeText(
+                        modifier = Modifier.fillMaxWidth(),
                         text = version.getVersionName(),
                         style = MaterialTheme.typography.labelMedium,
                     )
                     if (version.isValid()) {
                         MarqueeText(
+                            modifier = Modifier.fillMaxWidth(),
                             text = version.getVersionSummary(),
                             style = MaterialTheme.typography.labelSmall,
                         )
