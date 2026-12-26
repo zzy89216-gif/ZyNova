@@ -1,14 +1,14 @@
 {
-  "body": "欢迎使用 <b>ZyNova</b>。\n\n有句话先说清楚，某些人听不懂人话，我再说一遍：那些坚持用旧版本死活不更新的，旧版的 bug 和问题别来找我。你又提交 bug 又不更新，我能有屁的办法？新版已经修好的东西，我不可能再回去给旧版单独修一遍。脑回路正常点，先更新，再说话。\n\n有关于 ZyNova 的一切 bug 或者新功能需求，去仓库<a href=\"https://github.com/zzy89216-gif/ZyNova/issues\">提交议题</a>，写清版本号，最好带截图和日志。别私聊找我，别阴阳怪气，来找我我一律不回。也可以来 <a href=\"https://discord.gg/dbHTApYNYJ\">Discord</a> 交流。\n\n<b>赞助支持</b>\n\nZyNova 免费开源，开发全靠业余时间。如果你觉得它帮到了你，欢迎到<a href=\"https://afdian.com/a/hizzy\">爱发电赞助支持</a>一下。完全自愿，不赞助也一样能用全部功能，赞助了就是实打实帮我把这个项目做下去。",
+  "body": "🎉 <b>ZyNova 累计装机量突破 6,000！</b>\n\n谢谢每一位用户。从第一个版本到今天，每一次下载、每一条反馈、每一个议题，都把 ZyNova 推到了这里。\n\n之后也会继续把体验和少操心做下去：装资源、选渲染器、联机、插件工坊，尽量让你打开就能玩。\n\n有 bug 或新功能想法，欢迎去仓库<a href=\"https://github.com/zzy89216-gif/ZyNova/issues\">提交议题</a>，写清版本号，最好带截图和日志；也可以来 <a href=\"https://discord.gg/dbHTApYNYJ\">Discord</a> 交流。\n\n<b>赞助支持</b>\n\nZyNova 免费开源，开发全靠业余时间。如果你觉得它帮到了你，欢迎到<a href=\"https://afdian.com/a/hizzy\">爱发电赞助支持</a>一下。完全自愿，不赞助也一样能用全部功能，赞助了就是实打实帮我把这个项目做下去。",
   "buttonText": "赞助支持",
   "buttonUrl": "https://afdian.com/a/hizzy",
   "enabled": true,
   "endsAt": "",
   "font": null,
-  "id": "feedback-2026-12-26-1",
+  "id": "celebrate-6000-2026-12-26-1",
   "maxVersionCode": 0,
   "minVersionCode": 0,
   "mode": "once",
   "startsAt": "",
-  "title": "先更新，再反馈"
+  "title": "🎉 装机量突破 6,000"
 }
