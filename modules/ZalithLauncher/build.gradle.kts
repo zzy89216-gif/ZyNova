@@ -61,7 +61,45 @@ android {
                 "../ZalithLauncher2-Original/ZalithLauncher/java",
                 "../ZyNova/ZalithLauncher/java",
                 "../ZalithLauncher2-Modified/ZalithLauncher/java"
-            )
+            ))
+        }
+        getByName("test") {
+            java.directories.addAll(listOf(
+                "../ZalithLauncher2-Original/ZalithLauncher-test/java",
+                "../ZyNova/ZalithLauncher-test/java",
+                "../ZalithLauncher2-Modified/ZalithLauncher-test/java"
+            ))
+        }
+    }
+    namespace = zalithPackageName
+    compileSdk = 37
+
+    //仅用于维护者本地/CI 的「干净构建」：默认 false，正式分发包必须保持 false。
+    val disableIntegrity = (project.findProperty("disableIntegrity") as? String)?.toBoolean() ?: false
+
+    signingConfigs {
+        create("releaseBuild") {
+            storeFile = file("zalith_launcher_debug.jks")
+            storePassword = defaultStorePassword
+            keyAlias = "movtery_zalith_debug"
+            keyPassword = defaultKeyPassword
+        }
+        create("debugBuild") {
+            storeFile = file("zalith_launcher_debug.jks")
+            storePassword = defaultStorePassword
+            keyAlias = "movtery_zalith_debug"
+            keyPassword = defaultKeyPassword
+        }
+    }
+
+    defaultConfig {
+        applicationId = zynovaPackageName
+        minSdk = 26
+        targetSdk = 34
+        versionCode = launcherVersionCode
+        versionName = launcherVersionName
+        manifestPlaceholders["launcher_name"] = launcherAPPName
+        buildConfigField("boolean", "DISABLE_INTEGRITY", disableIntegrity.toString())
     }
 
     flavorDimensions += "abi"
