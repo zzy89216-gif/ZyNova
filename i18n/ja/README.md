@@ -11,23 +11,22 @@
 
 # ZyNova
 
-> 📌 **最新安定版：28.8.0**（ユニバーサル APK、Android 8.0+）· [ダウンロード](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
-> 🧪 **テスト版：28.8.8**（プレリリース。アーキテクチャ別パッケージは Release アセット内）· [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.8)
+> 📌 **最新安定版：28.9.0**（ユニバーサル APK、Android 8.0+）· [ダウンロード](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
+[![Release](https://img.shields.io/badge/Stable-28.9.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 
 Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 のソースから独立して開発・配布しています（公式ビルドではありません）。
 
 
 ## ダウンロードとインストール手順
 
-1. 最新安定版 **28.8.0** のユニバーサル APK をダウンロード：<https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>（Android 8.0 以降。テスト版 28.8.8 は [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.8) から）
+1. 最新安定版 **28.9.0** のユニバーサル APK をダウンロード：<https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk>（Android 8.0 以降）
 2. APK をそのままインストールします（不明なアプリのインストール許可を求められたら許可してください）。
 3. 初回起動時は画面の案内に従い、初期設定・年齢区分の確認・共通ストレージ権限・リソース展開を完了します。
 4. Microsoft アカウントでログインし、バージョンを選んで「ゲームを起動」を押します。Minecraft: Java Edition の所有が別途必要です。
 
-安定版 28.8.0 の起動ボタンは横幅いっぱいの大きなボタンです。丸い起動ボタンは 28.8.3 以降のテスト版レイアウトです。公式サイトとこのページの主ダウンロードは安定版です。
+安定版 28.9.0 の起動ボタンはバージョンカード右側の丸いボタンです。バージョン欄を長押しするとバージョンを選べます。公式サイトとこのページの主ダウンロードは安定版です。
 
 ## 30 秒でわかる：ZalithLauncher2 との違い
 
@@ -50,7 +49,7 @@ Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 
 - **レンダラー**：MobileGlues（既定）/ Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL（後三者は arm64 のみ）。ゲームバージョンと端末能力で自動フォールバック。Vulkan ドライバ Turnip / PanVK / PurpleVK 内蔵。
 - **必須前提の自動ダウンロード**：MOD などの導入時に必須前提を自動解決・ダウンロード。バージョン管理から入った場合のみインスタンスへのクイックダウンロードが使え、それ以外は先にバージョンとインスタンスを選びます。
 - **コンテンツとマルチプレイ**：お気に入り、ローカルアーカイブ、音楽プレイヤー。陶瓦 / 桜マルチプレイ。
-- **ホーム画面**：大きなキャラクターモデルとアカウント／バージョンカード（安定版 28.8.0 は横幅いっぱいの起動ボタン、28.8.3 以降のテスト版は丸い起動ボタン）。
+- **ホーム画面**：大きなキャラクターモデルとアカウント／バージョンカード（バージョンカード右側の丸い起動ボタン、バージョン欄長押しで選択）。
 - **データ**：ゲームデータは共通ストレージの `/ZyNova/.Minecraft` にあり、アンインストールしても残ります。ローカルアーカイブはアプリ専用フォルダに SHA-256 重複排除で保存され、アンインストールで消えます。
 - **完全無料、広告なし。**
 

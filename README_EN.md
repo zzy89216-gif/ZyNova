@@ -17,11 +17,11 @@ Languages: <a href="README.md">简体中文</a> · <b>English</b> · <a href="i1
 </p>
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk"><img src="docs/assets/readme/download.png" width="680" alt="Download the latest stable APK (Android 8.0+)"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk"><img src="docs/assets/readme/download.png" width="680" alt="Download the latest stable APK (Android 8.0+)"></a>
 </p>
 
 <p align="center"><sub>
-Latest stable <b>28.8.0</b> · Android 8.0+ · universal APK (per-ABI packages in the Release assets) · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
+Latest stable <b>28.9.0</b> · Android 8.0+ · universal APK (per-ABI packages in the Release assets) · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
 </sub></p>
 
 <p align="center">
@@ -58,7 +58,7 @@ Latest stable <b>28.8.0</b> · Android 8.0+ · universal APK (per-ABI packages i
 | Multiplayer | Terracotta / Sakura (stable); PCL / Hongshi (experimental, below) | Terracotta |
 | Plugins | Experimental, 1 workshop listing | No such workshop |
 
-**Pick by use case**: vanilla/modpacks → stable universal APK, defaults are fine; lots of mods → automatic dependencies + favourites; multiplayer → try Terracotta/Sakura first; tinkering → then look at experimental features. Latest stable is **28.8.0** (full-width Launch button); the round launch button is the beta layout since 28.8.3. Main downloads here and on the website are the stable build.
+**Pick by use case**: vanilla/modpacks → stable universal APK, defaults are fine; lots of mods → automatic dependencies + favourites; multiplayer → try Terracotta/Sakura first; tinkering → then look at experimental features. Latest stable is **28.9.0** (player model, account and version cards on the right, round launch button on the version card, long-press the version area to pick a version). Main downloads here and on the website are the stable universal APK.
 
 **AI cost and privacy, plainly**: you supply and enter your own API key; the launcher provides none and charges nothing. Usage is billed by your chosen provider to your account, depending on model and usage; not using AI costs nothing. When used, your conversation and tool results (e.g. relevant settings, log excerpts) are sent to the model provider you configured; conversations and audit logs are redacted before hitting disk, and account tokens / API keys are never provided to plugins. If that bothers you, leave AI off — everything else still works.
 
@@ -69,7 +69,7 @@ Latest stable <b>28.8.0</b> · Android 8.0+ · universal APK (per-ABI packages i
 - **Renderers**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL, the latter three arm64 only; launch falls back automatically by game version and device capability; built-in Vulkan drivers Turnip / PanVK / PurpleVK. See the [renderer docs](docs/en/renderers.md).
 - **System integration**: high refresh rate requests and one-tap game-space entries for major brands.
 - **Content and multiplayer**: favourites, local archive and a music player; Terracotta / Sakura multiplayer.
-- **Home screen**: new large player model on the right (fully shown, never cropped) with account and version cards and a full-width Launch button below (stable 28.8.0 layout; since the 28.8.3 beta the launch area uses a round launch button matching Zalith Launcher 2); long-press the model for animation and sound settings, with a new/old switch in Settings.
+- **Home screen**: new large player model on the right (fully shown, never cropped) with account and version cards and a round launch button on the version card (launch area matching Zalith Launcher 2; long-press the version area to pick a version); long-press the model for animation and sound settings, with a new/old switch in Settings.
 - **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors on demand.
 
 > ⚠️ **Experimental (separate from the stable features above; keep expectations low)**: PCL / Hongshi multiplayer, the plugin system (separate-process extensions; enabling needs warning + lock-screen verification; account tokens and API keys are never provided to plugins; workshop currently lists 0 plugins (the Starling Rust plugin was removed and its repository deleted); protocol not frozen — see [plugin docs](plugins/README.md)), and the LTW-Turbo / MobileGL renderers. These may be unstable or change between versions; back up important saves first.

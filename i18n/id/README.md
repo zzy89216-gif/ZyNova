@@ -11,19 +11,17 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.8.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
-> 🧪 **Test build: 28.8.8** (pre-release; per-ABI packages in Release assets) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.8)
+> 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
+[![Release](https://img.shields.io/badge/Stable-28.9.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 
 Peluncur **Minecraft: Java Edition** untuk Android, dikelola sendiri dari kode ZalithLauncher2. Bukan build resmi.
 
 
 ## Unduhan
 
-- **Latest stable 28.8.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>
-- Test build 28.8.8 (pre-release): <https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.8>
+- **Latest stable 28.9.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk>
 
 Android 8.0 atau lebih baru; pasang APK langsung dan saat pertama kali dibuka ikuti petunjuk di layar.
 
@@ -33,7 +31,7 @@ Android 8.0 atau lebih baru; pasang APK langsung dan saat pertama kali dibuka ik
 - **Renderers**: MobileGlues (default) / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL (last three arm64 only), with automatic fallback by game version and device; Vulkan drivers Turnip / PanVK / PurpleVK.
 - **Automatic required dependencies**: installing mods and other resources resolves and downloads required dependencies automatically; quick download into an instance is available when entered from version management, other entries pick a version and instance first. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
 - **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
-- **Home screen**: large character model with account and version cards (stable 28.8.0 uses a full-width launch button; test builds from 28.8.3 use a round launch button).
+- **Home screen**: large character model with account and version cards (round launch button on the version card; long-press the version area to pick a version).
 - **Plugins (experimental)**: separate-process extensions, home cards and themes; activation needs warning + lock-screen verification; account tokens and API keys are never provided to plugins. Workshop currently has 1 listing (Starling Rust), protocol not frozen; test builds add plugin entry cards plus download-mirror and launch-argument hooks.
 - **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
 - **Completely free, no ads.**

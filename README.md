@@ -17,11 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk"><img src="docs/assets/readme/download.png" width="680" alt="下载最新正式版 APK（Android 8.0+）"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk"><img src="docs/assets/readme/download.png" width="680" alt="下载最新正式版 APK（Android 8.0+）"></a>
 </p>
 
 <p align="center"><sub>
-最新正式版 <b>28.8.0</b> · Android 8.0+ · 通用 APK（分架构包见 Release 资产） · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
+最新正式版 <b>28.9.0</b> · Android 8.0+ · 通用 APK（分架构包见 Release 资产） · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
 </sub></p>
 
 <p align="center">
@@ -58,7 +58,7 @@
 | 联机 | 陶瓦 / 樱花（正式）；PCL / 红石（实验性，见下） | 陶瓦 |
 | 插件 | 实验性，工坊 0 条 | 无此插件工坊 |
 
-**按用途选**：只想玩原版/整合包 → 下载正式版通用包，默认设置即可；爱装模组 → 用自动前置 + 收藏；想联机 → 先试陶瓦/樱花；爱折腾 → 再看实验性功能。最新正式版 **28.8.0**（整宽大启动按钮）；圆形启动按钮是 28.8.3 起的测试版布局，官网与本文主下载均为正式版。
+**按用途选**：只想玩原版/整合包 → 下载正式版通用包，默认设置即可；爱装模组 → 用自动前置 + 收藏；想联机 → 先试陶瓦/樱花；爱折腾 → 再看实验性功能。最新正式版 **28.9.0**（右侧人物模型、账号卡与版本卡，版本卡右侧圆形启动按钮，长按版本区选版本）；官网与本文主下载均为正式版通用包。
 
 **AI 门槛说清**：API Key 需自己准备并填入，启动器不提供、不收费；费用按你所选服务商的计价从你的账户扣，多少取决于模型与用量，不用 AI 就不产生费用。使用时，你的对话及工具结果（如相关设置、日志片段）会发送到你配置的模型服务商；对话与审计日志落盘前脱敏，账号令牌与 API Key 不提供给插件。介意就不要启用 AI，其余功能不受影响。
 
@@ -69,7 +69,7 @@
 - **渲染器**：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL，后三者仅 arm64；启动时按游戏版本与设备能力自动回退到能跑的渲染器；内置 Vulkan 驱动 Turnip / PanVK / PurpleVK。详见[渲染器文档](docs/zh/renderers.md)。
 - **系统适配**：高刷新率请求与各品牌游戏空间一键入口。
 - **内容与联机**：收藏、本地归档、音乐播放器；陶瓦 / 樱花联机。
-- **主界面**：新版右侧大人物模型（完整显示不裁切）与账号卡、版本卡，下方整宽大「启动游戏」按钮（正式版 28.8.0 布局；28.8.3 测试版起启动区改为与 Zalith Launcher 2 一致的圆形启动按钮），长按模型调动画与音效，设置可切新版/旧版。
+- **主界面**：新版右侧大人物模型（完整显示不裁切）与账号卡、版本卡，版本卡右侧圆形启动按钮（启动区与 Zalith Launcher 2 一致，长按版本区选版本），长按模型调动画与音效，设置可切新版/旧版。
 - **数据与网络**：游戏数据在公共目录，日志在 `/ZyNova/logs`；国内网络按需走镜像。
 
 > ⚠️ **实验性功能（与上面正式功能分开看，预期请放低）**：PCL / 红石联机、插件系统（独立进程扩展，可定制主页；启用需警告与锁屏验密，协议不提供账号令牌与 API 密钥，工坊当前 0 条，协议未冻结，详见[插件文档](plugins/README.md)）、LTW-Turbo / MobileGL 渲染器。可能不稳定或随版本变化，重要存档先备份。

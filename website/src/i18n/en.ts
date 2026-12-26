@@ -55,7 +55,7 @@ export const en: Dict = {
     },
     compare: {
       eyebrow: '30-second comparison', title: 'How it differs from ZalithLauncher2',
-      lead: 'Latest stable is 28.8.0 (full-width Launch button; the website main download is this build). The round launch button is the beta layout since 28.8.3. The plugin workshop currently lists 0 plugins (the Starling Rust plugin was removed and its repository deleted).',
+      lead: 'Latest stable is 28.9.0 (player model, account and version cards on the right, round launch button on the version card, long-press the version area to pick a version; the website main download is this universal APK). The plugin workshop currently lists 0 plugins.',
       cols: ['ZyNova', 'ZalithLauncher2 (upstream)'],
       rows: [
         ['AI agent', '53 tools, bring your own API key', 'No built-in AI agent'],
@@ -101,7 +101,7 @@ export const en: Dict = {
         { t: 'Content & multiplayer', d: 'Favorites and local archives, music player, recently played worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer.', chips: ['Terracotta', 'PCL experimental', 'Hongshi experimental', 'Sakura'] },
         { t: 'Data & network', d: 'Game data lives in the public directory, logs in /ZyNova/logs; mirrors are used on demand, missing files fall back to official sources.' },
         { t: 'Resources & crash analysis', d: 'Modrinth / CurseForge search and install; built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.' },
-        { t: 'Home screen & player model', d: 'Stable 28.8.0 new home screen: large player model fully shown on the right, account and version cards, full-width Launch button; animation presets and sounds, long-press the model for settings.' },
+        { t: 'Home screen & player model', d: 'Stable 28.9.0 home screen: large player model fully shown on the right, account and version cards, round launch button on the version card, long-press the version area to pick a version; animation presets and sounds, long-press the model for settings.' },
         { t: 'Plugins (experimental)', d: 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 0 plugins plugins.', chips: ['Experimental', 'In stable'] },
       ] as { t: string; d: string; chips?: string[] }[],
     },
