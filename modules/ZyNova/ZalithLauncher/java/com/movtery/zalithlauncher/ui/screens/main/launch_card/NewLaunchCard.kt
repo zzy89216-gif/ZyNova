@@ -38,13 +38,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,9 +76,7 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.components.GlassSurface
-import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.PlayerSkinPreview
-import com.movtery.zalithlauncher.ui.components.ScalingActionButton
 import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoLayout
 import com.movtery.zalithlauncher.ui.screens.content.elements.PlayerFace
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
@@ -94,8 +91,8 @@ import com.movtery.zalithlauncher.ui.theme.onItemColor
  *
  * 布局参考上游 Zalith Launcher 2 的右侧启动区，只搬这一块：
  * 人物模型裸站吃满列宽（不套背景卡、不裁切），下方依次是
- * 玻璃账号卡与玻璃版本卡，下方整宽大「启动游戏」按钮
- * （唯一的启动入口，版本行右侧没有多余圆形按钮），
+ * 玻璃账号卡与玻璃版本卡，版本卡右侧圆形「启动游戏」按钮
+ * （与上游 Zalith Launcher 2 主界面一致，唯一的启动入口），
  * 主界面其它部分（卡片主页、顶栏、背景等）一律不动。
  * 人物模型不用上游的 PetLib，复用 ZyNova 现有的皮肤预览
  * [PlayerSkinPreview]（与插件主页 `skin_preview` 同一实现），
@@ -226,7 +223,7 @@ fun NewLaunchCard(
             }
         }
 
-        //版本行：版本图标卡 + 版本名/摘要 + 版本设置（无启动按钮）。
+        //版本行：版本图标卡（右下角设置小齿轮）+ 版本名/摘要 + 右侧圆形启动按钮。
         //单击进版本管理，长按下拉切换版本（与旧版启动区同一套行为）。
         var showList by remember { mutableStateOf(false) }
         var versionRowCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -234,6 +231,7 @@ fun NewLaunchCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
+                .padding(bottom = 10.dp)
                 .actionMenuDragExclusion()
                 .onGloballyPositioned { coordinates ->
                     versionRowCoordinates = coordinates
@@ -276,6 +274,23 @@ fun NewLaunchCard(
                             modifier = Modifier.size(32.dp)
                         )
                     }
+                    //版本设置小齿轮叠在图标右下角（与上游一致）
+                    version?.takeIf { !isRefreshing && it.isValid() }?.let {
+                        IconButton(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(20.dp),
+                            onClick = toVersionSettingsScreen
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(14.dp),
+                                painter = painterResource(R.drawable.ic_settings_filled),
+                                contentDescription = stringResource(
+                                    R.string.versions_manage_settings
+                                )
+                            )
+                        }
+                    }
                 }
 
                 Column(modifier = Modifier.weight(1f)) {
@@ -306,20 +321,17 @@ modifier = Modifier.alpha(0.7f),
                     }
                 }
 
-                //当前版本的设置入口（与旧版一致：有效版本才显示）
-                version?.takeIf { !isRefreshing && it.isValid() }?.let {
-                    IconButton(
-                        modifier = Modifier.size(32.dp),
-                        onClick = toVersionSettingsScreen
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(18.dp),
-                            painter = painterResource(R.drawable.ic_settings_filled),
-                            contentDescription = stringResource(
-                                R.string.versions_manage_settings
-                            )
-                        )
-                    }
+                //圆形启动按钮（与上游 Zalith Launcher 2 一致，唯一启动入口，
+                //走 onLaunchGame 正常启动链路，不新增启动路径）
+                FilledIconButton(
+                    modifier = Modifier.size(52.dp),
+                    onClick = { onLaunchGame(null) }
+                ) {
+                    Icon(
+                        modifier = Modifier.size(28.dp),
+                        painter = painterResource(R.drawable.ic_play_arrow_filled),
+                        contentDescription = stringResource(R.string.main_launch_game)
+                    )
                 }
             }
             }
@@ -380,28 +392,5 @@ modifier = Modifier.alpha(0.7f),
             }
         }
 
-        //整宽大「启动游戏」按钮（主界面唯一的启动入口，与旧版一致：
-        //文字 + 图标，null = 当前版本，走 onLaunchGame 正常启动链路；
-        //游戏在后台时由启动链路转为「返回游戏」）。
-        //人物区 weight(1f) 自适应让高，相机距离 42 保持人物完整不裁切。
-        ScalingActionButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp)
-                .padding(bottom = 10.dp)
-                .height(56.dp),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp),
-            onClick = { onLaunchGame(null) }
-        ) {
-            Icon(
-                modifier = Modifier.size(24.dp),
-                painter = painterResource(R.drawable.ic_play_arrow_filled),
-                contentDescription = null
-            )
-            MarqueeText(
-                modifier = Modifier.padding(start = 8.dp),
-                text = stringResource(R.string.main_launch_game)
-            )
-        }
     }
 }

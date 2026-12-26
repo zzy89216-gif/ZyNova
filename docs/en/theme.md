@@ -7,7 +7,7 @@ Settings → Basics:
 - Reduce motion
 - Launcher title
 
-The home launch area can be switched between new and old in Settings: the new one shows the large player model standing bare on the right, fully visible and never cropped by a card, with glass account and version cards below it and a full-width "Launch game" button underneath (the only launch entry; there is no extra round button in the version row); the old one keeps the previous launch area; new users default to new, upgrading users default to old.
+The home launch area can be switched between new and old in Settings: the new one shows the large player model standing bare on the right, fully visible and never cropped by a card, with glass account and version cards below it and a round launch button on the right of the version card, matching the Zalith Launcher 2 home layout (the only launch entry); the old one keeps the previous launch area; new users default to new, upgrading users default to old.
 
 Long-press the player model for its settings panel (animation, skin outer layer, cape, auto-rotate and speed, sound, etc.). Animation presets include "Bangyou's Wine" (seated shaking + steady spinning + jelly squash in one animation); tap-to-bounce is on by default — a short tap squashes the model and it springs back — and can be turned off in the panel.
 

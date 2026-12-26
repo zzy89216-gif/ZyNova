@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-25 更新至 28.8.0（正式版））。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.1（正式版））。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.8.1",
+    channel: "stable",
+    date: "2026-12-26",
+    notes: ["正式版：新版主界面改成与 Zalith Launcher 2 一样的布局——右侧大人物模型完整显示不裁切，下方玻璃圆角账号卡与版本卡，版本卡右侧圆形启动按钮（唯一启动入口），删除下方整宽大「启动游戏」按钮。", "升级无数据影响：设置、账号、版本与渲染器配置全部保留；启动仍走原有链路，渲染器版本与设备双门控回退和异常转错误提示不变。全架构发版，官网与介绍页只链通用包。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.1",
+  },
   {
     version: "28.8.0",
     channel: "stable",

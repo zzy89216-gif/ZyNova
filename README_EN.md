@@ -17,11 +17,11 @@ Languages: <a href="README.md">简体中文</a> · <b>English</b> · <a href="i1
 </p>
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk"><img src="docs/assets/readme/download.png" width="680" alt="Download the latest stable APK (Android 8.0+)"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.1/ZyNova-28.8.1.apk"><img src="docs/assets/readme/download.png" width="680" alt="Download the latest stable APK (Android 8.0+)"></a>
 </p>
 
 <p align="center"><sub>
-Latest stable <b>28.8.0</b> · Android 8.0+ · universal APK (per-ABI packages in the Release assets) · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
+Latest stable <b>28.8.1</b> · Android 8.0+ · universal APK (per-ABI packages in the Release assets) · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
 </sub></p>
 
 <p align="center">
@@ -54,7 +54,7 @@ Latest stable <b>28.8.0</b> · Android 8.0+ · universal APK (per-ABI packages i
 - **System integration**: high refresh rate requests and one-tap game-space entries for major brands.
 - **Content and multiplayer**: favourites, local archive and a music player; Terracotta / PCL / Hongshi / Sakura multiplayer.
 - **Plugins (experimental)**: separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification, and plugins never see account tokens or API keys. The workshop currently lists 0 plugins and the protocol is not frozen. See the [plugin docs](plugins/README.md).
-- **Home screen**: new large player model on the right (fully shown, never cropped) with account and version cards with a full-width "Launch game" button below (the only launch entry); long-press the model for animation and sound settings, with a new/old switch in Settings.
+- **Home screen**: new large player model on the right (fully shown, never cropped) with account and version cards with a round launch button on the right of the version card, matching the Zalith Launcher 2 home layout (the only launch entry); long-press the model for animation and sound settings, with a new/old switch in Settings.
 - **Data and network**: game data in public storage, logs in `/ZyNova/logs`; mirrors on demand.
 
 ## Verify the APK
