@@ -94,6 +94,10 @@ def run(script, ctx_json, store_json, allow_network, click_id=None):
         "handlers": {},
         "actions": [],
         "store": {},
+        "extensions": {
+            "surfaces": {}, "engines": [], "download_rules": [],
+            "launch_args": [], "entries": [], "domain": [],
+        },
     }
     try:
         state["store"] = json.loads(store_json or "{}")
@@ -168,8 +172,23 @@ def run(script, ctx_json, store_json, allow_network, click_id=None):
     layout = {"name": "Python 主页", "layout": layout_nodes}
     if state["shell"]:
         layout["shell"] = state["shell"]
+    ext = state.get("extensions") or {}
+    surfaces = {}
+    for name, build_fn in (ext.get("surfaces") or {}).items():
+        tree = build_fn(ctx)
+        nodes = [tree] if isinstance(tree, dict) else list(tree)
+        surfaces[str(name)] = {"name": "Python " + str(name), "layout": nodes}
+    extensions = {
+        "surfaces": surfaces,
+        "engines": ext.get("engines") or [],
+        "download_rules": ext.get("download_rules") or [],
+        "launch_args": ext.get("launch_args") or [],
+        "entries": ext.get("entries") or [],
+        "domain": ext.get("domain") or [],
+    }
     return json.dumps({
         "layout": layout,
         "store": state["store"],
         "actions": state["actions"][:8],
+        "extensions": extensions,
     }, ensure_ascii=False)

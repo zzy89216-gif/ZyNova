@@ -48,7 +48,7 @@ package com.zynova.plugin.api
  * 即可（见 examples/plugin-sample），不需要依赖宿主的任何类。
  */
 object ZyNovaPluginApi {
-    const val API_VERSION: Int = 1
+    const val API_VERSION: Int = 2
 
     /** 插件 Service 的 intent-filter action。 */
     const val ACTION_EXTENSION: String = "com.zynova.plugin.EXTENSION"
@@ -113,6 +113,80 @@ object ZyNovaPluginApi {
      */
     const val CAPABILITY_PYTHON_HOME: String = "python_home"
 
+    // ---- API v2 全面开放（权限分级见文档；密钥永不开放）----
+    /** L2：任意界面贡献（surface 布局数据，宿主校验渲染）。 */
+    const val CAPABILITY_UI_SURFACES: String = "ui_surfaces"
+    /** L2：导航入口贡献（顶栏/侧边栏/下载页等入口）。 */
+    const val CAPABILITY_NAV_ENTRIES: String = "nav_entries"
+    /** L2：设置页条目贡献。 */
+    const val CAPABILITY_SETTINGS_ENTRIES: String = "settings_entries"
+    /** L3 高风险：注册自带引擎（如 Rust 重写版），引擎在插件进程运行，宿主只负责入口与启动。 */
+    const val CAPABILITY_ENGINE: String = "engine"
+    /** L3 高风险：下载逻辑钩子（镜像源改写规则，原始源保留、哈希校验不变）。 */
+    const val CAPABILITY_DOWNLOAD_HOOKS: String = "download_hooks"
+    /** L3 高风险：启动钩子（游戏 JVM 参数注入；含密钥字样的系统属性一律拒绝）。 */
+    const val CAPABILITY_LAUNCH_HOOKS: String = "launch_hooks"
+    /** Python 接口全开放：脚本声明 extensions（界面/引擎/下载/启动/条目），宿主逐项校验注册，密钥不进 ctx。 */
+    const val CAPABILITY_PYTHON_EXTENSIONS: String = "python_extensions"
+    /** C/C++ 原生代码：插件自带 .so 在插件自己进程经 JNI 运行（不进宿主进程，碰不到密钥）；游戏侧原生库另走 FCLNativePlugin。 */
+    const val CAPABILITY_NATIVE_CODE: String = "native_code"
+    /** Python 接口：脚本声明 extensions，宿主逐项校验注册，密钥不进 ctx。 */
+    /** L3：自定义文件浏览器/文件操作流程入口。 */
+    const val CAPABILITY_FILE_MANAGER: String = "file_manager"
+    /** L3：扩展账户类型（只注册类型与登录入口，永不读取密钥/令牌）。 */
+    const val CAPABILITY_ACCOUNT_TYPES: String = "account_types"
+    /** L3：注册渲染后端/扩展渲染器管理。 */
+    const val CAPABILITY_RENDERER_BACKENDS: String = "renderer_backends"
+    /** L3：网络钩子（代理/缓存策略声明，宿主校验后应用）。 */
+    const val CAPABILITY_NETWORK_HOOKS: String = "network_hooks"
+    /** L3：版本钩子（自定义版本解析/安装/更新入口）。 */
+    const val CAPABILITY_VERSION_HOOKS: String = "version_hooks"
+    /** Storage 级：访问用户授权的文件目录（宿主私有目录与密钥永不授权）。 */
+    const val CAPABILITY_STORAGE_ACCESS: String = "storage_access"
+    /** System 级：调用系统能力入口（通知/快捷方式等，宿主代办）。 */
+    const val CAPABILITY_SYSTEM: String = "system"
+    /** Core 级（最高）：替换核心模块入口（下载器/版本解析/渲染管理等宿主模块的插件实现注册）。 */
+    const val CAPABILITY_CORE_MODULES: String = "core_modules"
+
+    // ---- 权限等级（按等级分权，批准页按级列出）----
+    const val TIER_UI: String = "UI"
+    const val TIER_STORAGE: String = "Storage"
+    const val TIER_NETWORK: String = "Network"
+    const val TIER_DOWNLOAD: String = "Download"
+    const val TIER_GAME: String = "Game"
+    const val TIER_NATIVE: String = "Native"
+    const val TIER_SYSTEM: String = "System"
+    const val TIER_CORE: String = "Core"
+
+    /** 能力 -> 权限等级。密钥不属于任何等级，永不开放。 */
+    val CAPABILITY_TIERS: Map<String, String> = mapOf(
+        CAPABILITY_HOME_CARD to TIER_UI,
+        CAPABILITY_THEME to TIER_UI,
+        CAPABILITY_PAGE to TIER_UI,
+        CAPABILITY_HOME_LAYOUT to TIER_UI,
+        CAPABILITY_UI_SURFACES to TIER_UI,
+        CAPABILITY_NAV_ENTRIES to TIER_UI,
+        CAPABILITY_SETTINGS_ENTRIES to TIER_UI,
+        CAPABILITY_FILE_MANAGER to TIER_STORAGE,
+        CAPABILITY_STORAGE_ACCESS to TIER_STORAGE,
+        CAPABILITY_NETWORK_HOOKS to TIER_NETWORK,
+        CAPABILITY_DOWNLOAD_HOOKS to TIER_DOWNLOAD,
+        CAPABILITY_ACTIONS to TIER_GAME,
+        CAPABILITY_LAUNCH_HOOKS to TIER_GAME,
+        CAPABILITY_ENGINE to TIER_GAME,
+        CAPABILITY_RENDERER_BACKENDS to TIER_GAME,
+        CAPABILITY_NATIVE_CODE to TIER_NATIVE,
+        CAPABILITY_SYSTEM to TIER_SYSTEM,
+        CAPABILITY_ACCOUNT_TYPES to TIER_SYSTEM,
+        CAPABILITY_VERSION_HOOKS to TIER_CORE,
+        CAPABILITY_CORE_MODULES to TIER_CORE,
+        CAPABILITY_EVENTS to TIER_SYSTEM,
+        CAPABILITY_STATE to TIER_SYSTEM,
+        CAPABILITY_LOG to TIER_SYSTEM,
+        CAPABILITY_PYTHON_HOME to TIER_UI,
+        CAPABILITY_PYTHON_EXTENSIONS to TIER_CORE
+    )
+
     // ---- 宿主 -> 插件 ----
     /** 绑定成功后宿主发的第一条：data 带 api_version 与非敏感状态；replyTo 是宿主 Messenger。 */
     const val MSG_HOST_HELLO: Int = 1001
@@ -145,6 +219,10 @@ object ZyNovaPluginApi {
      * 回退默认首界面并人话报错（含脚本行号）。
      */
     const val MSG_PYTHON_HOME_RUN: Int = 1009
+    /** 界面贡献按钮点击：data 带 surface / button_id。 */
+    const val MSG_SURFACE_BUTTON: Int = 1010
+    /** 引擎启动请求：data 带 engine_id，插件在自己进程拉起引擎界面。 */
+    const val MSG_LAUNCH_ENGINE: Int = 1011
 
     // ---- 插件 -> 宿主 ----
     /** 注册 / 更新主页卡片：card_id / title / subtitle / accent_argb。 */
@@ -178,6 +256,32 @@ object ZyNovaPluginApi {
      * error + error_line（失败时，行号指向 home.py）。
      */
     const val MSG_PYTHON_HOME_RESULT: Int = 2011
+    /** 注册任意界面贡献：surface / layout_json。 */
+    const val MSG_REGISTER_SURFACE: Int = 2012
+    /** 清除界面贡献：surface。 */
+    const val MSG_CLEAR_SURFACE: Int = 2013
+    /** 注册引擎：engine_id / title / subtitle / version_support。 */
+    const val MSG_REGISTER_ENGINE: Int = 2014
+    /** 注销引擎：engine_id。 */
+    const val MSG_UNREGISTER_ENGINE: Int = 2015
+    /** 注册下载镜像规则：url_prefix / mirror_prefix（均须 https）。 */
+    const val MSG_REGISTER_DOWNLOAD_RULE: Int = 2016
+    /** 清除本插件全部下载规则。 */
+    const val MSG_CLEAR_DOWNLOAD_RULES: Int = 2017
+    /** 注册启动钩子：jvm_args_json（字符串数组）。 */
+    const val MSG_REGISTER_LAUNCH_HOOK: Int = 2018
+    /** 清除本插件启动钩子。 */
+    const val MSG_CLEAR_LAUNCH_HOOK: Int = 2019
+    /** 注册设置条目：entry_id / title / subtitle。 */
+    const val MSG_REGISTER_SETTINGS_ENTRY: Int = 2020
+    /** 注册导航入口：entry_id / title / surface。 */
+    const val MSG_REGISTER_NAV_ENTRY: Int = 2021
+    /** 注销设置/导航条目：entry_id。 */
+    const val MSG_UNREGISTER_ENTRY: Int = 2022
+    /** 注册领域扩展：kind=file_browser/account_type/renderer_backend/network_rule/version_hook，entry_id/title/subtitle/target。 */
+    const val MSG_REGISTER_DOMAIN_EXTENSION: Int = 2023
+    /** 注销领域扩展：kind/entry_id。 */
+    const val MSG_UNREGISTER_DOMAIN_EXTENSION: Int = 2024
 
     // ---- Bundle 键 ----
     const val KEY_API_VERSION: String = "api_version"
@@ -206,6 +310,15 @@ object ZyNovaPluginApi {
     const val KEY_ALLOW_NETWORK: String = "allow_network"
     const val KEY_ERROR: String = "error"
     const val KEY_ERROR_LINE: String = "error_line"
+    const val KEY_SURFACE: String = "surface"
+    const val KEY_ENGINE_ID: String = "engine_id"
+    const val KEY_VERSION_SUPPORT: String = "version_support"
+    const val KEY_URL_PREFIX: String = "url_prefix"
+    const val KEY_MIRROR_PREFIX: String = "mirror_prefix"
+    const val KEY_JVM_ARGS_JSON: String = "jvm_args_json"
+    const val KEY_ENTRY_ID: String = "entry_id"
+    const val KEY_EXTENSIONS_JSON: String = "extensions_json"
+    const val KEY_KIND: String = "kind"
 
     // ---- 非敏感状态键（MSG_HOST_HELLO / MSG_STATE 的 data）----
     /** 当前选中实例名，无则缺省。 */
@@ -222,6 +335,12 @@ object ZyNovaPluginApi {
     const val EVENT_GAME_EXITED: String = "game_exited"
     const val EVENT_INSTANCE_CHANGED: String = "instance_changed"
     const val EVENT_DOWNLOAD_FINISHED: String = "download_finished"
+    const val EVENT_DOWNLOAD_STARTED: String = "download_started"
+    const val EVENT_SETTINGS_CHANGED: String = "settings_changed"
+    const val EVENT_ACCOUNT_CHANGED: String = "account_changed"
+    const val EVENT_RENDERER_CHANGED: String = "renderer_changed"
+    const val EVENT_VERSION_INSTALLED: String = "version_installed"
+    const val EVENT_PLUGIN_REGISTERED: String = "plugin_registered"
 
     // ---- 代办动作 ----
     /** 启动实例：instance 为实例名，缺省启动当前选中实例。 */
@@ -236,6 +355,20 @@ object ZyNovaPluginApi {
     const val ACTION_OPEN_INSTANCES: String = "open_instances"
     /** 打开下载页（官方页，只能跳转）。 */
     const val ACTION_OPEN_DOWNLOAD: String = "open_download"
+    /** 启动已注册引擎：target 为 engine_id（需 engine + page 能力）。 */
+    const val ACTION_LAUNCH_ENGINE: String = "launch_engine"
+
+    // ---- 界面贡献 surface 名（任意界面）----
+    const val SURFACE_HOME: String = "home"
+    const val SURFACE_DOWNLOAD: String = "download"
+    const val SURFACE_SETTINGS: String = "settings"
+    const val SURFACE_INSTANCES: String = "instances"
+    const val SURFACE_MULTIPLAYER: String = "multiplayer"
+    const val SURFACE_MUSIC: String = "music"
+    const val SURFACE_ABOUT: String = "about"
+    const val SURFACE_GAME_OVERLAY: String = "game_overlay"
+    const val SURFACE_TOP_BAR: String = "top_bar"
+    const val SURFACE_SIDEBAR: String = "sidebar"
 }
 
 /** 主页卡片的声明式描述（跨进程传递，不含回调；点击走 MSG_CARD_CLICKED）。 */

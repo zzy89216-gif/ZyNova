@@ -61,7 +61,23 @@ object PluginDiscovery {
         ZyNovaPluginApi.CAPABILITY_LOG,
         ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT,
         ZyNovaPluginApi.CAPABILITY_HOME,
-        ZyNovaPluginApi.CAPABILITY_PYTHON_HOME
+        ZyNovaPluginApi.CAPABILITY_PYTHON_HOME,
+        ZyNovaPluginApi.CAPABILITY_UI_SURFACES,
+        ZyNovaPluginApi.CAPABILITY_NAV_ENTRIES,
+        ZyNovaPluginApi.CAPABILITY_SETTINGS_ENTRIES,
+        ZyNovaPluginApi.CAPABILITY_ENGINE,
+        ZyNovaPluginApi.CAPABILITY_DOWNLOAD_HOOKS,
+        ZyNovaPluginApi.CAPABILITY_LAUNCH_HOOKS,
+        ZyNovaPluginApi.CAPABILITY_NATIVE_CODE,
+        ZyNovaPluginApi.CAPABILITY_PYTHON_EXTENSIONS,
+        ZyNovaPluginApi.CAPABILITY_FILE_MANAGER,
+        ZyNovaPluginApi.CAPABILITY_ACCOUNT_TYPES,
+        ZyNovaPluginApi.CAPABILITY_RENDERER_BACKENDS,
+        ZyNovaPluginApi.CAPABILITY_NETWORK_HOOKS,
+        ZyNovaPluginApi.CAPABILITY_VERSION_HOOKS,
+        ZyNovaPluginApi.CAPABILITY_STORAGE_ACCESS,
+        ZyNovaPluginApi.CAPABILITY_SYSTEM,
+        ZyNovaPluginApi.CAPABILITY_CORE_MODULES
     )
 
     /** 发现全部已安装插件。单个插件解析失败只跳过它，不影响其他插件。 */

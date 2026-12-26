@@ -20,7 +20,7 @@
                 android:value="1" />
             <meta-data
                 android:name="com.zynova.plugin.CAPABILITIES"
-                android:value="python_home,home_layout,actions,state,log" />
+                android:value="python_home,python_extensions,home_layout,actions,state,log,ui_surfaces,nav_entries,settings_entries,engine,download_hooks,launch_hooks,file_manager,account_types,renderer_backends,network_hooks,version_hooks" />
             <meta-data
                 android:name="com.zynova.plugin.DESCRIPTION"
                 android:value="官方 Python 主页运行时：在独立进程执行你的 home.py 生成首界面（实验性）" />

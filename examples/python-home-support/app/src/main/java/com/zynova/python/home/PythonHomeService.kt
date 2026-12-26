@@ -163,6 +163,9 @@ class PythonHomeService : Service() {
             result.optJSONArray("actions")?.let {
                 putString(ZyNovaPluginApi.KEY_ACTIONS_JSON, it.toString())
             }
+            result.optJSONObject("extensions")?.let {
+                putString(ZyNovaPluginApi.KEY_EXTENSIONS_JSON, it.toString())
+            }
             result.optString("error").takeIf { it.isNotBlank() }?.let {
                 putString(ZyNovaPluginApi.KEY_ERROR, it)
                 putInt(ZyNovaPluginApi.KEY_ERROR_LINE, result.optInt("error_line", 0))

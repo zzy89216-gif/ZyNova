@@ -190,7 +190,39 @@ fun PluginSettingsScreen(
         ZyNovaPluginApi.CAPABILITY_HOME_LAYOUT to
             stringResource(R.string.plugin_capability_home_layout),
         ZyNovaPluginApi.CAPABILITY_PYTHON_HOME to
-            stringResource(R.string.plugin_capability_python_home)
+            stringResource(R.string.plugin_capability_python_home),
+        ZyNovaPluginApi.CAPABILITY_UI_SURFACES to
+            stringResource(R.string.plugin_capability_ui_surfaces),
+        ZyNovaPluginApi.CAPABILITY_NAV_ENTRIES to
+            stringResource(R.string.plugin_capability_nav_entries),
+        ZyNovaPluginApi.CAPABILITY_SETTINGS_ENTRIES to
+            stringResource(R.string.plugin_capability_settings_entries),
+        ZyNovaPluginApi.CAPABILITY_ENGINE to
+            stringResource(R.string.plugin_capability_engine),
+        ZyNovaPluginApi.CAPABILITY_DOWNLOAD_HOOKS to
+            stringResource(R.string.plugin_capability_download_hooks),
+        ZyNovaPluginApi.CAPABILITY_LAUNCH_HOOKS to
+            stringResource(R.string.plugin_capability_launch_hooks),
+        ZyNovaPluginApi.CAPABILITY_NATIVE_CODE to
+            stringResource(R.string.plugin_capability_native_code),
+        ZyNovaPluginApi.CAPABILITY_PYTHON_EXTENSIONS to
+            stringResource(R.string.plugin_capability_python_extensions),
+        ZyNovaPluginApi.CAPABILITY_FILE_MANAGER to
+            stringResource(R.string.plugin_capability_file_manager),
+        ZyNovaPluginApi.CAPABILITY_ACCOUNT_TYPES to
+            stringResource(R.string.plugin_capability_account_types),
+        ZyNovaPluginApi.CAPABILITY_RENDERER_BACKENDS to
+            stringResource(R.string.plugin_capability_renderer_backends),
+        ZyNovaPluginApi.CAPABILITY_NETWORK_HOOKS to
+            stringResource(R.string.plugin_capability_network_hooks),
+        ZyNovaPluginApi.CAPABILITY_VERSION_HOOKS to
+            stringResource(R.string.plugin_capability_version_hooks),
+        ZyNovaPluginApi.CAPABILITY_STORAGE_ACCESS to
+            stringResource(R.string.plugin_capability_storage_access),
+        ZyNovaPluginApi.CAPABILITY_SYSTEM to
+            stringResource(R.string.plugin_capability_system),
+        ZyNovaPluginApi.CAPABILITY_CORE_MODULES to
+            stringResource(R.string.plugin_capability_core_modules)
     )
     val capabilityNoneText = stringResource(R.string.plugin_capability_none)
 

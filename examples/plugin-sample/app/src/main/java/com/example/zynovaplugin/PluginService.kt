@@ -30,6 +30,7 @@ class PluginService : Service() {
                 send(ZyNovaPluginApi.MSG_REGISTER_THEME, Bundle().apply {
                     putLong(ZyNovaPluginApi.KEY_PRIMARY_ARGB, 0xFF6750A4)
                 })
+                registerExtensions()
                 send(ZyNovaPluginApi.MSG_SUBSCRIBE_EVENTS, Bundle().apply {
                     putString(
                         ZyNovaPluginApi.KEY_EVENTS,
@@ -82,6 +83,36 @@ class PluginService : Service() {
     })
 
     override fun onBind(intent: Intent?): IBinder = incoming.binder
+
+    /** API v2 全面开放示范：Java 注册 + C/C++ 原生信息。 */
+    private fun registerExtensions() {
+        send(ZyNovaPluginApi.MSG_REGISTER_ENGINE, Bundle().apply {
+            putString(ZyNovaPluginApi.KEY_ENGINE_ID, "native_sample")
+            putString(ZyNovaPluginApi.KEY_TITLE, "原生引擎示范")
+            putString(
+                ZyNovaPluginApi.KEY_SUBTITLE,
+                NativeBridge.engineInfoOrFallback()
+            )
+        })
+        send(ZyNovaPluginApi.MSG_REGISTER_NAV_ENTRY, Bundle().apply {
+            putString(ZyNovaPluginApi.KEY_ENTRY_ID, "sample_nav")
+            putString(ZyNovaPluginApi.KEY_TITLE, "示例入口")
+            putString(ZyNovaPluginApi.KEY_SURFACE, ZyNovaPluginApi.SURFACE_DOWNLOAD)
+        })
+        send(ZyNovaPluginApi.MSG_REGISTER_SETTINGS_ENTRY, Bundle().apply {
+            putString(ZyNovaPluginApi.KEY_ENTRY_ID, "sample_settings")
+            putString(ZyNovaPluginApi.KEY_TITLE, "示例设置条目")
+        })
+        //下载钩子示范（注释掉的镜像请换成你自己的 https 镜像）：
+        //send(MSG_REGISTER_DOWNLOAD_RULE, Bundle().apply {
+        //    putString(KEY_URL_PREFIX, "https://libraries.minecraft.net/")
+        //    putString(KEY_MIRROR_PREFIX, "https://mirror.example.com/libraries/")
+        //})
+        //启动钩子示范：含密钥字样的参数会被宿主拒绝
+        //send(MSG_REGISTER_LAUNCH_HOOK, Bundle().apply {
+        //    putString(KEY_JVM_ARGS_JSON, "[\"-Dexample.flag=1\"]")
+        //})
+    }
 
     private fun registerCard(subtitle: String) {
         send(ZyNovaPluginApi.MSG_REGISTER_CARD, Bundle().apply {

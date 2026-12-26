@@ -265,7 +265,7 @@ for non-maintainers). `versionCode` must increase every release.
 </activity>
 ```
 
-`API_VERSION` is required and only `1` is supported; missing or
+`API_VERSION` is required and `1` and `2` are supported; full-open capabilities need `2`; missing or
 unsupported means visible but not enableable. Put both meta-data on
 the Service, not split onto `<application>`. Service and page must
 be exported without permission protection or the host cannot bind/
@@ -586,3 +586,77 @@ Related: [Plugins (experimental)](plugin.md) ·
 [JSON layout](custom-home.md) · [Embedded Python](custom-home-python.md) ·
 repository `plugins/README.md`, `examples/plugin-sample/`,
 `examples/python-home-support/`
+
+
+## API v2 full openness (Java / Kotlin / C / C++)
+
+Three language routes, one protocol: Java/Kotlin plugin APKs use the
+Messenger protocol; C/C++ builds an NDK `.so` that runs in the
+plugin process via JNI and hands results to the Java layer
+(see `examples/plugin-sample/app/src/main/cpp/`), declaring the
+`native_code` capability. Game-side native libraries keep using the
+existing `FCLNativePlugin` metadata. Native code never enters the
+host process.
+
+Permission tiers (listed in plain language on the approval screen;
+warning + lock-screen verification unchanged):
+
+- L1 basics: `home_card`, `theme`, `page`, `events`, `actions`,
+  `state`, `log`, `home_layout`.
+- L2 UI: `ui_surfaces` (contributions on any surface: home /
+  download / settings / instances / multiplayer / music / about /
+  game_overlay / top_bar / sidebar; layout JSON validated by host),
+  `nav_entries`, `settings_entries`.
+- L3 high risk: `engine` (bundled engine such as a Rust rewrite;
+  the engine runs in the plugin process, the launcher only provides
+  the entry and launch via the `launch_engine` action),
+  `download_hooks` (mirror rules, https on both ends, mirrors are
+  added only — original sources and hash checks unchanged),
+  `launch_hooks` (game JVM arguments; `-D` arguments mentioning
+  token/secret/password/api_key are always rejected),
+  `native_code`.
+
+The secret boundary is unchanged: account tokens, AI API keys,
+signing material and the host private directory never enter the
+protocol, for Java and C/C++ alike. Disabling/revoking/uninstalling
+a plugin withdraws all its extension contributions. Message numbers
+2012-2022 and keys live in `ZyNovaPlugin.kt`; the sample plugin
+demonstrates engine/entry registration and the C/C++ bridge.
+
+### Openness checklist mapping
+
+- UI system: `ui_surfaces` for every page/component/layout
+  (animation and theme via layout data and `theme`); `home_layout`
+  fully takes over the home screen with arbitrary components.
+- Settings: `settings_entries` adds items; the settings surface
+  replaces layout; removing/replacing official items goes through
+  layout takeover.
+- Downloads: `download_hooks` mirror rules enter the download
+  engine (concurrency/resume are host engine features; mirrors join
+  segmenting and source rotation automatically).
+- Game launch: `launch_hooks` arguments, `actions` flow extension,
+  environment via JVM argument declarations.
+- Files: `file_manager` domain extension for custom file browsers.
+- Accounts: `account_types` extends account types and login entry;
+  keys can never be read.
+- Rendering: `renderer_backends` registers backends; existing
+  renderer/driver plugin mechanisms unchanged.
+- Network: `network_hooks` proxy/cache policy declarations.
+- Versions: `version_hooks` parsing/install/update entries.
+- Low level: `native_code` C/C++, JNI and Rust engines (`engine`)
+  through controlled interfaces, code in the plugin process.
+- Events: `events` covers launch/exit/instance/download/settings/
+  account/renderer/version/plugin-registration events.
+- Languages: Java, Kotlin, C, C++, Python (`python_extensions`;
+  scripts declare all of the above via the `launcher` object).
+
+### Permission tiers
+
+Eight tiers: UI (interface) -> Storage (authorized folders) ->
+Network (network policy) -> Download (download sources) -> Game
+(launch/engines/rendering) -> Native (native modules) -> System
+(system capabilities/account types/events/state) -> Core (core
+module replacement, highest). Capability-to-tier mapping lives in
+`CAPABILITY_TIERS`; the approval screen lists each capability with
+its tier. Secrets belong to no tier: account tokens, AI API keys
+and signing material are never opened, not even at Core tier.

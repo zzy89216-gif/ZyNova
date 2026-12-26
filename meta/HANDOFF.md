@@ -1,5 +1,7 @@
 # ZyNova 项目交接文档（Handoff）
 
+> 2026-12-26 插件 API v2 全面开放（未发版）：Java/Kotlin/C/C++ 三套，任意界面/引擎/下载镜像/启动参数/条目，L1/L2/L3 分级，密钥永不开放；代码 PluginExtensions.kt + 协议 v2，文档 plugin-development 中英。
+
 > 本文档供任何接手者（人类或 AI）快速理解项目现状并继续开发。请先完整阅读再动手。
 >
 > **先读 [`AGENTS.md`](../AGENTS.md)**：那是给接手者的入口（当前状态、发版流程、坑、文档规则都在里面）。

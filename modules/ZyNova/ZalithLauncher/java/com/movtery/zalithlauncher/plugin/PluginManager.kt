@@ -118,7 +118,13 @@ object PluginManager {
         ZyNovaPluginApi.EVENT_GAME_LAUNCHED,
         ZyNovaPluginApi.EVENT_GAME_EXITED,
         ZyNovaPluginApi.EVENT_INSTANCE_CHANGED,
-        ZyNovaPluginApi.EVENT_DOWNLOAD_FINISHED
+        ZyNovaPluginApi.EVENT_DOWNLOAD_FINISHED,
+        ZyNovaPluginApi.EVENT_DOWNLOAD_STARTED,
+        ZyNovaPluginApi.EVENT_SETTINGS_CHANGED,
+        ZyNovaPluginApi.EVENT_ACCOUNT_CHANGED,
+        ZyNovaPluginApi.EVENT_RENDERER_CHANGED,
+        ZyNovaPluginApi.EVENT_VERSION_INSTALLED,
+        ZyNovaPluginApi.EVENT_PLUGIN_REGISTERED
     )
 
     /** 代办动作白名单。 */
@@ -128,7 +134,8 @@ object PluginManager {
         ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE,
         ZyNovaPluginApi.ACTION_LAUNCH_RECENT,
         ZyNovaPluginApi.ACTION_OPEN_INSTANCES,
-        ZyNovaPluginApi.ACTION_OPEN_DOWNLOAD
+        ZyNovaPluginApi.ACTION_OPEN_DOWNLOAD,
+        ZyNovaPluginApi.ACTION_LAUNCH_ENGINE
     )
 
     // ---- 频率限制（入口计数：Binder 线程上先限流再排队）----
@@ -801,7 +808,11 @@ object PluginManager {
      * 打开插件全屏页面。未批准（按当前安装包指纹核对）或未声明
      * page 能力、页面非导出时一律拒绝——拿旧快照也绕不过。
      */
-    fun openPluginPage(context: Context, plugin: DiscoveredPlugin): Boolean {
+    fun openPluginPage(
+        context: Context,
+        plugin: DiscoveredPlugin,
+        engineId: String? = null
+    ): Boolean {
         if (PluginBlocklist.isBlocked(plugin.packageName)) return false
         val appContext = context.applicationContext ?: context
         val current = PluginFailureIsolation.runOrNull(
@@ -822,6 +833,9 @@ object PluginManager {
             val intent = Intent(ZyNovaPluginApi.ACTION_EXTENSION_PAGE).apply {
                 component = ComponentName(current.packageName, current.pageClass)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                engineId?.let {
+                    putExtra(ZyNovaPluginApi.KEY_ENGINE_ID, it)
+                }
             }
             context.startActivity(intent)
             true
@@ -2318,6 +2332,10 @@ object PluginManager {
                                 )
                             }
                         }
+                        //Python 全开放扩展声明：逐项能力门控+校验注册
+                        data.getString(ZyNovaPluginApi.KEY_EXTENSIONS_JSON)
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { applyPythonExtensions(it) }
                         //脚本请求的宿主动作：白名单 + 原有代办节流/能力门控
                         val actionsJson =
                             data.getString(ZyNovaPluginApi.KEY_ACTIONS_JSON)
@@ -2365,6 +2383,191 @@ object PluginManager {
                                         }
                                     }
                                 }
+                        }
+                    }
+                    ZyNovaPluginApi.MSG_REGISTER_SURFACE -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_UI_SURFACES)) return
+                        val surface = data.getString(ZyNovaPluginApi.KEY_SURFACE)
+                        val json = data.getString(ZyNovaPluginApi.KEY_LAYOUT_JSON)
+                        val ok = PluginExtensionValidation.validSurface(surface) &&
+                            !json.isNullOrBlank() &&
+                            json.toByteArray(Charsets.UTF_8).size <= HomeDsl.MAX_BYTES &&
+                            runCatching { HomeDsl.parse(json) }.isSuccess &&
+                            PluginExtensions.registerSurface(
+                                PluginSurfaceContribution(
+                                    plugin.packageName, plugin.label,
+                                    surface!!, json!!
+                                )
+                            )
+                        sendExtensionResult(gen, "register_surface", ok)
+                    }
+                    ZyNovaPluginApi.MSG_CLEAR_SURFACE -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_UI_SURFACES)) return
+                        data.getString(ZyNovaPluginApi.KEY_SURFACE)?.let {
+                            PluginExtensions.clearSurface(plugin.packageName, it)
+                        }
+                    }
+                    ZyNovaPluginApi.MSG_REGISTER_ENGINE -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_ENGINE)) return
+                        val engineId = data.getString(ZyNovaPluginApi.KEY_ENGINE_ID)
+                        val title = PluginText.sanitize(
+                            data.getString(ZyNovaPluginApi.KEY_TITLE), MAX_TITLE_LENGTH
+                        )
+                        val ok = PluginExtensionValidation.validId(engineId) &&
+                            title.isNotEmpty() &&
+                            PluginExtensions.registerEngine(
+                                PluginEngineContribution(
+                                    plugin.packageName, plugin.label, engineId!!, title,
+                                    PluginText.sanitize(
+                                        data.getString(ZyNovaPluginApi.KEY_SUBTITLE),
+                                        MAX_SUBTITLE_LENGTH
+                                    ).takeIf { it.isNotEmpty() },
+                                    PluginText.sanitize(
+                                        data.getString(ZyNovaPluginApi.KEY_VERSION_SUPPORT),
+                                        MAX_SUBTITLE_LENGTH
+                                    ).takeIf { it.isNotEmpty() }
+                                )
+                            )
+                        sendExtensionResult(gen, "register_engine", ok)
+                    }
+                    ZyNovaPluginApi.MSG_UNREGISTER_ENGINE -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_ENGINE)) return
+                        data.getString(ZyNovaPluginApi.KEY_ENGINE_ID)?.let {
+                            PluginExtensions.unregisterEngine(plugin.packageName, it)
+                        }
+                    }
+                    ZyNovaPluginApi.MSG_REGISTER_DOWNLOAD_RULE -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_DOWNLOAD_HOOKS)) return
+                        val prefix = data.getString(ZyNovaPluginApi.KEY_URL_PREFIX)
+                        val mirror = data.getString(ZyNovaPluginApi.KEY_MIRROR_PREFIX)
+                        val ok = PluginExtensionValidation
+                            .validDownloadRule(prefix, mirror) &&
+                            PluginExtensions.registerDownloadRule(
+                                PluginDownloadRule(plugin.packageName, prefix!!, mirror!!)
+                            )
+                        sendExtensionResult(gen, "register_download_rule", ok)
+                    }
+                    ZyNovaPluginApi.MSG_CLEAR_DOWNLOAD_RULES -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_DOWNLOAD_HOOKS)) return
+                        PluginExtensions.clearDownloadRules(plugin.packageName)
+                    }
+                    ZyNovaPluginApi.MSG_REGISTER_LAUNCH_HOOK -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_LAUNCH_HOOKS)) return
+                        val argsJson =
+                            data.getString(ZyNovaPluginApi.KEY_JVM_ARGS_JSON)
+                        val args = runCatching {
+                            val array = JSONArray(argsJson.orEmpty())
+                            (0 until minOf(array.length(), 64)).map {
+                                array.optString(it)
+                            }
+                        }.getOrDefault(emptyList())
+                        PluginExtensions.registerLaunchHook(plugin.packageName, args)
+                        sendExtensionResult(
+                            gen, "register_launch_hook",
+                            PluginExtensionValidation.sanitizeJvmArgs(args).isNotEmpty()
+                        )
+                    }
+                    ZyNovaPluginApi.MSG_CLEAR_LAUNCH_HOOK -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_LAUNCH_HOOKS)) return
+                        PluginExtensions.clearLaunchHook(plugin.packageName)
+                    }
+                    ZyNovaPluginApi.MSG_REGISTER_SETTINGS_ENTRY,
+                    ZyNovaPluginApi.MSG_REGISTER_NAV_ENTRY -> {
+                        val isSettings =
+                            message.what == ZyNovaPluginApi.MSG_REGISTER_SETTINGS_ENTRY
+                        val capability = if (isSettings) {
+                            ZyNovaPluginApi.CAPABILITY_SETTINGS_ENTRIES
+                        } else {
+                            ZyNovaPluginApi.CAPABILITY_NAV_ENTRIES
+                        }
+                        if (!hasCapability(capability)) return
+                        val entryId = data.getString(ZyNovaPluginApi.KEY_ENTRY_ID)
+                        val title = PluginText.sanitize(
+                            data.getString(ZyNovaPluginApi.KEY_TITLE), MAX_TITLE_LENGTH
+                        )
+                        val surface = data.getString(ZyNovaPluginApi.KEY_SURFACE)
+                        val ok = PluginExtensionValidation.validId(entryId) &&
+                            title.isNotEmpty() &&
+                            (surface == null ||
+                                PluginExtensionValidation.validSurface(surface)) &&
+                            PluginExtensions.registerEntry(
+                                PluginEntryContribution(
+                                    plugin.packageName, plugin.label, entryId!!, title,
+                                    PluginText.sanitize(
+                                        data.getString(ZyNovaPluginApi.KEY_SUBTITLE),
+                                        MAX_SUBTITLE_LENGTH
+                                    ).takeIf { it.isNotEmpty() },
+                                    surface,
+                                    if (isSettings) "settings" else "nav"
+                                )
+                            )
+                        sendExtensionResult(gen, "register_entry", ok)
+                    }
+                    ZyNovaPluginApi.MSG_UNREGISTER_ENTRY -> {
+                        if (!hasCapability(ZyNovaPluginApi.CAPABILITY_SETTINGS_ENTRIES) &&
+                            !hasCapability(ZyNovaPluginApi.CAPABILITY_NAV_ENTRIES)
+                        ) return
+                        data.getString(ZyNovaPluginApi.KEY_ENTRY_ID)?.let {
+                            PluginExtensions.unregisterEntry(plugin.packageName, it)
+                        }
+                    }
+                    ZyNovaPluginApi.MSG_REGISTER_DOMAIN_EXTENSION -> {
+                        val kind = data.getString(ZyNovaPluginApi.KEY_KIND)
+                        val capability = when (kind) {
+                            "file_browser" ->
+                                ZyNovaPluginApi.CAPABILITY_FILE_MANAGER
+                            "account_type" ->
+                                ZyNovaPluginApi.CAPABILITY_ACCOUNT_TYPES
+                            "renderer_backend" ->
+                                ZyNovaPluginApi.CAPABILITY_RENDERER_BACKENDS
+                            "network_rule" ->
+                                ZyNovaPluginApi.CAPABILITY_NETWORK_HOOKS
+                            "version_hook" ->
+                                ZyNovaPluginApi.CAPABILITY_VERSION_HOOKS
+                            "storage_provider" ->
+                                ZyNovaPluginApi.CAPABILITY_STORAGE_ACCESS
+                            "system_service" ->
+                                ZyNovaPluginApi.CAPABILITY_SYSTEM
+                            "core_module" ->
+                                ZyNovaPluginApi.CAPABILITY_CORE_MODULES
+                            else -> null
+                        }
+                        if (capability == null || !hasCapability(capability)) {
+                            sendExtensionResult(gen, "register_domain_extension", false)
+                            return
+                        }
+                        val entryId = data.getString(ZyNovaPluginApi.KEY_ENTRY_ID)
+                        val title = PluginText.sanitize(
+                            data.getString(ZyNovaPluginApi.KEY_TITLE), MAX_TITLE_LENGTH
+                        )
+                        //账户类型扩展只注册入口，target 含密钥字样直接拒绝
+                        val target = data.getString(ZyNovaPluginApi.KEY_TARGET)
+                        val targetOk = target == null ||
+                            (target.length <= 256 && !PluginText.hasUnsafe(target) &&
+                                listOf("token", "secret", "password", "api_key")
+                                    .none { it in target.lowercase() })
+                        val ok = PluginExtensionValidation.validId(entryId) &&
+                            title.isNotEmpty() && targetOk &&
+                            PluginExtensions.registerDomainExtension(
+                                PluginDomainExtension(
+                                    plugin.packageName, plugin.label, kind!!,
+                                    entryId!!, title,
+                                    PluginText.sanitize(
+                                        data.getString(ZyNovaPluginApi.KEY_SUBTITLE),
+                                        MAX_SUBTITLE_LENGTH
+                                    ).takeIf { it.isNotEmpty() },
+                                    target
+                                )
+                            )
+                        sendExtensionResult(gen, "register_domain_extension", ok)
+                    }
+                    ZyNovaPluginApi.MSG_UNREGISTER_DOMAIN_EXTENSION -> {
+                        val kind = data.getString(ZyNovaPluginApi.KEY_KIND)
+                        val entryId = data.getString(ZyNovaPluginApi.KEY_ENTRY_ID)
+                        if (kind != null && entryId != null) {
+                            PluginExtensions.unregisterDomainExtension(
+                                plugin.packageName, kind, entryId
+                            )
                         }
                     }
                     ZyNovaPluginApi.MSG_LOG -> {
@@ -2448,6 +2651,175 @@ object PluginManager {
             }
         }
 
+        /** Python extensions 解析：每段都要对应能力，校验同自研接口。 */
+        private fun applyPythonExtensions(json: String) {
+            if (!hasCapability(ZyNovaPluginApi.CAPABILITY_PYTHON_EXTENSIONS)) return
+            val root = runCatching { JSONObject(json) }.getOrNull() ?: return
+            if (hasCapability(ZyNovaPluginApi.CAPABILITY_UI_SURFACES)) {
+                root.optJSONObject("surfaces")?.let { surfaces ->
+                    val names = surfaces.keys()
+                    while (names.hasNext()) {
+                        val surface = names.next()
+                        val layout = surfaces.optJSONObject(surface)?.toString()
+                        if (PluginExtensionValidation.validSurface(surface) &&
+                            !layout.isNullOrBlank() &&
+                            layout.toByteArray(Charsets.UTF_8).size <=
+                                HomeDsl.MAX_BYTES &&
+                            runCatching { HomeDsl.parse(layout) }.isSuccess
+                        ) {
+                            PluginExtensions.registerSurface(
+                                PluginSurfaceContribution(
+                                    plugin.packageName, plugin.label,
+                                    surface, layout
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+            if (hasCapability(ZyNovaPluginApi.CAPABILITY_ENGINE)) {
+                root.optJSONArray("engines")?.let { engines ->
+                    for (i in 0 until minOf(engines.length(), 4)) {
+                        val item = engines.optJSONObject(i) ?: continue
+                        val id = item.optString("id")
+                        val title = PluginText.sanitize(
+                            item.optString("title"), MAX_TITLE_LENGTH
+                        )
+                        if (PluginExtensionValidation.validId(id) &&
+                            title.isNotEmpty()
+                        ) {
+                            PluginExtensions.registerEngine(
+                                PluginEngineContribution(
+                                    plugin.packageName, plugin.label, id, title,
+                                    PluginText.sanitize(
+                                        item.optString("subtitle"),
+                                        MAX_SUBTITLE_LENGTH
+                                    ).takeIf { it.isNotEmpty() },
+                                    PluginText.sanitize(
+                                        item.optString("version_support"),
+                                        MAX_SUBTITLE_LENGTH
+                                    ).takeIf { it.isNotEmpty() }
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+            if (hasCapability(ZyNovaPluginApi.CAPABILITY_DOWNLOAD_HOOKS)) {
+                root.optJSONArray("download_rules")?.let { rules ->
+                    for (i in 0 until minOf(rules.length(), 16)) {
+                        val item = rules.optJSONObject(i) ?: continue
+                        val prefix = item.optString("url_prefix")
+                        val mirror = item.optString("mirror_prefix")
+                        if (PluginExtensionValidation
+                                .validDownloadRule(prefix, mirror)
+                        ) {
+                            PluginExtensions.registerDownloadRule(
+                                PluginDownloadRule(
+                                    plugin.packageName, prefix, mirror
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+            if (hasCapability(ZyNovaPluginApi.CAPABILITY_LAUNCH_HOOKS)) {
+                root.optJSONArray("launch_args")?.let { args ->
+                    PluginExtensions.registerLaunchHook(
+                        plugin.packageName,
+                        (0 until minOf(args.length(), 64)).map {
+                            args.optString(it)
+                        }
+                    )
+                }
+            }
+            root.optJSONArray("entries")?.let { entries ->
+                for (i in 0 until minOf(entries.length(), 16)) {
+                    val item = entries.optJSONObject(i) ?: continue
+                    val kind = item.optString("kind")
+                    val capability = if (kind == "settings") {
+                        ZyNovaPluginApi.CAPABILITY_SETTINGS_ENTRIES
+                    } else {
+                        ZyNovaPluginApi.CAPABILITY_NAV_ENTRIES
+                    }
+                    if (!hasCapability(capability)) continue
+                    val id = item.optString("id")
+                    val title = PluginText.sanitize(
+                        item.optString("title"), MAX_TITLE_LENGTH
+                    )
+                    val surface = item.optString("surface")
+                        .takeIf { it.isNotBlank() }
+                    if (PluginExtensionValidation.validId(id) &&
+                        title.isNotEmpty() &&
+                        (surface == null ||
+                            PluginExtensionValidation.validSurface(surface))
+                    ) {
+                        PluginExtensions.registerEntry(
+                            PluginEntryContribution(
+                                plugin.packageName, plugin.label, id, title,
+                                PluginText.sanitize(
+                                    item.optString("subtitle"),
+                                    MAX_SUBTITLE_LENGTH
+                                ).takeIf { it.isNotEmpty() },
+                                surface, kind
+                            )
+                        )
+                    }
+                }
+            }
+            root.optJSONArray("domain")?.let { domain ->
+                for (i in 0 until minOf(domain.length(), 32)) {
+                    val item = domain.optJSONObject(i) ?: continue
+                    val kind = item.optString("kind")
+                    val capability = when (kind) {
+                        "file_browser" -> ZyNovaPluginApi.CAPABILITY_FILE_MANAGER
+                        "account_type" -> ZyNovaPluginApi.CAPABILITY_ACCOUNT_TYPES
+                        "renderer_backend" ->
+                            ZyNovaPluginApi.CAPABILITY_RENDERER_BACKENDS
+                        "network_rule" -> ZyNovaPluginApi.CAPABILITY_NETWORK_HOOKS
+                        "version_hook" -> ZyNovaPluginApi.CAPABILITY_VERSION_HOOKS
+                        "storage_provider" ->
+                            ZyNovaPluginApi.CAPABILITY_STORAGE_ACCESS
+                        "system_service" -> ZyNovaPluginApi.CAPABILITY_SYSTEM
+                        "core_module" -> ZyNovaPluginApi.CAPABILITY_CORE_MODULES
+                        else -> null
+                    } ?: continue
+                    if (!hasCapability(capability)) continue
+                    val id = item.optString("id")
+                    val title = PluginText.sanitize(
+                        item.optString("title"), MAX_TITLE_LENGTH
+                    )
+                    if (PluginExtensionValidation.validId(id) &&
+                        title.isNotEmpty()
+                    ) {
+                        PluginExtensions.registerDomainExtension(
+                            PluginDomainExtension(
+                                plugin.packageName, plugin.label, kind, id,
+                                title,
+                                PluginText.sanitize(
+                                    item.optString("subtitle"),
+                                    MAX_SUBTITLE_LENGTH
+                                ).takeIf { it.isNotEmpty() },
+                                item.optString("target")
+                                    .takeIf { it.isNotBlank() }
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        private fun sendExtensionResult(gen: Long, action: String, ok: Boolean) {
+            sendMessage(ZyNovaPluginApi.MSG_ACTION_RESULT, Bundle().apply {
+                putString(ZyNovaPluginApi.KEY_ACTION, action)
+                putBoolean(ZyNovaPluginApi.KEY_OK, ok)
+                if (!ok) putString(
+                    ZyNovaPluginApi.KEY_MESSAGE,
+                    "注册被拒绝：能力未声明、参数不合法或已达上限。"
+                )
+            }, gen = gen)
+        }
+
         private fun handleActionRequest(gen: Long, data: Bundle) {
             val action = data.getString(ZyNovaPluginApi.KEY_ACTION).orEmpty()
             val instance = data.getString(ZyNovaPluginApi.KEY_INSTANCE)
@@ -2473,6 +2845,11 @@ object PluginManager {
             val ok = rejectReason == null && when (action) {
                 ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE ->
                     openPluginPage(context, plugin)
+                ZyNovaPluginApi.ACTION_LAUNCH_ENGINE -> {
+                    val engineId = target.orEmpty()
+                    PluginExtensions.findEngine(plugin.packageName, engineId) != null &&
+                        openPluginPage(context, plugin, engineId)
+                }
                 else -> actionHandler?.invoke(plugin, action, instance, target) ?: false
             }
             sendMessage(ZyNovaPluginApi.MSG_ACTION_RESULT, Bundle().apply {
@@ -2493,6 +2870,9 @@ object PluginManager {
             when (action) {
                 ZyNovaPluginApi.ACTION_OPEN_PLUGIN_PAGE ->
                     hasCapability(ZyNovaPluginApi.CAPABILITY_PAGE)
+                ZyNovaPluginApi.ACTION_LAUNCH_ENGINE ->
+                    hasCapability(ZyNovaPluginApi.CAPABILITY_ENGINE) &&
+                        hasCapability(ZyNovaPluginApi.CAPABILITY_PAGE)
                 else -> hasCapability(ZyNovaPluginApi.CAPABILITY_ACTIONS)
             }
 

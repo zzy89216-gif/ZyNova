@@ -149,6 +149,67 @@ class _Home:
 home = _Home()
 
 
+class _Launcher:
+    """launcher：Python 全开放，整个启动器都能改，密钥不开放。
+
+        from zynova import home, ui, launcher
+        launcher.surface("download", lambda ctx: ui.column([ui.title("下载页")]))
+        launcher.engine("rust", "Rust 版", version_support="26.3")
+        launcher.download_rule("https://libraries.minecraft.net/",
+                               "https://mirror.example.com/libraries/")
+        launcher.launch_args(["-Xmx2G"])
+        launcher.nav_entry("my", "我的入口", surface="download")
+        launcher.settings_entry("my2", "我的设置")
+        launcher.domain("file_browser", "files", "我的文件浏览器")
+        launcher.domain("account_type", "alt", "第三方账户")
+        launcher.domain("renderer_backend", "my_gl", "我的渲染后端")
+        launcher.domain("network_rule", "proxy", "代理策略")
+        launcher.domain("version_hook", "parser", "版本解析")
+    """
+
+    def _ext(self):
+        return _state.setdefault("extensions", {
+            "surfaces": {}, "engines": [], "download_rules": [],
+            "launch_args": [], "entries": [], "domain": [],
+        })
+
+    def surface(self, name, build_fn):
+        self._ext()["surfaces"][str(name)] = build_fn
+
+    def engine(self, engine_id, title, subtitle=None, version_support=None):
+        self._ext()["engines"].append({
+            "id": str(engine_id), "title": str(title),
+            "subtitle": subtitle, "version_support": version_support})
+
+    def download_rule(self, url_prefix, mirror_prefix):
+        self._ext()["download_rules"].append({
+            "url_prefix": str(url_prefix),
+            "mirror_prefix": str(mirror_prefix)})
+
+    def launch_args(self, args):
+        self._ext()["launch_args"] = [str(a) for a in args][:64]
+
+    def nav_entry(self, entry_id, title, subtitle=None, surface=None):
+        self._ext()["entries"].append({
+            "id": str(entry_id), "title": str(title),
+            "subtitle": subtitle, "surface": surface, "kind": "nav"})
+
+    def settings_entry(self, entry_id, title, subtitle=None):
+        self._ext()["entries"].append({
+            "id": str(entry_id), "title": str(title),
+            "subtitle": subtitle, "surface": "settings", "kind": "settings"})
+
+    def domain(self, kind, entry_id, title, subtitle=None, target=None):
+        """领域扩展：file_browser/account_type/renderer_backend/
+        network_rule/version_hook。账户类型只注册入口，不读密钥。"""
+        self._ext()["domain"].append({
+            "kind": str(kind), "id": str(entry_id), "title": str(title),
+            "subtitle": subtitle, "target": target})
+
+
+launcher = _Launcher()
+
+
 def _node(type_, **kwargs):
     node = {"type": type_}
     for key, value in kwargs.items():

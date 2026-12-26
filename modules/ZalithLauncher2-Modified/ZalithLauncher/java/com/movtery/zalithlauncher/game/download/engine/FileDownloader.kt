@@ -85,7 +85,12 @@ class FileDownloader(
     private val slowWindowNanos: Long = SLOW_WINDOW_NANOS,
     private val slowFloorBytesPerSec: Long = SLOW_FLOOR_BYTES_PER_SEC
 ) {
-    private val sources = SourceSet(request.urls, sourceHealth)
+    //插件下载钩子：只追加镜像源，原始源保留、哈希校验不变
+    private val sources = SourceSet(
+        com.movtery.zalithlauncher.plugin.PluginExtensions
+            .expandDownloadUrls(request.urls),
+        sourceHealth
+    )
     private val transferClient: OkHttpClient = client ?: BatchDownloader.resolveTransferClient(request)
 
     /** 本轮尝试中实际向文件写入了数据的候选源，用于校验失败时的诊断 */

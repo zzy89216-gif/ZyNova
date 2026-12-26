@@ -92,6 +92,10 @@ class LaunchArgs(
         val minecraftJvmArgs = getMinecraftJVMArgs()
         argsList.addAll(minecraftJvmArgs)
         argsList.addAll(NativePluginManager.getJVMEnv())
+        //插件启动钩子（API v2，已校验、密钥字样参数已被拒绝）
+        argsList.addAll(
+            com.movtery.zalithlauncher.plugin.PluginExtensions.launchJvmArgs()
+        )
 
         // 只有主类确实由命名模块加载时才补 --add-exports，见 [getMainClassExportsArgs]
         argsList.addAll(getMainClassExportsArgs(minecraftJvmArgs.toList()))

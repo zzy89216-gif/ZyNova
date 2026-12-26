@@ -92,7 +92,7 @@ Service 的能力改成：
 
 这样启用警告只会列出真正用到的能力，也不会一启用就接管首界面。
 以后每加一项功能，先加对应能力，再发对应消息；只发消息不声明，
-宿主会拒绝或静默丢弃。`API_VERSION` 必须保留为 `1`，且与
+宿主会拒绝或静默丢弃。`API_VERSION` 新插件写 `2`（宿主兼容 `1`），且与
 `CAPABILITIES` 一起写在 Service 的 meta-data 上。
 
 ### 第 3 步：理解 Service 的五段代码
@@ -323,7 +323,7 @@ dependencies {
 
 要点，踩错任何一条都会「装了但用不了」：
 
-- `API_VERSION` **必填**，当前只支持 `1`。缺失（读到 0）或写了宿主
+- `API_VERSION` **必填**，当前支持 `1` 与 `2`，全面开放能力需写 `2`。缺失（读到 0）或写了宿主
   不支持的版本，插件会被判定 API 版本不受支持：列表里能看见、开不了。
 - `API_VERSION` 与 `CAPABILITIES` 都写在 **Service 的 meta-data** 上，
   不要拆开放到 application 级（宿主优先读 Service 级，
@@ -930,7 +930,7 @@ socket 拦截、步数限额、报错行号），`zynova.py` 是 home/ui API，
 禁用/清除后回退上一个，再没有回退本地预览或默认。
 
 **协议升级会弄坏旧插件吗？** 增量升级：新能力、新消息、新动作只加不改，
-旧插件不声明新能力不受影响。`API_VERSION` 仍为 1；
+旧插件不声明新能力不受影响。`API_VERSION` 现为 2，宿主兼容 1；
 将来大版本变更会在文档与批准页明说。
 
 **示例插件启用后首界面被接管了怎么办？** 示例演示了首界面能力，
@@ -941,8 +941,8 @@ socket 拦截、步数限额、报错行号），`zynova.py` 是 home/ui API，
 - 独立进程 + Messenger 数据协议，代码不进宿主，令牌/密钥/私有数据不进协议。
 - 能力声明强制门控，批准页人话列清能干什么与不能干什么，
   启用警告 + 锁屏验密，批准绑包名+签名指纹，换签名重新批准。
-- 首界面只开首界面：设置入口护栏、坏布局回退、连续失败熔断、
-  恢复入口保留；下载/设置等二级页面不开。
+- 界面贡献可覆盖任意 surface（见下节），坏布局回退、连续失败熔断、
+  恢复入口保留。
 - 宿主对全部插件消息做校验与限流，代办动作白名单+节流，
   启动过全部宿主检查。
 - 插件仍可用自己的权限联网、显示误导内容、把主题改丑——
@@ -954,3 +954,65 @@ socket 拦截、步数限额、报错行号），`zynova.py` 是 home/ui API，
 [APK 插件内嵌 Python 生成首界面](custom-home-python.md) ·
 仓库 `plugins/README.md`（工坊记录与审核规则） ·
 `examples/plugin-sample/` 与 `examples/python-home-support/`（示范工程）
+
+
+## API v2 全面开放（Java / Kotlin / C / C++）
+
+语言三套，协议一套：Java/Kotlin 插件 APK 走 Messenger 协议；
+C/C++ 用 NDK 编 `.so`，在插件自己进程经 JNI 运行、把结果交给
+Java 层注册（示例 `examples/plugin-sample/app/src/main/cpp/`），
+声明 `native_code` 能力。游戏侧原生库另走既有
+`FCLNativePlugin` 元数据。原生代码不进宿主进程。
+
+权限分级（批准页逐项人话列出，启用警告 + 锁屏验密不变）：
+
+- L1 基础：`home_card`、`theme`、`page`、`events`、`actions`、
+  `state`、`log`、`home_layout`。
+- L2 界面：`ui_surfaces`（任意界面贡献，surface 取 home /
+  download / settings / instances / multiplayer / music / about /
+  game_overlay / top_bar / sidebar，布局 JSON 宿主校验渲染）、
+  `nav_entries`、`settings_entries`。
+- L3 高风险：`engine`（自带引擎如 Rust 重写版，引擎在插件进程
+  运行，宿主只负责入口与启动，`launch_engine` 动作带 engine_id
+  打开插件页）、`download_hooks`（下载镜像规则
+  `MSG_REGISTER_DOWNLOAD_RULE`，两端须 https，只追加镜像源、
+  原始源保留、哈希校验不变）、`launch_hooks`（游戏 JVM 参数
+  `MSG_REGISTER_LAUNCH_HOOK`，含 token/secret/password/api_key
+  等密钥字样的 `-D` 参数一律拒绝）、`native_code`。
+
+密钥硬边界不变：账号令牌、AI 接口密钥、签名材料、宿主私有目录
+永不进入协议，Java 与 C/C++ 都拿不到。插件禁用/撤销/卸载时
+全部扩展贡献整包撤销。消息号 2012–2022 与键名见协议文件
+`ZyNovaPlugin.kt`，示例插件已示范引擎/入口注册与 C/C++ 桥。
+
+### 开放清单对照
+
+- UI 系统：`ui_surfaces` 改所有页面/组件/布局（动画与主题走布局
+  数据与 `theme`）；首页 `home_layout` 完全接管、任意组件。
+- 设置页面：`settings_entries` 新增设置项，`ui_surfaces`
+  settings 面替换布局；删除/替换官方项走布局接管。
+- 下载系统：`download_hooks` 镜像规则进下载引擎（并发/断点续传
+  为宿主引擎能力，镜像源自动参与分段与换源）。
+- 游戏启动：`launch_hooks` 启动参数，`actions` 扩展启动流程，
+  环境配置经 JVM 参数声明。
+- 文件管理：`file_manager` 领域扩展注册自定义文件浏览器入口。
+- 账户系统：`account_types` 扩展账户类型与登录入口，不能读密钥。
+- 渲染系统：`renderer_backends` 注册渲染后端；既有渲染器/驱动
+  插件机制不变。
+- 网络系统：`network_hooks` 代理/缓存策略声明。
+- 版本管理：`version_hooks` 版本解析/安装/更新入口。
+- 底层能力：`native_code` C/C++、JNI、Rust 引擎（`engine`），
+  受控接口接入，代码在插件进程。
+- 事件系统：`events` 监听启动/退出/实例/下载/设置/账户/渲染/
+  版本/插件注册事件。
+- 语言：Java、Kotlin、C、C++、Python（`python_extensions`，
+  脚本用 `launcher` 对象声明以上全部扩展）。
+
+### 权限等级分权
+
+八级：UI（改界面）→ Storage（授权文件目录）→ Network（网络策略）
+→ Download（接管下载源）→ Game（扩展游戏启动/引擎/渲染）
+→ Native（加载原生模块）→ System（系统能力/账户类型/事件状态）
+→ Core（替换核心模块，最高）。能力与等级映射见协议
+`CAPABILITY_TIERS`，批准页按能力逐项列出等级。密钥不属于任何
+等级：账号令牌、AI 接口密钥、签名材料永不开放，Core 级也拿不到。

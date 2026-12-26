@@ -1,5 +1,7 @@
 # ZyNova 交接简要（Handoff Brief）
 
+> 2026-12-26 插件 API v2 全面开放（未发版）：Java/Kotlin/C/C++ 三套，任意界面/引擎/下载镜像/启动参数/条目，L1/L2/L3 分级，密钥永不开放；代码 PluginExtensions.kt + 协议 v2，文档 plugin-development 中英。
+
 > 本文件是 [`HANDOFF.md`](HANDOFF.md)（主交接文档）的简要版，供接手者快速掌握现状。
 > **维护规则（维护者 2026-12-22 要求）**：以后每次更新交接文档，主交接文档 `meta/HANDOFF.md`
 > 与本简要 `meta/HANDOFF_BRIEF.md` **必须一起更新**，不许只改一份；两份口径冲突时以主交接文档为准，

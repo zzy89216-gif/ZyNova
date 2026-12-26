@@ -21,6 +21,18 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    // C/C++ 原生示范（可选）：.so 只进插件自己进程
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+    defaultConfig {
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+        }
+    }
 }
 
 dependencies {

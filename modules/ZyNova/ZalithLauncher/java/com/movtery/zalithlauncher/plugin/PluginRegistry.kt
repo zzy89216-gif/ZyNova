@@ -120,6 +120,7 @@ object PluginRegistry {
         themeByPlugin.remove(pluginPackage)
         //编程模式主页布局随插件撤销一起清，回退用户布局/默认主页
         HomeDslStore.clearPluginLayout(pluginPackage)
+        PluginExtensions.removePlugin(pluginPackage)
         publishTheme()
     }
 
