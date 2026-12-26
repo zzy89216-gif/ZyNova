@@ -14,7 +14,7 @@ ZyNova 从最早的 **2.5**（2026-09-06）到当前版本，每一个版本都�
 - 28.3.1 是当年废弃的开发分支、从未写入版本号，无对应版本分支；
   `28.1.0 LTS`、`28.2.0 测试版` 是同版本号的阶段名，归入对应版本分支。
 
-## 全部历史版本（87 版 + 28.8.1 未发布）
+## 全部历史版本（88 版 + 28.8.1 未发布）
 
 | 版本 | 类型 | 日期 | 提交 | 分支 | Release |
 |---|---|---|---|---|---|
@@ -106,3 +106,4 @@ ZyNova 从最早的 **2.5**（2026-09-06）到当前版本，每一个版本都�
 | 28.8.2 | 测试版 | 2026-12-26 | `0f211ca` | [release/v28.8.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.2) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.2) |
 | 28.8.3 | 测试版 | 2026-12-26 | `f6ff1c8` | [release/v28.8.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.3) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.3) |
 | 28.8.4 | 测试版 | 2026-12-26 | `5eee3b4` | [release/v28.8.4](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.4) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.4) |
+| 28.8.5 | 测试版 | 2026-12-26 | `pending` | [release/v28.8.5](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.5) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.5) |

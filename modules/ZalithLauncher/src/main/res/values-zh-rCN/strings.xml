@@ -2109,7 +2109,7 @@
     <string name="onboarding_finish_docs_reconfirm">已读完全部，同意并继续</string>
     <string name="onboarding_age_under18">未满 18 周岁</string>
     <string name="onboarding_age_adult">已满 18 周岁</string>
-    <string name="onboarding_age_note">请如实填写。在法律有要求的地区，年龄会影响你可游玩的时间。</string>
+    <string name="onboarding_age_note">请如实填写。在法律有要求的地区，18 岁年龄段仅用于中国大陆未成年时段规则；条款中的地区年龄是数据同意年龄，两者不同。</string>
     <string name="onboarding_age_hint_global">你所在地区的法律若要求监护人同意，请在取得同意后使用本软件。</string>
     <string name="game_dir_need_all_files">为了让文件管理器能看到游戏文件，请给 ZyNova 开启「所有文件访问」。</string>
     <string name="game_dir_migration_screen_title">正在迁移游戏数据</string>

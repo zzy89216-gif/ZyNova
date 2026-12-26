@@ -12,7 +12,7 @@
 # ZyNova
 
 > 📌 **Latest stable: 28.8.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
-> 🧪 **Test build: 28.8.4** (pre-release; per-ABI packages in Release assets) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.4)
+> 🧪 **Test build: 28.8.5** (pre-release; per-ABI packages in Release assets) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.5)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
 [![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
@@ -23,18 +23,20 @@ Android için **Minecraft: Java Edition** başlatıcısı. ZalithLauncher2 kayna
 ## İndirme
 
 - **Latest stable 28.8.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>
-- Test build 28.8.4 (pre-release): <https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.4>
+- Test build 28.8.5 (pre-release): <https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.5>
 
 Android 8.0 veya üzeri; APK'yı doğrudan kurun ve ilk açılışta ekrandaki yönergeleri izleyin.
 
 ## Neler yapabilir
 
-- **Yapay zekâ ajanı**: varsayılan DeepSeek — oyunu, mod paketlerini ve modları kurar, ayarları değiştirir, günlükleri okur, oyunu başlatır
-- **Görüntüleyiciler**: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL
-- **Kaynak çekirdeği**: Modrinth / CurseForge araması, bağımlılık çözümleme, indirme, doğrulama, kurulum
-- **Favoriler ve arşiv**: çevrim içi favoriler + özel arşiv, SHA-256 ile tekilleştirme
-- **Fabric API koruması**: Fabric API / Quilted Fabric API / Legacy Fabric API yalnızca kurulum akışıyla eklenir — çoğaltılamaz, aranamaz, silinemez
-- **Eklentiler (deneysel, 28.8.0）**: kendi sürecinde çalışan, ayrıca kurulan uzantı uygulamaları — ana ekran kartları, tema renkleri, kendi sayfası ve başlatıcı olayları; etkinleştirmek uyarı + kilit ekranı doğrulaması gerektirir ve hesap belirteçlerine ya da API anahtarlarına asla erişemezler. Arayüz dondurulmamıştır ve değişebilir; üçüncü taraf eklentileri dikkatle etkinleştirin.
+- **AI Agent**: 53 tools — install games, change settings, read logs, launch. DeepSeek by default; bring your own API key.
+- **Renderers**: MobileGlues (default) / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL (last three arm64 only), with automatic fallback by game version and device; Vulkan drivers Turnip / PanVK / PurpleVK.
+- **One-step install**: games, modpacks and mods with required dependencies resolved automatically. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
+- **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
+- **Home screen**: large character model with account and version cards (stable 28.8.0 uses a full-width launch button; test builds from 28.8.3 use a round launch button).
+- **Plugins (experimental)**: separate-process extensions, home cards and themes; activation needs warning + lock-screen verification; account tokens and API keys are never provided to plugins. Workshop currently has 0 listings, protocol not frozen; test builds add plugin entry cards plus download-mirror and launch-argument hooks.
+- **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
+- **Completely free, no ads.**
 
 ## Kurulum paketini doğrulama
 

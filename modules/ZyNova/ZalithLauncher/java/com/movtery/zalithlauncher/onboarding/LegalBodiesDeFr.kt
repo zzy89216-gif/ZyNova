@@ -210,7 +210,7 @@ In dieser Region gilt {law}; Aufsichtsbehörde ist {regulator}. Ihnen stehen die
 Daten werden nur übermittelt, wenn Sie eine Funktion Dritter aktivieren (KI-Modell, Suchmaschine, Mehrspieler-Relay, Tunnel). Die Verarbeitung erfolgt dann durch den jeweiligen Anbieter nach dessen Datenschutzerklärung und liegt außerhalb des Einflusses des Autors.
 
 3. Minderjährige
-In dieser Region gilt ein Alter von {age} Jahren als Volljährigkeitsgrenze.{timeWindow}
+In dieser Region beträgt das Alter für die Einwilligung zur Datenverarbeitung {age} Jahre (getrennt von der 18+-Altersstufe des Launchers).{timeWindow}
 """.trimIndent()
 
 internal val JURIS_LICENSES_DE = """
@@ -233,7 +233,7 @@ Regionale Ergänzung — {region}
 Streitigkeiten zwischen Ihnen und diesem Produkt unterliegen dem Recht von {region} und werden von den zuständigen Gerichten an Ihrem Wohnsitz entschieden. Zwingende Verbraucherschutzrechte bleiben unberührt.
 
 2. Minderjährige
-In dieser Region gilt ein Alter von {age} Jahren als Volljährigkeitsgrenze.{timeWindow}
+In dieser Region beträgt das Alter für die Einwilligung zur Datenverarbeitung {age} Jahre (getrennt von der 18+-Altersstufe des Launchers).{timeWindow}
 
 3. Spracherkennung und Region
 Die Sprache des Textes folgt Ihrer Systemsprache, die Regionalklauseln folgen Systemland und Zeitzone. Beide müssen im unterstützten Bereich liegen, um den Startbildschirm zu erreichen.

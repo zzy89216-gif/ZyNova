@@ -963,6 +963,9 @@ class MainActivity : BaseAppCompatActivity() {
                 "check_update" -> checkUpdate()
                 //启动当前选中的游戏版本
                 "launch_game" -> {
+                    //与其它启动入口一致：年龄门禁 + 存储访问，不得绕过
+                    if (!allowLaunchUnderAgeRule()) return@runCatching
+                    com.movtery.zalithlauncher.path.GameDirMigration.ensureStorageAccess(this@MainActivity)
                     val serverIp = data?.let { raw ->
                         runCatching {
                             val parms = raw.split("=", limit = 2)

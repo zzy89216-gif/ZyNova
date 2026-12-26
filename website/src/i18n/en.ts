@@ -62,7 +62,7 @@ export const en: Dict = {
       brand: 'ZyNova', brandSub: 'Minecraft: Java Edition on Android. Based on ZalithLauncher2; an unofficial project.',
       scroll: 'Scroll to see the interface',
       shots: [
-        { src: 'shots/home.jpg', cap: 'Home screen: recent worlds, news and the launch entry on one screen.', alt: 'ZyNova home screen' },
+        { src: 'shots/home.jpg', cap: 'Home screen (older UI screenshot; current builds show a large character model with account/version cards): recent worlds, news and the launch entry on one screen.', alt: 'ZyNova home screen' },
         { src: 'shots/ai-install.jpg', cap: 'The AI assistant installs for you: 53 tools, bring your own API key.', alt: 'AI assistant installing Fabric and Fabric API' },
         { src: 'shots/download.jpg', cap: 'Download and manage versions: dependencies resolved, installed in one step.', alt: 'Download and version management screen' },
         { src: 'shots/multiplayer.jpg', cap: 'Four multiplayer modes: Terracotta / PCL / Hongshi / Sakura, picked by network.', alt: 'Multiplayer screen' },
@@ -112,7 +112,7 @@ export const en: Dict = {
       items: [
         { src: 'shots/download.jpg', cap: 'Download and manage game versions' },
         { src: 'shots/multiplayer.jpg', cap: 'Multiplayer: Terracotta / PCL / Hongshi / Sakura' },
-        { src: 'shots/renderer.jpg', cap: 'Renderer settings' },
+        { src: 'shots/renderer.jpg', cap: 'Renderer settings (older screenshot; the Auto renderer was removed, driver card is always shown)' },
         { src: 'shots/music.jpg', cap: 'Built-in music player' },
       ] as { src: string; cap: string }[],
     },

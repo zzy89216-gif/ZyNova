@@ -91,7 +91,14 @@ object PluginExtensionValidation {
     private val ID_REGEX = Regex("^[A-Za-z0-9._-]{1,64}$")
     private val SECRET_WORDS = listOf(
         "token", "secret", "password", "passwd", "api_key", "apikey",
-        "access_key", "private_key", "credential", "refresh_token"
+        "access_key", "private_key", "credential", "refresh_token",
+        "auth", "session", "cookie", "bearer"
+    )
+    //可改变游戏进程代码加载的参数一律拒绝
+    private val FORBIDDEN_ARG_PREFIXES = listOf(
+        "-javaagent", "-agentlib", "-agentpath", "-cp", "-classpath",
+        "--class-path", "-djava.library.path", "-djava.class.path",
+        "-djava.system.class.loader", "-djava.security.manager"
     )
 
     fun validId(id: String?): Boolean = id != null && ID_REGEX.matches(id)
@@ -119,7 +126,9 @@ object PluginExtensionValidation {
         if (PluginText.hasUnsafe(arg) || '\n' in arg || '\r' in arg) return false
         if (arg.startsWith("@")) return false
         val lower = arg.lowercase()
-        if (lower.startsWith("-d") && SECRET_WORDS.any { it in lower }) return false
+        if (FORBIDDEN_ARG_PREFIXES.any { lower.startsWith(it) }) return false
+        if (SECRET_WORDS.any { it in lower } &&
+            (lower.startsWith("-d") || lower.startsWith("--"))) return false
         return true
     }
 
@@ -310,13 +319,18 @@ object PluginExtensions {
         val expanded = LinkedHashSet(urls)
         for (url in urls) {
             for (rule in rules) {
-                if (url.startsWith(rule.urlPrefix)) {
-                    expanded += rule.mirrorPrefix +
-                        url.removePrefix(rule.urlPrefix)
+                val prefix = rule.urlPrefix
+                //主机边界：前缀后须是 / ? # 或恰好结束，防 cdn.example.com 匹配 evil 域名
+                val boundaryOk = url == prefix ||
+                    (url.startsWith(prefix) && url.getOrNull(prefix.length) in listOf('/', '?', '#')) ||
+                    prefix.endsWith('/')
+                if (boundaryOk && url.startsWith(prefix)) {
+                    expanded += rule.mirrorPrefix + url.removePrefix(prefix)
                 }
             }
         }
-        return expanded.take(16)
+        //原始源永不截断，镜像追加上限 16
+        return urls + expanded.filterNot { it in urls }.take(16)
     }
 
     @Synchronized

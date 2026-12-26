@@ -27,7 +27,7 @@ data class LegalRegion(
     val dataLaw: String,
     /** 数据保护监管机构（保留当地官方名称） */
     val regulator: String,
-    /** 未成年判定年龄 */
+    /** 数据处理同意年龄（非成年年龄；与启动器 18 岁年龄段是两个概念） */
     val minorAge: Int,
     /** 是否启用「仅周五/六/日与法定节假日 20:00–21:00」的时段限制（目前只有中国） */
     val playTimeWindow: Boolean = false,

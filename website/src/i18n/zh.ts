@@ -61,10 +61,10 @@ export const zh = {
       brand: 'ZyNova', brandSub: '在 Android 上运行 Minecraft: Java Edition。基于 ZalithLauncher2，非官方项目。',
       scroll: '向下滚动看界面',
       shots: [
-        { src: 'shots/home.jpg', cap: '主界面：最近游玩、新闻与启动入口在一屏内。', alt: 'ZyNova 主界面截图' },
+        { src: 'shots/home.jpg', cap: '主界面（截图为旧版界面，当前版为大人物模型与账号/版本卡）：最近游玩、新闻与启动入口在一屏内。', alt: 'ZyNova 主界面截图' },
         { src: 'shots/ai-install.jpg', cap: 'AI 助手动手安装：53 个工具，需自备 API Key。', alt: 'AI 助手正在安装 Fabric 与 Fabric API' },
         { src: 'shots/download.jpg', cap: '下载与管理版本：依赖自动解析，一步装完。', alt: '下载与管理游戏版本界面' },
-        { src: 'shots/multiplayer.jpg', cap: '四种联机：陶瓦 / PCL / 红石 / 樱花，按网络选。', alt: '多人联机界面' },
+        { src: 'shots/multiplayer.jpg', cap: '四种联机：陶瓦 / PCL / 红石 / 樱花（PCL、红石为实验性），按网络选。', alt: '多人联机界面' },
       ] as { src: string; cap: string; alt: string }[],
     },
     story: {
@@ -111,7 +111,7 @@ export const zh = {
       items: [
         { src: 'shots/download.jpg', cap: '下载与管理游戏版本' },
         { src: 'shots/multiplayer.jpg', cap: '多人联机：陶瓦 / PCL / 红石 / 樱花' },
-        { src: 'shots/renderer.jpg', cap: '渲染设置' },
+        { src: 'shots/renderer.jpg', cap: '渲染设置（截图为旧版，当前已无「自动」渲染器，驱动卡常显）' },
         { src: 'shots/music.jpg', cap: '内置音乐播放器' },
       ] as { src: string; cap: string }[],
     },

@@ -12,7 +12,7 @@
 # ZyNova
 
 > 📌 **Latest stable: 28.8.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
-> 🧪 **Test build: 28.8.4** (pre-release; per-ABI packages in Release assets) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.4)
+> 🧪 **Test build: 28.8.5** (pre-release; per-ABI packages in Release assets) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.5)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
 [![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
@@ -23,18 +23,20 @@ Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 
 ## ダウンロード
 
 - **Latest stable 28.8.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>
-- Test build 28.8.4 (pre-release): <https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.4>
+- Test build 28.8.5 (pre-release): <https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.5>
 
 Android 8.0 以降。APK をそのままインストールし、初回起動時は画面の案内に従ってください。
 
 ## 主な機能
 
-- **AI Agent**：既定は DeepSeek。ゲーム本体・MOD パック・MOD の導入、設定変更、ログ閲覧、起動まで実行
-- **レンダラー**：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL
-- **リソース基盤**：Modrinth / CurseForge 検索、依存解決、ダウンロード、検証、導入
-- **お気に入りと保管**：オンラインのお気に入り + アプリ専用領域の保管（SHA-256 で重複排除）
-- **Fabric API の保護**：導入手順からのみ追加され、手動での重複導入・検索・削除はできません
-- **プラグイン（実験的、28.8.0）**：別途インストールする拡張アプリで、専用プロセスで動作——ホームカード、テーマカラー、専用ページ、ランチャーイベント。有効化には警告＋ロック画面認証が必要で、アカウントトークンや API キーには決してアクセスできません。インターフェースは未凍結で変更される可能性があります。サードパーティ製プラグインは慎重に有効化してください。
+- **AI Agent**: 53 tools — install games, change settings, read logs, launch. DeepSeek by default; bring your own API key.
+- **Renderers**: MobileGlues (default) / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL (last three arm64 only), with automatic fallback by game version and device; Vulkan drivers Turnip / PanVK / PurpleVK.
+- **One-step install**: games, modpacks and mods with required dependencies resolved automatically. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
+- **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
+- **Home screen**: large character model with account and version cards (stable 28.8.0 uses a full-width launch button; test builds from 28.8.3 use a round launch button).
+- **Plugins (experimental)**: separate-process extensions, home cards and themes; activation needs warning + lock-screen verification; account tokens and API keys are never provided to plugins. Workshop currently has 0 listings, protocol not frozen; test builds add plugin entry cards plus download-mirror and launch-argument hooks.
+- **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
+- **Completely free, no ads.**
 
 ## インストールパッケージの検証
 

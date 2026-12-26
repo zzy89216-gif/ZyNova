@@ -23,7 +23,7 @@ internal val JURIS_TERMS_ZH = """
 只有你主动启用第三方服务（AI 模型、搜索引擎、联机节点、内网穿透）时，相关数据才会传输到该服务所在地，由该服务商按其隐私政策处理，本产品作者无法控制。
 
 三、未成年人
-本地区以 {age} 周岁为未成年界限{timeWindow}。
+本地区数据处理同意年龄为 {age} 周岁（与启动器 18 岁年龄段是两个概念）{timeWindow}。
 """.trimIndent()
 
 internal val JURIS_LICENSES_ZH = """
@@ -46,7 +46,7 @@ internal val JURIS_GUIDE_ZH = """
 你与本产品之间的争议适用{region}法律；由你所在地有管辖权的法院处理。当地消费者保护法赋予你的强制性权利不受本条款影响。
 
 二、未成年人保护
-本地区以 {age} 周岁为未成年界限{timeWindow}。
+本地区数据处理同意年龄为 {age} 周岁（与启动器 18 岁年龄段是两个概念）{timeWindow}。
 
 三、语言与地区识别
 正文语言取系统语言，地区条款取系统国家/地区与时区；两者都在开放范围内才可进入主界面。
@@ -65,7 +65,7 @@ Regional Supplement — {region}
 Data is transferred only when you enable a third-party feature (AI model, search engine, multiplayer relay, tunnel). It is then processed by that provider under its own privacy policy, outside the author's control.
 
 3. Minors
-The age of majority applied here is {age}.{timeWindow}
+The data-processing consent age here is {age} (separate from the launcher 18+ age band).{timeWindow}
 """.trimIndent()
 
 internal val JURIS_LICENSES_EN = """
@@ -88,7 +88,7 @@ Regional Supplement — {region}
 Disputes between you and this product are governed by the laws of {region} and heard by the competent courts where you reside. Mandatory consumer-protection rights under local law are not affected.
 
 2. Minors
-The age of majority applied here is {age}.{timeWindow}
+The data-processing consent age here is {age} (separate from the launcher 18+ age band).{timeWindow}
 
 3. Language and region detection
 The language of the text follows your system language; the regional terms follow your system country and time zone. Both must be in the supported set to enter the main screen.

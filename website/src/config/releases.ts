@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.4（测试版），正式版 28.8.0）。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.5（测试版），正式版 28.8.0）。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.8.5",
+    channel: "pre",
+    date: "2026-12-26",
+    notes: ["测试版（预发布）：全面核查收尾——插件宣称按实际接线降格、第三方致谢与应用内库清单补齐、法律正文地区年龄改称数据同意年龄、23 份介绍页功能列表更新、官网旧截图图注明示。", "升级影响：设置、账号、版本与渲染器配置全部保留。自定义主页启动按钮现在同样走年龄门禁；插件启动参数与下载镜像校验收紧。正式版仍为 28.8.0，官网与介绍页只链正式版通用包，本测试版分架构包只在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.5",
+  },
   {
     version: "28.8.4",
     channel: "pre",
