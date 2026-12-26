@@ -735,7 +735,6 @@ container.addEventListener('pointerup', (event) => {
 
 // ============================================================
 // 彩蛋（纯视觉/音效，不碰启动路径）：
-// 圣诞帽（12 月 20 日至 1 月 1 日自动戴、过期自动摘）、
 // 连点模型 10 次转圈冒星星、深夜打哈欠、摇一摇晃人物、
 // 低电量动作变慢。隐藏动画解锁在原生侧计时。
 // ============================================================
@@ -751,78 +750,6 @@ function showEggBubble(text, ms = 2600) {
         eggBubble.style.opacity = '0';
     }, ms);
 }
-
-//--- 圣诞帽：SVG 叠加层，每帧按头部三维位置投影定位 ---
-const eggHat = document.createElement('div');
-eggHat.id = 'egg-hat';
-eggHat.innerHTML =
-    '<svg viewBox="0 0 100 80" width="100%" height="100%">' +
-    '<path d="M18 68 Q22 22 62 8 Q88 2 92 20 Q70 26 66 44 L74 68 Z" fill="#d8262c"/>' +
-    '<rect x="12" y="62" width="68" height="14" rx="7" fill="#ffffff"/>' +
-    '<circle cx="92" cy="22" r="10" fill="#ffffff"/></svg>';
-eggOverlay.appendChild(eggHat);
-
-function isChristmasSeason(now = new Date()) {
-    const month = now.getMonth();
-    const day = now.getDate();
-    return (month === 11 && day >= 20) || (month === 0 && day === 1);
-}
-
-//把世界坐标点投影到容器像素坐标（手动乘矩阵，不依赖 THREE 全局）
-function projectToContainer(x, y, z) {
-    const camera = skinViewer.camera;
-    if (!camera || !camera.matrixWorldInverse || !camera.projectionMatrix) {
-        return null;
-    }
-    const view = camera.matrixWorldInverse.elements;
-    const proj = camera.projectionMatrix.elements;
-    const vx = view[0] * x + view[4] * y + view[8] * z + view[12];
-    const vy = view[1] * x + view[5] * y + view[9] * z + view[13];
-    const vz = view[2] * x + view[6] * y + view[10] * z + view[14];
-    const vw = view[3] * x + view[7] * y + view[11] * z + view[15];
-    const cx = proj[0] * vx + proj[4] * vy + proj[8] * vz + proj[12] * vw;
-    const cy = proj[1] * vx + proj[5] * vy + proj[9] * vz + proj[13] * vw;
-    const cw = proj[3] * vx + proj[7] * vy + proj[11] * vz + proj[15] * vw;
-    if (!cw || cw <= 0) return null;
-    return {
-        x: (cx / cw * 0.5 + 0.5) * container.clientWidth,
-        y: (-cy / cw * 0.5 + 0.5) * container.clientHeight
-    };
-}
-
-function updateEggHat() {
-    if (!isChristmasSeason()) {
-        eggHat.style.display = 'none';
-        return;
-    }
-    const head = skinViewer.playerObject &&
-        skinViewer.playerObject.skin &&
-        skinViewer.playerObject.skin.head;
-    if (!head || !head.matrixWorld) {
-        eggHat.style.display = 'none';
-        return;
-    }
-    const e = head.matrixWorld.elements;
-    const center = projectToContainer(e[12], e[13], e[14]);
-    const top = projectToContainer(e[12], e[13] + 8, e[14]);
-    if (!center || !top) {
-        eggHat.style.display = 'none';
-        return;
-    }
-    const headPx = Math.max(24, Math.abs(center.y - top.y));
-    const hatW = headPx * 1.5;
-    const hatH = hatW * 0.8;
-    eggHat.style.display = 'block';
-    eggHat.style.width = hatW + 'px';
-    eggHat.style.height = hatH + 'px';
-    eggHat.style.left = (center.x - hatW / 2) + 'px';
-    eggHat.style.top = (top.y - hatH * 0.72) + 'px';
-    eggHat.style.transform = 'rotate(-10deg)';
-}
-(function eggHatLoop() {
-    try { updateEggHat(); } catch (e) { /* 彩蛋失败不影响模型 */ }
-    requestAnimationFrame(eggHatLoop);
-})();
 
 //--- 连点 10 次：转圈 + 星星 ---
 let eggTapCount = 0;

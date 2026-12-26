@@ -106,7 +106,6 @@ import com.movtery.zalithlauncher.ui.components.fadeEdge
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
-import com.movtery.zalithlauncher.ui.screens.content.download.StarlingEntryCard
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
@@ -450,16 +449,6 @@ private fun VersionList(
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
         state = scrollState,
     ) {
-        //Starling 内置入口：与 26.3 等游戏版本放在一起（下载页顶部），
-        //ZyNova 只负责启动，剩下全部是 Starling 自己独立的一套
-        item(key = "starling_entry") {
-            StarlingEntryCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp),
-                openLink = openLink
-            )
-        }
         items(versions) { version ->
             VersionItemLayout(
                 modifier = Modifier

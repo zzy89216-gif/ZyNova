@@ -59,5 +59,3 @@
 
 # SoraEditor language-textmate
 -keep class org.jcodings.** { *; }
-# Starling built-in (arm64 flavor): native code calls Java by name via JNI
--keep class io.github.juanluci.starling.** { *; }

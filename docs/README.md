@@ -9,7 +9,7 @@ Chinese is the primary language: the Chinese docs are the source, English is the
 
 | 语言 / Language | 索引 / Index |
 |---|---|
-| 简体中文 | [中文文档（86 篇）](zh/README.md) |
+| 简体中文 | [中文文档（85 篇）](zh/README.md) |
 | English | [English docs (85 articles)](en/README.md) |
 
 - 中文：安装、使用、渲染器、登录、收藏、音乐播放器、AI、崩溃排查、数据、构建。

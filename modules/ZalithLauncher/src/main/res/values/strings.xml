@@ -2420,18 +2420,4 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="settings_mobilegl_sfpew_title">SimpleFPEWrapper mode</string>
     <string name="settings_mobilegl_sfpew_summary">Load MobileGL through SimpleFPEWrapper for older Minecraft versions (1.16.5 and below). Off means direct MobileGL mode.</string>
 
-    <!-- Starling built-in entry (download page, next to Minecraft 26.3) -->
-    <string name="starling_title">Starling (Minecraft %1$s)</string>
-    <string name="starling_badge">Third-party</string>
-    <string name="starling_summary">A Rust rewrite of Minecraft Java Edition, plays 26.3 only. Built into ZyNova (arm64-v8a package): tap to play inside ZyNova, no separate install. Your ZyNova Microsoft account syncs automatically; worlds, mods, key bindings and touch controls are Starling\'s own (separate folder ZyNova/Starling) and do not mix with ZyNova data. First launch prepares about 2GB of game files. Based on Starling (third-party project); ZyNova is completely free with no ads.</string>
-    <string name="starling_state_installed">Installed %1$s, tap to launch</string>
-    <string name="starling_state_embedded">Built-in %1$s, tap to launch inside ZyNova</string>
-    <string name="starling_state_not_embedded">Not built into this package (arm64-v8a package only), tap for the official download page</string>
-    <string name="starling_preparing">Starting Starling…</string>
-    <string name="starling_prepare_failed">Failed to prepare Starling: %1$s</string>
-    <string name="starling_install_failed">Could not open the system installer; install manually from the ZyNova/Starling folder</string>
-    <string name="starling_install_permission_hint">Allow ZyNova to install unknown apps first; once Starling is installed, tap to launch it directly</string>
-    <string name="starling_launch_failed">Starling failed to start</string>
-    <string name="about_starling_title">Starling (third-party)</string>
-    <string name="about_starling_text">Starling on the download page is a third-party project (a Rust rewrite of Minecraft Java Edition, 26.3 only), based on Starling and merged as a module into ZyNova\'s arm64-v8a package: tap to play inside ZyNova, no separate install. Your Microsoft account syncs from ZyNova; worlds, mods, key bindings and touch controls are its own (separate folder ZyNova/Starling). ZyNova is completely free, with no ads and no paid unlocks.</string>
 </resources>

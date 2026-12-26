@@ -119,19 +119,6 @@ android {
         create("universal") {
             dimension = "abi"
         }
-        //Starling 真内置只进 arm64-v8a 分包：Java 层源码在
-        //src/arm64/java，Rust 原生库与资产构建时从哈希固定的官方
-        //0.9.3 包解入同一 APK（见下方 extractStarlingNative），
-        //不二次安装。塞进通用包会让官网只链的通用包白涨体积，
-        //其它架构也用不上。splits 产出的
-        //arm64-v8a 包改由这个 flavor 出（见 androidComponents 输出开关），
-        //universal flavor 的 arm64-v8a split 关闭，避免同名重复包。
-        create("arm64") {
-            dimension = "abi"
-            ndk {
-                abiFilters += "arm64-v8a"
-            }
-        }
     }
 
     splits {
@@ -173,19 +160,6 @@ android {
         jniLibs {
             useLegacyPackaging = true
             pickFirsts += listOf("**/libbytehook.so")
-            // Starling 内置原生库（arm64 flavor 构建时解入）：与依赖 AAR
-            // 同名时以随包版本为准，且不剥离（上游已剥离，二次剥离
-            // 可能破坏原生模组符号匹配）。
-            val starlingLibs = listOf(
-                "libadrenotools.so", "libc++_shared.so", "libemutls.so",
-                "libfile_redirect_hook.so", "libhook_impl.so", "libjei.so",
-                "libmain_hook.so", "libmod_api.so", "libmod_vocab.so",
-                "libstarling_java.so", "libstarling_javac.so",
-                "libsunrise_android.so", "libsunrise_core.so",
-                "libsunrise_mod_host.so", "libsunrise_mod_runtime.so"
-            )
-            pickFirsts += starlingLibs.map { "**/$it" }
-            keepDebugSymbols += starlingLibs.map { "**/$it" }
             // libfrpc.so 是樱花 frpc 的可执行文件（Go + UPX），不是真正的共享库；
             // 必须阻止 AGP 用 llvm-strip 处理它，否则会破坏 UPX 头部导致无法启动。
             keepDebugSymbols += listOf("**/libfrpc.so")
@@ -221,59 +195,9 @@ androidComponents {
                 //通用包无后缀（官网/README 只链它）；分架构包带 ABI 后缀，只进 Release 资产
                 val abi = output.filters.firstOrNull { it.filterType.name == "ABI" }?.identifier
                 output.outputFileName = if (abi.isNullOrBlank()) "$baseName.apk" else "$baseName-$abi.apk"
-                //Starling 内置只在 arm64 flavor 的 arm64-v8a 输出里：
-                //arm64 flavor 的通用输出关掉（内容只有 arm64 且带内嵌包，
-                //不能冒充通用包），universal flavor 的 arm64-v8a split 关掉
-                //(由 arm64 flavor 出同名包，避免重复资产互相覆盖)
-                output.enable = if (variant.flavorName == "arm64") {
-                    abi == "arm64-v8a"
-                } else {
-                    abi != "arm64-v8a"
-                }
             }
         }
     }
-}
-
-
-
-// Starling 真内置（arm64 flavor）：Java 层源码已合并在 src/arm64/java，
-// Rust 原生库（单个 .so 超过 GitHub 100MB 文件上限，不能直接入库）与
-// 资产在构建时从仓库内哈希固定的官方 Starling 0.9.3 包解出到生成目录，
-// 再随 arm64-v8a 包一起打包——运行时直接在 ZyNova 内启动，不二次安装。
-// 官方包本身不进 APK（放在模块 starling/ 目录，不在 assets 源集）。
-val starlingApk = file("starling/starling-0.9.3-arm64-v8a.apk")
-val starlingGenerated = layout.buildDirectory.dir("generated/starling")
-val extractStarlingNative by tasks.registering(Copy::class) {
-    description = "Extract Starling native libraries and assets from the pinned official package"
-    from(zipTree(starlingApk)) {
-        include("lib/arm64-v8a/*.so")
-        eachFile { path = "jniLibs/arm64-v8a/$name" }
-    }
-    from(zipTree(starlingApk)) {
-        include("assets/**")
-        eachFile { path = "assets/" + path.removePrefix("assets/") }
-    }
-    into(starlingGenerated)
-    doLast {
-        val libs = starlingGenerated.get().dir("jniLibs/arm64-v8a").asFile
-        check(libs.resolve("libsunrise_android.so").isFile) {
-            "Starling native library missing after extraction"
-        }
-    }
-}
-
-android {
-    sourceSets {
-        getByName("arm64") {
-            jniLibs.srcDir(starlingGenerated.get().dir("jniLibs").asFile)
-            assets.srcDir(starlingGenerated.get().dir("assets").asFile)
-        }
-    }
-}
-
-tasks.named("preBuild") {
-    dependsOn(extractStarlingNative)
 }
 
 kotlin {

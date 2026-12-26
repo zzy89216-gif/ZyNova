@@ -279,8 +279,9 @@ class PathManager {
                 root.listFiles()?.forEach { child ->
                     val name = child.name
                     //logs 与 .Minecraft 本来就该留在根目录；
-                    //Starling 是独立一套（ZyNova/Starling，与 .Minecraft、logs 并列），
-                    //同样留在根目录，绝不能被平铺迁移搬进 .Minecraft
+                    //Starling 已不再内置，但旧版本留下的 ZyNova/Starling 是用户
+                    //自己的数据，同样留在根目录原样保留，绝不能被平铺迁移
+                    //搬进 .Minecraft 或删除
                     if (name == PUBLIC_GAME_DIR_INNER || name == PUBLIC_LOG_DIR_NAME || name == "Starling") return@forEach
                     val target = File(public, name)
                     if (target.exists()) return@forEach
