@@ -160,7 +160,7 @@ export const zh = {
       { t: '联机', d: '陶瓦、PCL、红石与樱花。', links: [['联机说明', 'terracotta.md'], ['frp 内网穿透', 'frp.md']] },
       { t: '故障排查', d: '崩溃、日志与常见问题。', links: [['崩溃分析', 'crash-analyzer.md'], ['常见问题', 'faq.md']] },
       { t: '数据与隐私', d: '文件位置与数据管理。', links: [['数据位置', 'data-locations.md'], ['备份', 'backup.md']] },
-      { t: '插件（实验性）', d: '独立进程扩展 APP 与插件工坊；协议未冻结，谨慎启用第三方插件。', links: [['插件说明', 'plugin.md']] },
+      { t: '插件（实验性）', d: '独立进程扩展 APP 与插件工坊；协议未冻结，谨慎启用第三方插件。', links: [['插件说明', 'plugin.md'], ['插件开发完整教程', 'plugin-development.md']] },
     ] as { t: string; d: string; links: [string, string][] }[],
     zhIndex: '中文文档索引', enIndex: 'English docs', readme: '仓库 README',
   },

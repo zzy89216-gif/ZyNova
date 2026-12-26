@@ -40,6 +40,174 @@
 生成整个首界面。不能做的事：碰令牌/密钥/私有数据、改下载设置等二级页面、
 把代码注入宿主进程、绕过警告验密、静默安装/卸载任何应用。
 
+## 从零照抄：30 分钟做一个能跑的示范插件
+
+下面这条线不依赖工坊、不接管首界面，先做一个最小但完整闭环：
+主页卡片显示当前实例，点卡片打开插件自己的页面，主题主色变紫，
+切换实例或启动游戏后卡片副标题更新。跑通后再按后面的章节加
+首界面布局、JSON 或 Python。仓库里的 `examples/plugin-sample/`
+就是这套示范的完整工程，还额外演示了首界面接管；只想先验证
+基础协议时，照本节把能力收窄即可。
+
+### 第 0 步：准备与命名
+
+1. 装 JDK 17、Android Studio 与 Android SDK 35；手机设置锁屏密码，
+   安装当前 ZyNova，并准备数据线或无线调试。
+2. 先定三个名字，后面不要随手改：
+   - 显示名：例如「实例状态卡」；
+   - 包名：例如 `io.github.alice.instancestatus`，发布后不要换；
+   - 工坊仓库名：例如 `zynova-alice-instance-status`，
+     格式必须是 `zynova-(作者 GitHub 用户名小写)-(英文名称)`。
+3. 从第一版就准备正式签名。调试包可以先用 debug 签名验证流程，
+   但准备给别人或上工坊前必须换成自己的固定 release 签名；
+   换签名会让已启用用户重新警告和锁屏验密。
+
+### 第 1 步：复制示例工程并改身份
+
+把仓库 `examples/plugin-sample/` 复制到你自己的目录，不要直接在
+ZyNova 仓库里改示例。至少改这四处：
+
+| 文件 | 改什么 |
+|---|---|
+| `settings.gradle.kts` | `rootProject.name` 改成你的工程名 |
+| `app/build.gradle.kts` | `namespace`、`applicationId` 改成你的包名；`versionCode=1`、`versionName="1.0.0"` |
+| `AndroidManifest.xml` | `android:label`、Service 的 `DESCRIPTION` 改成你的插件名与真实简介 |
+| Kotlin 文件的 `package` 与目录 | 与新包名一致；协议副本仍保留在 `com/zynova/plugin/api/`，不要改它的包名和常量值 |
+
+示例没有 Gradle wrapper。用 Android Studio 打开目录会自动生成；
+命令行则先在工程根目录执行 `gradle wrapper`，之后统一用
+`./gradlew`。不要把 ZyNova 主工程的 wrapper、签名文件或
+`local.properties` 复制进插件仓库。
+
+### 第 2 步：先只声明四项能力
+
+基础示范只用 `home_card,theme,page,events,state`。把示例清单中
+Service 的能力改成：
+
+```xml
+<meta-data
+    android:name="com.zynova.plugin.CAPABILITIES"
+    android:value="home_card,theme,page,events,state" />
+```
+
+这样启用警告只会列出真正用到的能力，也不会一启用就接管首界面。
+以后每加一项功能，先加对应能力，再发对应消息；只发消息不声明，
+宿主会拒绝或静默丢弃。`API_VERSION` 必须保留为 `1`，且与
+`CAPABILITIES` 一起写在 Service 的 meta-data 上。
+
+### 第 3 步：理解 Service 的五段代码
+
+打开 `PluginService.kt`，按顺序看，不要一上来全改：
+
+1. `incoming` 是插件自己的 Messenger。宿主发来的每条消息都进这里，
+   用 `message.what` 区分类型。
+2. 收到 `MSG_HOST_HELLO` 时先保存 `message.replyTo` 到 `host`。
+   后续所有注册、订阅和代办请求都发给这个 Messenger；
+   每次重连都会收到新的 HELLO，所以卡片、主题和订阅都要在这里重发。
+3. HELLO 的 `data` 带非敏感状态。示范读取
+   `STATE_CURRENT_INSTANCE`，没有当前实例时显示「未选择」。
+4. `registerCard()` 发 `MSG_REGISTER_CARD`。同一个 `card_id`
+   再发一次就是更新卡片，不会多出一张；标题最多 80 字、
+   副标题最多 160 字。
+5. `MSG_CARD_CLICKED` 是卡片点击回调。示范累计点击，点满 3 次后
+   发 `MSG_REQUEST_ACTION`，动作写 `ACTION_OPEN_PLUGIN_PAGE`。
+   注意：打开自己的页面同时需要 `page` 能力；正式插件还应处理
+   `MSG_ACTION_RESULT`，把失败原因显示给用户，不要假设一定成功。
+
+事件分支收到 `MSG_EVENT` 后更新卡片。订阅必须在每次 HELLO 后
+用 `MSG_SUBSCRIBE_EVENTS` 全量重发；它不是增量追加，
+最后一次发送的集合就是全部订阅。
+
+### 第 4 步：构建、安装、启用
+
+```bash
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+然后在手机上：
+
+1. 打开 ZyNova → 设置 → 插件，找到你的插件；
+2. 打开开关，核对警告里的包名、能力和简介；
+3. 点继续验证并完成锁屏验密；
+4. 回主页确认出现插件卡片、主题主色变化；
+5. 点卡片 3 次，确认打开插件自己的全屏页面；
+6. 切换实例，确认卡片副标题更新；
+7. 禁用插件，确认卡片和主题立即撤销；再启用，确认不用重新验密
+   （同包名、同签名时）。
+
+这七项都对，才算基础闭环跑通。任何一项不对，先看文末排错表，
+不要先怀疑协议：最常见的是能力没声明、meta-data 放错层级、
+Service 没导出、包名与宿主相同，或手机没设锁屏凭据。
+
+### 第 5 步：改成你自己的功能
+
+按这个顺序加功能，每加一项就真机验一项：
+
+1. **卡片内容**：先只改标题、副标题和强调色；动态数据来自你自己的
+   存储、网络或 HELLO 状态，不要把长文塞进卡片。
+2. **自己的页面**：配置、列表、登录你自己的服务等都放
+   `PluginPageActivity` 或你自己的 Activity；宿主设置只提供启用开关。
+3. **事件**：只订阅真正需要的事件。`game_launched` 只表示启动请求
+   被受理，不保证游戏最终进入；`game_exited` 当前可能收不到，
+   关键清理不要只挂在它上面。
+4. **代办动作**：需要启动实例或打开官方页面时发 2007，并处理 1005
+   回执。动作有节流，失败时读 `message`，不要自动重试轰炸。
+5. **首界面**：基础闭环稳定后，再声明 `home_layout`，二选一走
+   [JSON 册](custom-home.md) 或 [Python 册](custom-home-python.md)。
+   示例工程默认会接管首界面；正式插件必须保留设置入口，
+   并验证禁用、长按恢复和坏布局回退。
+6. **联网**：在自己的清单声明 `INTERNET`，简介明说联网用途和
+   发送的数据。宿主不会替你申请权限，也不会把账号令牌或
+   AI 密钥给你；不要诱导用户在插件页填 ZyNova 密码、令牌或验证码。
+
+### 第 6 步：正式签名与发布包
+
+生成并离线备份 keystore。密码不要写进仓库、聊天、议题或 PR；
+本地用未提交的 `keystore.properties`，CI 用 Actions Secrets。
+
+```bash
+keytool -genkeypair -v -keystore release.jks -alias plugin \
+  -keyalg RSA -keysize 2048 -validity 10000
+./gradlew :app:assembleRelease
+apksigner verify --print-certs \
+  app/build/outputs/apk/release/app-release.apk
+```
+
+发布前逐项核对：包名、versionCode、versionName、签名指纹、
+能力清单、简介、权限、图标和最低宿主版本。把 APK 发到你自己
+规范命名的 GitHub 仓库 Release，不要把 APK 或私钥提交进 ZyNova。
+
+### 第 7 步：工坊上架示范
+
+假设作者是 `alice`、插件显示名是「实例状态卡」，在 ZyNova
+仓库 fork 中只新增 `plugins/listings/实例状态卡.json`：
+
+```json
+{
+  "name": "实例状态卡",
+  "description": "在主页显示当前实例，点按打开插件页面；不联网",
+  "author": "alice",
+  "packageName": "io.github.alice.instancestatus",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "downloadUrl": "https://github.com/alice/zynova-alice-instance-status/releases/download/v1.0.0/instance-status-1.0.0.apk",
+  "certSha256": "AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99",
+  "homepage": "https://github.com/alice/zynova-alice-instance-status"
+}
+```
+
+上例指纹只是格式示范，必须换成你 APK 的真实 SHA-256 指纹。
+提 PR 时 compare 链接带 `?quick_pull=1&template=plugin_listing.md`，
+附真机截图与测试证据：至少包括启用警告、主页效果、插件页面、
+禁用后回退。CI 会下载 APK 核对包名、版本和指纹；
+CI 绿不等于自动合并，描述不真实或没截图仍会被打回。
+
+更新时只改自己这一条记录，`versionCode` 必须递增；
+同签名用户覆盖安装不用重新验密。换签名、换包名、换作者、
+换下载仓库都属于身份变更，必须在 PR 明说并走对应标签流程，
+不能同版本号偷偷换包。
+
 ## 环境准备
 
 - **JDK 17**、**Android SDK**（compileSdk 35、minSdk 26、targetSdk 35

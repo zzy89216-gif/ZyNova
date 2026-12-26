@@ -161,7 +161,7 @@ export const en: Dict = {
       { t: 'Multiplayer', d: 'Terracotta, PCL, Hongshi and Sakura.', links: [['Multiplayer', 'terracotta.md'], ['frp tunneling', 'frp.md']] },
       { t: 'Troubleshooting', d: 'Crashes, logs and FAQ.', links: [['Crash analyzer', 'crash-analyzer.md'], ['FAQ', 'faq.md']] },
       { t: 'Data & privacy', d: 'File locations and data management.', links: [['Data locations', 'data-locations.md'], ['Backup', 'backup.md']] },
-      { t: 'Plugins (experimental)', d: 'Separate-process extension apps and the plugin workshop; protocol not frozen, enable third-party plugins with care.', links: [['Plugins', 'plugin.md']] },
+      { t: 'Plugins (experimental)', d: 'Separate-process extension apps and the plugin workshop; protocol not frozen, enable third-party plugins with care.', links: [['Plugins', 'plugin.md'], ['Plugin development guide', 'plugin-development.md']] },
     ] as { t: string; d: string; links: [string, string][] }[],
     zhIndex: '中文文档索引', enIndex: 'English docs', readme: 'Repository README',
   },

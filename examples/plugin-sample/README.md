@@ -20,4 +20,18 @@
 - `com/zynova/plugin/api/ZyNovaPlugin.kt`：协议常量，从 ZyNova 仓库复制，
   升级协议时同步更新这一份。
 
-完整协议说明见仓库 `docs/zh/plugin.md`。
+完整协议说明见仓库 `docs/zh/plugin.md`；从零照抄、签名打包与
+工坊上架示范见 `docs/zh/plugin-development.md` 的
+「从零照抄：30 分钟做一个能跑的示范插件」。
+English guide: `docs/en/plugin-development.md`,
+"Hands-on demo: build a working plugin from zero".
+
+## 预期效果与自查
+
+启用后主页出现示例卡片、主题主色变紫；点卡片计数，点满 3 次
+打开插件页面；切换实例或启动游戏后卡片副标题更新；示例同时
+演示首界面接管，禁用后卡片、主题与首界面布局全部回退。
+只验证基础协议时，把清单能力收窄为
+`home_card,theme,page,events,state`，避免一启用就接管首界面。
+正式分发不要用示例包名和 debug 签名：改成自己的包名，
+用固定 release 签名，递增 versionCode 后再发布。

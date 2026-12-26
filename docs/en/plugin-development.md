@@ -37,6 +37,184 @@ rate-limits. Disable/uninstall/kill revokes registrations and falls
 back; on reconnect the host re-sends HELLO and the plugin
 re-registers everything.
 
+## Hands-on demo: build a working plugin from zero
+
+This path does not use the workshop and does not take over the home
+screen. It builds the smallest complete loop first: a home card shows
+the current instance, tapping it opens the plugin's own page, the
+theme primary color changes, and switching instances or launching a
+game updates the card. Add a JSON or Python home layout only after
+this loop works. The complete project is `examples/plugin-sample/`;
+it also demonstrates home-screen takeover, so narrow its capabilities
+as below for the basic demo.
+
+### Step 0: tools and names
+
+1. Install JDK 17, Android Studio and Android SDK 35. Set a lock-screen
+   credential on the phone and install the current ZyNova release.
+2. Decide these names before publishing and do not casually change them:
+   display name (for example, "Instance Status Card"), package name
+   (for example, `io.github.alice.instancestatus`), and workshop
+   repository name (`zynova-alice-instance-status`, in the required
+   `zynova-(lowercase GitHub username)-(English slug)` form).
+3. Prepare a fixed release signing key from the first public build.
+   A debug build is fine for local verification, but changing signature
+   later forces every enabled user through warning and lock-screen
+   verification again.
+
+### Step 1: copy the sample and change its identity
+
+Copy `examples/plugin-sample/` into your own directory; do not edit the
+sample inside the ZyNova repository. Change at least:
+
+| File | Change |
+|---|---|
+| `settings.gradle.kts` | `rootProject.name` |
+| `app/build.gradle.kts` | `namespace`, `applicationId`, `versionCode=1`, `versionName="1.0.0"` |
+| `AndroidManifest.xml` | app label and the Service `DESCRIPTION` |
+| Kotlin `package` lines and folders | Match the new package name; keep the protocol copy under `com/zynova/plugin/api/` unchanged |
+
+The sample ships no Gradle wrapper. Android Studio generates one when
+opening the project; from the command line run `gradle wrapper` once,
+then use `./gradlew`. Do not copy ZyNova's wrapper, signing files or
+`local.properties` into the plugin repository.
+
+### Step 2: declare only the demo capabilities
+
+```xml
+<meta-data
+    android:name="com.zynova.plugin.CAPABILITIES"
+    android:value="home_card,theme,page,events,state" />
+```
+
+The approval dialog now lists only what the demo uses, and enabling it
+does not take over the home screen. Add a capability before sending its
+messages; undeclared messages are refused or silently dropped. Keep
+`API_VERSION` at `1`, on the Service meta-data together with
+`CAPABILITIES`.
+
+### Step 3: read the Service in five parts
+
+1. `incoming` is the plugin's Messenger; dispatch on `message.what`.
+2. On `MSG_HOST_HELLO`, store `message.replyTo` as `host`. Every
+   registration, subscription and action request goes to that
+   Messenger. Reconnects send a fresh HELLO, so re-register the card,
+   theme and subscriptions every time.
+3. HELLO `data` carries non-sensitive state. The demo reads
+   `STATE_CURRENT_INSTANCE` and falls back to "not selected".
+4. `registerCard()` sends `MSG_REGISTER_CARD`. Re-sending the same
+   `card_id` updates that card. Titles are capped at 80 characters and
+   subtitles at 160.
+5. `MSG_CARD_CLICKED` is the tap callback. After three taps the demo
+   sends `MSG_REQUEST_ACTION` with `ACTION_OPEN_PLUGIN_PAGE`. Opening
+   your own page also needs the `page` capability. Production plugins
+   must handle `MSG_ACTION_RESULT` and show failures instead of
+   assuming success.
+
+Event subscriptions are full replacement, not incremental: send
+`MSG_SUBSCRIBE_EVENTS` after every HELLO, and the last set sent is the
+complete subscription set.
+
+### Step 4: build, install and verify
+
+```bash
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+On the phone, open ZyNova → Settings → Plugins, enable the plugin,
+check the package/capabilities/description in the warning, and complete
+lock-screen verification. Then verify all of these:
+
+1. The card appears on the home screen and the theme color changes.
+2. Three card taps open the plugin's own full-screen page.
+3. Switching instances updates the card subtitle.
+4. Disabling removes the card and theme immediately.
+5. Re-enabling with the same package and signature does not ask for
+   verification again.
+
+If one step fails, use the troubleshooting section below before
+suspecting the protocol. The usual causes are a missing capability,
+meta-data on the wrong element, a non-exported Service, using the host
+package name, or no lock-screen credential.
+
+### Step 5: turn the demo into your plugin
+
+Add one feature at a time and verify it on a device:
+
+1. **Card content:** change title, subtitle and accent first. Dynamic
+   data comes from your own storage/network or HELLO state; long
+   content belongs on your own page.
+2. **Own page:** settings, lists and your own service sign-in belong in
+   your Activity. The host settings UI provides only an enable switch.
+3. **Events:** subscribe only to what you need. `game_launched` means
+   the launch request was accepted, not that the game entered;
+   `game_exited` may not be delivered in current builds, so never hang
+   critical cleanup on it alone.
+4. **Host actions:** send 2007 to launch an instance or open an
+   official page, and handle the 1005 result. Actions are throttled;
+   read `message` on failure instead of retrying in a loop.
+5. **Home screen:** after the basic loop is stable, declare
+   `home_layout` and follow the [JSON guide](custom-home.md) or
+   [Python guide](custom-home-python.md). Keep a Settings entry and
+   verify disable, long-press restore and broken-layout fallback.
+6. **Network:** declare `INTERNET` in your own manifest and state the
+   purpose and data sent in the description. The host never gives you
+   account tokens or AI keys; never ask users for ZyNova passwords,
+   tokens or verification codes in the plugin UI.
+
+### Step 6: release signing and package
+
+Back up the keystore offline. Keep passwords out of the repository,
+chat, issues and pull requests; use an uncommitted
+`keystore.properties` locally and Actions Secrets in CI.
+
+```bash
+keytool -genkeypair -v -keystore release.jks -alias plugin \
+  -keyalg RSA -keysize 2048 -validity 10000
+./gradlew :app:assembleRelease
+apksigner verify --print-certs \
+  app/build/outputs/apk/release/app-release.apk
+```
+
+Before publishing, check package name, versionCode, versionName,
+signing fingerprint, capabilities, description, permissions, icon and
+minimum host version. Publish the APK to a Release in your own
+spec-named repository; never commit the APK or private key to ZyNova.
+
+### Step 7: workshop listing example
+
+For author `alice` and display name "Instance Status Card", add only
+`plugins/listings/Instance Status Card.json` in a ZyNova fork:
+
+```json
+{
+  "name": "Instance Status Card",
+  "description": "Shows the current instance on the home screen; tap to open the plugin page; no network",
+  "author": "alice",
+  "packageName": "io.github.alice.instancestatus",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "downloadUrl": "https://github.com/alice/zynova-alice-instance-status/releases/download/v1.0.0/instance-status-1.0.0.apk",
+  "certSha256": "AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99",
+  "homepage": "https://github.com/alice/zynova-alice-instance-status"
+}
+```
+
+The fingerprint above only shows the format; replace it with your
+APK's real SHA-256 fingerprint. Open the PR with
+`?quick_pull=1&template=plugin_listing.md` and attach device screenshots
+and test evidence: enable warning, home-screen effect, plugin page and
+fallback after disabling. CI downloads the APK and checks package,
+version and fingerprint; green CI alone does not merge a listing with
+missing screenshots or an untruthful description.
+
+For updates, change only your own record and increase `versionCode`.
+Same-signature updates do not re-verify. Signature, package, author or
+download-repository changes are identity changes: explain them in the
+PR and use the corresponding label flow; never swap the package under
+the same versionCode.
+
 ## Environment and project
 
 JDK 17, Android SDK (compileSdk 35, minSdk 26, targetSdk 35 as in
