@@ -1,14 +1,14 @@
 {
-  "id": "welcome-2026-12-26-1",
-  "enabled": true,
-  "mode": "once",
-  "title": "欢迎使用 ZyNova",
-  "body": "欢迎使用 <b>ZyNova</b>！\n\n有问题、建议或想法，可以通过以下渠道联系我们：\n\n• 到仓库<a href=\"https://github.com/zzy89216-gif/ZyNova/issues\">提交议题</a>，反馈问题请尽量附上截图、日志和复现步骤；\n• 加入 <a href=\"https://discord.gg/dbHTApYNYJ\">Discord</a>，参与交流、反馈和项目讨论；\n• 如果 ZyNova 对你有所帮助，也欢迎<a href=\"https://afdian.com/a/hizzy\">自愿赞助</a>，不赞助不影响任何功能的正常使用。\n\n<b>关于版本与 Bug 反馈，请认真阅读：</b>\n\n1. 请优先使用最新正式版。旧版本的问题不代表当前版本的问题。\n2. 遇到 Bug，请先更新到最新正式版，再尝试复现并提交反馈。\n3. 已在新版本中修复的问题，不再为坚持使用旧版本的用户重复排查和修复。\n4. 如果你明明知道有新版本，却选择长期停留在旧版本，请自行承担旧版本可能存在的问题。\n\n<b>请不要一边拒绝更新，一边反复提交已经修复的 Bug，还要求维护者解决。</b>\n\n版本是你自己选择的，维护精力也是有限的。你可以自由使用任何历史版本，但我没有义务为每一个旧版本提供永久技术支持。不要把自己拒绝更新造成的问题转嫁给维护者。\n\n感谢理解，也感谢所有认真反馈问题、积极参与项目的用户。",
-  "buttonText": "加入 Discord",
-  "buttonUrl": "https://discord.gg/dbHTApYNYJ",
-  "startsAt": "",
-  "endsAt": "",
-  "minVersionCode": 0,
-  "maxVersionCode": 0,
-  "font": null
+"id": "welcome-2026-12-26-22",
+"enabled": true,
+"mode": "once",
+"title": "欢迎使用 ZyNova",
+"body": "欢迎使用 <b>ZyNova</b>！\n\n有不懂的、遇到问题，或者有想法和建议，都可以直接来找我们：\n\n• 到仓库<a href="https://github.com/zzy89216-gif/ZyNova/issues\">提交议题</a>，把问题说清楚，最好带上截图和日志；\n• 或者来 <a href="https://discord.gg/dbHTApYNYJ\">Discord</a> 直接聊，交流、反馈、看项目进展都可以；\n• 如果 ZyNova 帮到了你，也欢迎<a href="https://afdian.com/a/hizzy\">赞助支持</a>一下，完全自愿，不赞助也一样能用全部功能。\n\n祝玩得开心！",
+"buttonText": "加入 Discord",
+"buttonUrl": "https://discord.gg/dbHTApYNYJ",
+"startsAt": "",
+"endsAt": "",
+"minVersionCode": 0,
+"maxVersionCode": 0,
+"font": null
 }
