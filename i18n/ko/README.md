@@ -32,7 +32,7 @@ Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 �
 - **Automatic required dependencies (quick paths)**: quick install from version management, favorites quick download and AI installs resolve and download required dependencies recursively; installing from a project page installs only the chosen file, with dependencies listed in the dialog to open and install manually. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
 - **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
 - **Home screen**: large character model with account and version cards (round launch button on the version card; long-press the version area to pick a version).
-- **Plugins (experimental)**: separate-process extensions, home cards and themes; activation needs warning + lock-screen verification; account tokens and API keys are never provided to plugins. Workshop currently has 1 listing (Starling Rust), protocol not frozen; test builds add plugin entry cards plus download-mirror and launch-argument hooks.
+- **플러그인(실험적)**: 별도 프로세스 확장, 홈 카드와 테마; 활성화에는 경고 + 잠금 화면 인증이 필요하며, 계정 토큰과 API 키는 플러그인에 절대 제공되지 않습니다. 워크숍은 현재 비어 있고(0개), 프로토콜은 고정되지 않았습니다. 정식 버전 28.9.0에는 Plugin API v2와 열 개 인터페이스 표면의 진입 카드, 다운로드 미러 및 실행 인수 훅이 포함되어 있습니다.
 - **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
 - **Completely free, no ads.**
 
