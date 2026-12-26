@@ -40,7 +40,7 @@ git config --get remote.origin.url
 
 提交、推送、创建/切换分支、合并、变基等写操作，每次都必须先获得用户明确许可；只读操作（status、log、diff、remote 查询）不需要。
 
-**所有分支都不删（维护者 2026-12-24 定）**：禁止删除任何分支——本地与远端、已合并的、工坊 PR 的（如 `workshop/sample-plugin`）一律保留，不要在合并后顺手清理分支，也不要建议删分支。**版本分支**：测试版与正式版每版一条 `release/v版本号` 分支（从 2.5 到当前共 90 条，含 28.8.1 仅分支未发布，清单见 `docs/zh/version-history.md`），发版时从发版提交建分支推送、之后冻结，合并 main 后也不删；以后每次发版固定执行（见第四节第 4.5 步）。
+**所有分支都不删（维护者 2026-12-24 定）**：禁止删除任何分支——本地与远端、已合并的、工坊 PR 的（如 `workshop/sample-plugin`）一律保留，不要在合并后顺手清理分支，也不要建议删分支。**版本分支**：测试版与正式版每版一条 `release/v版本号` 分支（从 2.5 到 28.9.0 共 93 条，含 28.8.1 仅分支未发布，清单见 `docs/zh/version-history.md`），发版时从发版提交建分支推送、之后冻结，合并 main 后也不删；以后每次发版固定执行（见第四节第 4.5 步）。
 
 ### Pull Request
 
@@ -152,7 +152,7 @@ Before touching code, read this file's section on the three-way code split and t
 - APK：`gradle.properties` 版本号 → Release 资产 → 官网下载直链版本号一致。
 
 **发布前逐项确认**：主站 <https://zzy89216-gif.github.io/ZyNova/>、中文 <https://zzy89216-gif.github.io/ZyNova/zh-CN/>、
-镜像站 <https://zynova-launcher.pages.dev/>（根默认中文）、`/EN/`、页脚「镜像站」入口、README 链接、坏链 0、CI 全绿。
+镜像站 <https://zynova-launcher.pages.dev/>（根路径按浏览器语言判定中英日）、`/EN/`、`/JA/`、页脚「镜像站」入口、README 链接、坏链 0、CI 全绿。
 任何一项没过，就不算完成。
 
 **2. 密钥只给 GitHub Token。** 维护者日常只会提供 **GitHub Token**（用于推送 / 触发 Actions），
@@ -176,7 +176,7 @@ Before touching code, read this file's section on the three-way code split and t
 | 构建 | JDK 17 + Android SDK/NDK，`./gradlew ZalithLauncher:assembleRelease` |
 | 核心原则 | **Context First. Less Steps.** 能自动判断就不让用户选；能一步就别拆两步 |
 | 官方渠道 | GitHub <https://github.com/zzy89216-gif/ZyNova> · Discord <https://discord.gg/dbHTApYNYJ> · X（主账号）<https://x.com/ZyNovaProject> |
-| 官网 | <https://zzy89216-gif.github.io/ZyNova/>（根路径默认中文，项目主语言为中文；`/EN/` 英文、`/zh-CN` 中文，页脚可切换）；国内镜像 <https://zynova-launcher.pages.dev/>（根路径默认中文）。源码在 `website/`，推送后两站自动发布 |
+| 官网 | <https://zzy89216-gif.github.io/ZyNova/>（项目主语言为中文；根路径按浏览器语言判定，`/zh-CN/` 中文、`/EN/` 英文、`/JA/` 日语，顶栏与页脚三选一同处切换）；国内镜像 <https://zynova-launcher.pages.dev/>（根路径默认中文）。源码在 `website/`，推送后两站自动发布 |
 | 联系邮箱 | <ZyNovaLauncher@outlook.com>（唯一公开项目邮箱） |
 
 ## 二、当前状态（写这份文档时的事实）
@@ -186,7 +186,7 @@ Before touching code, read this file's section on the three-way code split and t
 | 版本名 | 当前 `28.9.0`（**正式版**，`prerelease=false`；官网与 README 主下载入口指向正式版通用包）。圣诞帽彩蛋与 Starling 内置已移除（维护者决定，维护成本过大）；旧版留下的公共目录 `ZyNova/Starling/` 是用户数据，原样保留不删 |
 | versionCode | `2890000`（28.9.0 正式版；上一正式版 28.8.0 为 `2880000`） |
 | 版本号唯一来源 | `modules/ZalithLauncher/gradle.properties` 的 `launcher_version_name` / `launcher_version_code` |
-| Release | `v28.9.0`（最新**正式版**）+ `v28.8.8`（**预发行 / 测试版**）+ `v28.8.7`（**预发行 / 测试版**）+ `v28.8.6`（**预发行 / 测试版**）+ `v28.8.5`（**预发行 / 测试版**）+ `v28.8.4`（**预发行 / 测试版**）+ `v28.8.3`（**预发行 / 测试版**）+ `v28.8.2`（**预发行 / 测试版**）+ `v28.8.0`（上一**正式版**，保留）+ `v28.7.12`（**预发行 / 测试版**，保留不删）+ `v28.7.11`（**预发行 / 测试版**，保留不删，已被 28.8.x 取代勿推荐）+ `v28.7.10`（**预发行 / 测试版**，保留不删）+ `v28.7.9`（**预发行 / 测试版**，保留不删，已被 28.8.x 取代勿推荐）+ `v28.7.8`（**预发行 / 测试版**，保留不删，工坊旧索引已失效勿推荐）+ `v28.7.7`（**预发行 / 测试版**，保留不删，工坊旧索引已失效勿推荐）+ `v28.7.6`（**预发行 / 测试版**，保留不删，工坊旧索引已失效勿推荐）+ `v28.7.5`（上一**正式版**）+ `v28.7.4`（正式版）+ `v28.7.3`（正式版）+ `v28.7.2`（正式版）+ `v28.7.1`（正式版）+ `v28.7.0`（正式版）+ `v28.6.1`（正式版）+ `v28.6.0`（正式版）+ `v28.5.9`（**预发行 / 测试版**，保留不删）+ `v28.5.8`（**预发行 / 测试版**）+ `v28.5.6`（**预发行 / 测试版**）+ `v28.5.5`（**预发行 / 测试版**）+ `v28.5.4`（**预发行 / 测试版**）+ `v28.5.3`（**正式版**）+ `v28.5.2`（**正式版**）+ `v28.5.1`（**预发行 / 测试版**，保留不删）+ `v28.5.0` / `v28.4.0` / `v28.3.0` / `v28.2.1` / `v28.2.0` / `v28.1.0`（正式，保留） |
+| Release | `v28.9.0`（最新**正式版**）+ `v28.8.8`（**预发行 / 测试版**）+ `v28.8.7`（**预发行 / 测试版**）+ `v28.8.6`（**预发行 / 测试版**）+ `v28.8.5`（**预发行 / 测试版**）+ `v28.8.4`（**预发行 / 测试版**）+ `v28.8.3`（**预发行 / 测试版**）+ `v28.8.2`（**预发行 / 测试版**）+ `v28.8.0`（上一**正式版**，保留）+ `v28.7.12`（**预发行 / 测试版**，保留不删）+ `v28.7.11`（**预发行 / 测试版**，保留不删，已被 28.8.x 取代勿推荐）+ `v28.7.10`（**预发行 / 测试版**，保留不删）+ `v28.7.9`（**预发行 / 测试版**，保留不删，已被 28.8.x 取代勿推荐）+ `v28.7.8`（**预发行 / 测试版**，保留不删，工坊旧索引已失效勿推荐）+ `v28.7.7`（**预发行 / 测试版**，保留不删，工坊旧索引已失效勿推荐）+ `v28.7.6`（**预发行 / 测试版**，保留不删，工坊旧索引已失效勿推荐）+ `v28.7.5`（上上一**正式版**）+ `v28.7.4`（正式版）+ `v28.7.3`（正式版）+ `v28.7.2`（正式版）+ `v28.7.1`（正式版）+ `v28.7.0`（正式版）+ `v28.6.1`（正式版）+ `v28.6.0`（正式版）+ `v28.5.9`（**预发行 / 测试版**，保留不删）+ `v28.5.8`（**预发行 / 测试版**）+ `v28.5.7`（仅版本分支，未发布 Release）+ `v28.5.6`（**预发行 / 测试版**）+ `v28.5.5`（**预发行 / 测试版**）+ `v28.5.4`（**预发行 / 测试版**）+ `v28.5.3`（**正式版**）+ `v28.5.2`（**正式版**）+ `v28.5.1`（**预发行 / 测试版**，保留不删）+ `v28.5.0` / `v28.4.0` / `v28.3.0` / `v28.2.1` / `v28.2.0` / `v28.1.0`（正式，保留） |
 | 分支 | `main` 是稳定线；**小型改动直接在 main 改**，成规模的改动先开分支、验证后再合并（详见第七节） |
 | 发布资产 | 共 6 个：`ZyNova-<版本>.apk`（通用包，官网与介绍页只链通用包）+ `ZyNova-<版本>-arm64-v8a.apk` / `-armeabi-v7a.apk` / `-x86.apk` / `-x86_64.apk` 分架构包（只在 Release 资产）+ `mapping.universal.zip` |
 | 用户文档 | `docs/zh` 与 `docs/en` **各 85 篇**，文件名一一对应 |
@@ -409,15 +409,15 @@ POST /repos/zzy89216-gif/ZyNova/releases
    不要指向无关页面。
 5. **文案**：首页 / 产品页的能力描述必须与 README、`docs/` 一致；不写未实现的功能。
 6. 推送后等 `Website` workflow 变绿，再打开线上地址确认（调试时可用 `?static=1` 跳过滚动动画截图检查）。
-7. **多语言同步**：改官网文案必须同时改 `website/src/i18n/zh.ts` 与 `en.ts`（`en.ts` 以中文 dict 为类型，漏 key 会编译失败）；
-   推送后分别打开 `/EN/` 与 `/zh-CN/` 确认，并检查页脚语言切换正常。
+7. **多语言同步**：改官网文案必须同时改 `website/src/i18n/zh.ts`、`en.ts` 与 `ja.ts`（后两者以中文 dict 为类型，漏 key 会编译失败）；
+   推送后分别打开 `/zh-CN/`、`/EN/` 与 `/JA/` 确认，并检查顶栏/页脚三语切换正常。
 
 8. **入口同步**：`README.md` / `README_EN.md`、`i18n/*/README.md` 各语言介绍页、`docs/README.md` 与
    `docs/zh|en/README.md` 索引都必须保留官网链接。**中文介绍页**（`README.md`、`i18n/zh-Hant/README.md`）
    指向国内镜像 <https://zynova-launcher.pages.dev/>；**其他语言**指向 GitHub Pages 主站
    <https://zzy89216-gif.github.io/ZyNova/>。发版时检查这些入口不要失效或指向旧站。
 9. **镜像站（Cloudflare Pages）**：`.github/workflows/website.yml` 会用 `base=/` 再构建一份并发布到 Cloudflare Pages
-   （<https://zynova-launcher.pages.dev/>，根路径默认中文），页脚「镜像站」入口由仓库 Variable `MIRROR_SITE` 注入，无需改代码。
+   （<https://zynova-launcher.pages.dev/>，根路径按浏览器语言判定中英日），页脚「镜像站」入口由仓库 Variable `MIRROR_SITE` 注入，无需改代码。
    **APK 不做镜像**，下载统一指向 GitHub Releases；不要把第三方加速链接标成官方镜像。
    **不要删除/不要弄坏 Google 站点验证**：主站 + 镜像站都用 HTML 方式验证（`*.pages.dev` 改不了 DNS）。
    验证 meta 与验证文件 `google*.html` 由 `scripts/postbuild.mjs` 在对应构建里注入 / 复制：主站构建传
@@ -430,7 +430,7 @@ POST /repos/zzy89216-gif/ZyNova/releases
    维护者日常只需提供 **GitHub Token**（推送用）即可，Cloudflare 凭据已存在 Secrets，推送 `main` 会自动更新两站。
 
 10. **全站同步确认（缺一不可）**：推送后确认 `Website` workflow 绿，然后实际打开
-   主站根（英文）、主站 `/zh-CN/`、镜像站根（中文）、镜像站 `/EN/`、页脚「镜像站」入口、README 各语言链接；
+   主站根（按浏览器语言）、主站 `/zh-CN/`、`/EN/`、`/JA/`、镜像站根、镜像站 `/EN/`、`/JA/`、页脚「镜像站」入口、README 各语言链接；
    有任何 404 / 破图 / 语言错位都算没完成。
 
 - 本地预览：`cd website && npm install && npm run dev`；构建：`npm run build`（产物 `website/dist/` 已在
