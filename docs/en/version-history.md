@@ -15,7 +15,7 @@ release branch, so any historical version can be reviewed as complete source cod
 - 28.3.1 was an abandoned development branch that never carried a version number, so it has no
   release branch; stage names such as `28.1.0 LTS` belong to their version branch.
 
-## All historical versions (87 + 28.8.1 unreleased)
+## All historical versions (92 + 28.8.1 unreleased)
 
 | Version | Type | Date | Commit | Branch | Release |
 |---|---|---|---|---|---|
@@ -103,7 +103,7 @@ release branch, so any historical version can be reviewed as complete source cod
 | 28.7.11 | Beta | 2026-12-25 | `af51cd08` | [release/v28.7.11](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.11) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.11) |
 | 28.7.12 | Beta | 2026-12-25 | `75329e77` | [release/v28.7.12](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.12) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12) |
 | 28.8.0 | Stable | 2026-12-25 | `db409470` | [release/v28.8.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.0) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0) |
-| 28.8.1 | Unreleased (branch only, no Release; latest stable is 28.8.0) | 2026-12-26 | `6d81ba3` | [release/v28.8.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.1) | — |
+| 28.8.1 | Unreleased (branch only, no Release; latest stable was 28.8.0 then; now 28.9.0) | 2026-12-26 | `6d81ba3` | [release/v28.8.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.1) | — |
 | 28.8.2 | Beta | 2026-12-26 | `0f211ca` | [release/v28.8.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.2) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.2) |
 | 28.8.3 | Beta | 2026-12-26 | `f6ff1c8` | [release/v28.8.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.3) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.3) |
 | 28.8.4 | Beta | 2026-12-26 | `5eee3b4` | [release/v28.8.4](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.4) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.4) |

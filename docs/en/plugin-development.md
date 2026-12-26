@@ -588,11 +588,10 @@ repository `plugins/README.md`, `examples/plugin-sample/`,
 `examples/python-home-support/`
 
 
-## API v2 plugin extensions (since current beta, experimental)
+## API v2 plugin extensions (in the current stable release, experimental)
 
-> **Version scope**: everything in this section ships in the
-> **current beta (pre-release)** only; **current stable does not
-> include it**. The protocol is not frozen. Actual wiring, plainly:
+> **Version scope**: everything in this section shipped in the
+> an earlier beta and is **included in the current stable release**. The protocol is not frozen. Actual wiring, plainly:
 > only **download mirror rules** and the **game launch-argument
 > hook** truly enter host pipelines. Surfaces, entries, engines and
 > domain extensions currently only **append entry cards to a

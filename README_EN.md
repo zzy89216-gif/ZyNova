@@ -43,7 +43,7 @@ Latest stable <b>28.9.0</b> · Android 8.0+ · universal APK (per-ABI packages i
 </table>
 
 <p align="center">
-  <img src="docs/assets/readme/features.png" width="860" alt="53 AI tools · 6 renderers · automatic required dependencies">
+  <img src="docs/assets/readme/features.png" width="860" alt="53 AI tools · 6 renderers · automatic dependencies on quick install">
 </p>
 
 
