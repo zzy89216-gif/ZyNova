@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.7（测试版），正式版 28.8.0）。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.8（测试版），正式版 28.8.0）。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.8.8",
+    channel: "pre",
+    date: "2026-12-26",
+    notes: ["测试版（预发布）：版本行彻底重写（更正：28.8.6 与 28.8.7 两版修复真机均未生效）——去掉玻璃卡片内容层、跑马灯与缩放按钮，改为定高布局 + 普通文字 + 定尺寸圆形启动按钮；启动逻辑不变。未真机验证，请真机确认。", "升级影响：设置、账号、版本与渲染器配置全部保留。正式版仍为 28.8.0，官网与介绍页只链正式版通用包，本测试版分架构包只在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.8",
+  },
   {
     version: "28.8.7",
     channel: "pre",

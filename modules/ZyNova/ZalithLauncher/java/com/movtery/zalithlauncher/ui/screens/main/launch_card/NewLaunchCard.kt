@@ -38,19 +38,20 @@
 package com.movtery.zalithlauncher.ui.screens.main.launch_card
 
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -66,6 +67,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -74,6 +76,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -89,15 +92,14 @@ import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.enums.PlayerModelAnimation
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.CutoutBox
-import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.PlayerSkinPreview
-import com.movtery.zalithlauncher.ui.components.ScalingIconButton
 import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoLayout
 import com.movtery.zalithlauncher.ui.screens.content.elements.PlayerFace
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.screens.content.home.actionMenuDragExclusion
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPosition
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.rememberSettingsCardShape
+import com.movtery.zalithlauncher.ui.theme.cardColor
 import kotlinx.coroutines.delay
 
 /**
@@ -208,83 +210,85 @@ fun NewLaunchCard(
             val version0 by VersionsManager.currentVersion.collectAsStateWithLifecycle()
             val version = version0
 
-            // 版本行定高，且卡片内容也必须显式定高：BackgroundCard
-            // 内层是 Column，Column 以无界高度测量未加权子项，
-            // 子项 fillMaxSize()/fillMaxHeight() 在无界约束下高度
-            // 塌陷为 0，版本名、长按选版本区域与圆形启动按钮被
-            // 裁掉（真机只剩定尺寸的左侧版本图标，28.8.6 仍复现）。
-            // 故内容一律 height(64.dp)，不要改回 fillMaxSize。
+            // 版本行彻底重写（28.8.8）：此前三版（IntrinsicSize、
+            // 定高 Row、内容定高）真机右侧整块仍空白，说明问题在
+            // BackgroundCard 的 ColumnScope 内容层 / 跑马灯 / 缩放
+            // 按钮 / 菜单占位这一组嵌套里，继续猜单点没有意义。
+            // 本版把可疑层全部去掉：版本行只用定高 Row + 定宽/定高
+            // Box（clip + background）+ 普通 Text + 定尺寸圆形
+            // Box 启动按钮；不用 BackgroundCard、不用 basicMarquee、
+            // 不用 ScalingIconButton、DropdownMenu 不进布局行、
+            // 内容层不用 fillMaxHeight/fillMaxSize。每一层尺寸都
+            // 显式写死，版本名、长按选版本、启动按钮无处可塌。
             Row(
                 modifier = Modifier
-                    .height(64.dp)
+                    .height(72.dp)
                     .fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (isRefreshing) {
-                    BackgroundCard(
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .fillMaxHeight(),
-                        shape = bottomShape,
+                            .weight(1f)
+                            .height(72.dp)
+                            .clip(bottomShape)
+                            .background(cardColor()),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().height(64.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            LinearProgressIndicator(
-                                modifier = Modifier
-                                    .padding(horizontal = 16.dp)
-                                    .fillMaxWidth()
-                            )
-                        }
+                        LinearProgressIndicator(
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .fillMaxWidth()
+                        )
                     }
                 } else {
-                    // 版本图标
-                    version?.let {
-                        BackgroundCard(
-                            modifier = Modifier.fillMaxHeight(),
-                            shape = rememberSettingsCardShape(CardPosition.BottomStart),
+                    // 版本图标（定宽定高，点击进版本设置）
+                    if (version != null) {
+                        Box(
+                            modifier = Modifier
+                                .width(64.dp)
+                                .height(72.dp)
+                                .clip(rememberSettingsCardShape(CardPosition.BottomStart))
+                                .background(cardColor())
+                                .clickable(onClick = toVersionSettingsScreen),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .height(64.dp)
-                                    .clickable(onClick = toVersionSettingsScreen)
-                                    .padding(start = 12.dp, end = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CutoutBox(
-                                    modifier = Modifier.size(38.dp),
-                                    cutoutRadius = 20.dp,
-                                    overlayAlignment = Alignment.BottomEnd,
-                                    overlay = {
-                                        Icon(
-                                            modifier = Modifier.size(16.dp),
-                                            painter = painterResource(R.drawable.ic_settings_filled),
-                                            contentDescription = stringResource(R.string.versions_manage_settings)
-                                        )
-                                    }
-                                ) {
-                                    VersionIconImage(
-                                        modifier = Modifier.fillMaxSize(),
-                                        version = version,
+                            CutoutBox(
+                                modifier = Modifier.size(38.dp),
+                                cutoutRadius = 20.dp,
+                                overlayAlignment = Alignment.BottomEnd,
+                                overlay = {
+                                    Icon(
+                                        modifier = Modifier.size(16.dp),
+                                        painter = painterResource(R.drawable.ic_settings_filled),
+                                        contentDescription = stringResource(R.string.versions_manage_settings)
                                     )
                                 }
+                            ) {
+                                VersionIconImage(
+                                    modifier = Modifier.size(38.dp),
+                                    version = version,
+                                )
                             }
                         }
                     }
 
-                    BackgroundCard(
+                    // 版本名 + 长按选版本 + 圆形启动按钮
+                    Box(
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxHeight(),
-                        shape = if (version == null) {
-                            bottomShape
-                        } else {
-                            rememberSettingsCardShape(CardPosition.BottomEnd)
-                        },
+                            .height(72.dp)
+                            .clip(
+                                if (version == null) bottomShape
+                                else rememberSettingsCardShape(CardPosition.BottomEnd)
+                            )
+                            .background(cardColor())
                     ) {
                         VersionsContent(
-                            modifier = Modifier.fillMaxWidth().height(64.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(72.dp),
                             version = version,
                             onLaunchGame = onLaunchGame,
                             toVersionManageScreen = toVersionManageScreen,
@@ -407,18 +411,15 @@ private fun VersionListMenu(
     }
 }
 
-@Composable
-private fun Modifier.versionLayout(
-    swapToVersionManage: () -> Unit,
-    requestOpenVersionList: () -> Unit,
-) = this
-    .actionMenuDragExclusion()
-    .combinedClickable(
-        role = Role.Button,
-        onClick = swapToVersionManage,
-        onLongClick = requestOpenVersionList,
-    )
-
+/**
+ * 版本名 / 摘要 / 长按选版本 / 圆形启动按钮。
+ *
+ * 28.8.8 彻底重写：只用定高 Row、weight 文字列、普通 Text
+ * （单行省略，不用 basicMarquee）、定尺寸圆形 Box 启动按钮
+ * （不用 Button / graphicsLayer 缩放）。版本选择菜单是弹窗，
+ * 放在布局行之外，不参与 Row 测量。启动仍走 [onLaunchGame]
+ * 原链路（null = 当前版本）。
+ */
 @Composable
 private fun VersionsContent(
     version: Version?,
@@ -426,92 +427,97 @@ private fun VersionsContent(
     toVersionManageScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        var showList by remember { mutableStateOf(false) }
-        var versionManagerRow by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var showList by remember { mutableStateOf(false) }
+    var versionManagerRow by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val versions by VersionsManager.versions.collectAsStateWithLifecycle()
 
-        if (version == null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(onClick = toVersionManageScreen)
-                    .padding(all = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                MarqueeText(
-                    modifier = Modifier.weight(1f),
+    Box(modifier = modifier) {
+        if (version != null) {
+            VersionListMenu(
+                show = showList,
+                versions = versions,
+                menuAnchor = versionManagerRow,
+                version = version,
+                onLaunchGame = onLaunchGame,
+                onDismissRequest = { showList = false },
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (version == null) {
+                Text(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(onClick = toVersionManageScreen)
+                        .padding(vertical = 12.dp),
                     text = stringResource(R.string.versions_manage_no_versions),
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_right_rounded),
-                    contentDescription = stringResource(R.string.versions_manage_install_new)
+                    contentDescription = stringResource(R.string.versions_manage_install_new),
+                    tint = MaterialTheme.colorScheme.onSurface,
                 )
-            }
-        } else {
-            val versions by VersionsManager.versions.collectAsStateWithLifecycle()
-
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // 版本列表
-                VersionListMenu(
-                    show = showList,
-                    versions = versions,
-                    menuAnchor = versionManagerRow,
-                    version = version,
-                    onLaunchGame = onLaunchGame,
-                    onDismissRequest = { showList = false },
-                )
-
-                // 版本名称/描述
+            } else {
+                // 版本名称/描述：点按进版本管理，长按弹出版本选择
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxHeight()
-                        .versionLayout(
-                            swapToVersionManage = toVersionManageScreen,
-                            requestOpenVersionList = { showList = versions.isNotEmpty() }
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClick = toVersionManageScreen,
+                            onLongClick = { showList = versions.isNotEmpty() },
                         )
-                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                        .padding(horizontal = 4.dp, vertical = 10.dp)
                         .onGloballyPositioned { coordinates ->
                             versionManagerRow = coordinates
                         },
                     verticalArrangement = Arrangement.Center
                 ) {
-                    MarqueeText(
-                        modifier = Modifier.fillMaxWidth(),
+                    Text(
                         text = version.getVersionName(),
                         color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     if (version.isValid()) {
-                        MarqueeText(
-                            modifier = Modifier.fillMaxWidth(),
+                        Text(
                             text = version.getVersionSummary(),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
-            }
 
-            // 启动游戏按钮
-            ScalingIconButton(
-                modifier = Modifier.padding(end = 8.dp),
-                onClick = {
-                    onLaunchGame(null)
+                // 启动游戏按钮：定尺寸圆形，恒显示
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary)
+                        .clickable(role = Role.Button) { onLaunchGame(null) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        modifier = Modifier.size(28.dp),
+                        painter = painterResource(R.drawable.ic_play_arrow_filled),
+                        contentDescription = stringResource(R.string.main_launch_game),
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                    )
                 }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_play_arrow_filled),
-                    contentDescription = stringResource(R.string.main_launch_game),
-                )
             }
         }
     }

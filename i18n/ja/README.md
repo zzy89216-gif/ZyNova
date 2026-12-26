@@ -12,7 +12,7 @@
 # ZyNova
 
 > 📌 **最新安定版：28.8.0**（ユニバーサル APK、Android 8.0+）· [ダウンロード](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
-> 🧪 **テスト版：28.8.7**（プレリリース。アーキテクチャ別パッケージは Release アセット内）· [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.7)
+> 🧪 **テスト版：28.8.8**（プレリリース。アーキテクチャ別パッケージは Release アセット内）· [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.8)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
 [![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
@@ -22,7 +22,7 @@ Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 
 
 ## ダウンロードとインストール手順
 
-1. 最新安定版 **28.8.0** のユニバーサル APK をダウンロード：<https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>（Android 8.0 以降。テスト版 28.8.7 は [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.7) から）
+1. 最新安定版 **28.8.0** のユニバーサル APK をダウンロード：<https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>（Android 8.0 以降。テスト版 28.8.8 は [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.8) から）
 2. APK をそのままインストールします（不明なアプリのインストール許可を求められたら許可してください）。
 3. 初回起動時は画面の案内に従い、初期設定・年齢区分の確認・共通ストレージ権限・リソース展開を完了します。
 4. Microsoft アカウントでログインし、バージョンを選んで「ゲームを起動」を押します。Minecraft: Java Edition の所有が別途必要です。
