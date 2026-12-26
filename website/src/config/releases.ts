@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.1（正式版））。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-26 更新至 28.8.2（测试版），正式版 28.8.1）。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.8.2",
+    channel: "pre",
+    date: "2026-12-26",
+    notes: ["测试版（预发布）：Starling 真内置（第三方）——作为模块合并进 arm64-v8a 分包，下载页点按直接在 ZyNova 内启动、不用单独安装；微软账号自动同步，存档、模组、键位与触控是它独立的一套（独立目录 ZyNova/Starling），只玩 Minecraft 26.3。通用包不带 Starling、体积不变，官网与介绍页只链通用包。基于 Starling，ZyNova 完全免费、无广告。", "游戏内侧边栏与帧率/内存显示悬浮默认打开，键位不放在侧边栏里。升级无数据影响，设置、账号、版本与渲染器配置全部保留。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.2",
+  },
   {
     version: "28.8.1",
     channel: "stable",

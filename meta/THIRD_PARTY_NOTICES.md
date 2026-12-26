@@ -202,18 +202,19 @@ Kopper 窗口系统层包装成一个渲染器；上游许可证全文与署名�
 
 两者均为实验性 Vulkan 驱动，GPU 家族不匹配时回落系统驱动。
 
-### 2.9 Starling（第三方独立应用，下载页内置）
+### 2.9 Starling（第三方，下载页真内置）
 
 | | |
 |---|---|
 | 上游 | https://github.com/starling-client/starling |
 | 版本 | 官方 v0.9.3（arm64-v8a） |
 | 许可证 | **PolyForm Shield 1.0.0 + Starling Additional Terms**（整产品免费、无广告、无付费解锁；声明基于 Starling 并链回原仓库；不用其标志冒充自有功能） |
-| 随附形式 | 未经修改、未重新签名的官方 APK 原包，仅内嵌于 arm64-v8a 分包资产 `starling/starling-0.9.3-arm64-v8a.apk`，SHA-256 `e0c75d72345c82e03b412dd7cb60d5faee79915ddc4b6b6e08260ec544df6cb8`；通用包不内嵌 |
+| 随附形式 | Java 层源码合并进 arm64 flavor（`modules/ZalithLauncher/src/arm64/java`，适配：游戏目录 `ZyNova/Starling/`、版本号固定 0.9.3、自更新禁用）；Rust 原生库与资产构建时从哈希固定的官方 0.9.3 包（SHA-256 `e0c75d72345c82e03b412dd7cb60d5faee79915ddc4b6b6e08260ec544df6cb8`）解入同一 APK，仅 arm64-v8a 分包，通用包不带；许可证全文见 `third_party/starling/LICENSE` |
 
-Starling 是独立应用（Rust 重写的 Minecraft Java 版，只玩 26.3），ZyNova 只负责启动：
-首次点按解出到公共目录 `ZyNova/Starling/` 校验哈希后经系统安装器安装，之后直接拉起
-它自己的启动器；账号、存档、模组、键位与触控全是它独立的一套，与 ZyNova 数据不互通。
+Starling 是 Rust 重写的 Minecraft Java 版，只玩 26.3，已作为模块真内置进 ZyNova
+的 arm64-v8a 分包，点按直接在 ZyNova 内启动、不二次安装。ZyNova 只负责下载分发与
+启动；微软账号启动前自动同步（令牌 Keystore 密封），存档、模组、键位与触控是它
+独立的一套（游戏目录公共目录 `ZyNova/Starling/`），与 ZyNova 数据不互通。
 ZyNova 完全免费、无广告、无付费解锁，符合其附加条款的整产品约束。
 
 ---

@@ -10,8 +10,9 @@
  * GPL-3.0 with Additional Terms under Section 7 (see LICENSE)
  *
  * 界面原生适配 ZyNova：与版本条目同款玻璃卡片、圆角与主题色，
- * 不套 Starling 自己的界面。ZyNova 只负责启动，点按后进入
- * Starling 自己的独立一套（账号、存档、键位、触控全是它的）。
+ * 不套 Starling 自己的界面。Starling 已真内置（arm64-v8a 分包），
+ * 点按直接在 ZyNova 内启动，不二次安装；存档、模组、键位与触控
+ * 是它独立的一套，微软账号启动前自动同步。
  */
 package com.movtery.zalithlauncher.ui.screens.content.download
 
@@ -31,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,11 +60,9 @@ import kotlinx.coroutines.withContext
 
 /**
  * 下载游戏版本列表顶部的 Starling 卡片，与 Minecraft 26.3 等版本
- * 条目放在一起。状态文案随安装情况变化：
- * - 已安装：点按直接启动；
- * - 未安装且本包内嵌官方包（arm64-v8a 分包）：点按解出到
- *   ZyNova/Starling 并调系统安装器；
- * - 本包未内嵌（通用包等）：点按打开官方仓库下载页。
+ * 条目放在一起：
+ * - 本包真内置（arm64-v8a 分包）：点按直接在 ZyNova 内启动；
+ * - 本包未内置（通用包与其它架构）：点按打开官方仓库下载页。
  */
 @Composable
 fun StarlingEntryCard(
@@ -73,14 +71,8 @@ fun StarlingEntryCard(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var installed by remember { mutableStateOf(StarlingLauncher.isInstalled(context)) }
     var busy by remember { mutableStateOf(false) }
-    val embedded = remember { StarlingLauncher.hasEmbeddedApk(context) }
-
-    //从系统安装器/Starling 返回下载页时刷新安装状态
-    LaunchedEffect(Unit) {
-        installed = StarlingLauncher.isInstalled(context)
-    }
+    val builtIn = remember { StarlingLauncher.isBuiltIn(context) }
 
     val scale = remember { Animatable(initialValue = 0.95f) }
     LaunchedEffect(Unit) {
@@ -95,60 +87,21 @@ fun StarlingEntryCard(
         modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
         onClick = {
             if (busy) return@Surface
-            when {
-                installed -> {
-                    if (!StarlingLauncher.launch(context)) {
-                        installed = StarlingLauncher.isInstalled(context)
+            if (!builtIn) {
+                openLink(StarlingLauncher.REPO_URL + "/releases/latest")
+            } else {
+                busy = true
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) {
+                        StarlingLauncher.launch(context)
+                    }
+                    busy = false
+                    if (!ok) {
                         Toast.makeText(
                             context,
                             R.string.starling_launch_failed,
                             Toast.LENGTH_SHORT
                         ).show()
-                    }
-                }
-                !embedded -> openLink(StarlingLauncher.REPO_URL + "/releases/latest")
-                !StarlingLauncher.canRequestInstall(context) -> {
-                    Toast.makeText(
-                        context,
-                        R.string.starling_install_permission_hint,
-                        Toast.LENGTH_LONG
-                    ).show()
-                    StarlingLauncher.openInstallPermissionSettings(context)
-                }
-                else -> {
-                    busy = true
-                    Toast.makeText(
-                        context,
-                        R.string.starling_preparing,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    scope.launch {
-                        val result = withContext(Dispatchers.IO) {
-                            StarlingLauncher.prepareApk(context)
-                        }
-                        busy = false
-                        when (result) {
-                            is StarlingLauncher.PrepareResult.Ready -> {
-                                if (!StarlingLauncher.install(context, result.apkFile)) {
-                                    Toast.makeText(
-                                        context,
-                                        R.string.starling_install_failed,
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                }
-                            }
-                            StarlingLauncher.PrepareResult.NoEmbeddedApk ->
-                                openLink(StarlingLauncher.REPO_URL + "/releases/latest")
-                            is StarlingLauncher.PrepareResult.Failed ->
-                                Toast.makeText(
-                                    context,
-                                    context.getString(
-                                        R.string.starling_prepare_failed,
-                                        result.message
-                                    ),
-                                    Toast.LENGTH_LONG
-                                ).show()
-                        }
                     }
                 }
             }
@@ -202,12 +155,7 @@ fun StarlingEntryCard(
                     modifier = Modifier.alpha(0.7f),
                     text = when {
                         busy -> stringResource(R.string.starling_preparing)
-                        installed -> stringResource(
-                            R.string.starling_state_installed,
-                            StarlingLauncher.installedVersion(context)
-                                ?: StarlingLauncher.VERSION
-                        )
-                        embedded -> stringResource(
+                        builtIn -> stringResource(
                             R.string.starling_state_embedded,
                             StarlingLauncher.VERSION
                         )

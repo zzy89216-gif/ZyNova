@@ -6,85 +6,87 @@
  * (see LICENSE and NOTICE; trademark reserved, see TRADEMARK.md).
  */
 /*
- * ZyNova Launcher — Starling 内置入口（只负责启动）
+ * ZyNova Launcher — Starling 真内置入口（只负责下载分发与启动）
  * GPL-3.0 with Additional Terms under Section 7 (see LICENSE)
  *
- * Starling 是第三方独立应用（Rust 重写的 Minecraft Java 版，只玩
- * Minecraft 26.3），不是 ZyNova 的渲染器或插件。ZyNova 只负责启动：
- * 已安装时直接拉起它自己的启动器，账号、存档、模组、键位与触控
- * 布局全部是 Starling 自己独立的一套（原生适配，不经 ZyNova 改动，
- * 与 ZyNova 的 .Minecraft 数据互不相通）。
+ * Starling（Rust 重写的 Minecraft Java 版，只玩 Minecraft 26.3）已作为
+ * 模块合并进 ZyNova 的 arm64-v8a 分包：Java 层源码在
+ * modules/ZalithLauncher/src/arm64/java，Rust 原生库与资产构建时从
+ * 哈希固定的官方 0.9.3 包解入同一 APK。点按入口直接在 ZyNova 内
+ * 启动 Starling，不再二次安装独立应用。
  *
- * 未安装时把随 arm64-v8a 分包内嵌的官方 Starling APK 原样解出到
- * 公共目录 ZyNova/Starling/（与 .Minecraft、logs 并列，独立文件夹），
- * 校验 SHA-256 后调系统安装器。Android 不允许一个应用在自己进程里
- * 直接运行另一个应用的界面组件，硬塞同进程会搞坏它的键位/触控/
- * 多进程结构，所以首次使用必须经系统安装这一步；装好之后每次点按
- * 都是直接启动，不再走安装。
+ * 数据独立：游戏目录在公共目录 ZyNova/Starling（与 .Minecraft、logs
+ * 并列），存档、模组、键位与触控布局全是 Starling 自己的一套，
+ * 与 ZyNova 数据不互通；自更新已禁用，更新随 ZyNova 版本走。
+ *
+ * 账号互通：启动前把 ZyNova 当前微软账号同步进 Starling 的私有
+ * 账号目录（accounts.json 只存名字/UUID，令牌用 Android Keystore
+ * 密封，与 Starling 自己的密封格式一致，绝不明文落公共目录）。
+ * 注意微软刷新令牌与 Azure 客户端绑定：ZyNova 的刷新令牌在
+ * Starling 内续期可能失败，届时从 ZyNova 入口重新打开即可再同步
+ * 新鲜的 Minecraft 令牌，或在 Starling 内单独登录。
  *
  * 合规：基于 Starling（https://github.com/starling-client/starling），
- * PolyForm Shield 1.0.0 + Starling Additional Terms。ZyNova 完全
- * 免费、无广告、无付费解锁；不使用 Starling 的标志冒充自有功能，
- * 入口与关于页均声明第三方来源并链回原仓库。内嵌的是官方发行版
- * 原包，未修改、未重新签名。
+ * PolyForm Shield 1.0.0 + Starling Additional Terms（见
+ * third_party/starling/LICENSE）。ZyNova 完全免费、无广告、无付费
+ * 解锁；不使用 Starling 的标志冒充自有功能，入口与关于页均声明
+ * 第三方来源并链回原仓库。
  */
 package com.movtery.zalithlauncher.starling
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
-import android.provider.Settings
-import androidx.core.content.FileProvider
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import com.movtery.zalithlauncher.game.account.AccountsManager
+import com.movtery.zalithlauncher.game.account.isMicrosoftAccount
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.utils.logging.Logger
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
-import java.security.MessageDigest
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
 
 object StarlingLauncher {
     private const val TAG = "StarlingLauncher"
 
-    const val PACKAGE_NAME = "io.github.juanluci.starling"
     const val VERSION = "0.9.3"
     const val MINECRAFT_VERSION = "26.3"
     const val REPO_URL = "https://github.com/starling-client/starling"
 
-    private const val ASSET_PATH = "starling/starling-0.9.3-arm64-v8a.apk"
-    private const val APK_FILE_NAME = "starling-0.9.3-arm64-v8a.apk"
-
-    /** 官方 v0.9.3 arm64-v8a 发行包 SHA-256，解出后校验，不一致拒绝安装。 */
-    private const val APK_SHA256 =
-        "e0c75d72345c82e03b412dd7cb60d5faee79915ddc4b6b6e08260ec544df6cb8"
+    private const val LAUNCHER_ACTIVITY =
+        "io.github.juanluci.starling.LauncherActivity"
+    private const val NATIVE_LIBRARY = "libsunrise_android.so"
 
     /** 公共目录下的独立文件夹：/storage/emulated/0/ZyNova/Starling */
     fun starlingDir(): File = File(PathManager.publicRootDir(), "Starling")
 
-    /** 本包是否内嵌了 Starling（只有 arm64-v8a 分包带，通用包不带）。 */
-    fun hasEmbeddedApk(context: Context): Boolean =
+    /**
+     * 本包是否真内置了 Starling（只有 arm64-v8a 分包带原生库；
+     * 通用包与其它架构包入口说明不支持）。
+     */
+    fun isBuiltIn(context: Context): Boolean =
         runCatching {
-            context.assets.list("starling")?.contains(APK_FILE_NAME) == true
+            File(context.applicationInfo.nativeLibraryDir, NATIVE_LIBRARY).isFile
         }.getOrDefault(false)
-
-    fun isInstalled(context: Context): Boolean =
-        runCatching {
-            context.packageManager.getPackageInfo(PACKAGE_NAME, 0)
-            true
-        }.getOrDefault(false)
-
-    /** 已安装版本名，未安装返回 null。 */
-    fun installedVersion(context: Context): String? =
-        runCatching {
-            context.packageManager.getPackageInfo(PACKAGE_NAME, 0).versionName
-        }.getOrNull()
 
     /**
-     * 直接启动 Starling 自己的启动器。成功返回 true。
-     * 键位、触控、账号、存档全是它自己的，ZyNova 不介入。
+     * 直接在 ZyNova 内启动 Starling。启动前同步微软账号（失败不拦，
+     * Starling 内仍可单独登录/离线玩）。成功返回 true。
+     * 应在 IO 线程调用（账号同步写文件）。
      */
     fun launch(context: Context): Boolean {
-        val intent = context.packageManager.getLaunchIntentForPackage(PACKAGE_NAME)
-            ?: return false
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (!isBuiltIn(context)) return false
+        runCatching { syncMicrosoftAccount(context) }
+            .onFailure { Logger.warning(TAG, "Account sync failed: ${it.message}") }
+        val intent = Intent().apply {
+            component = ComponentName(context.packageName, LAUNCHER_ACTIVITY)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
         return runCatching {
             context.startActivity(intent)
             true
@@ -93,87 +95,105 @@ object StarlingLauncher {
         }.getOrDefault(false)
     }
 
-    fun canRequestInstall(context: Context): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
-            runCatching {
-                context.packageManager.canRequestPackageInstalls()
-            }.getOrDefault(false)
-
-    fun openInstallPermissionSettings(context: Context) {
-        val intent = Intent(
-            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-            Uri.parse("package:${context.packageName}")
-        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { context.startActivity(intent) }
-    }
-
-    sealed interface PrepareResult {
-        data class Ready(val apkFile: File) : PrepareResult
-        data object NoEmbeddedApk : PrepareResult
-        data class Failed(val message: String) : PrepareResult
-    }
-
     /**
-     * 把内嵌官方包原样解出到 ZyNova/Starling/ 并校验哈希。
-     * 公共目录不可写时退回应用缓存目录，保证流程不断。
-     * 应在 IO 线程调用。
+     * 把 ZyNova 当前微软账号同步到 Starling 私有账号目录
+     * （filesDir/accounts，与 Starling 自己的存储格式一致）。
+     * 无微软账号时不做任何事（保留 Starling 内已有登录）。
      */
-    fun prepareApk(context: Context): PrepareResult {
-        if (!hasEmbeddedApk(context)) return PrepareResult.NoEmbeddedApk
-        val targetDir = runCatching {
-            starlingDir().apply { mkdirs() }
-        }.getOrNull()?.takeIf { it.isDirectory && it.canWrite() }
-            ?: File(context.cacheDir, "starling").apply { mkdirs() }
-        val target = File(targetDir, APK_FILE_NAME)
-        //已解出且哈希一致直接复用，不重复写 91MB
-        if (target.isFile && target.length() > 0 && sha256(target) == APK_SHA256) {
-            return PrepareResult.Ready(target)
-        }
-        val tmp = File(targetDir, "$APK_FILE_NAME.tmp")
-        return runCatching {
-            context.assets.open(ASSET_PATH).use { input ->
-                tmp.outputStream().use { output -> input.copyTo(output) }
-            }
-            check(sha256(tmp) == APK_SHA256) { "Starling APK hash mismatch" }
-            if (target.exists()) target.delete()
-            check(tmp.renameTo(target)) { "Failed to move Starling APK into place" }
-            PrepareResult.Ready(target)
-        }.getOrElse { e ->
-            runCatching { tmp.delete() }
-            Logger.warning(TAG, "Failed to prepare Starling APK: ${e.message}")
-            PrepareResult.Failed(e.message ?: e::class.simpleName ?: "unknown")
-        }
-    }
+    private fun syncMicrosoftAccount(context: Context) {
+        val account = AccountsManager.currentAccountFlow.value
+            ?.takeIf { it.isMicrosoftAccount() }
+            ?: return
+        if (account.accessToken.isBlank() || account.accessToken == "0") return
+        val uuid = account.profileId.replace("-", "").lowercase()
+        if (uuid.length != 32 || !uuid.all { it.isDigit() || it in 'a'..'f' }) return
 
-    /** 调系统安装器装已解出的官方包（用户在系统界面确认）。 */
-    fun install(context: Context, apkFile: File): Boolean {
-        val uri = runCatching {
-            FileProvider.getUriForFile(context, "${context.packageName}.provider", apkFile)
-        }.getOrElse {
-            Logger.warning(TAG, "FileProvider failed for Starling APK: ${it.message}")
-            return false
-        }
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        return runCatching {
-            context.startActivity(intent)
-            true
-        }.getOrDefault(false)
-    }
+        val dir = File(context.filesDir, "accounts")
+        val secretsDir = File(dir, "secrets").apply { mkdirs() }
 
-    private fun sha256(file: File): String? = runCatching {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
+        //令牌密封：与 StarlingActivity.sealSecret 同一 Keystore 别名与格式
+        val expiresAtSeconds = (account.expiresAt / 1000)
+            .takeIf { it > System.currentTimeMillis() / 1000 }
+            ?: (System.currentTimeMillis() / 1000 + 12 * 3600)
+        val secrets = JSONObject().apply {
+            put("provider", "Microsoft")
+            put("refresh_token", account.refreshToken)
+            put("minecraft_token", account.accessToken)
+            put("minecraft_expires_at", expiresAtSeconds)
+            account.xUid?.let { put("xuid", it) }
+        }
+        val sealed = sealSecret(secrets.toString().toByteArray(Charsets.UTF_8))
+            ?: return
+        writeAtomically(File(secretsDir, "$uuid.sealed"), sealed)
+
+        //accounts.json 只存名字/UUID，合并保留 Starling 内其它档案
+        val accountsFile = File(dir, "accounts.json")
+        val root = runCatching {
+            JSONObject(accountsFile.readText())
+        }.getOrDefault(JSONObject())
+        val list = root.optJSONArray("accounts") ?: JSONArray()
+        var found = false
+        for (i in 0 until list.length()) {
+            val item = list.optJSONObject(i) ?: continue
+            if (item.optString("uuid") == uuid &&
+                item.optString("provider", "Microsoft") == "Microsoft"
+            ) {
+                item.put("name", account.username)
+                found = true
             }
         }
-        digest.digest().joinToString("") { "%02x".format(it) }
+        if (!found) {
+            list.put(JSONObject().apply {
+                put("provider", "Microsoft")
+                put("uuid", uuid)
+                put("name", account.username)
+            })
+        }
+        root.put("accounts", list)
+        root.put("selected", uuid)
+        root.remove("offline_selected")
+        writeAtomically(accountsFile, (root.toString(2) + "\n").toByteArray(Charsets.UTF_8))
+        Logger.info(TAG, "Microsoft account synced to Starling")
+    }
+
+    private fun writeAtomically(target: File, bytes: ByteArray) {
+        target.parentFile?.mkdirs()
+        val part = File(target.parentFile, target.name + ".part")
+        part.writeBytes(bytes)
+        if (target.exists()) target.delete()
+        check(part.renameTo(target)) { "Failed to write ${target.name}" }
+    }
+
+    //与 StarlingActivity 相同的 Keystore 密封（别名 starling-account，
+    //AES-GCM，格式：IV 长度 + IV + 密文），保证 Starling 能解开。
+    private fun sealSecret(data: ByteArray): ByteArray? = runCatching {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey())
+        val iv = cipher.iv
+        val sealed = cipher.doFinal(data)
+        ByteArray(1 + iv.size + sealed.size).also { out ->
+            out[0] = iv.size.toByte()
+            iv.copyInto(out, 1)
+            sealed.copyInto(out, 1 + iv.size)
+        }
     }.getOrNull()
+
+    private fun secretKey(): SecretKey {
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (store.getKey("starling-account", null) as? SecretKey)?.let { return it }
+        return KeyGenerator.getInstance(
+            KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore"
+        ).apply {
+            init(
+                KeyGenParameterSpec.Builder(
+                    "starling-account",
+                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+                )
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256)
+                    .build()
+            )
+        }.generateKey()
+    }
 }
