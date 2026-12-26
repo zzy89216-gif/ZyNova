@@ -6,7 +6,7 @@ import { useI18n } from '../i18n'
 export default function About() {
   const { t, lang } = useI18n()
   const a = t.about
-  const dot = lang === 'zh-CN' ? '。' : '.'
+  const dot = lang === 'EN' ? '.' : '。'
   const rows: [string, React.ReactNode][] = [
     [a.version.t, a.version.d.replace('{v}', LATEST.version).replace('{d}', LATEST.date)],
     [a.tech.t, a.tech.d],

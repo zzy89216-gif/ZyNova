@@ -76,7 +76,7 @@ export const en: Dict = {
         ['Data directory', 'Public `/ZyNova/.Minecraft`, needs all-files access, game data kept on uninstall', 'App external files directory by default, game directory selectable'],
         ['Java runtimes', 'Built-in 8 / 17 / 21 / 25 (upstream 2.9 built-in JRE update batch not synced)', 'Built-in 8 / 17 / 21 / 25, built-in versions updated from 2.9'],
         ['Accounts & secrets', 'Microsoft / offline / third-party accounts + wardrobe; account, AI and Sakura secrets field-encrypted with Android Keystore', 'Microsoft / offline / third-party accounts + wardrobe; account tokens in a Room database (no field encryption)'],
-        ['Docs & languages', '85 user-doc pages each in Chinese and English, intro pages in 23 languages (incl. Japanese landing page); app languages same as upstream', 'README in Chinese / English / Traditional Chinese, app translations via Weblate'],
+        ['Docs & languages', '85 user-doc pages each in Chinese and English, intro pages in 23 languages; website in Chinese, English and Japanese; app languages same as upstream', 'README in Chinese / English / Traditional Chinese, app translations via Weblate'],
       ] as [string, string, string][],
       pick: 'Pick by use case: vanilla/modpacks — defaults are fine; lots of mods — quick install from version management (required dependencies included); multiplayer — try Terracotta/Sakura first; tinkering — then experimental features.',
     },
@@ -89,7 +89,7 @@ export const en: Dict = {
       brand: 'ZyNova', brandSub: 'Minecraft: Java Edition on Android. Based on ZalithLauncher2; an unofficial project.',
       scroll: 'Scroll to see the interface',
       shots: [
-        { src: 'shots/home.jpg', cap: 'Home screen (older UI screenshot; current builds show a large character model with account/version cards): recent worlds, news and the launch entry on one screen.', alt: 'ZyNova home screen' },
+        { src: 'shots/home.jpg', cap: 'Home screen: recent worlds, Minecraft news, character model with account/version cards and the round launch button.', alt: 'ZyNova home screen' },
         { src: 'shots/ai-install.jpg', cap: 'The AI assistant installs for you: 53 tools, bring your own API key.', alt: 'AI assistant installing Fabric and Fabric API' },
         { src: 'shots/download.jpg', cap: 'Download and manage versions: quick install brings required dependencies automatically.', alt: 'Download and version management screen' },
         { src: 'shots/multiplayer.jpg', cap: 'Four multiplayer modes: Terracotta / PCL / Hongshi / Sakura, picked by network.', alt: 'Multiplayer screen' },
@@ -139,7 +139,8 @@ export const en: Dict = {
       items: [
         { src: 'shots/download.jpg', cap: 'Download and manage game versions' },
         { src: 'shots/multiplayer.jpg', cap: 'Multiplayer: Terracotta / PCL / Hongshi / Sakura' },
-        { src: 'shots/renderer.jpg', cap: 'Renderer settings (older screenshot; the Auto renderer was removed, driver card is always shown)' },
+        { src: 'shots/renderer.jpg', cap: 'Renderer settings: 6 renderers to choose from' },
+        { src: 'shots/vulkan-driver.jpg', cap: 'Vulkan drivers: Turnip / PanVK / PurpleVK' },
         { src: 'shots/music.jpg', cap: 'Built-in music player' },
       ] as { src: string; cap: string }[],
     },

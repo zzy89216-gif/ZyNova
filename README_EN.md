@@ -69,7 +69,7 @@ Latest stable <b>28.9.0</b> · Android 8.0+ · universal APK (per-ABI packages i
 | Data directory | Public `/ZyNova/.Minecraft`, needs all-files access, game data kept on uninstall | App external files directory by default, game directory selectable |
 | Java runtimes | Built-in 8 / 17 / 21 / 25 (upstream 2.9 built-in JRE update batch not synced) | Built-in 8 / 17 / 21 / 25, built-in versions updated from 2.9 |
 | Accounts & secrets | Microsoft / offline / third-party accounts + wardrobe; account, AI and Sakura secrets field-encrypted with Android Keystore | Microsoft / offline / third-party accounts + wardrobe; account tokens in a Room database (no field encryption) |
-| Docs & languages | 85 user-doc pages each in Chinese and English, intro pages in 23 languages (incl. Japanese landing page); app languages same as upstream | README in Chinese / English / Traditional Chinese, app translations via Weblate |
+| Docs & languages | 85 user-doc pages each in Chinese and English, intro pages in 23 languages; website in Chinese, English and Japanese; app languages same as upstream | README in Chinese / English / Traditional Chinese, app translations via Weblate |
 
 **Pick by use case**: vanilla/modpacks → stable universal APK, defaults are fine; lots of mods → quick install / favorites quick download from version management (required dependencies included); multiplayer → try Terracotta/Sakura first; tinkering → then look at experimental features. Latest stable is **28.9.0** (player model, account and version cards on the right, round launch button on the version card, long-press the version area to pick a version). Main downloads here and on the website are the stable universal APK.
 

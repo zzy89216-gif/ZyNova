@@ -64,7 +64,7 @@ export default function Download() {
             <pre className="code">{`apksigner verify --print-certs ZyNova-${LATEST.version}.apk\nkeytool -printcert -jarfile ZyNova-${LATEST.version}.apk`}</pre>
             <p style={{ marginTop: 22 }}>{d.verify.label}</p>
             <div className="fp"><code>{FINGERPRINT}</code><CopyBtn text={FINGERPRINT} /></div>
-            <p className="note">{d.verify.note} <a href={LINKS.releases}>{d.verify.releasesLink}</a>{lang === 'zh-CN' ? '。' : '.'}</p>
+            <p className="note">{d.verify.note} <a href={LINKS.releases}>{d.verify.releasesLink}</a>{lang === 'EN' ? '.' : '。'}</p>
           </div>
         </Reveal>
         <Disclaimer />

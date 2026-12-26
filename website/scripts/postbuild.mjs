@@ -36,9 +36,9 @@ if (origin) {
 
 // 写回根 index.html（注入的 meta 也要在根路径生效）
 writeFileSync(`${dir}/index.html`, html)
-for (const lang of ['EN', 'zh-CN']) {
+for (const lang of ['EN', 'zh-CN', 'JA']) {
   mkdirSync(`${dir}/${lang}`, { recursive: true })
   writeFileSync(`${dir}/${lang}/index.html`, html)
 }
 writeFileSync(`${dir}/404.html`, html)
-console.log(`postbuild: written ${dir}/EN/, ${dir}/zh-CN/, ${dir}/404.html`)
+console.log(`postbuild: written ${dir}/EN/, ${dir}/zh-CN/, ${dir}/JA/, ${dir}/404.html`)

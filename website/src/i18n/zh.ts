@@ -75,7 +75,7 @@ export const zh = {
         ['数据目录', '公共目录 `/ZyNova/.Minecraft`，需所有文件访问权限，卸载保留游戏数据', '默认应用外部文件目录，可选游戏目录'],
         ['Java 运行时', '内置 8 / 17 / 21 / 25（未同步上游 2.9 的内置 JRE 更新批）', '内置 8 / 17 / 21 / 25，2.9 起更新内置版本'],
         ['账号与密钥', '微软 / 离线 / 第三方账号 + 衣橱；账号、AI、樱花密钥经 Android Keystore 字段加密', '微软 / 离线 / 第三方账号 + 衣橱；账号令牌存 Room 数据库（无字段加密）'],
-        ['文档与语言', '中英用户文档各 85 篇、23 个语言介绍页（含日语落地页）；应用语言与上游相同', 'README 中文 / 英文 / 繁体中文，应用翻译经 Weblate'],
+        ['文档与语言', '中英用户文档各 85 篇、23 个语言介绍页，官网中英日三语；应用语言与上游相同', 'README 中文 / 英文 / 繁体中文，应用翻译经 Weblate'],
       ] as [string, string, string][],
       pick: '按用途选：只玩原版/整合包用默认设置即可；爱装模组从版本管理进入用快捷安装（自动带必需前置）；联机先试陶瓦/樱花；爱折腾再看实验性功能。',
     },
@@ -88,7 +88,7 @@ export const zh = {
       brand: 'ZyNova', brandSub: '在 Android 上运行 Minecraft: Java Edition。基于 ZalithLauncher2，非官方项目。',
       scroll: '向下滚动看界面',
       shots: [
-        { src: 'shots/home.jpg', cap: '主界面（截图为旧版界面，当前版为大人物模型与账号/版本卡）：最近游玩、新闻与启动入口在一屏内。', alt: 'ZyNova 主界面截图' },
+        { src: 'shots/home.jpg', cap: '主界面：最近游玩、Minecraft 新闻、人物模型与账号/版本卡，版本卡右侧圆形启动按钮。', alt: 'ZyNova 主界面截图' },
         { src: 'shots/ai-install.jpg', cap: 'AI 助手动手安装：53 个工具，需自备 API Key。', alt: 'AI 助手正在安装 Fabric 与 Fabric API' },
         { src: 'shots/download.jpg', cap: '下载与管理版本：快捷安装自动带必需前置。', alt: '下载与管理游戏版本界面' },
         { src: 'shots/multiplayer.jpg', cap: '四种联机：陶瓦 / PCL / 红石 / 樱花（PCL、红石为实验性），按网络选。', alt: '多人联机界面' },
@@ -138,7 +138,8 @@ export const zh = {
       items: [
         { src: 'shots/download.jpg', cap: '下载与管理游戏版本' },
         { src: 'shots/multiplayer.jpg', cap: '多人联机：陶瓦 / PCL / 红石 / 樱花' },
-        { src: 'shots/renderer.jpg', cap: '渲染设置（截图为旧版，当前已无「自动」渲染器，驱动卡常显）' },
+        { src: 'shots/renderer.jpg', cap: '渲染设置：6 个渲染器可选' },
+        { src: 'shots/vulkan-driver.jpg', cap: 'Vulkan 驱动：Turnip / PanVK / PurpleVK' },
         { src: 'shots/music.jpg', cap: '内置音乐播放器' },
       ] as { src: string; cap: string }[],
     },

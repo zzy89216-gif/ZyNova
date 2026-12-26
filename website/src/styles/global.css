@@ -221,6 +221,13 @@ a.link-row:hover .arrow{transform:translate(6px,-6px)}
 .foot-links a:hover{color:var(--ink)}
 .foot-bottom{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding-top:24px}
 .lang-switch{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.lang-nav{display:inline-flex;align-items:center;gap:2px}
+.lang-nav a{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:999px;color:var(--ink-2);font-size:13.5px;white-space:nowrap}
+.lang-nav a:hover{color:var(--ink);text-decoration:none}
+.lang-nav a.active{color:var(--ink);font-weight:650;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.lang-nav.foot a{min-height:44px;padding:0 14px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+.lang-nav.mobile{margin-top:10px}
+@media (max-width:900px){.nav-side .lang-nav{display:none}}
 .lang-switch .btn{min-height:44px}
 
 /* ---------- motion: reveal only hides when JS present ---------- */

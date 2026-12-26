@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes, Link, useLocation } from 'react-router-dom'
 import { LINKS, downloadUrl } from './config/links'
 import { LATEST } from './config/releases'
-import { useI18n, langUrl } from './i18n'
+import { useI18n, langUrl, type Lang } from './i18n'
 import { StarMark } from './components/ui'
 import Home from './pages/Home'
 import Product from './pages/Product'
@@ -45,8 +45,15 @@ export default function App() {
     document.title = TITLES[loc.pathname] ?? t.meta.notfound
   }, [loc.pathname, t])
 
-  const other = lang === 'zh-CN' ? 'EN' : 'zh-CN'
-  const otherLangLabel = lang === 'zh-CN' ? 'English' : '中文'
+  const LANGS: [Lang, string][] = [['zh-CN', '中文'], ['EN', 'English'], ['JA', '日本語']]
+  const langSwitch = (cls: string) => (
+    <span className={cls} role="group" aria-label={t.footer.langLabel}>
+      {LANGS.map(([l, label]) => (
+        <a key={l} href={langUrl(l)} aria-current={l === lang ? 'true' : undefined}
+          className={l === lang ? 'active' : ''}>{label}</a>
+      ))}
+    </span>
+  )
 
   return (
     <>
@@ -57,6 +64,7 @@ export default function App() {
           {NAV.map(([p, l]) => <NavLink key={p} to={p} className={({ isActive }) => isActive ? 'active' : ''}>{l}</NavLink>)}
         </div>
         <div className="nav-side">
+          {langSwitch('lang-nav')}
           <a className="btn small primary nav-dl" href={downloadUrl(LATEST.version)}>{t.ui.downloadApk}</a>
           <button className="burger" aria-expanded={open} aria-controls="mobile-menu" aria-label={t.nav.menu} onClick={() => setOpen(v => !v)}>
             <i aria-hidden="true" /><i aria-hidden="true" />
@@ -66,6 +74,7 @@ export default function App() {
           <div className="mobile-menu" id="mobile-menu">
             {NAV.map(([p, l]) => <NavLink key={p} to={p} className={({ isActive }) => isActive ? 'active' : ''}>{l}</NavLink>)}
             <a className="btn primary" href={downloadUrl(LATEST.version)}>{t.ui.downloadApk} {LATEST.version}</a>
+            {langSwitch('lang-nav mobile')}
           </div>
         )}
       </nav>
@@ -127,8 +136,7 @@ export default function App() {
           </div>
           <div className="lang-switch">
             <span>{t.footer.langLabel}</span>
-            <a className="btn small" href={langUrl(other)}>{otherLangLabel}</a>
-            <a className="btn small" href={`${LINKS.repo}/blob/main/i18n/ja/README.md`} target="_blank" rel="noopener noreferrer">日本語</a>
+            {langSwitch('lang-nav foot')}
           </div>
         </div>
       </footer>

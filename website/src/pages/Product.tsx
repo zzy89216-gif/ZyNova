@@ -30,7 +30,7 @@ export default function Product() {
             </Reveal>
           ))}
         </div>
-        <p className="note">{p.note} <a href={docsHref} target="_blank" rel="noopener noreferrer">{p.docsLink}</a>{lang === 'zh-CN' ? '。' : '.'}</p>
+        <p className="note">{p.note} <a href={docsHref} target="_blank" rel="noopener noreferrer">{p.docsLink}</a>{lang === 'EN' ? '.' : '。'}</p>
       </section>
 
       {chapters.map((c, i) => {
