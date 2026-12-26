@@ -35,7 +35,7 @@ object MinorTimeGate {
 
     /** 节假日数据过期时给用户看的说明（中文硬编码：时段限制只在中国启用） */
     const val DATA_EXPIRED_NOTICE: String =
-        "未成年人节假日数据已过期，已按普通周末规则放行（仅保留每日 20:00–21:00 时段限制）。"
+        "未成年人节假日数据已过期，不再分开放日，每天仅 20:00–21:00 可游玩。"
 
     private fun key(calendar: Calendar): Int =
         (calendar.get(Calendar.MONTH) + 1) * 100 + calendar.get(Calendar.DAY_OF_MONTH)

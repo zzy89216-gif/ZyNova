@@ -1,8 +1,8 @@
 /*
  * Provenance: ZalithLauncher2-Original （上游原样）
- * Source: ZalithLauncher2 upstream, unmodified except this provenance header.
+ * Source: Android Open Source Project (bundled via LWJGL/ZalithLauncher2), unmodified except this provenance header.
  * Copyright: upstream authors (see original header below, if any).
- * License: GPL-3.0. ZyNova Additional Terms do not apply to this file.
+ * License: Apache-2.0 (see original AOSP header below). ZyNova Additional Terms do not apply to this file.
  */
 /*
  * Copyright (C) 2013 The Android Open Source Project

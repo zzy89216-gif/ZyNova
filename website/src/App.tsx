@@ -106,7 +106,7 @@ export default function App() {
                 <a href={LINKS.discord} target="_blank" rel="noopener noreferrer">{t.footer.discord}</a>
                 <a href={LINKS.x} target="_blank" rel="noopener noreferrer">{t.footer.x}</a>
                 <a href={LINKS.email}>{t.footer.email}</a>
-                <a href="https://afdian.com/a/hizzy" target="_blank" rel="noopener noreferrer">{t.footer.sponsor}</a>
+                <a href={LINKS.afdian} target="_blank" rel="noopener noreferrer">{t.footer.sponsor}</a>
               </nav>
             </div>
             <div>

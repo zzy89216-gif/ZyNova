@@ -1453,7 +1453,7 @@
     <string name="about_acknowledgements_title">鸣谢</string>
     <string name="about_acknowledgements_pojav_text">%s 使用了 PojavLauncher 的启动后端</string>
     <string name="about_acknowledgements_pcl_text">%s 参考了 PCL2 部分代码实现</string>
-    <string name="about_acknowledgements_fcl_text">%s 引用了 FCL 部分代码（GPL-3.0），并参考其实现；主界面长按人物模型设置面板与「邦友的酒」等动画的参数参考 FCL、借鉴重写，未复制其代码——感谢 FCL 团队！</string>
+    <string name="about_acknowledgements_fcl_text">%s 参考了 FCL 的实现与参数（GPL-3.0）；主界面长按人物模型设置面板与「邦友的酒」等动画的参数参考 FCL、借鉴重写，未复制其代码——感谢 FCL 团队！</string>
     <string name="about_acknowledgements_hmcl_text">%s 引用了 HMCL 部分代码，参考了部分代码实现</string>
     <string name="about_acknowledgements_mcmod">MC 百科（mcmod.cn）</string>
     <string name="about_acknowledgements_mcmod_text">%s 使用了来自 MC 百科 的模组、整合包翻译</string>
@@ -2066,7 +2066,7 @@
     <string name="main_return_to_game">返回游戏</string>
     <string name="main_return_to_game_hint">游戏仍在后台运行</string>
     <string name="about_compliance_title">开源与合规</string>
-    <string name="about_compliance_summary">本应用是开源软件，按 GPL-3.0（附加条款见 LICENSE）分发：修改版本不得使用 “zynovalauncher”/“ZNL” 及相近混淆名称，须在启动页面或主界面明显标注“是zynova非官方修改版”。随包内置的第三方组件各自适用其许可证，下面逐项可查。</string>
+    <string name="about_compliance_summary">本应用是开源软件，按 GPL-3.0（附加条款见 LICENSE）分发：修改版本不得使用 “zynovalauncher”/“ZNL” 及相近混淆名称，须在启动页面或主界面明显标注“是zynova非官方修改版”。随包内置的第三方组件各自适用其许可证，下面列出主要组件。</string>
     <string name="about_compliance_version">版本 %1$s（%2$d） · 包名 %3$s</string>
     <string name="about_compliance_source">查看源码</string>
     <string name="about_compliance_notices">第三方声明</string>

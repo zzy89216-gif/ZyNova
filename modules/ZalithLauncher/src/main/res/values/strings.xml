@@ -1453,7 +1453,7 @@
     <string name="about_acknowledgements_title">Acknowledgements</string>
     <string name="about_acknowledgements_pojav_text">%s uses the launch backend from PojavLauncher</string>
     <string name="about_acknowledgements_pcl_text">%s references parts of the implementation from PCL2</string>
-    <string name="about_acknowledgements_fcl_text">%s incorporates code from FCL (GPL-3.0) and references parts of its implementation; the long-press character-model settings and animation parameters (including “Friend’s wine”) reference FCL and were rewritten without copying its code — thank you, FCL team!</string>
+    <string name="about_acknowledgements_fcl_text">%s references the implementation and parameters of FCL (GPL-3.0); the long-press character-model settings and animation parameters (including “Friend’s wine”) reference FCL and were rewritten without copying its code — thank you, FCL team!</string>
     <string name="about_acknowledgements_hmcl_text">%s incorporates code from HMCL and references parts of its implementation</string>
     <string name="about_acknowledgements_mcmod">MCMod (mcmod.cn)</string>
     <string name="about_acknowledgements_mcmod_text">%s uses Simplified Chinese translations of mods and modpacks from MCMod</string>
@@ -2095,7 +2095,7 @@
     <string name="main_return_to_game">Back to game</string>
     <string name="main_return_to_game_hint">Still running in background</string>
     <string name="about_compliance_title">Open source &amp; compliance</string>
-    <string name="about_compliance_summary">This app is open source under GPL-3.0 with Additional Terms under Section 7 (see LICENSE): Modified versions must not use the name "zynovalauncher" or "ZNL" or a confusingly similar name, and must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova. Bundled third-party components keep their own licences — every one of them is listed below.</string>
+    <string name="about_compliance_summary">This app is open source under GPL-3.0 with Additional Terms under Section 7 (see LICENSE): Modified versions must not use the name "zynovalauncher" or "ZNL" or a confusingly similar name, and must prominently state on the start page or main interface that they are an unofficial modified version of ZyNova. Bundled third-party components keep their own licences — the main components are listed below.</string>
     <string name="about_compliance_version">Version %1$s (%2$d) · package %3$s</string>
     <string name="about_compliance_source">Source code</string>
     <string name="about_compliance_notices">Third-party notices</string>

@@ -141,11 +141,11 @@ object ZyNovaPluginApi {
     const val CAPABILITY_NETWORK_HOOKS: String = "network_hooks"
     /** L3：版本钩子（自定义版本解析/安装/更新入口）。 */
     const val CAPABILITY_VERSION_HOOKS: String = "version_hooks"
-    /** Storage 级：访问用户授权的文件目录（宿主私有目录与密钥永不授权）。 */
+    /** Storage 级：领域入口卡片分级（当前不授权任何文件目录；宿主私有目录与密钥永不授权）。 */
     const val CAPABILITY_STORAGE_ACCESS: String = "storage_access"
-    /** System 级：调用系统能力入口（通知/快捷方式等，宿主代办）。 */
+    /** System 级：领域入口卡片分级（当前无系统能力代办）。 */
     const val CAPABILITY_SYSTEM: String = "system"
-    /** Core 级（最高）：替换核心模块入口（下载器/版本解析/渲染管理等宿主模块的插件实现注册）。 */
+    /** Core 级（最高）：领域入口卡片分级（当前不替换任何核心模块）。 */
     const val CAPABILITY_CORE_MODULES: String = "core_modules"
 
     // ---- 权限等级（按等级分权，批准页按级列出）----

@@ -8,9 +8,9 @@
 及本仓库 git 历史为准。
 
 - 上游原样：82 个
-- 原创新增：328 个（28.8.0 名单已按文件系统重新核对）
-- 上游修改：743 个（28.8.0 名单已按文件系统重新核对）
-- 合计（modules 下 .kt/.java）：1153 个
+- 原创新增：334 个（28.8.4 名单已按文件系统重新核对）
+- 上游修改：744 个（28.8.4 名单已按文件系统重新核对）
+- 合计（modules 下 .kt/.java）：1160 个
 
 物理布局：三类类别目录位于 `modules/` 层，打开 modules 一眼可见：
 `modules/ZalithLauncher2-Original/`（上游原样）、`modules/ZyNova/`（原创新增）、
@@ -22,7 +22,7 @@
 资源、原生库、jar/aar 等非源码文件仍在各模块 `src/main/` 下不移动，
 其许可证见 meta/THIRD_PARTY_NOTICES.md。
 
-每个源码文件头均标注：来源类别、版权归属、适用许可证与附加条款范围；
+每个源码文件头均标注来源类别；第三方包文件（LWJGL/SDL/HMCL/Terracotta 等）按其实际来源与许可证标注，带上游版权头的 ZyNova 类文件在 Provenance 块中注明上游部分；
 上游修改类另注改动说明（无法逐文件概括者写明基于上游文件修改、详见 git 历史）。
 
 ## ZalithLauncher2-Original（82）
@@ -110,7 +110,7 @@
 - `modules/ZalithLauncher2-Original/ZalithLauncher/java/org/libsdl/app/HIDDevice.java`
 - `modules/ZalithLauncher2-Original/ZalithLauncher/java/org/libsdl/app/SDLSensorManager.java`
 
-## ZyNova（328）
+## ZyNova（334）
 
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/announcement/AnnouncementTest.kt`
 - `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/download/engine/AdaptiveSourceSelectionTest.kt`
@@ -441,7 +441,14 @@
 - `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/viewmodel/HomePageViewModel.kt`
 - `modules/ZyNova/ZalithLauncher/java/com/zynova/plugin/api/ZyNovaPlugin.kt`
 
-## ZalithLauncher2-Modified（743）
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/RendererDeviceProfile.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/game/renderer/RendererSelection.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/plugin/PluginExtensions.kt`
+- `modules/ZyNova/ZalithLauncher/java/com/movtery/zalithlauncher/ui/components/PluginSurfaceSection.kt`
+- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/game/renderer/RendererSelectionTest.kt`
+- `modules/ZyNova/ZalithLauncher-test/java/com/movtery/zalithlauncher/plugin/PluginExtensionsTest.kt`
+
+## ZalithLauncher2-Modified（744）
 
 - `modules/ZalithLauncher2-Modified/ColorPicker/kotlin/com/movtery/colorpicker/components/_Share.kt`
 - `modules/ZalithLauncher2-Modified/InputMap/java/com/movtery/inputmap/keycodes/ControlEventKeyName.java`

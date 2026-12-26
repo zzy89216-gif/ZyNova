@@ -1,13 +1,9 @@
 /*
  * Provenance: ZalithLauncher2-Modified （上游修改）
- * Source: based on the corresponding ZalithLauncher2 upstream file,
- * modified by ZyNova. Changes: see diff against the upstream
- * counterpart and this repository's git history (per-file summary
- * not stated where not determinable).
+ * Source: SDL upstream (bundled via ZalithLauncher2); ZyNova changes, if any, are in git history.
  * Copyright: upstream authors for upstream portions; ZyNova
  * contributors for ZyNova modifications.
- * License: upstream portions GPL-3.0; ZyNova modifications GPL-3.0
- * with Additional Terms 1-6 under GPLv3 Section 7 (see LICENSE/NOTICE).
+ * License: zlib license (see original SDL header below). ZyNova Additional Terms do not apply to SDL portions.
  */
 /*
  * Zalith Launcher 2

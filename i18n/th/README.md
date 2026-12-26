@@ -11,19 +11,19 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.8.0** · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
-> 🧪 **Test build: 28.8.4** (pre-release) · [Releases](https://github.com/zzy89216-gif/ZyNova/releases)
+> 📌 **Latest stable: 28.8.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
+> 🧪 **Test build: 28.8.4** (pre-release; per-ABI packages in Release assets) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.4)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0)
+[![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
 
 ตัวเปิดเกม **Minecraft: Java Edition** บน Android พัฒนาแยกจากซอร์สโค้ด ZalithLauncher2 ด้วยตนเอง ไม่ใช่บิลด์ทางการ
 
-**อัปเดต 28.7.5**: ใบอนุญาตเปลี่ยนเป็น GPL-3.0 with Additional Terms under Section 7 (see LICENSE); ผู้ใช้เดิมจะต้องยืนยันเงื่อนไขทั้งสามอีกครั้งเมื่ออัปเกรด (ไม่ต้องยืนยันอายุซ้ำ)
 
 ## ดาวน์โหลด
 
-- <https://github.com/zzy89216-gif/ZyNova/releases> (ใช้เวอร์ชันล่าสุดเสมอ)
+- **Latest stable 28.8.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>
+- Test build 28.8.4 (pre-release): <https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.4>
 
 Android 8.0 ขึ้นไป ติดตั้ง APK ได้โดยตรง และในการเปิดครั้งแรกทำตามคำแนะนำบนหน้าจอ
 

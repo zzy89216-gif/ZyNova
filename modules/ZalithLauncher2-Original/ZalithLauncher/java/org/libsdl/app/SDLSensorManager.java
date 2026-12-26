@@ -1,8 +1,8 @@
 /*
  * Provenance: ZalithLauncher2-Original （上游原样）
- * Source: ZalithLauncher2 upstream, unmodified except this provenance header.
+ * Source: SDL upstream (bundled via ZalithLauncher2); ZyNova changes, if any, are in git history.
  * Copyright: upstream authors (see original header below, if any).
- * License: GPL-3.0. ZyNova Additional Terms do not apply to this file.
+ * License: zlib license (see original SDL header below). ZyNova Additional Terms do not apply to SDL portions.
  */
 /*
  * This file is part of SDL3 android-project java code.

@@ -18,15 +18,25 @@ LICENSE (GPL-3.0 full text + Additional Terms) and TRADEMARK.md.
    Term 6  Indemnification                           Section 7(f)
 
 3. Original-material boundary
-   - Files headed "ZyNova Launcher / Copyright (C) 2026
-     zzy89216-gif and contributors" are this project's original
-     material: GPL-3.0 + Additional Terms 1-6.
+   - The per-file "Provenance" header block is authoritative for
+     each source file's category (ZyNova / ZalithLauncher2-Original
+     / ZalithLauncher2-Modified) and license; see
+     meta/CODE_PROVENANCE.md for the full list and counts.
+   - ZyNova original material is GPL-3.0 + Additional Terms 1-6.
+     Some ZyNova-category files also carry an upstream copyright
+     header below the Provenance block; upstream portions of such
+     files remain under their original license (GPL-3.0) and remain
+     available from their original sources.
    - Files retaining upstream headers (e.g. "Zalith Launcher 2 /
      Copyright (C) 2025 MovTery and contributors") are upstream
      material under GPL-3.0; only ZyNova's contributions to such
      files are under the Additional Terms, as stated in each file
-     header. Upstream portions remain available under GPL-3.0
-     from their original sources.
+     header.
+   - Third-party package files are labelled by their actual
+     source and license in the Provenance block (e.g. LWJGL
+     BSD-3-Clause, SDL zlib, HMCL GPL-3.0, Terracotta AGPL-3.0,
+     AOSP Apache-2.0); Additional Terms do not apply to those
+     portions.
    - Third-party components keep their own licenses; see
      meta/THIRD_PARTY_NOTICES.md. Subdirectories with their own
      license files/notices are governed by those files for that

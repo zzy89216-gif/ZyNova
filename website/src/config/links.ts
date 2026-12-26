@@ -4,7 +4,6 @@ const BLOB = `${REPO}/blob/main`
 export const LINKS = {
   repo: REPO,
   releases: `${REPO}/releases`,
-  latestRelease: `${REPO}/releases/latest`,
   issues: `${REPO}/issues`,
   discussions: `${REPO}/discussions`,
   docs: `${BLOB}/docs/zh/README.md`,
@@ -24,6 +23,7 @@ export const LINKS = {
   x: 'https://x.com/ZyNovaProject',
   email: 'mailto:ZyNovaLauncher@outlook.com',
   emailAddress: 'ZyNovaLauncher@outlook.com',
+  afdian: 'https://afdian.com/a/hizzy',
   // 镜像由仓库 Variables 注入（见 .github/workflows/website.yml），未配置时为 null
   mirrorSite: (import.meta.env.VITE_MIRROR_SITE || null) as string | null,
 }

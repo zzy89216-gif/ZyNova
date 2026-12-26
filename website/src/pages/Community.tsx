@@ -4,7 +4,7 @@ import { useI18n } from '../i18n'
 
 const HREF: Record<string, string> = {
   repo: LINKS.repo, discord: LINKS.discord, x: LINKS.x, issues: LINKS.issues,
-  discussions: LINKS.discussions, email: LINKS.email, afdian: 'https://afdian.com/a/hizzy',
+  discussions: LINKS.discussions, email: LINKS.email, afdian: LINKS.afdian,
 }
 
 export default function Community() {

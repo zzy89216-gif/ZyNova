@@ -125,7 +125,17 @@ object OnboardingState {
     /** 已确认的年龄段是否为未成年（老用户重确认条款时原样保留，不重置） */
     fun isMinor(): Boolean = AllSettings.onboardingIsMinor.getValue()
 
-    fun needsTimeLimit(): Boolean = AllSettings.onboardingIsMinor.getValue()
+    /**
+     * 是否受未成年时段限制：仅自报未成年且所在地区启用时段规则
+     * （中国大陆，[LegalRegion.playTimeWindow]）时限制；地区判定
+     * 失败（null）时保守按限制处理。其他地区按当地法律需监护人
+     * 同意，不设时段限制，与法律正文口径一致。
+     */
+    fun needsTimeLimit(): Boolean {
+        if (!AllSettings.onboardingIsMinor.getValue()) return false
+        val region = RegionGate.region() ?: return true
+        return region.playTimeWindow
+    }
 
     /**
      * 用户点击进入时调用：把当前条款版本与语言/时区签名落盘。

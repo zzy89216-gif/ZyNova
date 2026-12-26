@@ -90,7 +90,7 @@ then use `./gradlew`. Do not copy ZyNova's wrapper, signing files or
 The approval dialog now lists only what the demo uses, and enabling it
 does not take over the home screen. Add a capability before sending its
 messages; undeclared messages are refused or silently dropped. Keep
-`API_VERSION` at `1`, on the Service meta-data together with
+`API_VERSION` at `2` for new plugins (`1` still accepted), on the Service meta-data together with
 `CAPABILITIES`.
 
 ### Step 3: read the Service in five parts
@@ -265,7 +265,7 @@ for non-maintainers). `versionCode` must increase every release.
 </activity>
 ```
 
-`API_VERSION` is required and `1` and `2` are supported; full-open capabilities need `2`; missing or
+`API_VERSION` is required and `1` and `2` are supported; new plugins should declare `2`; the host gates by declared capabilities, not API version; missing or
 unsupported means visible but not enableable. Put both meta-data on
 the Service, not split onto `<application>`. Service and page must
 be exported without permission protection or the host cannot bind/
@@ -549,7 +549,7 @@ ship an APK, workshop optional. Network is allowed with your own
 permission, stated honestly; Python scripts are offline by default.
 Tokens/keys are unreachable; `logged_in` is boolean only. Last
 registered theme/layout wins with fallback on disable. Protocol
-upgrades are additive; `API_VERSION` stays 1. The sample plugin
+upgrades are additive; new plugins declare `API_VERSION=2`. The sample plugin
 takes over the home screen by design — disable it to revert.
 
 ## Sample walkthrough
@@ -588,110 +588,134 @@ repository `plugins/README.md`, `examples/plugin-sample/`,
 `examples/python-home-support/`
 
 
-## API v2 full openness (Java / Kotlin / C / C++ / Rust)
+## API v2 plugin extensions (since current beta, experimental)
 
-Multiple language routes, one protocol: Java/Kotlin plugin APKs use
+> **Version scope**: everything in this section ships in the
+> **current beta (pre-release)** only; **current stable does not
+> include it**. The protocol is not frozen. Actual wiring, plainly:
+> only **download mirror rules** and the **game launch-argument
+> hook** truly enter host pipelines. Surfaces, entries, engines and
+> domain extensions currently only **append entry cards to a
+> "plugin extensions" area at the bottom of pages**; tapping opens
+> the plugin's own page. They do **not** integrate with the host
+> account, rendering, network, version or file systems, and cannot
+> remove or replace official UI items.
+
+Several language routes, one protocol: Java/Kotlin plugin APKs use
 the Messenger protocol; C/C++ builds an NDK `.so`
 (see `examples/plugin-sample/app/src/main/cpp/`) and Rust builds a
 `.so` with `cargo-ndk` (see `examples/plugin-sample/rust/`, zero
 third-party dependencies, direct JNI exports; build steps in that
-README). Both run in the plugin process via JNI and hand results to
-the Java layer, declaring the `native_code` capability (Native tier). Game-side native libraries keep using the
-existing `FCLNativePlugin` metadata. Native code never enters the
-host process.
+README); Python declares extensions via the official runtime
+(below). Native libraries are loaded by the plugin **in its own
+process**; the host neither loads nor verifies them. `native_code`
+is only a declaration and approval notice, not "controlled
+loading". Game-side native libraries keep using the existing
+`FCLNativePlugin` metadata.
 
-Permission tiers (listed in plain language on the approval screen;
-warning + lock-screen verification unchanged):
+Capabilities are tiered by risk and listed in plain language on the
+approval screen (warning + lock-screen verification unchanged);
+`CAPABILITY_TIERS` is the protocol-side mapping and is not shown
+per item. High-risk capabilities:
 
-- L1 basics: `home_card`, `theme`, `page`, `events`, `actions`,
-  `state`, `log`, `home_layout`.
-- L2 UI: `ui_surfaces` (contributions on any surface: home /
-  download / settings / instances / multiplayer / music / about /
-  game_overlay / top_bar / sidebar; layout JSON validated by host),
-  `nav_entries`, `settings_entries`.
-- L3 high risk: `engine` (bundled engine such as a Rust rewrite;
-  the engine runs in the plugin process, the launcher only provides
-  the entry and launch via the `launch_engine` action),
-  `download_hooks` (mirror rules, https on both ends, mirrors are
-  added only — original sources and hash checks unchanged),
-  `launch_hooks` (game JVM arguments; `-D` arguments mentioning
-  token/secret/password/api_key are always rejected),
-  `native_code`.
+- `engine`: registers an engine entry card (bottom plugin area of
+  the download and version-management pages). The host only
+  provides the entry; tapping opens the plugin page with
+  `engine_id`, and the plugin launches the engine itself.
+- `download_hooks`: mirror rules (`MSG_REGISTER_DOWNLOAD_RULE`,
+  https on both ends, mirrors added only, original sources kept).
+  Downloads with a hash keep hash verification; files without a
+  hash accept mirror content as-is, so be careful.
+- `launch_hooks`: game JVM arguments
+  (`MSG_REGISTER_LAUNCH_HOOK`). The host rejects `-D` arguments
+  containing a fixed word list (token/secret/password/api_key and
+  6 more); the list is limited, non-`-D` arguments are unchecked,
+  and arbitrary JVM arguments (e.g. `-javaagent`) can be injected.
+  High risk: only install trusted plugins.
+- `native_code`: declares bundled native code (host does not
+  verify it, see above).
 
-The secret boundary is unchanged: account tokens, AI API keys,
-signing material and the host private directory never enter the
-protocol, for Java, C/C++ and Rust alike. Disabling/revoking/uninstalling
-a plugin withdraws all its extension contributions. Message numbers
-2012-2022 and keys live in `ZyNovaPlugin.kt`; the sample plugin
-demonstrates engine/entry registration and the C/C++ and Rust bridges.
+Secret boundary: account tokens, AI API keys, signing material and
+the host private directory are **never provided through the
+protocol**, for Java, C/C++, Rust and Python alike. High-risk
+capabilities (launch arguments, download mirrors) can still
+indirectly affect the game process and downloaded content, so do
+not read this as "plugins can never touch anything sensitive".
+Disabling/revoking/uninstalling a plugin withdraws all its
+extension contributions. Message numbers 2012-2024 (host-to-plugin
+also 1010/1011) and keys live in `ZyNovaPlugin.kt`; v2 registration
+messages (2012-2023) reply with `1005`. The host does not gate v2
+capabilities by API version, only by declared capabilities; new
+plugins should declare `API_VERSION=2`.
 
-### Openness checklist mapping
+### Openness checklist mapping (actual wiring)
 
-- UI system: `ui_surfaces` for every page/component/layout
-  (animation and theme via layout data and `theme`); `home_layout`
-  fully takes over the home screen with arbitrary components.
-- Settings: `settings_entries` adds items; the settings surface
-  replaces layout; removing/replacing official items goes through
-  layout takeover.
+- UI: `ui_surfaces` appends a plugin card area at the **bottom**
+  of the page for each of the ten surfaces (home / download /
+  settings / instances / multiplayer / music / about /
+  game_overlay / top_bar / sidebar; layout JSON validated by the
+  host, buttons call back into the plugin). top_bar / sidebar
+  contributions also render at the page bottom, not in the top bar
+  or sidebar; with no contributions nothing takes space. Official
+  pages stay as-is; official items cannot be removed or replaced.
+  `home_layout` fully takes over the home screen (separate from
+  `ui_surfaces`).
+- Settings: `settings_entries` / `nav_entries` are bottom entry
+  cards, not items in the settings list or navigation bar; opening
+  the plugin page also requires the `page` capability and a page
+  Activity (same for domain cards and engine entries).
 - Downloads: `download_hooks` mirror rules enter the download
-  engine (concurrency/resume are host engine features; mirrors join
-  segmenting and source rotation automatically).
-- Game launch: `launch_hooks` arguments, `actions` flow extension,
-  environment via JVM argument declarations.
-- Files: `file_manager` domain extension for custom file browsers.
-- Accounts: `account_types` extends account types and login entry;
-  keys can never be read.
-- Rendering: `renderer_backends` registers backends; existing
-  renderer/driver plugin mechanisms unchanged.
-- Network: `network_hooks` proxy/cache policy declarations.
-- Versions: `version_hooks` parsing/install/update entries.
-- Low level: `native_code` C/C++/Rust, JNI and Rust engines (`engine`)
-  through controlled interfaces, code in the plugin process.
-- Events: `events` covers launch/exit/instance/download/settings/
-  account/renderer/version/plugin-registration events.
-- Languages: Java, Kotlin, C, C++, Rust, Python (`python_extensions`;
-  scripts declare all of the above via the `launcher` object).
+  engine (concurrency/resume are host features); hash scope above.
+- Game launch: `launch_hooks` arguments truly enter the launch
+  pipeline (high risk, above); `actions` can launch instances.
+- Files / Accounts / Rendering / Network / Versions:
+  `file_manager`, `account_types`, `renderer_backends`,
+  `network_hooks` and `version_hooks` are currently **domain
+  entry cards only** (file/version/storage at the bottom of the
+  instances page, the rest at the bottom of settings). They do not
+  integrate with the host file manager, create loginable account
+  types, join the renderer list, apply proxy/cache policies, or
+  take part in version parsing/install/update. Account entries
+  likewise cannot read secrets.
+- Low level: `native_code` C/C++/Rust loads in the plugin process;
+  Rust engines launch via the `engine` entry card.
+- Events: actually emitted are `game_launched`, `game_exited`,
+  `instance_changed` and `download_finished`. `download_started`,
+  `settings_changed`, `account_changed`, `renderer_changed`,
+  `version_installed` and `plugin_registered` are only in the
+  subscription whitelist and are not emitted in this version.
+- Languages: Java, Kotlin, C, C++, Rust, Python. Python
+  `python_extensions` only takes effect through the official
+  Python runtime (local preview) and requires `python_home` plus
+  each sub-capability; embedded-Python distribution ignores
+  extensions.
 
 ### Permission tiers
 
-Eight tiers: UI (interface) -> Storage (authorized folders) ->
-Network (network policy) -> Download (download sources) -> Game
-(launch/engines/rendering) -> Native (native modules) -> System
-(system capabilities/account types/events/state) -> Core (core
-module replacement, highest). Capability-to-tier mapping lives in
-`CAPABILITY_TIERS`; the approval screen lists each capability with
-its tier. Secrets belong to no tier: account tokens, AI API keys
-and signing material are never opened, not even at Core tier.
-Fully open with nothing held back (privacy excepted): all ten
-surfaces are wired into rendering page by page — home / download /
-settings / instances / multiplayer / music / about render at the
-bottom of the current page, top_bar / sidebar entries are always
-shown, and game_overlay renders in the in-game overlay. Navigation
-and settings entries, engine entries (download page) and domain
-extensions (file/version/storage on the instances page, the rest on
-settings) all render with click callbacks (`MSG_SURFACE_BUTTON`
-with surface/button_id; entry and engine clicks open the plugin
-page with entry_id/engine_id). With no contributions nothing takes
-space and official pages are unchanged. Privacy excepted: secrets,
-account tokens, API keys and signing material are never opened.
-
-
+Eight tiers: UI -> Storage -> Network -> Download -> Game ->
+Native -> System -> Core (highest). Note Storage / System / Core
+are currently only entry-card gating tiers: they grant no folder
+access, no system-capability actions, and replace no core modules.
+Capability-to-tier mapping lives in `CAPABILITY_TIERS`. Secrets
+belong to no tier and are never provided through the protocol;
+indirect effects of high-risk capabilities are noted above.
 
 ### Demo: Starling Rust engine plugin
 
-`examples/starling-rust-plugin/` in the repository shows
-Starling (the Rust rewrite of Minecraft Java Edition, 26.3
-only) as a standalone plugin: `MSG_REGISTER_ENGINE` registers
-the `starling` engine with its entry on the download page
-next to 26.3, plus a download navigation entry, an info card
-and an account-type entry. Data stays independent in the
-public `ZyNova/Starling/` folder; saves/mods/keybinds/touch
-do not interoperate. Accounts use only the host `logged_in`
-boolean to prompt signing in with the same Microsoft account
-inside the engine; tokens are never read across and secrets
-are never opened. The demo does not bundle the Starling
-binary; a real plugin author puts the official build into the
-plugin package per that folder's README and owns license
-compliance (PolyForm Shield 1.0.0 + Additional Terms,
+`examples/starling-rust-plugin/` in the repository shows Starling
+(the Rust rewrite of Minecraft Java Edition, 26.3 only) as a
+standalone plugin: `MSG_REGISTER_ENGINE` registers the `starling`
+engine, with entry cards in the bottom plugin area of the download
+and version-management pages. Tapping opens the plugin page, which
+installs/launches the **standalone Starling app** (the engine does
+not run inside the plugin process). Data stays independent in the
+public `ZyNova/Starling/` folder; saves/mods/keybinds/touch do not
+interoperate. Accounts use only the host `logged_in` boolean to
+prompt signing in with the same Microsoft account inside Starling;
+tokens are never read across. The repository does not contain the
+Starling binary; CI downloads the official v0.9.3 build, verifies
+its hash, and embeds it into the plugin package. Authors own
+license compliance (PolyForm Shield 1.0.0 + Additional Terms,
 unofficial, completely free, no ads, no paid unlocks) and
-on-device verification. arm64-v8a only.
+on-device verification (the demo is not verified on device).
+arm64-v8a only.

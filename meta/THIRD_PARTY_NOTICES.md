@@ -43,7 +43,7 @@
 
 
 
-**引用开源项目**：本项目的 LICENSE 中保留了上游项目的署名信息，未做删除或替换。项目由 Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉演化而来，上游作者与贡献者的版权声明完整保留在源码头部与 `LICENSE` 中；源自上游的部分仍可从其原始来源按 GPL-3.0 获得。
+**引用开源项目**：本项目的 LICENSE 中保留了上游项目的署名信息，未做删除或替换。项目由 Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉演化而来，上游作者与贡献者的版权声明保留在各源文件头部与本声明中（`LICENSE` 只载 ZalithLauncher2 署名）；源自上游的部分仍可从其原始来源按 GPL-3.0 获得。
 
 ### 1.1 上游项目：Zalith Launcher 2（ZalithLauncher2）
 
@@ -79,6 +79,51 @@ ZyNova 改为长按触发，面板按 ZyNova 自己的 UI 重写，动画按
 skinview3d 关节模型借鉴重写，**未复制 FCL 的代码或界面**。
 本项目其它源自 FCL 的部分（如有）按 GPL-3.0 分发，版权声明
 保留在各源文件头部。在此感谢 FCL 团队。
+
+---
+
+### 1.3 HMCL（Hello Minecraft! Launcher）
+
+| | |
+|---|---|
+| 项目 | HMCL（Hello Minecraft! Launcher） |
+| 上游仓库 | https://github.com/HMCL-dev/HMCL |
+| 版权 | Copyright (C) huangyuhui and contributors（见各源文件头部） |
+| 上游许可证 | **GNU GPL-3.0**（文本见 `modules/ZalithLauncher/src/main/res/raw/hmcl_license.txt`，应用内「设置 → 关于 → 致谢 → HMCL」可打开） |
+| 关系标注 | ZyNova 与 HMCL 团队无隶属关系，未获得其背书 |
+
+随附的 HMCL 源码文件（原样保留版权头）：
+`org/jackhuang/hmcl/util/{DigestUtils,Hex,ToStringBuilder}.java`、
+`org/jackhuang/hmcl/util/versioning/{GameVersionNumber,VersionNumber,VersionRange}.java`；
+另有 `ModTranslations.kt` 带 HMCL 版权头。在此感谢 HMCL 团队。
+
+### 1.4 PojavLauncher
+
+| | |
+|---|---|
+| 项目 | PojavLauncher |
+| 上游仓库 | https://github.com/PojavLauncherTeam/PojavLauncher |
+| 关系标注 | ZyNova 与 PojavLauncher 团队无隶属关系，未获得其背书 |
+
+ZyNova 的启动后端源自 PojavLauncher 一脉：随附 `libpojavexec.so`
+（`NativeLibraryLoader` 加载），以及标注 Modified/From
+PojavLauncher 的输入与渲染文件（如 `CharacterSenderStrategy`、
+`CriticalNativeTest`、`EfficientAndroidLWJGLKeycode`、
+`PojavRendererInit`），各文件版权头原样保留；应用内致谢条目的
+许可证入口为 LGPL-3.0 文本。在此感谢 PojavLauncher 团队。
+
+### 1.5 PCL / PCL-CE / PCL-FE（参考与协议互通）
+
+| | |
+|---|---|
+| 项目 | Plain Craft Launcher 2（PCL2）、PCL-CE、PCL-FE |
+| 关系标注 | ZyNova 与 PCL 各团队无隶属关系，未获得其背书 |
+
+关于页致谢 PCL2（参考其部分实现）；联机功能与 PCL-CE 公共
+EasyTier 节点接口、PCL-FE 的 Scaffolding 房间码格式
+（TcFormat）互通，相关代码为 ZyNova 按公开协议/格式自行实现，
+来源在 `PclNodeList.kt`、`RoomCode.kt`、`PclLinkSection.kt`
+注释中标注。在此感谢 PCL 各团队。
 
 ---
 

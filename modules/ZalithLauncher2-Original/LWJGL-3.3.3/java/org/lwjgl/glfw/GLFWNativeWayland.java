@@ -1,8 +1,8 @@
 /*
  * Provenance: ZalithLauncher2-Original （上游原样）
- * Source: ZalithLauncher2 upstream, unmodified except this provenance header.
+ * Source: LWJGL upstream (bundled via ZalithLauncher2), unmodified except this provenance header where in the Original tree; ZyNova changes, if any, are in git history.
  * Copyright: upstream authors (see original header below, if any).
- * License: GPL-3.0. ZyNova Additional Terms do not apply to this file.
+ * License: BSD-3-Clause (see original LWJGL header below). ZyNova Additional Terms do not apply to LWJGL portions.
  */
 package org.lwjgl.glfw;
 

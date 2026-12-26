@@ -25,7 +25,8 @@
   and 200,000 entries; oversized modpacks or malformed archives abort with an error.
 - Uninstalling clears private app storage (runtimes, favourites archive, accounts, settings); game data under
   `/ZyNova` is kept.
-- Under 18, launching is limited to Friday / Saturday / Sunday and public holidays, 20:00-21:00
-  (based on the age chosen on first launch).
-- Holiday data for the under-18 time window is updated per year. Once the system year passes the data year, the gate
-  falls back to ordinary weekend rules (the 20:00-21:00 window stays) and says the holiday data has expired.
+- In mainland China, under-18 launching (self-reported age group from first launch) is limited to
+  Friday / Saturday / Sunday and public holidays, 20:00-21:00, excluding makeup workday weekends;
+  other regions have no such window (guardian consent per local law).
+- Holiday data for the under-18 time window is updated per year. Once the system year passes the data year, open
+  days are no longer distinguished: launching is allowed every day only within 20:00-21:00, with an expiry notice.

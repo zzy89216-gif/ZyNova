@@ -15,7 +15,7 @@ export default function Changelog() {
       <section className="wrap page-body">
         {!c.showNotes && <p className="note">{c.notesHint}</p>}
         <div className="timeline">
-          {(all ? RELEASES : RELEASES.slice(0, 3)).map((r, i) => (
+          {(all ? RELEASES : RELEASES.slice(0, 4)).map((r, i) => (
             <Reveal key={r.version} delay={i < 4 ? i * 40 : 0}>
               <article className={`tl${r.channel === 'stable' ? ' stable' : ''}`}>
                 <div className="tl-head">

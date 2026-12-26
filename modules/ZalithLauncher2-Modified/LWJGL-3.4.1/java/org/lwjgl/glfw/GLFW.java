@@ -1,13 +1,9 @@
 /*
  * Provenance: ZalithLauncher2-Modified （上游修改）
- * Source: based on the corresponding ZalithLauncher2 upstream file,
- * modified by ZyNova. Changes: see diff against the upstream
- * counterpart and this repository's git history (per-file summary
- * not stated where not determinable).
+ * Source: LWJGL upstream (bundled via ZalithLauncher2), unmodified except this provenance header where in the Original tree; ZyNova changes, if any, are in git history.
  * Copyright: upstream authors for upstream portions; ZyNova
  * contributors for ZyNova modifications.
- * License: upstream portions GPL-3.0; ZyNova modifications GPL-3.0
- * with Additional Terms 1-6 under GPLv3 Section 7 (see LICENSE/NOTICE).
+ * License: BSD-3-Clause (see original LWJGL header below). ZyNova Additional Terms do not apply to LWJGL portions.
  */
 /*
  * Copyright LWJGL. All rights reserved.

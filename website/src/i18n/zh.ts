@@ -11,7 +11,7 @@ export const zh = {
   },
   nav: { product: '产品', download: '下载', changelog: '更新日志', docs: '文档', community: '社区', about: '关于', github: 'GitHub ↗', menu: '菜单', skip: '跳到内容' },
   footer: {
-    tagline: 'Android 上的 Minecraft: Java Edition 启动器。', tagline2: '基于 ZalithLauncher2 · 非官方项目 · GPL-3.0',
+    tagline: 'Android 上的 Minecraft: Java Edition 启动器。', tagline2: '基于 ZalithLauncher2 · 非官方项目 · GPL-3.0 + 附加条款 · 完全免费、无广告',
     project: '项目', community: '社区', resources: '资源',
     github: 'GitHub', releases: 'Releases', issues: 'Issues', discussions: 'Discussions', upstreamGithub: '上游 GitHub',
     discord: 'Discord', x: 'X', email: '邮箱', sponsor: '赞助',
@@ -78,16 +78,17 @@ export const zh = {
     },
     features: {
       eyebrow: '核心能力', title: '功能清单',
-      lead: '以下八项与仓库 README 一致；AI 需自备 API Key，PCL 与红石联机、插件系统为实验性（正式版已包含，协议未冻结，工坊当前 0 条）。',
+      lead: '以下为功能节选（完全免费、无广告）；AI 需自备 API Key，PCL 与红石联机、插件系统为实验性（正式版已包含，协议未冻结，工坊当前 0 条）。',
       items: [
         { t: 'AI Agent', d: '默认接入 DeepSeek，内置 53 个工具：安装游戏 / 整合包 / 模组、修改设置、查看日志、启动游戏与控制音乐。', chips: ['53 个工具', 'DeepSeek'] },
         { t: '一键安装', d: '资源与整合包一步装完，自动解析并下载必需前置，少一步选择，多一步直达。' },
         { t: '内置渲染器', d: '6 个渲染器与 3 个 Vulkan 驱动，按设备与游戏版本选择。', chips: ['6 个渲染器', 'Turnip / PanVK / PurpleVK'] },
-        { t: '系统适配', d: '高刷新率请求与各品牌游戏空间一键入口。', chips: ['高刷新率', '游戏魔盒'] },
-        { t: '内容与联机', d: '收藏与本地归档、音乐播放器、最近游玩世界与自定义卡片；陶瓦 / PCL / 红石 / 樱花联机。', chips: ['陶瓦', 'PCL', '红石', '樱花'] },
+        { t: '系统适配', d: '高刷新率请求与各品牌游戏空间一键入口。', chips: ['高刷新率', '游戏空间入口'] },
+        { t: '内容与联机', d: '收藏与本地归档、音乐播放器、最近游玩世界与自定义卡片；陶瓦 / PCL / 红石 / 樱花联机。', chips: ['陶瓦', 'PCL 实验性', '红石实验性', '樱花'] },
         { t: '数据与网络', d: '游戏数据保存在公共目录，日志在 /ZyNova/logs；国内网络按需走镜像，缺文件自动回退官方。' },
         { t: '资源与崩溃分析', d: 'Modrinth / CurseForge 搜索与安装；内置崩溃分析器与日志查看，帮助定位模组、Java、渲染器与内存问题。' },
-        { t: '插件（实验性）', d: '独立进程扩展，可定制主页；启用需警告与锁屏验密，碰不到账号令牌与 API 密钥。工坊当前 0 条。', chips: ['实验性', '正式版已包含'] },
+        { t: '主界面与人物模型', d: '正式版 28.8.0 新版主界面：右侧大人物模型完整显示、账号卡与版本卡、整宽大启动按钮；动画预设与音效，长按模型调设置。' },
+        { t: '插件（实验性）', d: '独立进程扩展，可定制主页；正式版可定制主页，启用需警告与锁屏验密，协议不提供账号令牌与 API 密钥，工坊当前 0 条；测试版 28.8.4 起 API v2 入口卡片与下载/启动钩子。', chips: ['实验性', '正式版已包含'] },
       ] as { t: string; d: string; chips?: string[] }[],
     },
     ai: {
@@ -115,7 +116,7 @@ export const zh = {
       ] as { src: string; cap: string }[],
     },
     release: {
-      eyebrow: '最新版本', ctaDownload: '下载 APK', ctaChangelog: '更新日志',
+      eyebrow: '最新正式版', ctaDownload: '下载 APK', ctaChangelog: '更新日志',
       note: '需要自备 Minecraft: Java Edition。请只从 GitHub Releases 下载；其他来源不是 ZyNova。',
       notesHint: '',
     },
@@ -131,10 +132,10 @@ export const zh = {
       ['数据与网络', '游戏数据在公共目录、日志在 /ZyNova/logs；国内网络按需走镜像，缺文件自动回退官方。'],
       ['资源与下载', 'Modrinth / CurseForge 搜索、依赖解析、下载校验与安装；支持导入整合包、资源包、光影与世界。'],
       ['崩溃分析', '内置崩溃分析器与日志查看，帮助定位模组、Java、渲染器与内存问题。'],
-      ['插件（实验性）', '独立进程扩展，可定制主页；启用需警告与锁屏验密。工坊当前 0 条，协议未冻结。'],
+      ['插件（实验性）', '正式版 28.8.0：独立进程扩展，可定制主页，启用需警告与锁屏验密，工坊当前 0 条。测试版 28.8.4 起 API v2 入口卡片与下载/启动钩子。协议未冻结。'],
       ['平台与合规', 'Android 8.0+（minSdk 26），GPL-3.0 + 附加条款；非官方项目，与上游无隶属关系。'],
     ] as [string, string][],
-    note: '以上内容与仓库 README 一致；更完整的说明见',
+    note: '以上为功能节选；更完整的说明见',
     docsLink: '用户文档',
     renderer: { eyebrow: '渲染器', h2a: '6 个渲染器，', h2b: '按设备选', lead: '默认 MobileGlues，启动时按游戏版本与设备能力自动回退；花屏时可在设置 → 渲染设置手动切换（Vulkan 驱动选择常显），参数在设置 → 高级设置调整。', chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'], note: '后三者仅 arm64。', alt: '渲染设置页面' },
     ai: { eyebrow: 'AI Agent', h2a: '把操作交给一句话', lead: '默认接入 DeepSeek，也可以配置其他兼容模型。', items: ['53 个工具：安装、实例管理、设置、日志、启动、音乐、联机等。', '写操作有范围限制；删除文件先进回收站。', 'AI 对话与审计日志落盘前脱敏，云备份不包含账号库。'], cta: 'AI 工具文档' },
@@ -142,15 +143,15 @@ export const zh = {
     download: { eyebrow: '下载与内容', h2a: '安装、更新、管理，', h2b: '都在一个入口', lead: '原版、Fabric、Forge、NeoForge、Quilt、OptiFine 与整合包都能安装；依赖自动解析，进度集中在任务菜单里，也可以随时取消。', chips: ['Modrinth', 'CurseForge', '整合包', '资源包 / 光影'], cta: '常见问题', alt: '下载与管理游戏版本' },
   },
   download: {
-    latest: { eyebrow: '最新正式版', lead: '需要自备 Minecraft: Java Edition。安装后按提示完成地区检查、存储权限、三份声明与年龄选择。', note: '请只从本仓库 Releases 下载；其他来源的安装包不是 ZyNova。', github: 'GitHub Releases' },
-    pre: { title: '预发行版', text: '最新的预发行版本是 {v}（{d}），含实验性插件系统与工坊（正式版已包含，协议未冻结，工坊当前 0 条）。预发行版用于提前验证，可能不稳定；28.7.6 / 28.7.7 工坊已失效，请用最新正式版。', none: '目前没有已确认的预发行版本。', cta: '在 Releases 中查看' },
+    latest: { eyebrow: '最新正式版', lead: '完全免费、无广告。需要自备 Minecraft: Java Edition。安装后按提示完成初始三页与年龄段确认、公共目录权限与解压。', note: '请只从本仓库 Releases 下载；其他来源的安装包不是 ZyNova。', github: 'GitHub Releases' },
+    pre: { title: '测试版（预发布）', text: '最新测试版是 {v}（{d}）：插件 API v2 入口卡片、下载镜像与启动参数钩子（实验性，正式版不含），并含 28.8.3 主界面启动区移植与 28.8.2 侧边栏帧率/内存显示。测试版可能不稳定；分架构包只在 Release 资产，官网主下载仍是正式版通用包。', none: '目前没有已确认的测试版。', cta: '查看该测试版 Release' },
     single: { title: '官网只链通用包', text: '官网与介绍页只链通用版 APK，避免下错架构；Release 资产另有 arm64-v8a / armeabi-v7a / x86 / x86_64 分架构包，功能相同、体积更小。' },
-    launch: { title: '首次启动', text: '直接安装 APK（Android 8.0+），按屏幕提示完成地区检查、存储权限、三份声明与年龄选择。' },
+    launch: { title: '首次启动', text: '直接安装 APK（Android 8.0+），按屏幕提示完成初始三页与年龄段确认、公共目录权限与解压。' },
     verify: { title: '校验安装包', intro: 'Release APK 长期由同一张证书签名，用以下命令核对证书 SHA-256（无 SDK 时用第二行）：', label: '证书指纹：', note: '指纹不符请不要安装，请回到', releasesLink: 'Releases' },
   },
   changelog: {
     notesHint: '', showNotes: true, releaseLink: 'GitHub Release ↗', full: '完整 CHANGELOG.md', all: '全部 Releases', older: '查看更早的版本',
-    stable: '正式版', pre: '预发行',
+    stable: '正式版', pre: '测试版（预发布）',
   },
   docs: {
     groups: [

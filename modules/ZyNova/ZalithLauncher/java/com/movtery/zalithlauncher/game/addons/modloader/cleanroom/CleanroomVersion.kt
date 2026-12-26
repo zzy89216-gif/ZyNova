@@ -1,7 +1,10 @@
 /*
  * Provenance: ZyNova （原创新增）
- * Source: original ZyNova material, no upstream counterpart.
- * Copyright: ZyNova contributors.
+ * Source: ZyNova module file; it also carries an upstream
+ * copyright header below — upstream portions remain under their
+ * original license (GPL-3.0), ZyNova material under the license below.
+ * Copyright: ZyNova contributors for ZyNova material;
+ * upstream authors for upstream portions (see header below).
  * License: GPL-3.0 with Additional Terms 1-6 under GPLv3 Section 7
  * (see LICENSE and NOTICE; trademark reserved, see TRADEMARK.md).
  */

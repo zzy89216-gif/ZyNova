@@ -11,7 +11,7 @@
 > 用户侧只装 APK，启用时走警告 + 锁屏验密，批准绑定包名与签名指纹。
 >
 > **边界：首界面能力只改首界面**（主页布局、侧边栏、启动按钮、顶栏、背景）；
-> **下载、设置等二级页面不开**，导航只能跳转过去。
+> **下载、设置等二级页面官方布局不能改（当前测试版起可在页面底部追加入口卡片）**，导航只能跳转过去。
 > 插件代码永不进入宿主进程，账号令牌、AI API 密钥、签名等敏感数据
 > 永不进入协议，插件也读不到宿主私有目录。没有中央审核：
 > 能力声明门控 + 用户批准 + 签名绑定是全部护栏，所以只声明真正用到的能力，
@@ -323,7 +323,7 @@ dependencies {
 
 要点，踩错任何一条都会「装了但用不了」：
 
-- `API_VERSION` **必填**，当前支持 `1` 与 `2`，全面开放能力需写 `2`。缺失（读到 0）或写了宿主
+- `API_VERSION` **必填**，当前支持 `1` 与 `2`，新插件建议写 `2`；宿主目前不按 API 版本拦截 v2 能力，只按能力声明门控。缺失（读到 0）或写了宿主
   不支持的版本，插件会被判定 API 版本不受支持：列表里能看见、开不了。
 - `API_VERSION` 与 `CAPABILITIES` 都写在 **Service 的 meta-data** 上，
   不要拆开放到 application 级（宿主优先读 Service 级，
@@ -454,7 +454,7 @@ JSON 写法动态拼布局时解析同一份 JSON 即可。
 
 声明 `home_layout`（或别名 `home`）后，插件可以生成整个首界面：
 主页布局 + 侧边栏位置与导航排序 + 启动按钮 + 顶栏 + 背景。
-下载、设置等二级页面不开，导航只能跳转；进入二级页面恢复官方布局，
+下载、设置等二级页面官方布局不能改（当前测试版起可在页面底部追加入口卡片），导航只能跳转；进入二级页面恢复官方布局，
 返回首界面再套插件外壳。两种写法共用同一套渲染、组件、动作与护栏：
 
 | 写法 | 适合 | 教程 |
@@ -770,7 +770,7 @@ zynova-(作者名)-(名称)
   同一 versionCode 换 APK 内容按身份变更处理。
 - **能力最小化**：只声明真正用到的能力，清单权限与能力声明
   必须一致。无关的短信、通讯录、定位、录音、悬浮窗等敏感
-  权限直接打回；联网必须声明 `network` 并在简介明说用途，
+  权限直接打回；联网须声明 INTERNET 权限并在简介明说用途（不存在 `network` 能力，未知能力名会被忽略），
   偷偷联网、偷传数据下架并拉黑作者段。
 - **不许碰敏感数据**：插件永远拿不到账号令牌、AI API 密钥、
   签名私钥；不许在插件页、公告、简介里诱导用户填密码、
@@ -956,90 +956,105 @@ socket 拦截、步数限额、报错行号），`zynova.py` 是 home/ui API，
 `examples/plugin-sample/` 与 `examples/python-home-support/`（示范工程）
 
 
-## API v2 全面开放（Java / Kotlin / C / C++ / Rust）
+## API v2 插件扩展（当前测试版起，实验性）
+
+> **版本口径**：本节能力自 **当前测试版（预发布）**起提供，
+> **当前正式版 不含**。协议未冻结。先说清实际接线程度：
+> 真正进入宿主链路的只有**下载镜像规则**与**游戏启动参数钩子**
+> 两条；界面面、条目、引擎与领域扩展目前都是**在页面底部
+> 「插件扩展」区追加入口卡片**，点击打开插件自己的页面，
+> **不接入宿主的账户、渲染、网络、版本、文件等系统，
+> 也不能删除或替换官方界面项**。
 
 语言多套，协议一套：Java/Kotlin 插件 APK 走 Messenger 协议；
 C/C++ 用 NDK 编 `.so`（示例 `examples/plugin-sample/app/src/main/cpp/`），
 Rust 用 `cargo-ndk` 编 `.so`（示例 `examples/plugin-sample/rust/`，
-零第三方依赖、直接 JNI 导出，构建见该目录 README），都在插件
-自己进程经 JNI 运行、把结果交给 Java 层注册，声明
-`native_code` 能力（Native 级）。游戏侧原生库另走既有
-`FCLNativePlugin` 元数据。原生代码不进宿主进程。
+零第三方依赖、直接 JNI 导出，构建见该目录 README），
+Python 经官方运行时声明扩展（见下）。原生库由插件在**自己进程**
+自行加载，宿主不加载、不校验；`native_code` 只是声明与批准提示，
+不是「受控加载」。游戏侧原生库另走既有 `FCLNativePlugin` 元数据。
 
-权限分级（批准页逐项人话列出，启用警告 + 锁屏验密不变）：
+能力按风险分级，批准页逐项列出能力说明（警告 + 锁屏验密不变）；
+`CAPABILITY_TIERS` 是协议里的分级映射，批准页不逐项展示等级。
+高风险能力：
 
-- L1 基础：`home_card`、`theme`、`page`、`events`、`actions`、
-  `state`、`log`、`home_layout`。
-- L2 界面：`ui_surfaces`（任意界面贡献，surface 取 home /
-  download / settings / instances / multiplayer / music / about /
-  game_overlay / top_bar / sidebar，布局 JSON 宿主校验渲染）、
-  `nav_entries`、`settings_entries`。
-- L3 高风险：`engine`（自带引擎如 Rust 重写版，引擎在插件进程
-  运行，宿主只负责入口与启动，`launch_engine` 动作带 engine_id
-  打开插件页）、`download_hooks`（下载镜像规则
-  `MSG_REGISTER_DOWNLOAD_RULE`，两端须 https，只追加镜像源、
-  原始源保留、哈希校验不变）、`launch_hooks`（游戏 JVM 参数
-  `MSG_REGISTER_LAUNCH_HOOK`，含 token/secret/password/api_key
-  等密钥字样的 `-D` 参数一律拒绝）、`native_code`。
+- `engine`：注册引擎入口卡片（下载页与版本管理页底部插件区）。
+  宿主只提供入口，点击打开插件页面并带 `engine_id`，
+  引擎由插件自行拉起，宿主不启动引擎。
+- `download_hooks`：下载镜像规则（`MSG_REGISTER_DOWNLOAD_RULE`，
+  两端须 https，只追加镜像源、原始源保留）。带哈希校验的下载
+  校验不变；无哈希文件镜像内容会被直接接受，请谨慎。
+- `launch_hooks`：游戏 JVM 参数（`MSG_REGISTER_LAUNCH_HOOK`）。
+  宿主拒绝 `-D` 开头且含固定词表（token/secret/password/api_key
+  等 10 个词）的参数；词表有限、非 `-D` 参数不查，且插件可注入
+  任意 JVM 参数（如 `-javaagent`），属高风险能力，只装信任来源。
+- `native_code`：声明插件自带原生代码（见上，宿主不校验）。
 
-密钥硬边界不变：账号令牌、AI 接口密钥、签名材料、宿主私有目录
-永不进入协议，Java、C/C++ 与 Rust 都拿不到。插件禁用/撤销/卸载时
-全部扩展贡献整包撤销。消息号 2012–2022 与键名见协议文件
-`ZyNovaPlugin.kt`，示例插件已示范引擎/入口注册与 C/C++、Rust 桥。
+密钥边界：账号令牌、AI 接口密钥、签名材料、宿主私有目录
+**不经协议提供**，Java、C/C++、Rust、Python 都拿不到协议数据。
+但高风险能力（启动参数、下载镜像）可能间接影响游戏进程与
+下载内容，不能理解为「插件永远碰不到任何敏感数据」。
+插件禁用/撤销/卸载时全部扩展贡献整包撤销。
+消息号 2012–2024（宿主→插件另有 1010/1011）与键名见协议文件
+`ZyNovaPlugin.kt`；v2 注册类消息（2012–2023）回 `1005` 回执。
+宿主目前不按 API 版本拦截 v2 能力，只按能力声明门控；
+新插件建议声明 `API_VERSION=2`。
 
-### 开放清单对照
+### 开放清单对照（实际接线程度）
 
-- UI 系统：`ui_surfaces` 改所有页面/组件/布局（动画与主题走布局
-  数据与 `theme`）；首页 `home_layout` 完全接管、任意组件。
-- 设置页面：`settings_entries` 新增设置项，`ui_surfaces`
-  settings 面替换布局；删除/替换官方项走布局接管。
-- 下载系统：`download_hooks` 镜像规则进下载引擎（并发/断点续传
-  为宿主引擎能力，镜像源自动参与分段与换源）。
-- 游戏启动：`launch_hooks` 启动参数，`actions` 扩展启动流程，
-  环境配置经 JVM 参数声明。
-- 文件管理：`file_manager` 领域扩展注册自定义文件浏览器入口。
-- 账户系统：`account_types` 扩展账户类型与登录入口，不能读密钥。
-- 渲染系统：`renderer_backends` 注册渲染后端；既有渲染器/驱动
-  插件机制不变。
-- 网络系统：`network_hooks` 代理/缓存策略声明。
-- 版本管理：`version_hooks` 版本解析/安装/更新入口。
-- 底层能力：`native_code` C/C++/Rust、JNI、Rust 引擎（`engine`），
-  受控接口接入，代码在插件进程。
-- 事件系统：`events` 监听启动/退出/实例/下载/设置/账户/渲染/
-  版本/插件注册事件。
-- 语言：Java、Kotlin、C、C++、Rust、Python（`python_extensions`，
-  脚本用 `launcher` 对象声明以上全部扩展）。
+- UI 系统：`ui_surfaces` 在十个界面面（home / download /
+  settings / instances / multiplayer / music / about / game_overlay /
+  top_bar / sidebar）对应的页面**底部**追加插件卡片区
+  （布局 JSON 宿主校验渲染，按钮回调插件）；top_bar / sidebar
+  贡献同样显示在页面底部，不在顶栏/侧边栏位置；无贡献时不占位。
+  官方页面原样保留，不能删改官方项。首页 `home_layout`
+  完全接管首界面、任意组件（与 `ui_surfaces` 是两回事）。
+- 设置页面：`settings_entries` / `nav_entries` 是底部入口卡片，
+  不进设置列表/导航栏；点击打开插件页面需另声明 `page`
+  能力且有页面 Activity（领域卡片、引擎入口同理）。
+- 下载系统：`download_hooks` 镜像规则进下载引擎（并发/断点
+  续传为宿主引擎能力）；哈希口径见上。
+- 游戏启动：`launch_hooks` 启动参数真注入启动链路（高风险，
+  见上），`actions` 代办启动实例。
+- 文件管理 / 账户系统 / 渲染系统 / 网络系统 / 版本管理：
+  `file_manager`、`account_types`、`renderer_backends`、
+  `network_hooks`、`version_hooks` 目前只是**领域入口卡片**
+  （文件/版本/存储进实例页底部，其余进设置页底部），
+  不接入宿主文件管理器、不产生可登录账户类型、不进渲染器
+  列表、不应用代理/缓存策略、不参与版本解析/安装/更新。
+  账户入口同样读不到密钥。
+- 底层能力：`native_code` C/C++/Rust 由插件进程自行加载；
+  Rust 引擎走 `engine` 入口卡片由插件拉起。
+- 事件系统：实际发射 `game_launched` / `game_exited` /
+  `instance_changed` / `download_finished` 四类；
+  `download_started`、`settings_changed`、`account_changed`、
+  `renderer_changed`、`version_installed`、`plugin_registered`
+  只在订阅白名单里，当前版本不发射。
+- 语言：Java、Kotlin、C、C++、Rust、Python。Python
+  `python_extensions` 仅经官方 Python 运行时（本地预览）生效，
+  且需同时声明 `python_home` 与各分项能力；内嵌 Python
+  分发模式不处理 extensions。
 
 ### 权限等级分权
 
-八级：UI（改界面）→ Storage（授权文件目录）→ Network（网络策略）
-→ Download（接管下载源）→ Game（扩展游戏启动/引擎/渲染）
-→ Native（加载原生模块）→ System（系统能力/账户类型/事件状态）
-→ Core（替换核心模块，最高）。能力与等级映射见协议
-`CAPABILITY_TIERS`，批准页按能力逐项列出等级。密钥不属于任何
-等级：账号令牌、AI 接口密钥、签名材料永不开放，Core 级也拿不到。
-全部开放不留保留项（隐私除外）：十个 surface 全部逐页渲染接线——
-home / download / settings / instances / multiplayer / music / about
-按当前页面渲染在页面底部，top_bar / sidebar 入口常显，
-game_overlay 渲染在游戏内悬浮层；导航/设置条目、引擎入口
-（下载页）、领域扩展（文件/版本/存储进实例页，其余进设置页）
-全部有渲染与点击回调（`MSG_SURFACE_BUTTON` 带 surface/button_id，
-条目与引擎点击打开插件页并带 entry_id/engine_id）。无贡献时
-不占位、官方页面原样。隐私除外：密钥、账号令牌、接口密钥、
-签名材料永不开放。
-
-
+八级：UI（改界面）→ Storage → Network → Download（下载源）
+→ Game（游戏启动/引擎）→ Native（原生模块声明）→ System
+→ Core（最高）。注意 Storage / System / Core 目前仅为入口
+卡片的分级门控：不授权文件目录、无系统能力代办、
+不替换任何核心模块。能力与等级映射见协议 `CAPABILITY_TIERS`。
+密钥不属于任何等级、不经协议提供；高风险能力的间接影响见上。
 
 ### 示范：Starling Rust 版引擎插件
 
 仓库 `examples/starling-rust-plugin/` 是把 Starling（Rust
 重写的 Minecraft Java 版，只玩 26.3）做成独立插件的示范
-工程：`MSG_REGISTER_ENGINE` 注册 `starling` 引擎，入口在
-下载页与 26.3 放在一起；下载页导航入口与说明卡片、账户
-类型入口一并示范。数据独立在公共目录 `ZyNova/Starling/`，
+工程：`MSG_REGISTER_ENGINE` 注册 `starling` 引擎，入口卡片
+在下载页与版本管理页底部插件区，点击打开插件页面，
+由插件安装/拉起**独立的 Starling 应用**（不在插件进程内
+运行引擎）。数据独立在公共目录 `ZyNova/Starling/`，
 存档/模组/键位/触控不互通；账号只用宿主 `logged_in`
-布尔提示同账号在引擎内登录，令牌互不读取、密钥永不开放。
-示范工程不随包分发 Starling 本体，正式插件作者按该目录
-README 把官方构建产物放进插件包，并承担许可证合规
+布尔提示同账号在 Starling 内登录，令牌互不读取。
+仓库内不含 Starling 本体，CI 构建时下载官方 v0.9.3
+构建产物、校验哈希后内嵌进插件包；作者须承担许可证合规
 （PolyForm Shield 1.0.0 + 附加条款，非官方，完全免费、
-无广告、无付费解锁）与真机验证。仅 arm64-v8a。
+无广告、无付费解锁）与真机验证（示范未真机验证）。仅 arm64-v8a。

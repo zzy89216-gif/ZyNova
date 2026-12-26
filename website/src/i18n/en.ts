@@ -12,7 +12,7 @@ export const en: Dict = {
   },
   nav: { product: 'Product', download: 'Download', changelog: 'Changelog', docs: 'Docs', community: 'Community', about: 'About', github: 'GitHub ↗', menu: 'Menu', skip: 'Skip to content' },
   footer: {
-    tagline: 'A Minecraft: Java Edition launcher for Android.', tagline2: 'Based on ZalithLauncher2 · Unofficial · GPL-3.0',
+    tagline: 'A Minecraft: Java Edition launcher for Android.', tagline2: 'Based on ZalithLauncher2 · Unofficial · GPL-3.0 + Additional Terms · Completely free, no ads',
     project: 'Project', community: 'Community', resources: 'Resources',
     github: 'GitHub', releases: 'Releases', issues: 'Issues', discussions: 'Discussions', upstreamGithub: 'Upstream GitHub',
     discord: 'Discord', x: 'X', email: 'Email', sponsor: 'Sponsor',
@@ -79,15 +79,16 @@ export const en: Dict = {
     },
     features: {
       eyebrow: 'Capabilities', title: 'Feature list',
-      lead: 'The eight items below match the repository README; AI needs your own API key, and PCL / Hongshi multiplayer and the plugin system are experimental (plugins are in the stable release; protocol not frozen, workshop currently lists 0).',
+      lead: 'Selected features (completely free, no ads); AI needs your own API key, and PCL / Hongshi multiplayer and the plugin system are experimental (plugins are in the stable release; protocol not frozen, workshop currently lists 0).',
       items: [
         { t: 'AI Agent', d: 'DeepSeek by default, with 53 tools: install games / modpacks / mods, change settings, read logs, launch the game and control music.', chips: ['53 tools', 'DeepSeek'] },
         { t: 'One-tap install', d: 'Resources and modpacks install in one step; required dependencies are resolved and downloaded automatically.' },
         { t: 'Built-in renderers', d: 'Six renderers and three Vulkan drivers, chosen by device and game version.', chips: ['6 renderers', 'Turnip / PanVK / PurpleVK'] },
-        { t: 'System integration', d: 'High refresh rate requests and one-tap game-space entries for major brands.', chips: ['High refresh', 'Game Cube'] },
-        { t: 'Content & multiplayer', d: 'Favorites and local archives, music player, recently played worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer.', chips: ['Terracotta', 'PCL', 'Hongshi', 'Sakura'] },
+        { t: 'System integration', d: 'High refresh rate requests and one-tap game-space entries for major brands.', chips: ['High refresh', 'Game-space entry'] },
+        { t: 'Content & multiplayer', d: 'Favorites and local archives, music player, recently played worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer.', chips: ['Terracotta', 'PCL experimental', 'Hongshi experimental', 'Sakura'] },
         { t: 'Data & network', d: 'Game data lives in the public directory, logs in /ZyNova/logs; mirrors are used on demand, missing files fall back to official sources.' },
         { t: 'Resources & crash analysis', d: 'Modrinth / CurseForge search and install; built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.' },
+        { t: 'Home screen & player model', d: 'Stable 28.8.0 new home screen: large player model fully shown on the right, account and version cards, full-width Launch button; animation presets and sounds, long-press the model for settings.' },
         { t: 'Plugins (experimental)', d: 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 0 plugins.', chips: ['Experimental', 'In stable'] },
       ] as { t: string; d: string; chips?: string[] }[],
     },
@@ -116,7 +117,7 @@ export const en: Dict = {
       ] as { src: string; cap: string }[],
     },
     release: {
-      eyebrow: 'Latest version', ctaDownload: 'Download APK', ctaChangelog: 'Changelog',
+      eyebrow: 'Latest stable', ctaDownload: 'Download APK', ctaChangelog: 'Changelog',
       note: 'Minecraft: Java Edition is required. Download only from GitHub Releases; builds from other sources are not ZyNova.',
       notesHint: 'Release notes are published on GitHub (in Chinese).',
     },
@@ -144,14 +145,14 @@ export const en: Dict = {
   },
   download: {
     latest: { eyebrow: 'Latest stable', lead: 'Minecraft: Java Edition is required. After installation, follow the prompts for region check, storage permission, the three notices and age selection.', note: "Download only from this repository's Releases; installers from other sources are not ZyNova.", github: 'GitHub Releases' },
-    pre: { title: 'Pre-release', text: 'The latest pre-release is {v} ({d}), with the experimental plugin system and workshop (also in the stable release; protocol not frozen, workshop currently lists 0). Pre-releases validate changes early and may be unstable; the workshop in 28.7.6 / 28.7.7 no longer works — use the latest stable release.', none: 'No confirmed pre-release at the moment.', cta: 'View in Releases' },
+    pre: { title: 'Beta (pre-release)', text: 'The latest beta is {v} ({d}): plugin API v2 entry cards, download mirrors and launch hooks (experimental, not in stable), plus the 28.8.3 launch-area port and 28.8.2 sidebar FPS/memory display. Betas may be unstable; per-ABI packages are only in Release assets, and the site download stays the stable universal APK.', none: 'No confirmed beta at the moment.', cta: 'View this beta Release' },
     single: { title: 'The website links only the universal package', text: 'The website and intro pages link only the universal APK so nobody picks the wrong architecture; per-ABI packages (arm64-v8a / armeabi-v7a / x86 / x86_64) with identical features are in the Release assets.' },
     launch: { title: 'First launch', text: 'Install the APK (Android 8.0+), then follow the on-screen prompts: region check, storage permission, three notices and age selection.' },
     verify: { title: 'Verify the package', intro: 'Release APKs are signed by the same certificate; verify the certificate SHA-256 with the commands below (use the second line without the SDK):', label: 'Certificate fingerprint:', note: 'If the fingerprint does not match, do not install; go back to', releasesLink: 'Releases' },
   },
   changelog: {
     notesHint: 'Release notes are published on GitHub in Chinese; the list below is the release index.', showNotes: false, releaseLink: 'GitHub Release ↗', full: 'Full CHANGELOG.md', all: 'All releases', older: 'Show older versions',
-    stable: 'Stable', pre: 'Pre-release',
+    stable: 'Stable', pre: 'Beta (pre-release)',
   },
   docs: {
     groups: [

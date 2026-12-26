@@ -24,7 +24,7 @@ The Additional Terms apply only to this project's original material; upstream Za
 **Referenced open-source projects**
 
 - Maintained from [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) (upstream site: [zalithlauncher.cn](https://www.zalithlauncher.cn/)); ZyNova is an **unofficial modified build**, and portions originating from upstream remain available under GPL-3.0 from their original sources.
-- The copyright notices of Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher are **kept intact** in `LICENSE` and in each source file header.
+- The copyright notices of Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher are kept in each source file header and in the third-party notice (`LICENSE` carries only the ZalithLauncher2 attribution).
 
 In plain words:
 
@@ -34,9 +34,9 @@ In plain words:
 
 ## 2. Third-party components
 
-The complete list with per-component copyright is in
+The main-component list with per-component copyright is in
 [THIRD_PARTY_NOTICES.md](https://github.com/zzy89216-gif/ZyNova/blob/main/meta/THIRD_PARTY_NOTICES.md);
-in-app, Settings → About & Plugins → Open source & compliance lets you open each licence text.
+in-app, Settings → About & Plugins → Open source & compliance lets you open the main components' licence texts.
 
 The 6 built-in renderers and 3 Vulkan drivers, plus the multiplayer components — the ones that matter most:
 
@@ -53,6 +53,9 @@ The 6 built-in renderers and 3 Vulkan drivers, plus the multiplayer components �
 | **PurpleVK** (Vulkan driver) | Underlying Mesa mostly MIT; upstream repository declares no licence | Unmodified; arm64-v8a only, Qualcomm Adreno, Android 11+; upstream credits and Mesa notices preserved |
 | **frpc** (SakuraFrp client) | Apache-2.0 | SakuraFrp build, unmodified; bundles no accounts or keys |
 | **Terracotta** (multiplayer) | **AGPL-3.0** ⚠️ | See the next section — the strictest licence here |
+| **HMCL** | GPL-3.0 | Six bundled source files, copyright headers kept; see notice §1.3 |
+| **PojavLauncher** | See notice §1.4 | Launch backend from the PojavLauncher lineage, file headers kept |
+| **PCL / PCL-CE / PCL-FE** | Reference & protocol interop | PCL2 implementation referenced; interop with PCL-CE nodes and PCL-FE room-code format; see notice §1.5 |
 
 ## 3. Terracotta is AGPL-3.0 (the one to be careful about)
 
@@ -108,24 +111,24 @@ Because the app is now promoted publicly, shipping it counts as **real distribut
 > Pre-release self-check: `grep -rIl "ghp_\|BEGIN .*PRIVATE KEY" .` to make sure no secrets ship in the package.
 > A public release should include at least the APK, this checklist and `meta/THIRD_PARTY_NOTICES.md`.
 
-## 9. First-launch terms and region limits
+## 8. First-launch terms and region limits
 
-On first launch (including the first launch after updating) **three merged documents** are shown; each must be
+On first launch (when not yet accepted, age group not confirmed, or the terms version changed substantively) **three merged documents** are shown; ordinary updates do not re-show them. each must be
 **scrolled to the bottom and ticked individually** before continuing:
 
 | # | Document | Key points |
 |---|---|---|
 | 1 | EULA + Privacy Policy | GPL-3.0 with Additional Terms under Section 7 (see LICENSE), no Mojang affiliation, bring your own account, no warranty/disclaimers, local-only data, **no ID collection**, permission usage |
 | 2 | Third-party open-source notice + risk disclosure | **Renders the bundled `meta/THIRD_PARTY_NOTICES.md` verbatim** (same file as the repo) plus risk disclosure; AGPL/LGPL highlighted |
-| 3 | Tutorial + regions & governing law | Five quick-start steps, key points for the five countries (PIPL / CCPA·COPPA / PIPA / APPI / 152-FZ), full consequences outside covered regions |
+| 3 | Tutorial + regions & governing law | Five quick-start steps, key points for your region (59 countries/regions covered; e.g. PIPL / CCPA·COPPA / PIPA / APPI / 152-FZ), full consequences outside covered regions |
 
 Then choose an age group:
 
-- **Under 18**: may only launch on **Friday, Saturday, Sunday and statutory holidays, 20:00–21:00**;
+- **Under 18** (self-reported age group, not identity verification): in mainland China, launching is limited to **Friday, Saturday, Sunday and statutory holidays, 20:00–21:00, excluding makeup workday weekends**; after the holiday data expires, every day only 20:00–21:00. Other regions require guardian consent per local law, with no such window. Regional minor ages in the legal text (13/14/15/16) are data-consent ages, a different concept from the launcher's 18-year age group.
 - **18 or older**: no limit.
 
-**Available regions**: China, the United States, South Korea, Japan and Russia only (timezone or system country match is enough).
-Anywhere else shows "This product is not available in your region" with a single **Exit** button (safe exit, never a fake crash).
+**Available regions**: 59 countries/regions (including China, the United States, South Korea, Japan and Russia).
+Anywhere else shows "This product is not available in your region" with a single **Exit** button (safe exit, never a fake crash); if region detection fails (empty country code and timezone lookup fails), access is allowed by default.
 
 **Re-consent**: the terms version is **independent of the app version** and only advances when the legal text changes **substantively**. App updates, system-language changes and timezone changes no longer force re-acceptance. When the terms do change, existing users re-read the three documents after upgrading, but **age verification is not repeated** (the previous age group is kept); only new users go through age verification.
 The text follows **system language + region**: the language picks the wording, the region picks the applicable law and age rules.

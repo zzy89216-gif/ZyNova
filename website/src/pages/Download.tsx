@@ -9,7 +9,7 @@ export default function Download() {
   const pre = RELEASES.filter(r => r.channel === 'pre').slice(0, 1)[0]
   const rows: [string, string, React.ReactNode?][] = [
     [d.pre.title, pre ? d.pre.text.replace('{v}', pre.version).replace('{d}', pre.date) : d.pre.none,
-      <Ext key="c" href={LINKS.releases}>{d.pre.cta}</Ext>],
+      <Ext key="c" href={pre ? pre.url : LINKS.releases}>{d.pre.cta}</Ext>],
     [d.single.title, d.single.text],
     [d.launch.title, d.launch.text],
   ]

@@ -23,7 +23,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 **引用开源项目**
 
 - 基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) 源码维护（上游官网：[zalithlauncher.cn](https://www.zalithlauncher.cn/)），ZyNova 是**非官方修改版**；源自上游的部分仍可从其原始来源按 GPL-3.0 获得。
-- Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉的版权声明**完整保留**在 `LICENSE` 与各源文件头部。
+- Zalith Launcher 2 / Fold Craft Launcher / PojavLauncher 一脉的版权声明保留在各源文件头部与第三方声明中（`LICENSE` 只载 ZalithLauncher2 署名）。
 
 说人话：
 
@@ -33,8 +33,8 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 
 ## 二、第三方组件：谁、什么许可
 
-完整清单与逐项版权见仓库 [THIRD_PARTY_NOTICES.md](https://github.com/zzy89216-gif/ZyNova/blob/main/meta/THIRD_PARTY_NOTICES.md)，
-应用内「设置 → 关于与插件 → 开源与合规」里，每个第三方组件的许可证原文都能点开查看。
+主要组件与逐项版权见仓库 [THIRD_PARTY_NOTICES.md](https://github.com/zzy89216-gif/ZyNova/blob/main/meta/THIRD_PARTY_NOTICES.md)，
+应用内「设置 → 关于与插件 → 开源与合规」里，主要第三方组件的许可证原文可点开查看。
 
 内置 6 个渲染器与 3 个 Vulkan 驱动，加上联机组件，最需要你知道的是：
 
@@ -51,6 +51,9 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 | **PurpleVK**（Vulkan 驱动） | 底层 Mesa 以 MIT 为主，上游仓库未声明许可证 | 未修改；仅 arm64-v8a，高通 Adreno，Android 11+；保留上游署名与 Mesa 声明 |
 | **frpc**（樱花穿透客户端） | Apache-2.0 | 樱花定制构建，未修改；不内置任何账号或密钥 |
 | **Terracotta**（陶瓦联机） | **AGPL-3.0** ⚠️ | 见下一节，义务最重 |
+| **HMCL** | GPL-3.0 | 随附 6 个源码文件，版权头原样保留；见第三方声明 1.3 |
+| **PojavLauncher** | 见第三方声明 1.4 | 启动后端源自 PojavLauncher 一脉，文件版权头原样保留 |
+| **PCL / PCL-CE / PCL-FE** | 参考与协议互通 | 参考 PCL2 实现、与 PCL-CE 节点及 PCL-FE 房间码格式互通；见第三方声明 1.5 |
 
 ## 三、陶瓦联机 = AGPL-3.0（唯一需要特别注意的）
 
@@ -78,7 +81,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 ## 五、署名与商标
 
 - Minecraft 是 Mojang Synergies AB 的商标；本项目与 Mojang、Microsoft **无隶属关系**。
-- 与 ZalithLauncher、Fold Craft Launcher、PojavLauncher、MobileGlues、Ironized Zink、GL4ES、LTW-Turbo、Krypton Wrapper、MobileGL、Turnip、PanVK、PurpleVK、
+- 与 ZalithLauncher、Fold Craft Launcher、HMCL、PojavLauncher、PCL、MobileGlues、Ironized Zink、GL4ES、LTW-Turbo、Krypton Wrapper、MobileGL、Turnip、PanVK、PurpleVK、
   Terracotta、樱花内网穿透 的团队**均无隶属关系**，也未获得其背书。
 - 第三方组件的署名均已保留，未做删除或替换。
 
@@ -97,7 +100,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 | 1 | 附 **GPL-3.0 LICENSE 全文**（附加条款 + GPL-3.0 全文）与版权声明 | ✅ 仓库 `LICENSE`，应用内可读 |
 | 2 | 提供**完整对应源码**（GPL/AGPL 要求） | ✅ 公开仓库 <https://github.com/zzy89216-gif/ZyNova> |
 | 3 | 附**第三方声明**（组件清单 + 许可证 + 版权） | ✅ `meta/THIRD_PARTY_NOTICES.md`，并打进 APK `assets/licenses/` |
-| 4 | 每个第三方组件的**许可证原文**可查 | ✅ 应用内「设置 → 关于与插件 → 开源与合规」逐项可点开 |
+| 4 | 主要第三方组件的**许可证原文**可查 | ✅ 应用内「设置 → 关于与插件 → 开源与合规」逐项可点开 |
 | 5 | **AGPL-3.0**（Terracotta）单独说明，且二进制未修改 | ✅ 声明第 4 节 + 关于与插件页显著提示 |
 | 6 | LGPL 组件保持**可替换**（独立 `.so`，不静态链接） | ✅ MobileGlues / LTW-Turbo / MobileGL / sora-editor 均为独立库 |
 | 7 | 不删除、不替换上游**署名与版权头** | ✅ 源码头部与 `LICENSE` 保留 |
@@ -106,23 +109,23 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 > 发布前自检：`grep -rIl "ghp_\|BEGIN .*PRIVATE KEY" .` 确认没有把密钥打进包里；
 > 发布物至少应包含 APK + 本清单 + `meta/THIRD_PARTY_NOTICES.md`。
 
-## 九、首次启动条款与地区限制
+## 八、首次启动条款与地区限制
 
-首次启动（含老用户升级后第一次启动）强制展示 **3 份合并条款**，每份**必须滑到底部 + 逐份勾选**才能继续：
+首次启动（未同意、未确认年龄段或条款版本实质变更时）展示 **3 份合并条款**；普通升级不重复展示，每份**必须滑到底部 + 逐份勾选**才能继续：
 
 | # | 文档 | 关键内容 |
 |---|---|---|
 | 1 | 《最终用户许可协议 + 隐私政策》 | GPL-3.0（附加条款见 LICENSE）、非 Mojang 官方、需自备账号、无担保与免责、数据本地存储、**不收集身份证**、权限用途 |
 | 2 | 《第三方开源合规声明 + 补充免责与风险告知》 | **直接渲染 APK 内 `meta/THIRD_PARTY_NOTICES.md`**（与仓库一字不差）+ 风险告知；AGPL/LGPL 标红 |
-| 3 | 《使用教程 + 适用地区与法律管辖》 | 5 条上手 + 五国法律要点（PIPL / CCPA·COPPA / PIPA / APPI / 152-FZ）+ 未覆盖地区使用的完整后果 |
+| 3 | 《使用教程 + 适用地区与法律管辖》 | 5 条上手 + 所在地区法律要点（覆盖 59 个国家/地区，如 PIPL / CCPA·COPPA / PIPA / APPI / 152-FZ 为例）+ 未覆盖地区使用的完整后果 |
 
 同意后选择年龄：
 
-- **未满 18 周岁**：仅可在**周五、周六、周日和法定节假日 20:00–21:00** 启动；
+- **未满 18 周岁**（年龄段为自报确认，非身份核验）：中国大陆地区仅可在**周五、周六、周日和法定节假日 20:00–21:00** 启动，**调休上班的周末除外**；节假日数据过期后不再分开放日，每天仅 20:00–21:00 可启动。其他地区按当地法律需监护人同意，不设此时段限制。法律正文中的地区未成年年龄（如 13/14/15/16 岁）指数据同意年龄，与启动器 18 岁年龄段是两个概念。
 - **已满 18 周岁**：不设时间限制。
 
-**可用地区**：仅 **中国、美国、韩国、日本、俄罗斯**（时区与系统国家任一命中即放行）。
-其他地区显示「你所在的地区无法使用该产品」，只有一个「退出」按钮（安全退出，不伪造崩溃）。
+**可用地区**：覆盖 **59 个国家/地区**（含中国、美国、韩国、日本、俄罗斯等）。
+未覆盖地区显示「你所在的地区无法使用该产品」，只有一个「退出」按钮（安全退出，不伪造崩溃）；地区判定失败（国家码为空且时区反查失败）时默认放行。
 
 **重新同意**：条款版本**独立于应用版本**，只有法律文本**实质变更**时才提升；应用升级、系统语言或时区变化**不会**再要求重新同意。条款更新时，老用户升级后需**重新走一遍三份条款**确认新版，但**年龄验证不重走**（保留原年龄段选择）；只有新用户才走年龄验证。
 条款正文按「系统语言 + 所在地区」展示：语言决定文字，地区决定适用的法律与年龄段规则。
