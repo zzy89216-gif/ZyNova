@@ -12,7 +12,7 @@
 # ZyNova
 
 > 📌 **Latest stable: 28.8.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
-> 🧪 **Test build: 28.8.6** (pre-release; per-ABI packages in Release assets) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.6)
+> 🧪 **Test build: 28.8.7** (pre-release; per-ABI packages in Release assets) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.7)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
 [![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
@@ -23,7 +23,7 @@ Android-നുള്ള **Minecraft: Java Edition** ലോഞ്ചർ. ZalithLa
 ## ഡൗൺലോഡ്
 
 - **Latest stable 28.8.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>
-- Test build 28.8.6 (pre-release): <https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.6>
+- Test build 28.8.7 (pre-release): <https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.7>
 
 Android 8.0 അല്ലെങ്കിൽ അതിനുമുകളിൽ; APK നേരിട്ട് ഇൻസ്റ്റാൾ ചെയ്യുക, ആദ്യ തുടക്കത്തിൽ സ്ക്രീനിലെ നിർദ്ദേശങ്ങൾ പിന്തുടരുക.
 

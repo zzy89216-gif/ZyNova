@@ -208,10 +208,12 @@ fun NewLaunchCard(
             val version0 by VersionsManager.currentVersion.collectAsStateWithLifecycle()
             val version = version0
 
-            // 版本行定高：不要用 IntrinsicSize 测量。右卡内容里有
-            // fillMaxHeight 的版本文字列与跑马灯，固有尺寸测量会把
-            // 内容量到卡片外并裁掉，真机表现为版本名、长按选版本
-            // 区域与圆形启动按钮整块空白（只剩左侧版本图标）。
+            // 版本行定高，且卡片内容也必须显式定高：BackgroundCard
+            // 内层是 Column，Column 以无界高度测量未加权子项，
+            // 子项 fillMaxSize()/fillMaxHeight() 在无界约束下高度
+            // 塌陷为 0，版本名、长按选版本区域与圆形启动按钮被
+            // 裁掉（真机只剩定尺寸的左侧版本图标，28.8.6 仍复现）。
+            // 故内容一律 height(64.dp)，不要改回 fillMaxSize。
             Row(
                 modifier = Modifier
                     .height(64.dp)
@@ -226,7 +228,7 @@ fun NewLaunchCard(
                         shape = bottomShape,
                     ) {
                         Box(
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxWidth().height(64.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             LinearProgressIndicator(
@@ -245,7 +247,7 @@ fun NewLaunchCard(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxHeight()
+                                    .height(64.dp)
                                     .clickable(onClick = toVersionSettingsScreen)
                                     .padding(start = 12.dp, end = 8.dp),
                                 contentAlignment = Alignment.Center
@@ -282,7 +284,7 @@ fun NewLaunchCard(
                         },
                     ) {
                         VersionsContent(
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxWidth().height(64.dp),
                             version = version,
                             onLaunchGame = onLaunchGame,
                             toVersionManageScreen = toVersionManageScreen,
@@ -485,12 +487,14 @@ private fun VersionsContent(
                     MarqueeText(
                         modifier = Modifier.fillMaxWidth(),
                         text = version.getVersionName(),
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.labelMedium,
                     )
                     if (version.isValid()) {
                         MarqueeText(
                             modifier = Modifier.fillMaxWidth(),
                             text = version.getVersionSummary(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelSmall,
                         )
                     }

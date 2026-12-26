@@ -12,7 +12,7 @@
 # ZyNova
 
 > 📌 **最新安定版：28.8.0**（ユニバーサル APK、Android 8.0+）· [ダウンロード](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
-> 🧪 **テスト版：28.8.6**（プレリリース。アーキテクチャ別パッケージは Release アセット内）· [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.6)
+> 🧪 **テスト版：28.8.7**（プレリリース。アーキテクチャ別パッケージは Release アセット内）· [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.7)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
 [![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
@@ -22,7 +22,7 @@ Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 
 
 ## ダウンロードとインストール手順
 
-1. 最新安定版 **28.8.0** のユニバーサル APK をダウンロード：<https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>（Android 8.0 以降。テスト版 28.8.6 は [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.6) から）
+1. 最新安定版 **28.8.0** のユニバーサル APK をダウンロード：<https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>（Android 8.0 以降。テスト版 28.8.7 は [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.7) から）
 2. APK をそのままインストールします（不明なアプリのインストール許可を求められたら許可してください）。
 3. 初回起動時は画面の案内に従い、初期設定・年齢区分の確認・共通ストレージ権限・リソース展開を完了します。
 4. Microsoft アカウントでログインし、バージョンを選んで「ゲームを起動」を押します。Minecraft: Java Edition の所有が別途必要です。
@@ -54,7 +54,7 @@ Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 
 - **データ**：ゲームデータは共通ストレージの `/ZyNova/.Minecraft` にあり、アンインストールしても残ります。ローカルアーカイブはアプリ専用フォルダに SHA-256 重複排除で保存され、アンインストールで消えます。
 - **完全無料、広告なし。**
 
-> ⚠️ **実験的機能（安定機能とは分けて考えてください）**：PCL / 紅石マルチプレイ、プラグイン（別プロセス拡張、ホームカードとテーマ。有効化には警告とロック画面認証が必要。アカウントトークンと API キーはプラグインに渡りません。ワークショップ現在 1 件（Starling Rust 版）、プロトコル未凍結。テスト版ではプラグイン入口カードとダウンロードミラー／起動引数フックが追加されます）、LTW-Turbo / MobileGL レンダラー。不安定だったりバージョンで変わる場合があります。大事なセーブは先にバックアップしてください。
+> ⚠️ **実験的機能（安定機能とは分けて考えてください）**：PCL / 紅石マルチプレイ、プラグイン（別プロセス拡張、ホームカードとテーマ。有効化には警告とロック画面認証が必要。アカウントトークンと API キーはプラグインに渡りません。ワークショップ現在 0 件、プロトコル未凍結。テスト版ではプラグイン入口カードとダウンロードミラー／起動引数フックが追加されます）、LTW-Turbo / MobileGL レンダラー。不安定だったりバージョンで変わる場合があります。大事なセーブは先にバックアップしてください。
 
 ## インストールパッケージの検証
 

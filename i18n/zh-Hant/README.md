@@ -12,7 +12,7 @@
 # ZyNova
 
 > 📌 **Latest stable: 28.8.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
-> 🧪 **Test build: 28.8.6** (pre-release; per-ABI packages in Release assets) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.6)
+> 🧪 **Test build: 28.8.7** (pre-release; per-ABI packages in Release assets) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.7)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
 [![Release](https://img.shields.io/badge/Stable-28.8.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk)
@@ -24,7 +24,7 @@ Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原�
 ## 下載
 
 - **Latest stable 28.8.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.8.0/ZyNova-28.8.0.apk>
-- Test build 28.8.6 (pre-release): <https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.6>
+- Test build 28.8.7 (pre-release): <https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.7>
 
 Android 8.0 以上；下載 APK 後直接安裝，首次啟動依畫面提示操作。
 
