@@ -1789,6 +1789,7 @@
     <string name="plugin_reconnecting">Reconnecting</string>
     <string name="plugin_load_failed">Failed to connect</string>
     <string name="plugin_no_description">No description</string>
+    <string name="plugin_surface_section">Plugin Extensions</string>
     <string name="plugin_home_section">Plugin Cards</string>
     <string name="plugin_from">From plugin</string>
     <string name="settings_renderer_version_label">Version</string>

@@ -1018,3 +1018,13 @@ Rust 用 `cargo-ndk` 编 `.so`（示例 `examples/plugin-sample/rust/`，
 → Core（替换核心模块，最高）。能力与等级映射见协议
 `CAPABILITY_TIERS`，批准页按能力逐项列出等级。密钥不属于任何
 等级：账号令牌、AI 接口密钥、签名材料永不开放，Core 级也拿不到。
+全部开放不留保留项（隐私除外）：十个 surface 全部逐页渲染接线——
+home / download / settings / instances / multiplayer / music / about
+按当前页面渲染在页面底部，top_bar / sidebar 入口常显，
+game_overlay 渲染在游戏内悬浮层；导航/设置条目、引擎入口
+（下载页）、领域扩展（文件/版本/存储进实例页，其余进设置页）
+全部有渲染与点击回调（`MSG_SURFACE_BUTTON` 带 surface/button_id，
+条目与引擎点击打开插件页并带 entry_id/engine_id）。无贡献时
+不占位、官方页面原样。隐私除外：密钥、账号令牌、接口密钥、
+签名材料永不开放。
+

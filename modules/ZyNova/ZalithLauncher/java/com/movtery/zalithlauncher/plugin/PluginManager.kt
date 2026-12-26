@@ -791,6 +791,47 @@ object PluginManager {
         HomeDslStore.clearPluginLayout(PythonHomeStore.PYTHON_RUNTIME_PACKAGE_HINT)
     }
 
+    /** 任意界面贡献按钮点击：转发 surface + button_id 给插件进程。 */
+    fun onSurfaceButtonClicked(
+        pluginPackage: String, surface: String, buttonId: String
+    ) {
+        val connection = synchronized(lock) { connections[pluginPackage] } ?: return
+        if (!connection.isConnected()) {
+            connection.reconnectNow()
+            return
+        }
+        connection.sendMessage(
+            ZyNovaPluginApi.MSG_SURFACE_BUTTON, Bundle().apply {
+                putString(ZyNovaPluginApi.KEY_SURFACE, surface)
+                putString(ZyNovaPluginApi.KEY_BUTTON_ID, buttonId)
+            }
+        )
+    }
+
+    /** 导航/设置条目点击：转发 entry_id，并尝试打开插件全屏页面。 */
+    fun onEntryClicked(context: Context, pluginPackage: String, entryId: String) {
+        onSurfaceButtonClicked(pluginPackage, "entry", entryId)
+        val plugin = PluginFailureIsolation.runOrNull(
+            onFailure = { t ->
+                Logger.warning(TAG, "打开插件条目页面前复核失败：$pluginPackage", t)
+            }
+        ) { PluginDiscovery.discoverOne(context.applicationContext, pluginPackage) }
+            ?: return
+        openPluginPage(context, plugin, entryId = entryId)
+    }
+
+    /** 引擎入口点击：打开插件页面并带 engine_id，引擎在插件进程运行。 */
+    fun onEngineClicked(context: Context, pluginPackage: String, engineId: String) {
+        if (PluginExtensions.findEngine(pluginPackage, engineId) == null) return
+        val plugin = PluginFailureIsolation.runOrNull(
+            onFailure = { t ->
+                Logger.warning(TAG, "打开插件引擎前复核失败：$pluginPackage", t)
+            }
+        ) { PluginDiscovery.discoverOne(context.applicationContext, pluginPackage) }
+            ?: return
+        openPluginPage(context, plugin, engineId = engineId)
+    }
+
     /** 主页卡片点击：转发给对应插件进程。 */
     fun onCardClicked(pluginPackage: String, cardId: String) {
         val connection = synchronized(lock) { connections[pluginPackage] } ?: return
@@ -811,7 +852,8 @@ object PluginManager {
     fun openPluginPage(
         context: Context,
         plugin: DiscoveredPlugin,
-        engineId: String? = null
+        engineId: String? = null,
+        entryId: String? = null
     ): Boolean {
         if (PluginBlocklist.isBlocked(plugin.packageName)) return false
         val appContext = context.applicationContext ?: context
@@ -835,6 +877,9 @@ object PluginManager {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 engineId?.let {
                     putExtra(ZyNovaPluginApi.KEY_ENGINE_ID, it)
+                }
+                entryId?.let {
+                    putExtra(ZyNovaPluginApi.KEY_ENTRY_ID, it)
                 }
             }
             context.startActivity(intent)

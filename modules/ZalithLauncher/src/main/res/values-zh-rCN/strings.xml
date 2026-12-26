@@ -1760,6 +1760,7 @@
     <string name="plugin_reconnecting">重连中</string>
     <string name="plugin_load_failed">连接失败</string>
     <string name="plugin_no_description">暂无简介</string>
+    <string name="plugin_surface_section">插件扩展</string>
     <string name="plugin_home_section">插件卡片</string>
     <string name="plugin_from">来自插件</string>
     <string name="settings_renderer_version_label">当前版本</string>

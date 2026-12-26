@@ -602,6 +602,35 @@ private fun ItemGrid(
     }
 }
 
+/**
+ * 插件任意界面贡献布局渲染（API v2 ui_surfaces）：与主页同一套
+ * 声明式布局数据，宿主校验后渲染；按钮点击只回调 button_id，
+ * 插件代码不进宿主进程，碰不到密钥。解析失败静默不渲染，
+ * 绝不拖崩所在页面。
+ */
+@Composable
+fun PluginSurfaceLayout(
+    layoutJson: String,
+    onButton: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val layout = remember(layoutJson) {
+        runCatching { HomeDsl.parse(layoutJson) }.getOrNull()
+    } ?: return
+    val vars = mapOf("version" to BuildConfig.VERSION_NAME)
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        layout.nodes.forEach { node ->
+            RenderNode(
+                node, HomeDslData(), vars,
+                HomeDslCallbacks(onPluginCallback = onButton)
+            ) {}
+        }
+    }
+}
+
 /** 旧插件主页卡片兼容区：DSL 主页下方照常展示，不因换主页丢插件。 */
 @Composable
 private fun PluginCardsCompatSection() {

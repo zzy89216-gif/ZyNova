@@ -119,6 +119,7 @@ import com.movtery.zalithlauncher.ui.activities.resumeGame
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.PluginSurfaceSection
 import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
@@ -395,6 +396,53 @@ fun MainScreen(
                     modPackViewModel = modPackViewModel,
                     submitError = submitError
                 )
+
+                //插件全部开放（隐私除外）：当前页面对应的插件界面
+                //贡献/条目/引擎/领域扩展统一渲染在页面底部，
+                //无贡献时不占位；顶栏与侧边栏入口常显在顶部。
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.BottomCenter)
+                ) {
+                    PluginSurfaceSection(
+                        surface = com.zynova.plugin.api.ZyNovaPluginApi
+                            .SURFACE_TOP_BAR
+                    )
+                    PluginSurfaceSection(
+                        surface = com.zynova.plugin.api.ZyNovaPluginApi
+                            .SURFACE_SIDEBAR
+                    )
+                    val pluginSurface = when {
+                        inLauncherScreen ->
+                            com.zynova.plugin.api.ZyNovaPluginApi.SURFACE_HOME
+                        mainScreenKey is NestedNavKey.Download ->
+                            com.zynova.plugin.api.ZyNovaPluginApi.SURFACE_DOWNLOAD
+                        mainScreenKey is NestedNavKey.Settings ->
+                            if (screenBackStackModel.settingsScreen.currentKey
+                                is NormalNavKey.Settings.AboutInfo
+                            ) {
+                                com.zynova.plugin.api.ZyNovaPluginApi
+                                    .SURFACE_ABOUT
+                            } else {
+                                com.zynova.plugin.api.ZyNovaPluginApi
+                                    .SURFACE_SETTINGS
+                            }
+                        mainScreenKey is NormalNavKey.VersionsManager ||
+                            mainScreenKey is NestedNavKey.VersionSettings ||
+                            mainScreenKey is NormalNavKey.WorldList ->
+                            com.zynova.plugin.api.ZyNovaPluginApi
+                                .SURFACE_INSTANCES
+                        mainScreenKey is NormalNavKey.Multiplayer ||
+                            mainScreenKey is NormalNavKey.Frp ->
+                            com.zynova.plugin.api.ZyNovaPluginApi
+                                .SURFACE_MULTIPLAYER
+                        mainScreenKey is NormalNavKey.Music ->
+                            com.zynova.plugin.api.ZyNovaPluginApi.SURFACE_MUSIC
+                        else -> null
+                    }
+                    pluginSurface?.let { PluginSurfaceSection(surface = it) }
+                }
 
                 TaskMenu(
                     tasks = tasks,

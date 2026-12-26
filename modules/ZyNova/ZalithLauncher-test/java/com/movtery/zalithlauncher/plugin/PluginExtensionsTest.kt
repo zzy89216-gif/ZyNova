@@ -91,6 +91,22 @@ class PluginExtensionsTest {
     }
 
     @Test
+    fun everyDomainKindMapsToARenderedSurface() {
+        //全部开放不留保留项：每个领域 kind 都必须有渲染界面，
+        //且落在白名单内；隐私面（keystore 等）不在白名单。
+        PluginExtensions.DOMAIN_KINDS.forEach { kind ->
+            val surface = PluginSurfaceMapping.surfaceForDomainKind(kind)
+            assertTrue(
+                "$kind -> $surface",
+                PluginExtensionValidation.validSurface(surface)
+            )
+        }
+        assertEquals(
+            "download", PluginSurfaceMapping.ENGINE_SURFACE
+        )
+    }
+
+    @Test
     fun surfacesAreWhitelisted() {
         assertTrue(PluginExtensionValidation.validSurface("download"))
         assertTrue(PluginExtensionValidation.validSurface("game_overlay"))

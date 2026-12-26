@@ -109,6 +109,7 @@ import com.movtery.zalithlauncher.setting.enums.toAction
 import com.movtery.zalithlauncher.terracotta.Terracotta
 import com.movtery.zalithlauncher.ui.activities.backToLauncher
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.PluginSurfaceSection
 import com.movtery.zalithlauncher.ui.components.MenuState
 import com.movtery.zalithlauncher.ui.components.rememberBoxSize
 import com.movtery.zalithlauncher.ui.control.MinecraftHotbar
@@ -695,6 +696,15 @@ fun GameScreen(
                 sensitivity = AllSettings.gyroscopeSensitivity.state / 100f
             )
         }
+
+        //插件全部开放（隐私除外）：游戏内悬浮层插件贡献，
+        //无贡献时不占位、不抢游戏输入。
+        PluginSurfaceSection(
+            surface = com.zynova.plugin.api.ZyNovaPluginApi.SURFACE_GAME_OVERLAY,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 48.dp)
+        )
 
         GameInfoBox(
             modifier = Modifier

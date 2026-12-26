@@ -127,6 +127,18 @@ object PluginExtensionValidation {
         args.filter { validJvmArg(it) }.distinct().take(64)
 }
 
+/** 领域扩展 kind -> 渲染所在界面；全部开放不留保留项，隐私除外。 */
+object PluginSurfaceMapping {
+    fun surfaceForDomainKind(kind: String): String = when (kind) {
+        "file_browser", "version_hook", "storage_provider" ->
+            ZyNovaPluginApi.SURFACE_INSTANCES
+        else -> ZyNovaPluginApi.SURFACE_SETTINGS
+    }
+
+    /** 引擎入口渲染在下载页，与版本放在一起。 */
+    val ENGINE_SURFACE: String = ZyNovaPluginApi.SURFACE_DOWNLOAD
+}
+
 object PluginExtensions {
     private const val MAX_ENGINES_PER_PLUGIN = 4
     private const val MAX_ENTRIES_PER_PLUGIN = 16

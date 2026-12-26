@@ -662,3 +662,16 @@ module replacement, highest). Capability-to-tier mapping lives in
 `CAPABILITY_TIERS`; the approval screen lists each capability with
 its tier. Secrets belong to no tier: account tokens, AI API keys
 and signing material are never opened, not even at Core tier.
+Fully open with nothing held back (privacy excepted): all ten
+surfaces are wired into rendering page by page — home / download /
+settings / instances / multiplayer / music / about render at the
+bottom of the current page, top_bar / sidebar entries are always
+shown, and game_overlay renders in the in-game overlay. Navigation
+and settings entries, engine entries (download page) and domain
+extensions (file/version/storage on the instances page, the rest on
+settings) all render with click callbacks (`MSG_SURFACE_BUTTON`
+with surface/button_id; entry and engine clicks open the plugin
+page with entry_id/engine_id). With no contributions nothing takes
+space and official pages are unchanged. Privacy excepted: secrets,
+account tokens, API keys and signing material are never opened.
+
