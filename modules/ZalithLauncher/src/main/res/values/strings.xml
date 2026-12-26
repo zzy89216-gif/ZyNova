@@ -1219,10 +1219,8 @@
     <string name="player_model_animation_crouch">Sneaking</string>
     <string name="player_model_animation_hit">Getting hit</string>
     <string name="player_model_animation_swimming">Swimming</string>
-    <string name="player_model_animation_spin_jump">Spin jump</string>
     <string name="player_model_animation_hands_up_running">Hands-up running</string>
     <string name="player_model_animation_hands_up_jumping">Hands-up jumping</string>
-    <string name="player_model_animation_sitting">Sitting</string>
     <string name="player_model_animation_friend_wine">Friend’s wine</string>
     <string name="player_model_animation_idle_variants">Idle variants</string>
     <string name="player_model_settings_sound_title">Model sounds</string>

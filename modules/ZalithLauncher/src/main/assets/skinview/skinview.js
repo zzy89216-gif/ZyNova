@@ -147,17 +147,14 @@ function synthNoise(duration, filterFreqStart, filterFreqEnd, volume, delay = 0)
     source.start(t0);
 }
 
-//音效清单：点击 / 压扁 / 受击 / 挥手 / 弹跳（邦友的酒）/
-//水花（游泳）/ 旋转呼啸 / 跳跃 / 落地 / 坐下
+//音效清单：点击（与 FCL 点击音效口径一致，默认开可关）/
+//受击 / 挥手 / 水花（游泳）/ 旋转呼啸 / 跳跃 / 落地。
+//「邦友的酒」动画本身静音（与 FCL 一致），无周期弹跳音。
 function playModelSound(name) {
     if (!modelSoundEnabled) return;
     switch (name) {
         case 'click':
             synthTone(880, 660, 0.07, 'triangle', 0.08);
-            break;
-        case 'squash':
-            synthTone(320, 90, 0.16, 'sine', 0.14);
-            synthTone(120, 260, 0.18, 'sine', 0.10, 0.14);
             break;
         case 'hit':
             synthNoise(0.12, 900, 300, 0.16);
@@ -165,9 +162,6 @@ function playModelSound(name) {
             break;
         case 'wave':
             synthNoise(0.28, 600, 1400, 0.05);
-            break;
-        case 'bounce':
-            synthTone(240, 520, 0.14, 'sine', 0.10);
             break;
         case 'splash':
             synthNoise(0.22, 1800, 700, 0.07);
@@ -182,18 +176,16 @@ function playModelSound(name) {
             synthTone(140, 70, 0.12, 'sine', 0.12);
             synthNoise(0.08, 500, 200, 0.06);
             break;
-        case 'sit':
-            synthTone(200, 110, 0.16, 'sine', 0.09);
-            break;
     }
 }
 
 // ============================================================
 // 人物模型动画预设（动画集与参数参考 Fold Craft Launcher
 // （FCL，GPL-3.0），借鉴重写）
-// FCL 的动画集：待机/行走/奔跑/潜行/旋转跳/举手奔跑/举手跳跃/
+// FCL 的动画集：待机/行走/奔跑/潜行/举手奔跑/举手跳跃/
 // 游泳/飞行/受击/挥手 +「邦友的酒」（其 spin_jump：坐姿抖动 +
-// 匀速自转 + 果冻压扁是同一个动画）+ 坐姿 + 待机随机变体。
+// 匀速自转 + 果冻压扁是同一个动画；FCL 没有单独的坐姿条目，
+// 也没有另一个旋转跳条目，坐姿只出现在「邦友的酒」里）。
 // 以下全部按 skinview3d 的关节模型重新写，未复制 FCL 代码；
 // 「邦友的酒」与点击弹跳只采用其公开行为参数（见各处注释）。
 // ============================================================
@@ -243,33 +235,6 @@ class SwimmingAnimation extends skinview3d.PlayerAnimation {
     }
 }
 
-//旋转跳：起跳的同时转一整圈，落地小停顿再跳
-class SpinJumpAnimation extends skinview3d.PlayerAnimation {
-    constructor() {
-        super();
-        this.jumpSound = new CycleSound('jump');
-        this.landSound = new CycleSound('land');
-    }
-    animate(player) {
-        const cycle = 1.4;
-        const phase = (this.progress % cycle) / cycle;
-        const jumpPhase = Math.min(phase / 0.72, 1);
-        const height = Math.sin(jumpPhase * Math.PI) * 7;
-        player.position.y = height;
-        player.rotation.y = jumpPhase * Math.PI * 2;
-        const air = Math.sin(jumpPhase * Math.PI);
-        player.skin.rightArm.rotation.z = -0.25 - air * 1.15;
-        player.skin.leftArm.rotation.z = 0.25 + air * 1.15;
-        player.skin.rightArm.rotation.x = -air * 0.5;
-        player.skin.leftArm.rotation.x = -air * 0.5;
-        player.skin.rightLeg.rotation.x = air * 0.55;
-        player.skin.leftLeg.rotation.x = -air * 0.55;
-        player.skin.head.rotation.x = -air * 0.15;
-        this.jumpSound.tick(this.progress / cycle);
-        this.landSound.tick((this.progress - cycle * 0.72) / cycle);
-    }
-}
-
 //举手奔跑：双手举高高地跑
 class HandsUpRunningAnimation extends skinview3d.PlayerAnimation {
     animate(player) {
@@ -310,7 +275,7 @@ class HandsUpJumpingAnimation extends skinview3d.PlayerAnimation {
     }
 }
 
-//坐姿基底（坐姿与「邦友的酒」共用）：双腿前抬 -π/2、微开 ±0.08，
+//坐姿基底（「邦友的酒」专用，与 FCL 一致无单独坐姿条目）：双腿前抬 -π/2、微开 ±0.08，
 //叠反相 swing 抖动；双臂 -π/3 + 0.6*swing、外张 ±0.05。
 //参数参考 FCL（GPL-3.0）spin_jump 的坐姿部分，借鉴重写。
 //恒定下沉沿用 ZyNova 贴地校准值 -5.2，不做跳跃位移。
@@ -333,23 +298,6 @@ function applySeatedPose(player, swing) {
     if (player.cape) player.cape.rotation.x = 0.25;
 }
 
-//坐姿（单独条目保留）：只坐 + 轻抖，不自转、不压扁。
-class SittingAnimation extends skinview3d.PlayerAnimation {
-    constructor() {
-        super();
-        this.playedSitSound = false;
-    }
-    animate(player) {
-        const t = this.progress;
-        if (!this.playedSitSound) {
-            playModelSound('sit');
-            this.playedSitSound = true;
-        }
-        const swing = 0.12 * Math.sin(Math.PI * t / 0.45);
-        applySeatedPose(player, swing);
-    }
-}
-
 //「邦友的酒」：坐姿抖动 + 匀速自转 + 果冻压扁，同一个动画
 //（参数参考 FCL（GPL-3.0）spin_jump，借鉴重写，未复制代码）：
 //- 自转 1.5π rad/s（0.75 圈/s）；
@@ -358,10 +306,6 @@ class SittingAnimation extends skinview3d.PlayerAnimation {
 //  scaleXZ = 1.30 - 0.30b（1.30~1.00），以模型原点（脚底）为支点；
 //- 无跳跃位移，恒定下沉 SEATED_SINK_Y（ZyNova 贴地校准）。
 class FriendWineAnimation extends skinview3d.PlayerAnimation {
-    constructor() {
-        super();
-        this.bounceSound = new CycleSound('bounce');
-    }
     animate(player) {
         const t = this.progress;
         const swing = 0.12 * Math.sin(Math.PI * t / 0.45);
@@ -371,12 +315,11 @@ class FriendWineAnimation extends skinview3d.PlayerAnimation {
         const scaleY = 0.68 + 0.44 * bounce;
         const scaleXZ = 1.30 - 0.30 * bounce;
         player.scale.set(scaleXZ, scaleY, scaleXZ);
-        this.bounceSound.tick(t / 0.45);
     }
 }
 
 //待机随机变体：基础待机 8~15 秒后随机插播一个变体动作
-//（挥手/旋转跳/举手跳跃/坐姿/受击，避开上一次），播完回待机。
+//（挥手/举手跳跃/受击，避开上一次），播完回待机。
 class IdleVariantsAnimation extends skinview3d.PlayerAnimation {
     constructor() {
         super();
@@ -388,16 +331,12 @@ class IdleVariantsAnimation extends skinview3d.PlayerAnimation {
         this.nextVariantAt = 8 + Math.random() * 7;
         this.variantFactories = {
             wave: () => new skinview3d.WaveAnimation(),
-            spinJump: () => new SpinJumpAnimation(),
             handsUpJump: () => new HandsUpJumpingAnimation(),
-            sitting: () => new SittingAnimation(),
             hit: () => new skinview3d.HitAnimation()
         };
         this.variantDurations = {
             wave: 2.4,
-            spinJump: 2.8,
             handsUpJump: 2.7,
-            sitting: 3.6,
             hit: 1.6
         };
     }
@@ -414,7 +353,6 @@ class IdleVariantsAnimation extends skinview3d.PlayerAnimation {
             resetModelPose(player);
             if (name === 'wave') playModelSound('wave');
             if (name === 'hit') playModelSound('hit');
-            if (name === 'spinJump') playModelSound('whoosh');
         }
         if (this.variant) {
             if (now >= this.variantEnd) {
@@ -474,18 +412,16 @@ function startAnim(name, speed) {
         case "Swimming":
             anim = new SwimmingAnimation();
             break;
-        case "SpinJump":
-            anim = new SpinJumpAnimation();
-            break;
         case "HandsUpRunning":
             anim = new HandsUpRunningAnimation();
             break;
         case "HandsUpJumping":
             anim = new HandsUpJumpingAnimation();
             break;
+        //旧版条目名兼容：FCL 无单独坐姿/旋转跳，
+        //旧名一律落到「邦友的酒」（FCL 的 spin_jump）
+        case "SpinJump":
         case "Sitting":
-            anim = new SittingAnimation();
-            break;
         case "FriendWine":
             anim = new FriendWineAnimation();
             break;
@@ -505,7 +441,6 @@ function startAnim(name, speed) {
     //动画配套音效：受击/挥手在起播时响一次
     if (name === "Hit") playModelSound('hit');
     if (name === "Wave") playModelSound('wave');
-    if (name === "SpinJump") playModelSound('whoosh');
     if (speed0 !== null && skinViewer.animation) {
         skinViewer.animation.speed = speed0;
     }
@@ -701,9 +636,10 @@ function setOuterLayerVisible(visible) {
 
 //点击弹跳（默认开，面板可关；参数参考 FCL（GPL-3.0）点击
 //弹跳，借鉴重写）：按下到抬起 <250ms 且位移小才触发；
-//1 秒阻尼脉冲，scaleY 最低 0.92、scaleX 最高 1.04，
-//过冲部分裁掉（缩放不越过 1 的另一侧）。用画布 CSS 缩放
-//实现，与 3D 动画的模型缩放叠乘（互不覆盖），支点在脚底。
+//瞬间压到 scaleY 0.92（scaleX 最高 1.04），随后阻尼弹簧
+//回弹（阻尼系数 10、角频率 24 rad/s），允许过冲拉伸越过
+//原尺寸，1 秒截断。用画布 CSS 缩放实现，与 3D 动画的
+//模型缩放叠乘（互不覆盖），支点在脚底。
 //拖动旋转与双击回正（dblclick）不受影响。
 let tapSquashEnabled = true;
 let tapDownTime = 0;
@@ -732,7 +668,7 @@ container.addEventListener('pointerup', (event) => {
     const dy = event.clientY - tapDownY;
     if (dt >= 250 || dx * dx + dy * dy > 100) return;
     //点击音效（默认开，面板可关）
-    playModelSound(tapSquashEnabled ? 'squash' : 'click');
+    playModelSound('click');
     if (!tapSquashEnabled) return;
     if (squashAnimationId) cancelAnimationFrame(squashAnimationId);
     const canvas = skinViewer.canvas;
@@ -741,16 +677,11 @@ container.addEventListener('pointerup', (event) => {
     const DURATION = 1000;
     const animateSquash = (now) => {
         const progress = Math.min((now - start) / DURATION, 1);
-        //阻尼脉冲：前 12% 压到最低点，之后指数衰减的余弦脉冲，
-        //负半周裁为 0（不越过原尺寸过冲）
-        let squash;
-        if (progress < 0.12) {
-            squash = Math.sin(progress / 0.12 * Math.PI / 2);
-        } else {
-            const tail = progress - 0.12;
-            squash = Math.exp(-4 * tail) *
-                Math.max(0, Math.cos(tail * Math.PI * 4));
-        }
+        //阻尼弹簧：t=0 瞬间压满（squash=1），随后
+        //exp(-10t)*cos(24t) 衰减振荡，负半周即过冲拉伸
+        const elapsed = progress * (DURATION / 1000);
+        const squash = Math.exp(-10 * elapsed) *
+            Math.cos(24 * elapsed);
         const scaleY = 1 - 0.08 * squash;
         const scaleX = 1 + 0.04 * squash;
         canvas.style.transform = `scale(${scaleX}, ${scaleY})`;

@@ -1219,10 +1219,8 @@
     <string name="player_model_animation_crouch">潜行</string>
     <string name="player_model_animation_hit">受击</string>
     <string name="player_model_animation_swimming">游泳</string>
-    <string name="player_model_animation_spin_jump">旋转跳</string>
     <string name="player_model_animation_hands_up_running">举手奔跑</string>
     <string name="player_model_animation_hands_up_jumping">举手跳跃</string>
-    <string name="player_model_animation_sitting">坐姿</string>
     <string name="player_model_animation_friend_wine">邦友的酒</string>
     <string name="player_model_animation_idle_variants">待机变体</string>
     <string name="player_model_settings_sound_title">模型音效</string>

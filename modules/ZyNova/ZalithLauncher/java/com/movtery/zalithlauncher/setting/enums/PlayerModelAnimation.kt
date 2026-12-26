@@ -40,10 +40,12 @@ import com.movtery.zalithlauncher.ui.components.ModelAnimation
  * 动画选择菜单与动画参数参考 Fold Craft Launcher（FCL，
  * GPL-3.0）主界面皮肤模型；动画走 ZyNova 现有的 skinview3d
  * 预览，全部在 skinview.js 里借鉴重写，未复制 FCL 代码。
- * 动画集按 FCL 补全（游泳/旋转跳/举手奔跑/举手跳跃/坐姿/
- * 「邦友的酒」/待机随机变体）；「邦友的酒」即 FCL 的
- * spin_jump：坐姿抖动 + 匀速自转 + 果冻压扁同一动画，
- * 坐姿条目单独保留。只列真实支持的动画，不放假选项。
+ * 动画集与 FCL 对齐（游泳/举手奔跑/举手跳跃/「邦友的酒」
+ * 等）；「邦友的酒」即 FCL 的 spin_jump：坐姿抖动 + 匀速
+ * 自转 + 果冻压扁同一动画。FCL 没有单独的坐姿条目，也没有
+ * 另一个旋转跳条目，这里同样不列；旧版本存下的 SpinJump /
+ * Sitting 设置值解析不到时回退默认待机。只列真实支持的
+ * 动画，不放假选项。
  */
 enum class PlayerModelAnimation(
     @field:StringRes
@@ -61,7 +63,6 @@ enum class PlayerModelAnimation(
     Crouch(R.string.player_model_animation_crouch, ModelAnimation.Crouch),
     Hit(R.string.player_model_animation_hit, ModelAnimation.Hit),
     Swimming(R.string.player_model_animation_swimming, ModelAnimation.Swimming),
-    SpinJump(R.string.player_model_animation_spin_jump, ModelAnimation.SpinJump),
     HandsUpRunning(
         R.string.player_model_animation_hands_up_running,
         ModelAnimation.HandsUpRunning
@@ -70,7 +71,6 @@ enum class PlayerModelAnimation(
         R.string.player_model_animation_hands_up_jumping,
         ModelAnimation.HandsUpJumping
     ),
-    Sitting(R.string.player_model_animation_sitting, ModelAnimation.Sitting),
     //「邦友的酒」：坐姿抖动 + 匀速自转 + 果冻压扁（参数参考 FCL spin_jump，借鉴重写）
     FriendWine(R.string.player_model_animation_friend_wine, ModelAnimation.FriendWine),
     IdleVariants(

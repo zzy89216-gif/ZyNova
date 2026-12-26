@@ -391,10 +391,8 @@ enum class ModelAnimation {
     Crouch,
     Hit,
     Swimming,
-    SpinJump,
     HandsUpRunning,
     HandsUpJumping,
-    Sitting,
     FriendWine,
     IdleVariants
 }
