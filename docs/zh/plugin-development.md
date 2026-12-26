@@ -1028,3 +1028,18 @@ game_overlay 渲染在游戏内悬浮层；导航/设置条目、引擎入口
 不占位、官方页面原样。隐私除外：密钥、账号令牌、接口密钥、
 签名材料永不开放。
 
+
+
+### 示范：Starling Rust 版引擎插件
+
+仓库 `examples/starling-rust-plugin/` 是把 Starling（Rust
+重写的 Minecraft Java 版，只玩 26.3）做成独立插件的示范
+工程：`MSG_REGISTER_ENGINE` 注册 `starling` 引擎，入口在
+下载页与 26.3 放在一起；下载页导航入口与说明卡片、账户
+类型入口一并示范。数据独立在公共目录 `ZyNova/Starling/`，
+存档/模组/键位/触控不互通；账号只用宿主 `logged_in`
+布尔提示同账号在引擎内登录，令牌互不读取、密钥永不开放。
+示范工程不随包分发 Starling 本体，正式插件作者按该目录
+README 把官方构建产物放进插件包，并承担许可证合规
+（PolyForm Shield 1.0.0 + 附加条款，非官方，完全免费、
+无广告、无付费解锁）与真机验证。仅 arm64-v8a。

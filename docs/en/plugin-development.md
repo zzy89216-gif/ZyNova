@@ -675,3 +675,23 @@ page with entry_id/engine_id). With no contributions nothing takes
 space and official pages are unchanged. Privacy excepted: secrets,
 account tokens, API keys and signing material are never opened.
 
+
+
+### Demo: Starling Rust engine plugin
+
+`examples/starling-rust-plugin/` in the repository shows
+Starling (the Rust rewrite of Minecraft Java Edition, 26.3
+only) as a standalone plugin: `MSG_REGISTER_ENGINE` registers
+the `starling` engine with its entry on the download page
+next to 26.3, plus a download navigation entry, an info card
+and an account-type entry. Data stays independent in the
+public `ZyNova/Starling/` folder; saves/mods/keybinds/touch
+do not interoperate. Accounts use only the host `logged_in`
+boolean to prompt signing in with the same Microsoft account
+inside the engine; tokens are never read across and secrets
+are never opened. The demo does not bundle the Starling
+binary; a real plugin author puts the official build into the
+plugin package per that folder's README and owns license
+compliance (PolyForm Shield 1.0.0 + Additional Terms,
+unofficial, completely free, no ads, no paid unlocks) and
+on-device verification. arm64-v8a only.

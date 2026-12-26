@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 引擎数据在公共目录 ZyNova/Starling/，需要存储权限；
+         宿主私有目录与密钥永不授权。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="Starling Rust 版（示范插件）"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <!-- 插件 Service：宿主绑定它并通过 Messenger 通信。
+             正式插件把 Starling 引擎的 Activity/Service/Provider
+             也声明在本 manifest，引擎在插件自己进程运行。 -->
+        <service
+            android:name=".StarlingPluginService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.zynova.plugin.EXTENSION" />
+            </intent-filter>
+            <meta-data
+                android:name="com.zynova.plugin.API_VERSION"
+                android:value="2" />
+            <meta-data
+                android:name="com.zynova.plugin.CAPABILITIES"
+                android:value="engine,page,state,events,nav_entries,ui_surfaces,account_types,native_code,storage_access,log" />
+            <meta-data
+                android:name="com.zynova.plugin.DESCRIPTION"
+                android:value="非官方示范：Starling Rust 重写版引擎插件，只玩 26.3，数据独立，完全免费无广告" />
+        </service>
+
+        <!-- 插件全屏页面：引擎入口点击打开，带 engine_id -->
+        <activity
+            android:name=".StarlingPageActivity"
+            android:exported="true"
+            android:label="Starling Rust 版（示范插件）">
+            <intent-filter>
+                <action android:name="com.zynova.plugin.EXTENSION_PAGE" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
