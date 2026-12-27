@@ -1,66 +1,89 @@
-import { downloadUrl, LINKS } from '../config/links'
-import { RELEASES, LATEST, FINGERPRINT } from '../config/releases'
-import { Ext, Head, CopyBtn, Disclaimer } from '../components/ui'
+import type { ReactNode } from 'react'
+import { LINKS, downloadUrl } from '../config/links'
+import { FINGERPRINT, LATEST, RELEASES } from '../config/releases'
+import { CopyButton, Disclaimer, ExtLink, PageHead, SectionHead } from '../components/ui'
 import { useI18n } from '../i18n'
+
+/* Download, clean rewrite. One primary download (universal APK of
+   the latest stable), pre-release explained, fingerprint check. */
 
 export default function Download() {
   const { t, lang } = useI18n()
   const d = t.download
-  const pre = RELEASES.filter(r => r.channel === 'pre').slice(0, 1)[0]
-  const rows: [string, string, React.ReactNode?][] = [
-    [d.pre.title, pre ? d.pre.text.replace('{v}', pre.version).replace('{d}', pre.date) : d.pre.none,
-      <Ext key="c" href={pre ? pre.url : LINKS.releases}>{d.pre.cta}</Ext>],
+  const pre = RELEASES.find(r => r.channel === 'pre')
+  const rows: [string, string, ReactNode?][] = [
+    [
+      d.pre.title,
+      pre ? d.pre.text.replace('{v}', pre.version).replace('{d}', pre.date) : d.pre.none,
+      <ExtLink key="pre" href={pre ? pre.url : LINKS.releases}>{d.pre.cta}</ExtLink>,
+    ],
     [d.single.title, d.single.text],
     [d.launch.title, d.launch.text],
   ]
+
   return (
     <>
-      <Head k={t.head.download.k} t={t.head.download.t} d={t.head.download.d} word="DOWNLOAD" />
+      <PageHead eyebrow={t.head.download.k} title={t.head.download.t} lead={t.head.download.d} />
       <section className="wrap">
         <div className="panel">
-            <div className="band">
-              <div>
-                <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true" />{d.latest.eyebrow}</p>
-                <div className="ver">{LATEST.version}</div>
-                <p className="desc">{t.ui.published} {LATEST.date} · Android 8.0+ · {t.ui.universal}</p>
-                <ul className="proof">{t.home.v2.proof.map(x => <li key={x}>{x}</li>)}</ul>
-                <div className="cta">
-                  <a className="btn primary big" href={downloadUrl(LATEST.version)}>{t.ui.downloadApk}</a>
-                  <Ext href={LINKS.releases}>{d.latest.github}</Ext>
-                </div>
-              </div>
-              <div>
-                <p className="lead">{d.latest.lead}</p>
-                <p className="note">{d.latest.note}</p>
+          <div className="split">
+            <div>
+              <p className="eyebrow">{d.latest.eyebrow}</p>
+              <div className="ver">{LATEST.version}</div>
+              <p className="desc">
+                {t.ui.published} {LATEST.date} · Android 8.0+ · {t.ui.universal}
+              </p>
+              <ul className="proof">
+                {t.home.v2.proof.map(x => <li key={x}>{x}</li>)}
+              </ul>
+              <div className="cta">
+                <a className="btn primary big" href={downloadUrl(LATEST.version)}>
+                  {t.ui.downloadApk}
+                </a>
+                <ExtLink href={LINKS.releases} className="btn big">{d.latest.github}</ExtLink>
               </div>
             </div>
+            <div>
+              <p className="lead">{d.latest.lead}</p>
+              <p className="note">{d.latest.note}</p>
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="wrap sec">
-        <div className="chapter-list">
+        <div className="rows">
           {rows.map(([title, text, cta], i) => (
-            <article className="chapter-row" key={title}>
-                <span className="cnum">{String(i + 1).padStart(2, '0')}</span>
-                <h3>{title}</h3>
-                <div><p>{text}</p>{cta && <div className="cta" style={{ marginTop: 18 }}>{cta}</div>}</div>
-              </article>
-            ))}
+            <article className="row" key={title}>
+              <span className="num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{title}</h3>
+              <div>
+                <p>{text}</p>
+                {cta && <div className="cta">{cta}</div>}
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
-      <section className="wrap" style={{ paddingBottom: 'var(--sec-y)' }}>
-        <div className="sec-head">
-            <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true" />SHA-256</p>
-            <h2>{d.verify.title}</h2>
+      <section className="wrap sec">
+        <SectionHead eyebrow="SHA-256" title={d.verify.title} />
+        <div className="card">
+          <p>{d.verify.intro}</p>
+          <pre className="code">{`apksigner verify --print-certs ZyNova-${LATEST.version}.apk\nkeytool -printcert -jarfile ZyNova-${LATEST.version}.apk`}</pre>
+          <p style={{ marginTop: 22 }}>{d.verify.label}</p>
+          <div className="fp">
+            <code>{FINGERPRINT}</code>
+            <CopyButton text={FINGERPRINT} label={t.ui.copy} doneLabel={t.ui.copied} />
           </div>
-          <div className="card">
-            <p>{d.verify.intro}</p>
-            <pre className="code">{`apksigner verify --print-certs ZyNova-${LATEST.version}.apk\nkeytool -printcert -jarfile ZyNova-${LATEST.version}.apk`}</pre>
-            <p style={{ marginTop: 22 }}>{d.verify.label}</p>
-            <div className="fp"><code>{FINGERPRINT}</code><CopyBtn text={FINGERPRINT} /></div>
-            <p className="note">{d.verify.note} <a href={LINKS.releases}>{d.verify.releasesLink}</a>{lang === 'EN' ? '.' : '。'}</p>
-          </div>
+          <p className="note" style={{ marginTop: 16 }}>
+            {d.verify.note}{' '}
+            <a href={LINKS.releases} target="_blank" rel="noopener noreferrer">
+              {d.verify.releasesLink}
+            </a>
+            {lang === 'EN' ? '.' : '。'}
+          </p>
+        </div>
         <Disclaimer />
       </section>
     </>

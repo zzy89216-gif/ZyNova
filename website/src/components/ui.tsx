@@ -1,35 +1,57 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { LINKS } from '../config/links'
-import { useI18n, asset } from '../i18n'
+import { asset, useI18n } from '../i18n'
 
-export const Ext = ({ href, children, cls = 'btn', ariaLabel }: { href: string; children: React.ReactNode; cls?: string; ariaLabel?: string }) => (
-  <a className={cls} href={href} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel}>{children}</a>
-)
+/* Shared primitives, clean rewrite. No reveal-on-scroll: content is
+   never hidden waiting for JS. External links always new-tab. */
 
-/* App icon (public/icon.png). Name kept so existing call sites stay unchanged. */
-export const StarMark = ({ className = '' }: { className?: string }) => (
-  <img className={`starmark ${className}`} src={asset('icon.png')} alt="" aria-hidden="true" />
-)
+export function Logo() {
+  return (
+    <Link to="/" className="brand" aria-label="ZyNova">
+      <img src={asset('icon.png')} alt="" aria-hidden="true" width={34} height={34} />
+      ZyNova
+    </Link>
+  )
+}
 
-/* Page hero aligned with redesigned home: order, one title, one lead.
-   No decorative star / ghost word; information first. */
-export const Head = ({ k, t, d, word, plain }: { k: string; t: string; d?: string; word?: string; plain?: boolean }) => (
-  <header className={`page-hero${plain ? ' plain' : ''}`}>
-    <div className="wrap page-hero-inner">
-      <Reveal>
-        <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true" />{k}</p>
-        <h1>{t}</h1>
-        {d && <p className="lead">{d}</p>}
-      </Reveal>
+export function ExtLink({ href, children, className = 'btn' }:
+  { href: string; children: ReactNode; className?: string }) {
+  return <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+}
+
+export function PageHead({ eyebrow, title, lead }:
+  { eyebrow: string; title: string; lead?: string }) {
+  return (
+    <header className="page-head wrap">
+      <p className="eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      {lead && <p className="lead">{lead}</p>}
+    </header>
+  )
+}
+
+export function SectionHead({ eyebrow, title, lead, id }:
+  { eyebrow: string; title: string; lead?: string; id?: string }) {
+  return (
+    <div className="sec-head">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 id={id}>{title}</h2>
+      {lead && <p className="lead">{lead}</p>}
     </div>
-  </header>
-)
+  )
+}
 
-export const Chip = ({ children, tone }: { children: React.ReactNode; tone?: 'ok' | 'warn' }) => (
-  <span className={`chip${tone ? ` ${tone}` : ''}`}>{children}</span>
-)
+export function Chips({ items }: { items: string[] }) {
+  const warn = /experimental|实验性|実験/
+  return (
+    <div className="chips">
+      {items.map(c => <span key={c} className={`chip${warn.test(c) ? ' warn' : ''}`}>{c}</span>)}
+    </div>
+  )
+}
 
-export const Disclaimer = () => {
+export function Disclaimer() {
   const { t } = useI18n()
   return (
     <p className="note disclaimer">
@@ -42,42 +64,40 @@ export const Disclaimer = () => {
   )
 }
 
-export const CopyBtn = ({ text }: { text: string }) => {
-  const { t } = useI18n()
+/* Copy with fallback: clipboard API can be absent (insecure context,
+   old WebView) — then select-and-copy via a temp textarea, and if
+   that fails too, say nothing false. Timer cleaned up on unmount. */
+export function CopyButton({ text, label, doneLabel }:
+  { text: string; label: string; doneLabel: string }) {
   const [done, setDone] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text)
+    let ok = false
+    try { await navigator.clipboard.writeText(text); ok = true } catch { /* fall through */ }
+    if (!ok) {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'; ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      try { ok = document.execCommand('copy') } catch { ok = false }
+      ta.remove()
+    }
+    if (ok) {
       setDone(true)
-      setTimeout(() => setDone(false), 1600)
-    } catch { /* clipboard unavailable */ }
+      window.clearTimeout(timer.current)
+      timer.current = window.setTimeout(() => setDone(false), 1600)
+    }
   }
   return (
     <button type="button" className="btn small" onClick={copy} aria-live="polite">
-      {done ? t.ui.copied : t.ui.copy}
+      {done ? doneLabel : label}
     </button>
   )
 }
 
-export function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const force = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      || new URLSearchParams(window.location.search).has('static')
-    if (force || !('IntersectionObserver' in window)) { el.classList.add('in'); return }
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) { el.classList.add('in'); io.disconnect() }
-      }
-    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-  return (
-    <div ref={ref} className={`reveal ${className}`} style={delay ? { transitionDelay: `${delay}ms` } : undefined}>
-      {children}
-    </div>
-  )
+/* In-site doc link for the current language (ja reads English docs). */
+export function docPath(lang: string, file: string) {
+  return `/docs/docs/${lang === 'zh-CN' ? 'zh' : 'en'}/${file.replace(/\.md$/, '')}`
 }
