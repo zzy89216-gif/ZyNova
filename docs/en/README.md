@@ -3,6 +3,8 @@
 User-facing guides, FAQ, troubleshooting, and maintenance notes.
 Website: <https://zzy89216-gif.github.io/ZyNova/>
 
+> **Three-way sync (maintainer rule, 2026-12-27)**: the website, the GitHub docs and the GitHub repository must all stay updated to the latest — never update only one. Site docs are generated at build time from the repo source files (`website/src/docs/data.ts`); edit the source, push, and the site follows. New user-visible docs must be registered in the index and readable on-site.
+
 Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/README.md).
 
 ## Start here

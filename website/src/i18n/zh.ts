@@ -218,6 +218,9 @@ export const zh = {
       { t: '插件（实验性）', d: '独立进程扩展 APP 与插件工坊；协议未冻结，谨慎启用第三方插件。', links: [['插件说明', 'plugin.md'], ['插件开发完整教程', 'plugin-development.md']] },
     ] as { t: string; d: string; links: [string, string][] }[],
     zhIndex: '中文文档索引', enIndex: 'English docs', readme: '仓库 README',
+    search: '搜索全部文档…', noResults: '没有找到相关文档', count: '共 {n} 篇，站内直接读，不用去 GitHub',
+    jaNote: '', source: '源文件（GitHub）', back: '← 全部文档',
+    sections: { 'docs-index': '文档中心', i18n: '各语言介绍页', repo: '仓库文档（更新日志 / 许可证 / 安全 / 贡献）', plugins: '插件教程与示例', reference: '开发参考', inapp: '应用内文档与致谢' } as Record<string, string>,
   },
   community: {
     items: [

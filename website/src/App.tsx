@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { NavLink, Route, Routes, Link, useLocation } from 'react-router-dom'
 import { LINKS, downloadUrl } from './config/links'
 import { LATEST } from './config/releases'
@@ -8,7 +8,7 @@ import Home from './pages/Home'
 import Product from './pages/Product'
 import Download from './pages/Download'
 import Changelog from './pages/Changelog'
-import Docs from './pages/Docs'
+const Docs = lazy(() => import('./pages/Docs')) // docs corpus loads on demand
 import Community from './pages/Community'
 import About from './pages/About'
 
@@ -42,7 +42,7 @@ export default function App() {
   useEffect(() => {
     setOpen(false)
     window.scrollTo(0, 0)
-    document.title = TITLES[loc.pathname] ?? t.meta.notfound
+    document.title = TITLES[loc.pathname] ?? (loc.pathname.startsWith('/docs/') ? t.meta.docs : t.meta.notfound)
   }, [loc.pathname, t])
 
   const LANGS: [Lang, string][] = [['zh-CN', '中文'], ['EN', 'English'], ['JA', '日本語']]
@@ -86,7 +86,8 @@ export default function App() {
           <Route path="/product" element={<Product />} />
           <Route path="/download" element={<Download />} />
           <Route path="/changelog" element={<Changelog />} />
-          <Route path="/docs" element={<Docs />} />
+          <Route path="/docs" element={<Suspense fallback={null}><Docs /></Suspense>} />
+          <Route path="/docs/*" element={<Suspense fallback={null}><Docs /></Suspense>} />
           <Route path="/community" element={<Community />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<section className="manifesto"><StarMark className="manifesto-star" /><h2>{t.notFound.title}</h2><p className="lead">{t.notFound.desc}</p><div className="cta" style={{ position: 'relative', zIndex: 2 }}><Link className="btn primary" to="/">{t.ui.backHome}</Link></div></section>} />
@@ -122,7 +123,7 @@ export default function App() {
             <div>
               <h4>{t.footer.resources}</h4>
               <nav className="foot-links" aria-label={t.footer.resources}>
-                <a href={lang === 'zh-CN' ? LINKS.docs : LINKS.docsEn} target="_blank" rel="noopener noreferrer">{t.footer.docs}</a>
+                <Link to="/docs">{t.footer.docs}</Link>
                 <a href={LINKS.changelog} target="_blank" rel="noopener noreferrer">{t.footer.changelog}</a>
                 <a href={LINKS.license} target="_blank" rel="noopener noreferrer">{t.footer.license}</a>
                 <a href={LINKS.notices} target="_blank" rel="noopener noreferrer">{t.footer.notices}</a>

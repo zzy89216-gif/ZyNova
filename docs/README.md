@@ -5,6 +5,8 @@ Chinese is the primary language: the Chinese docs are the source, English is the
 
 官网 / Website：<https://zzy89216-gif.github.io/ZyNova/>
 
+> **三处同步（维护者 2026-12-27 定）**：官网、GitHub 文档、GitHub 仓库三处必须全部同步更新到最新，不许只改一处。官网文档在构建时直接读取仓库源文件生成（`website/src/docs/data.ts`），改文档只改源文件、推送后官网自动跟上；新增用户可见文档必须同时登记索引并确认官网站内能读到。
+
 选择语言 / Choose your language：
 
 | 语言 / Language | 索引 / Index |

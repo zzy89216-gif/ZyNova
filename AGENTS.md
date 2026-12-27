@@ -447,8 +447,9 @@ POST /repos/zzy89216-gif/ZyNova/releases
 6. **版本号只能有一个来源**（`gradle.properties`），文档里的数字必须与它一致。
 7. **改完必须全量检查**：坏链、中英对齐、索引登记、版本一致、CHANGELOG 首条；
    本地可以跑 `python3 .github/scripts/check_docs.py`，push 后 `Docs Check` 工作流也会跑同一套检查。
-8. **介绍页与文档索引都要有官网入口**：根目录 README（中英）、i18n 各语言介绍页、`docs/` 三个索引页都要保留官网链接，发版时一并同步。
-9. **`meta/THIRD_PARTY_NOTICES.md` 有两个副本**：`meta/` 仓库版 + `modules/ZalithLauncher/src/main/assets/licenses/` 的 APK 内版本。
+8. **三处同步（维护者 2026-12-27 定）**：官网、GitHub 文档、GitHub 仓库三处必须全部同步更新到最新，不许只改一处。官网文档构建时直接读取仓库源文件生成（`website/src/docs/data.ts`，用户可见文档全部上站、内部交接不上站），改文档只改源文件、推送后官网自动跟上；新增用户可见文档必须登记索引并确认站内可读。
+9. **介绍页与文档索引都要有官网入口**：根目录 README（中英）、i18n 各语言介绍页、`docs/` 三个索引页都要保留官网链接，发版时一并同步。
+10. **`meta/THIRD_PARTY_NOTICES.md` 有两个副本**：`meta/` 仓库版 + `modules/ZalithLauncher/src/main/assets/licenses/` 的 APK 内版本。
    应用内「第三方声明」页渲染的是**APK 里那份**，所以改动必须两边同步，**并且跟着一次真实构建走**——
    只改仓库会造成「应用内文本 ≠ 仓库文本」。
 

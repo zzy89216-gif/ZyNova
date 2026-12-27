@@ -3,6 +3,8 @@
 用户向的说明、常见问题、故障排查与维护约定都在这里；根目录 `README.md` 只负责介绍与下载。
 官网：[https://zzy89216-gif.github.io/ZyNova/](https://zzy89216-gif.github.io/ZyNova/)
 
+> **三处同步（维护者 2026-12-27 定）**：官网、GitHub 文档、GitHub 仓库三处必须全部同步更新到最新，不许只改一处。官网文档在构建时直接读取仓库源文件生成（`website/src/docs/data.ts`），改文档只改源文件、推送后官网自动跟上；新增用户可见文档必须同时登记索引并确认官网站内能读到。
+
 English: [docs/en/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/README.md)
 
 ## 先读这几篇

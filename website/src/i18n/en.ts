@@ -219,6 +219,9 @@ export const en: Dict = {
       { t: 'Plugins (experimental)', d: 'Separate-process extension apps and the plugin workshop; protocol not frozen, enable third-party plugins with care.', links: [['Plugins', 'plugin.md'], ['Plugin development guide', 'plugin-development.md']] },
     ] as { t: string; d: string; links: [string, string][] }[],
     zhIndex: '中文文档索引', enIndex: 'English docs', readme: 'Repository README',
+    search: 'Search all docs…', noResults: 'No matching documents', count: '{n} documents, read on-site — no need to go to GitHub',
+    jaNote: '', source: 'Source file (GitHub)', back: '← All docs',
+    sections: { 'docs-index': 'Docs hub', i18n: 'Intro pages by language', repo: 'Repository docs (changelog / license / security / contributing)', plugins: 'Plugin guides & examples', reference: 'Developer reference', inapp: 'In-app docs & credits' } as Record<string, string>,
   },
   community: {
     items: [

@@ -219,6 +219,9 @@ export const ja: Dict = {
       { t: 'プラグイン（実験的）', d: '別プロセスで動く拡張アプリとプラグインのワークショップ。プロトコルは未確定のため、サードパーティ製プラグインの有効化は慎重に。', links: [['プラグインの説明', 'plugin.md'], ['プラグイン開発の完全ガイド', 'plugin-development.md']] },
     ] as { t: string; d: string; links: [string, string][] }[],
     zhIndex: '中国語ドキュメント索引', enIndex: '英語ドキュメント', readme: 'リポジトリの README',
+    search: 'ドキュメントを検索…', noResults: '該当するドキュメントがありません', count: '全 {n} 件、サイト内でそのまま読めます',
+    jaNote: '日本語の全文ドキュメントはまだありません。以下は英語版です（日本語の紹介ページは「各言語の紹介ページ」にあります）。', source: 'ソースファイル（GitHub）', back: '← ドキュメント一覧',
+    sections: { 'docs-index': 'ドキュメントセンター', i18n: '各言語の紹介ページ', repo: 'リポジトリのドキュメント（更新履歴 / ライセンス / セキュリティ / 貢献）', plugins: 'プラグインのガイドとサンプル', reference: '開発者向け参考', inapp: 'アプリ内ドキュメントとクレジット' } as Record<string, string>,
   },
   community: {
     items: [
