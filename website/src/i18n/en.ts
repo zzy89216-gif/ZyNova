@@ -150,6 +150,31 @@ export const en: Dict = {
       note: 'Minecraft: Java Edition is required. Download only from GitHub Releases; builds from other sources are not ZyNova.',
       notesHint: 'Release notes are published on GitHub (in Chinese).',
     },
+    v2: {
+      proof: ['Completely free · No ads', 'Stable 28.9.0', 'Android 8.0+', 'Universal APK'],
+      shotCap: 'Real in-app UI (older home-screen screenshot; 28.9.0 shows a large player model with account/version cards, a round launch button, long-press to pick a version).',
+      pathsEyebrow: 'Pick by use case', pathsTitle: 'How do you want to play?',
+      paths: [
+        { t: 'Just play', d: 'Get the stable universal APK and keep defaults. Minecraft: Java Edition required.', a: 'Download stable' },
+        { t: 'Lots of mods', d: 'Quick-install from version management and required dependencies come recursively; project pages install only the chosen file.', a: 'See the product' },
+        { t: 'Play together', d: 'Try Terracotta and Sakura frp first; PCL and Hongshi are experimental.', a: 'Multiplayer docs' },
+        { t: 'Tinker', d: 'Renderers, drivers and experimental plugins are here; the workshop lists 0 plugins and the protocol is not frozen.', a: 'Experimental notes' },
+      ] as { t: string; d: string; a: string }[],
+      stepsEyebrow: 'Three steps', stepsTitle: 'Download, confirm, play',
+      steps: [
+        { t: 'Download the universal APK', d: 'The site links only the stable universal APK; per-ABI packages are in Release assets.' },
+        { t: 'First-launch confirmations', d: 'Follow the prompts for the three notices, age band, public-directory permission and unpacking. Upgrades keep your settings.' },
+        { t: 'Pick a version, launch', d: 'Long-press the version area to pick, tap the round button; renderers fall back by version and device.' },
+      ] as { t: string; d: string }[],
+      trustEyebrow: 'Costs, plainly', trustTitle: 'Free, with the thresholds shown',
+      trust: [
+        { t: 'AI needs your key', d: 'The launcher provides none and charges nothing; your provider bills by usage, and not using AI costs nothing. Conversations and tool results go to your configured provider, redacted before disk.' },
+        { t: 'Experimental means experimental', d: 'PCL / Hongshi multiplayer, plugins, and the LTW-Turbo / MobileGL renderers are experimental; back up important saves.' },
+        { t: 'Official source only', d: 'Official builds live only on GitHub Releases; verify with the certificate fingerprint on the download page.' },
+      ] as { t: string; d: string }[],
+      compareToggle: 'Expand the full comparison (19 rows, including where upstream leads)',
+      expTitle: 'Experimental features', expLead: 'Kept apart from stable features. They may be unstable or change; back up important saves.',
+    },
     community: { eyebrow: 'Community', title: 'Feedback and contact', lead: 'File an issue on GitHub, or follow releases on Discord / X.' },
   },
   product: {

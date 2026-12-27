@@ -149,6 +149,31 @@ export const zh = {
       note: '需要自备 Minecraft: Java Edition。请只从 GitHub Releases 下载；其他来源不是 ZyNova。',
       notesHint: '',
     },
+    v2: {
+      proof: ['完全免费 · 无广告', '正式版 28.9.0', 'Android 8.0+', '通用 APK'],
+      shotCap: '应用内真实界面（截图为旧版主界面；28.9.0 为大人物模型与账号/版本卡，圆形启动按钮，长按版本区选版本）。',
+      pathsEyebrow: '按用途选', pathsTitle: '先说你想怎么玩',
+      paths: [
+        { t: '只想玩', d: '下正式版通用包，默认设置即可。需要自备 Minecraft: Java Edition。', a: '下载正式版' },
+        { t: '爱装模组', d: '从版本管理进入快捷安装，必需前置自动递归下载；普通详情页只装所选文件。', a: '看产品说明' },
+        { t: '想联机', d: '先试陶瓦联机与樱花 frp；PCL、红石为实验性，预期放低。', a: '看联机文档' },
+        { t: '爱折腾', d: '渲染器、驱动与实验性插件都在，但插件工坊当前 0 条，协议未冻结。', a: '看实验性说明' },
+      ] as { t: string; d: string; a: string }[],
+      stepsEyebrow: '三步开始', stepsTitle: '下载、确认、进游戏',
+      steps: [
+        { t: '下载通用包', d: '官网只链正式版通用 APK，不用猜架构；分架构包在 Release 资产。' },
+        { t: '首次启动确认', d: '按提示完成初始三页与年龄段确认、公共目录权限与解压。老用户升级配置保留。' },
+        { t: '选版本启动', d: '长按版本区选版本，点圆形按钮启动；渲染器按版本与设备自动回退。' },
+      ] as { t: string; d: string }[],
+      trustEyebrow: '说清代价', trustTitle: '免费，但不藏门槛',
+      trust: [
+        { t: 'AI 要自备 Key', d: '启动器不提供、不收费；费用按你选的服务商计价，不用 AI 不花钱。对话与工具结果会发到你配置的服务商，落盘前脱敏。' },
+        { t: '实验性单独标', d: 'PCL / 红石联机、插件系统、LTW-Turbo 与 MobileGL 渲染器为实验性；重要存档先备份。' },
+        { t: '只从官方下', d: '官方构建只在 GitHub Releases；可用证书指纹校验，下载页有命令。' },
+      ] as { t: string; d: string }[],
+      compareToggle: '展开完整对比表（19 项，含上游领先项）',
+      expTitle: '实验性功能', expLead: '与正式功能分开看。可能不稳定或随版本变化，重要存档先备份。',
+    },
     community: { eyebrow: '社区', title: '反馈与联系', lead: '在 GitHub 提 Issue，或到 Discord / X 看发布通知。' },
   },
   product: {
