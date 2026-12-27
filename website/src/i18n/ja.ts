@@ -150,7 +150,7 @@ export const ja: Dict = {
       note: 'Minecraft: Java Edition は各自でご用意ください。ダウンロードは GitHub Releases からのみ行ってください。他の入手元にあるものは ZyNova ではありません。',
       notesHint: 'リリースノートは GitHub で中国語により公開されています。',
     },
-    community: { eyebrow: 'コミュニティ', title: 'フィードバックと連絡先', lead: 'GitHub で Issue を提出するか、Discord / X でリリース通知をご確認ください。' },
+    community: { eyebrow: 'コミュニティ', title: 'フィードバックと連絡先', lead: 'GitHub で Issue を作成して報告するか、Discord / X でリリース通知をご確認ください。' },
   },
   product: {
     cards: [
