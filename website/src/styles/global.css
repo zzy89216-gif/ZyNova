@@ -232,7 +232,7 @@ details.toc li.sub button{padding-left:26px;font-size:15px}
 .footer-langs{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px;color:var(--muted);font-size:14px}
 .notfound{padding:90px 0}
 .loading{color:var(--muted);padding:60px 0}
-@media (max-width:1080px){.nav{display:none}.burger{display:block}.header-side{margin-left:auto}}
+@media (max-width:1080px){.nav{display:none}.burger{display:block}.header-side,.nav+.header-side{margin-left:auto}}
 @media (max-width:900px){
   .hero,.split{grid-template-columns:minmax(0,1fr)}
   .docs-layout{grid-template-columns:minmax(0,1fr)}
