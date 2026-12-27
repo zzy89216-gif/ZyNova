@@ -1,5 +1,5 @@
 import { LINKS } from '../config/links'
-import { Ext, Head, Reveal } from '../components/ui'
+import { Ext, Head } from '../components/ui'
 import { useI18n } from '../i18n'
 
 export default function Docs() {
@@ -12,8 +12,7 @@ export default function Docs() {
       <section className="wrap page-body">
         <div className="link-rows">
           {t.docs.groups.map((g, i) => (
-            <Reveal key={g.t} delay={Math.min(i, 4) * 40}>
-              <div className="link-row">
+              <div className={`link-row${/experimental|实验性|実験/.test(g.t) ? ' exp-row' : ''}`} key={g.t}>
                 <span className="cnum">{String(i + 1).padStart(2, '0')}</span>
                 <div>
                   <h3>{g.t}</h3>
@@ -26,7 +25,6 @@ export default function Docs() {
                 </div>
                 <span className="arrow" aria-hidden="true">↗</span>
               </div>
-            </Reveal>
           ))}
         </div>
         <div className="cta" style={{ marginTop: 48 }}>

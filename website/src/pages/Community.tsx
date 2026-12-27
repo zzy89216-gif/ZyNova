@@ -1,5 +1,5 @@
 import { LINKS } from '../config/links'
-import { Head, Reveal, Disclaimer } from '../components/ui'
+import { Head, Disclaimer } from '../components/ui'
 import { useI18n } from '../i18n'
 
 const HREF: Record<string, string> = {
@@ -15,8 +15,7 @@ export default function Community() {
       <section className="wrap page-body">
         <div className="link-rows">
           {t.community.items.map((it, i) => (
-            <Reveal key={it.key} delay={Math.min(i, 4) * 40}>
-              <a className="link-row" href={HREF[it.key]} target="_blank" rel="noopener noreferrer" aria-label={it.label}>
+              <a key={it.key} className="link-row" href={HREF[it.key]} target="_blank" rel="noopener noreferrer" aria-label={it.label}>
                 <span className="cnum">{String(i + 1).padStart(2, '0')}</span>
                 <div>
                   <h3>{it.t}</h3>
@@ -24,7 +23,6 @@ export default function Community() {
                 </div>
                 <span className="arrow" aria-hidden="true">↗</span>
               </a>
-            </Reveal>
           ))}
         </div>
         <Disclaimer />

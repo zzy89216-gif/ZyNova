@@ -16,7 +16,7 @@ export default function Changelog() {
         {!c.showNotes && <p className="note">{c.notesHint}</p>}
         <div className="timeline">
           {(all ? RELEASES : RELEASES.slice(0, 4)).map((r, i) => (
-            <Reveal key={r.version} delay={i < 4 ? i * 40 : 0}>
+            <Reveal key={r.version} >
               <article className={`tl${r.channel === 'stable' ? ' stable' : ''}`}>
                 <div className="tl-head">
                   <h3>{r.version}</h3>
@@ -29,8 +29,8 @@ export default function Changelog() {
             </Reveal>
           ))}
         </div>
-        {!all && RELEASES.length > 3 && (
-          <button type="button" className="btn" onClick={() => setAll(true)}>{c.older} ({RELEASES.length - 3})</button>
+        {!all && RELEASES.length > 4 && (
+          <button type="button" className="btn" aria-expanded={all} onClick={() => setAll(true)}>{c.older} ({RELEASES.length - 4})</button>
         )}
         <p className="note"><a href={LINKS.changelog}>{c.full}</a> · <a href={LINKS.releases}>{c.all}</a></p>
       </section>

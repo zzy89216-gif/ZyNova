@@ -13,8 +13,8 @@ export default function Home() {
   const h = t.home
   const v = h.v2
   const pathLinks = [downloadUrl(LATEST.version), '/product', LINKS.multiplayer, '/product']
-  const formal = h.features.items.filter(f => !/experimental|实验性/.test(f.t))
-  const experimental = h.features.items.filter(f => /experimental|实验性/.test(f.t))
+  const formal = h.features.items.filter(f => !/experimental|实验性|実験/.test(f.t))
+  const experimental = h.features.items.filter(f => /experimental|实验性|実験/.test(f.t))
 
   return (
     <div className="home-dark">

@@ -11,11 +11,10 @@ export const StarMark = ({ className = '' }: { className?: string }) => (
   <img className={`starmark ${className}`} src={asset('icon.png')} alt="" aria-hidden="true" />
 )
 
-/* Page hero: plain star, huge title.
-   `plain` keeps Changelog quiet and readable — no narrative dressing. */
+/* Page hero aligned with redesigned home: order, one title, one lead.
+   No decorative star / ghost word; information first. */
 export const Head = ({ k, t, d, word, plain }: { k: string; t: string; d?: string; word?: string; plain?: boolean }) => (
   <header className={`page-hero${plain ? ' plain' : ''}`}>
-    {!plain && <StarMark className="page-hero-star" />}
     <div className="wrap page-hero-inner">
       <Reveal>
         <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true" />{k}</p>

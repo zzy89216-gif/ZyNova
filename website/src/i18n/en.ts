@@ -117,7 +117,7 @@ export const en: Dict = {
         { t: 'Data & network', d: 'Game data lives in the public directory, logs in /ZyNova/logs; mirrors are used on demand, missing files fall back to official sources.' },
         { t: 'Resources & crash analysis', d: 'Modrinth / CurseForge search and install; built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.' },
         { t: 'Home screen & player model', d: 'Stable 28.9.0 home screen: large player model fully shown on the right, account and version cards, round launch button on the version card, long-press the version area to pick a version; animation presets and sounds, long-press the model for settings.' },
-        { t: 'Plugins (experimental)', d: 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 0 plugins plugins.', chips: ['Experimental', 'In stable'] },
+        { t: 'Plugins (experimental)', d: 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 0 plugins.', chips: ['Experimental', 'In stable'] },
       ] as { t: string; d: string; chips?: string[] }[],
     },
     ai: {
@@ -187,7 +187,7 @@ export const en: Dict = {
       ['Data & network', 'Game data in the public directory, logs in /ZyNova/logs; mirrors on demand, missing files fall back to official sources.'],
       ['Resources & downloads', 'Modrinth / CurseForge search, dependency resolution, checksum verification and install; import modpacks, resource packs, shaders and worlds.'],
       ['Crash analysis', 'Built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.'],
-      ['Plugins (experimental)', 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 0 plugins plugins and the protocol is not frozen.'],
+      ['Plugins (experimental)', 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 0 plugins and the protocol is not frozen.'],
       ['Platform & licensing', 'Android 8.0+ (minSdk 26), GPL-3.0 + Additional Terms; unofficial project, not affiliated with upstream.'],
     ] as [string, string][],
     note: 'This page matches the repository README; see',

@@ -1,6 +1,6 @@
 import { LINKS } from '../config/links'
 import { LATEST } from '../config/releases'
-import { Head, Reveal, Disclaimer, StarMark } from '../components/ui'
+import { Head, Disclaimer } from '../components/ui'
 import { useI18n } from '../i18n'
 
 export default function About() {
@@ -17,23 +17,21 @@ export default function About() {
   return (
     <>
       <Head k={t.head.about.k} t={t.head.about.t} d={t.head.about.d} word="ABOUT" />
-      <section className="manifesto">
-        <Reveal>
-          <StarMark className="manifesto-star" />
-          <h2>{a.ideal.d}</h2>
+      <section className="wrap sec" aria-labelledby="about-ideal">
+        <div className="sec-head">
+          <p className="eyebrow">{a.ideal.t}</p>
+          <h2 id="about-ideal">{a.ideal.d}</h2>
           <p className="lead">{a.ideal.d2}</p>
-        </Reveal>
+        </div>
       </section>
       <section className="wrap page-body">
         <div className="chapter-list">
           {rows.map(([title, body], i) => (
-            <Reveal key={title} delay={Math.min(i, 4) * 40}>
-              <article className="chapter-row">
+            <article className="chapter-row" key={title}>
                 <span className="cnum">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{title}</h3>
                 <p>{body}</p>
               </article>
-            </Reveal>
           ))}
         </div>
         <Disclaimer />

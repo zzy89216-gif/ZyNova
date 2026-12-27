@@ -1,6 +1,6 @@
 import { downloadUrl, LINKS } from '../config/links'
 import { RELEASES, LATEST, FINGERPRINT } from '../config/releases'
-import { Ext, Head, CopyBtn, Reveal, Disclaimer, StarMark } from '../components/ui'
+import { Ext, Head, CopyBtn, Disclaimer } from '../components/ui'
 import { useI18n } from '../i18n'
 
 export default function Download() {
@@ -17,16 +17,15 @@ export default function Download() {
     <>
       <Head k={t.head.download.k} t={t.head.download.t} d={t.head.download.d} word="DOWNLOAD" />
       <section className="wrap">
-        <Reveal>
-          <div className="panel">
-            <StarMark className="panel-star" />
+        <div className="panel">
             <div className="band">
               <div>
                 <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true" />{d.latest.eyebrow}</p>
                 <div className="ver">{LATEST.version}</div>
                 <p className="desc">{t.ui.published} {LATEST.date} · Android 8.0+ · {t.ui.universal}</p>
+                <ul className="proof">{t.home.v2.proof.map(x => <li key={x}>{x}</li>)}</ul>
                 <div className="cta">
-                  <a className="btn primary land-btn" href={downloadUrl(LATEST.version)}>{t.ui.downloadApk}</a>
+                  <a className="btn primary big" href={downloadUrl(LATEST.version)}>{t.ui.downloadApk}</a>
                   <Ext href={LINKS.releases}>{d.latest.github}</Ext>
                 </div>
               </div>
@@ -35,27 +34,23 @@ export default function Download() {
                 <p className="note">{d.latest.note}</p>
               </div>
             </div>
-          </div>
-        </Reveal>
+        </div>
       </section>
 
       <section className="wrap sec">
         <div className="chapter-list">
           {rows.map(([title, text, cta], i) => (
-            <Reveal key={title} delay={i * 50}>
-              <article className="chapter-row">
+            <article className="chapter-row" key={title}>
                 <span className="cnum">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{title}</h3>
                 <div><p>{text}</p>{cta && <div className="cta" style={{ marginTop: 18 }}>{cta}</div>}</div>
               </article>
-            </Reveal>
-          ))}
+            ))}
         </div>
       </section>
 
       <section className="wrap" style={{ paddingBottom: 'var(--sec-y)' }}>
-        <Reveal>
-          <div className="sec-head">
+        <div className="sec-head">
             <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true" />SHA-256</p>
             <h2>{d.verify.title}</h2>
           </div>
@@ -66,7 +61,6 @@ export default function Download() {
             <div className="fp"><code>{FINGERPRINT}</code><CopyBtn text={FINGERPRINT} /></div>
             <p className="note">{d.verify.note} <a href={LINKS.releases}>{d.verify.releasesLink}</a>{lang === 'EN' ? '.' : '。'}</p>
           </div>
-        </Reveal>
         <Disclaimer />
       </section>
     </>

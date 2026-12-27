@@ -1,8 +1,8 @@
 import { LINKS } from '../config/links'
-import { Ext, Head, Chip, Reveal } from '../components/ui'
+import { Ext, Head, Chip } from '../components/ui'
 import { useI18n, asset } from '../i18n'
 
-const WARN = /experimental|实验性/
+const WARN = /experimental|实验性|実験/
 const num = (i: number) => String(i + 1).padStart(2, '0')
 
 export default function Product() {
@@ -20,14 +20,19 @@ export default function Product() {
       <Head k={t.head.product.k} t={t.head.product.t} d={t.head.product.d} word="PRODUCT" />
       <section className="wrap" style={{ paddingBottom: 'var(--sec-y)' }}>
         <div className="chapter-list">
-          {p.cards.map(([title, desc], i) => (
-            <Reveal key={title} delay={Math.min(i, 4) * 40}>
-              <article className="chapter-row">
-                <span className="cnum">{num(i)}</span>
-                <h3>{title}</h3>
-                <p>{desc}</p>
-              </article>
-            </Reveal>
+          {p.cards.filter(([title]) => !WARN.test(title)).map(([title, desc], i) => (
+            <article className="chapter-row" key={title}>
+              <span className="cnum">{num(i)}</span>
+              <h3>{title}</h3>
+              <p>{desc}</p>
+            </article>
+          ))}
+        </div>
+        <div className="exp-box">
+          <h3>{t.home.v2.expTitle}</h3>
+          <p className="note">{t.home.v2.expLead}</p>
+          {p.cards.filter(([title]) => WARN.test(title)).map(([title, desc]) => (
+            <article key={title}><h4>{title}</h4><p>{desc}</p></article>
           ))}
         </div>
         <p className="note">{p.note} <a href={docsHref} target="_blank" rel="noopener noreferrer">{p.docsLink}</a>{lang === 'EN' ? '.' : '。'}</p>
@@ -53,14 +58,13 @@ export default function Product() {
             {c.cta && <div className="cta"><Ext href={c.cta[0]}>{c.cta[1]}</Ext></div>}
           </>
         )
-        const media = <div className="media"><img loading="lazy" src={asset(c.img)} alt={c.alt} /></div>
+        const media = <figure className="media-fig"><div className="media"><img loading="lazy" decoding="async" width={2000} height={905} src={asset(c.img)} alt={c.alt} /></div><figcaption>{c.alt} · {t.home.v2.shotCap}</figcaption></figure>
         return (
           <section key={c.img} className={`big-chapter ${flip ? 'left' : 'right'}`}>
-            <div className="ghost-num" aria-hidden="true">{num(i)}</div>
             <div className="wrap split">
               {flip
-                ? <><Reveal>{media}</Reveal><Reveal delay={90}>{copy}</Reveal></>
-                : <><Reveal>{copy}</Reveal><Reveal delay={90}>{media}</Reveal></>}
+                ? <><div>{media}</div><div>{copy}</div></>
+                : <><div>{copy}</div><div>{media}</div></>}
             </div>
           </section>
         )

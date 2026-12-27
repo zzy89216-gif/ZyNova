@@ -425,3 +425,25 @@ p{text-wrap:pretty}
 .compare-details[open] summary{margin-bottom:8px}
 @media(max-width:980px){.hero2{grid-template-columns:1fr}}
 @media(max-width:620px){.hero2{padding-left:20px;padding-right:20px}.btn.big{width:100%}.hero2 .cta{flex-direction:column;align-items:stretch}}
+
+/* ---------- redesign 2026-12-27: subpages aligned with home ---------- */
+.hero2{padding-top:calc(var(--banner-h) + 56px + clamp(36px,6vw,72px))}
+.page-hero{padding:calc(var(--banner-h) + 56px + clamp(40px,6vw,72px)) 0 clamp(32px,5vw,56px)}
+.page-hero h1{font-size:clamp(42px,6vw,72px);max-width:16ch}
+.page-hero.plain h1{font-size:clamp(42px,6vw,72px)}
+.big-chapter{padding-top:clamp(44px,6vw,72px);padding-bottom:clamp(44px,6vw,72px)}
+.big-chapter+.big-chapter{border-top:1px solid var(--line-soft)}
+.media-fig{margin:0}
+.media-fig figcaption{color:var(--mut);font-size:13.5px;line-height:1.6;margin-top:10px}
+.chapter-row p,.link-row p,.card p,.row p{color:var(--ink-2)}
+.chapter-row:hover::before{opacity:0}
+a.link-row:hover{padding-left:6px}
+.link-row.exp-row{border:1px dashed var(--warn);border-radius:var(--r-lg);padding-left:18px;padding-right:18px;margin:16px 0}
+.link-row.exp-row h3{color:var(--warn)}
+.nav-dl{min-height:44px}
+.lang-nav a{min-height:44px}
+.foot-links a{min-height:44px}
+.panel .note,.tl .date{color:var(--mut)}
+.js .reveal{transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.manifesto h2{font-size:clamp(36px,5vw,60px)}
+@media(max-width:620px){.nav-dl{min-height:44px}.link-row.exp-row{padding-left:12px;padding-right:12px}}
