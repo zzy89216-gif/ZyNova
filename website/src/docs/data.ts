@@ -11,7 +11,52 @@ export interface DocArticle {
   path: string // repo path, e.g. 'docs/zh/install.md'
   title: string
   body: string
+  text: string // plain text (HTML/Markdown stripped) for search snippets
   section: string // grouping key, see SECTIONS
+}
+
+/* Strip HTML tags and Markdown syntax, keeping only readable text.
+   Search snippets must never show raw markup like
+   <a href="../fr/README.md">Français</a> or badge/image syntax. */
+export function plainText(md: string): string {
+  return md
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1') // images -> alt text
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // links -> label
+    .replace(/\[([^\]]+)\]\[[^\]]*\]/g, '$1') // reference links -> label
+    .replace(/<https?:\/\/[^>\s]+>/g, ' ') // autolinks
+    .replace(/<[^>]+>/g, ' ') // HTML tags, keep inner text
+    .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/^```[^\n]*$/gm, ' ') // code fences, keep the code
+    .replace(/`([^`]+)`/g, '$1') // inline code
+    .replace(/^#{1,6}\s+/gm, '') // headings
+    .replace(/^>\s?/gm, '') // blockquotes
+    .replace(/^\s*\|?[\s:|-]+\|[\s:|-]*$/gm, ' ') // table separators
+    .replace(/\|/g, ' ') // table pipes
+    .replace(/(\*\*|__)(.+?)\1/g, '$2')
+    .replace(/~~(.+?)~~/g, '$1')
+    .replace(/(^|\W)[*_]([^*_]+)[*_](?=\W|$)/g, '$1$2')
+    .replace(/^\s*(?:[-*+]|\d+[.)])\s+/gm, '') // list markers
+    .replace(/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/gm, ' ') // rules
+    .replace(/https?:\/\/\S+/g, ' ') // bare URLs
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/* Same-named pages (every i18n intro is titled "ZyNova") get a
+   language/path suffix so search results and lists can tell them apart. */
+function displayTitle(path: string, raw: string): string {
+  const title = plainText(raw) || path
+  const i18n = path.match(/^i18n\/([^/]+)\//)
+  if (i18n) return `${title} · ${i18n[1]}`
+  if (path === 'README.md') return `${title} · zh-CN`
+  if (path === 'README_EN.md') return `${title} · en`
+  if (path === 'i18n/README.md') return `${title} · i18n`
+  return title
 }
 
 const glob = (p: Record<string, string>) => p
@@ -47,7 +92,10 @@ for (const src of sources) {
     const path = key.replace(/^(\.\.\/)+/, '')
     const id = path.replace(/\.md$/, '')
     const h1 = body.match(/^#\s+(.+)$/m)?.[1]?.trim()
-    ALL_DOCS.set(id, { id, path, title: h1 ?? path, body, section: sectionOf(path) })
+    ALL_DOCS.set(id, {
+      id, path, title: displayTitle(path, h1 ?? path),
+      body, text: plainText(body), section: sectionOf(path),
+    })
   }
 }
 

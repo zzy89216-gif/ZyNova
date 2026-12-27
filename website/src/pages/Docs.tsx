@@ -31,39 +31,64 @@ function catOf(d: DocArticle): Cat {
   return 'more'
 }
 
-/* Ranked full-text search: title > path > body frequency. All terms
-   must hit somewhere (AND). Snippet around the first body match. */
+/* Ranked full-text search over plain text (doc.text, markup already
+   stripped in data.ts): title > filename > body frequency. All terms
+   must hit (AND). Short ASCII terms match as whole words, so "AI"
+   does not hit "Français" or "available"; longer ones match as a
+   word prefix ("mod" -> "mods"). Primary-language docs rank first;
+   the many same-named i18n intro pages are penalised and capped so
+   they cannot flood the results. */
 interface Hit { doc: DocArticle; score: number; snippet: string }
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function termRe(term: string, global = false): RegExp {
+  const flags = global ? 'gi' : 'i'
+  if (/^[a-z0-9][a-z0-9-]*$/.test(term)) {
+    // whole word for acronyms (ai), word prefix otherwise (mod/renderer)
+    return term.length <= 2
+      ? new RegExp(`(^|[^a-z0-9])${esc(term)}(?![a-z0-9])`, flags)
+      : new RegExp(`(^|[^a-z0-9])${esc(term)}`, flags)
+  }
+  return new RegExp(esc(term), flags)
+}
 function search(docs: DocArticle[], q: string): Hit[] {
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean)
   const hits: Hit[] = []
   for (const doc of docs) {
-    const title = doc.title.toLowerCase()
-    const body = doc.body.toLowerCase()
-    const path = doc.path.toLowerCase()
-    let score = 0
+    const base = (doc.id.split('/').pop() ?? '').toLowerCase()
+    let score = doc.section === 'zh' || doc.section === 'en' ? 25
+      : doc.section === 'i18n' ? -60
+      : doc.section === 'inapp' ? -20
+      : doc.section === 'repo' ? -10 : 0
     let ok = true
     for (const term of terms) {
+      const re = termRe(term)
       let s = 0
-      if (title === term) s += 100
-      else if (title.startsWith(term)) s += 60
-      else if (title.includes(term)) s += 40
-      if (path.includes(term)) s += 15
-      const inBody = body.split(term).length - 1
-      if (inBody) s += Math.min(inBody, 8) * 3
+      if (doc.title.toLowerCase() === term) s += 100
+      else if (re.test(doc.title)) s += 50
+      if (base === term || base.startsWith(`${term}-`)) s += 60
+      else if (re.test(doc.path)) s += 15
+      const inBody = doc.text.match(termRe(term, true))?.length ?? 0
+      if (inBody) s += Math.min(inBody, 10) * 2
       if (!s) { ok = false; break }
       score += s
     }
     if (!ok) continue
     let snippet = ''
-    const idx = body.indexOf(terms[0])
-    if (idx >= 0) {
-      snippet = doc.body.slice(Math.max(0, idx - 40), idx + 90)
-        .replace(/[#>*`|\[\]()]/g, ' ').replace(/\s+/g, ' ').trim()
+    const m = termRe(terms[0]).exec(doc.text)
+    if (m) {
+      const from = Math.max(0, m.index - 40)
+      const to = Math.min(doc.text.length, m.index + m[0].length + 90)
+      snippet = `${from > 0 ? '…' : ''}${doc.text.slice(from, to).trim()}${to < doc.text.length ? '…' : ''}`
     }
     hits.push({ doc, score, snippet })
   }
-  return hits.sort((a, b) => b.score - a.score).slice(0, 30)
+  hits.sort((a, b) => b.score - a.score)
+  // Cap i18n intro pages unless the query names one explicitly.
+  const wantI18n = terms.some(t => t === 'i18n' || docs.some(
+    d => d.section === 'i18n' && d.path.toLowerCase().includes(`/${t}/`)))
+  let i18nSeen = 0
+  return hits.filter(h => h.doc.section !== 'i18n' || wantI18n || ++i18nSeen <= 3)
+    .slice(0, 30)
 }
 
 function Highlight({ text, q }: { text: string; q: string }) {
@@ -193,7 +218,7 @@ export default function Docs() {
                 className={`hit${i === active ? ' active' : ''}`}
                 onMouseEnter={() => setActive(i)} onClick={() => open(h.doc.id)}>
                 <strong><Highlight text={h.doc.title} q={q} /></strong>
-                <span className="cat">{t.docs.cats[catOf(h.doc)][0]}</span>
+                <span className="cat">{t.docs.cats[catOf(h.doc)][0]} · {h.doc.path}</span>
                 {h.snippet && (
                   <span className="snip"><Highlight text={h.snippet} q={q} /></span>
                 )}
