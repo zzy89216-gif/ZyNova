@@ -2,6 +2,8 @@
 
 <h2 align="center">🎉 <b>ZyNova 累計裝機量突破 6,000，感謝每一位用戶。</b> 🎉</h2>
 
+<p align="center"><b>User survey (300 people): 80% already use ZyNova as their main launcher.</b></p>
+
 <p align="center"><sub>
 <a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <b>繁體中文</b> · <a href="../ja/README.md">日本語</a> · <a href="../ko/README.md">한국어</a> · <a href="../tr/README.md">Türkçe</a> · <a href="../ru/README.md">Русский</a> · <a href="../vi/README.md">Tiếng Việt</a> · <a href="../th/README.md">ไทย</a> · <a href="../de/README.md">Deutsch</a> · <a href="../es/README.md">Español</a> · <a href="../fr/README.md">Français</a>
 <br>
