@@ -175,8 +175,8 @@ export default function App() {
               <nav aria-label={t.footer.resources}>
                 <Link to="/docs">{t.footer.docs}</Link>
                 <Link to="/changelog">{t.footer.changelog}</Link>
-                <a href={LINKS.license} target="_blank" rel="noopener noreferrer">{t.footer.license}</a>
-                <a href={LINKS.notices} target="_blank" rel="noopener noreferrer">{t.footer.notices}</a>
+                <Link to="/docs/LICENSE">{t.footer.license}</Link>
+                <Link to="/docs/meta/THIRD_PARTY_NOTICES">{t.footer.notices}</Link>
                 <a href={LINKS.zl2} target="_blank" rel="noopener noreferrer">{t.footer.upstreamSite}</a>
                 {LINKS.mirrorSite && (
                   <a href={LINKS.mirrorSite} target="_blank" rel="noopener noreferrer">{t.footer.mirror}</a>

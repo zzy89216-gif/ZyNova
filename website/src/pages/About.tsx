@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { LINKS } from '../config/links'
 import { LATEST } from '../config/releases'
+import { Link } from 'react-router-dom'
 import { Disclaimer, PageHead } from '../components/ui'
 import { useI18n } from '../i18n'
 
@@ -14,7 +15,7 @@ export default function About() {
     [a.maintain.t, <>{a.maintain.d}{' '}
       <a href={LINKS.repo} target="_blank" rel="noopener noreferrer">{a.maintain.link}</a>{dot}</>],
     [a.license.t, <>{a.license.d}{' '}
-      <a href={LINKS.notices} target="_blank" rel="noopener noreferrer">{a.license.link}</a>{dot}</>],
+      <Link to="/docs/meta/THIRD_PARTY_NOTICES">{a.license.link}</Link>{dot}</>],
     [a.unofficial.t, <>{a.unofficial.d}{' '}
       <a href={LINKS.zl2} target="_blank" rel="noopener noreferrer">zalithlauncher.cn</a>
       {a.unofficial.mid}
