@@ -28,7 +28,7 @@ export default function Home() {
             <a className="btn primary big" href={downloadUrl(LATEST.version)}>
               {h.hero.ctaDownload.replace('{v}', LATEST.version)}
             </a>
-            <Link className="btn big" to="/download">{t.nav.download}</Link>
+            <Link className="btn big" to="/product">{h.hero.ctaFeatures}</Link>
           </div>
           <ul className="proof" aria-label={h.release.eyebrow}>
             {v.proof.map(p => <li key={p}>{p}</li>)}

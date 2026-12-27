@@ -424,7 +424,10 @@ p{text-wrap:pretty}
 .compare-details summary:focus-visible{outline:3px solid rgba(96,165,250,.65);outline-offset:3px}
 .compare-details[open] summary{margin-bottom:8px}
 @media(max-width:980px){.hero2{grid-template-columns:1fr}}
-@media(max-width:620px){.hero2{padding-left:20px;padding-right:20px}.btn.big{width:100%}.hero2 .cta{flex-direction:column;align-items:stretch}}
+@media(max-width:620px){.hero2{padding-left:20px;padding-right:20px}.btn.big{width:100%}.hero2 .cta{flex-direction:column;align-items:stretch}
+.hero2 h1{font-size:clamp(32px,9.8vw,44px);line-height:1.12;text-wrap:balance;word-break:keep-all}
+.hero2 .eyebrow{font-size:clamp(10.5px,3.1vw,12px);letter-spacing:.1em;gap:10px;white-space:nowrap}
+.hero2 .eyebrow-line{flex-basis:24px}}
 
 /* ---------- redesign 2026-12-27: subpages aligned with home ---------- */
 .hero2{padding-top:calc(var(--banner-h) + 56px + clamp(36px,6vw,72px))}
