@@ -43,7 +43,7 @@ export const zh = {
       eyebrow: 'Android · Minecraft: Java Edition',
       h1a: 'Minecraft Java', h1b: '在 Android 上运行',
       lead: '下载版本与整合包、选渲染器、四种方式联机；AI 助手有 53 个工具，需自备 API Key。',
-      ctaDownload: '下载 {v} APK', ctaAll: '全部版本', ctaFeatures: '看看功能',
+      ctaDownload: '下载 {v} APK', ctaAll: '全部版本', ctaFeatures: '去点个 Star 吧 ⭐',
       meta: 'Android 8.0+ · 通用 APK · GPL-3.0 + 附加条款 · 非官方项目',
       altHome: 'ZyNova 主界面截图：最近游玩、Minecraft 新闻与启动游戏按钮',
       altAi: 'AI 助手正在安装 Fabric 与 Fabric API',

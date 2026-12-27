@@ -44,7 +44,7 @@ export const en: Dict = {
       eyebrow: 'Android · Minecraft: Java Edition',
       h1a: 'Minecraft Java,', h1b: 'on Android.',
       lead: 'Download versions and modpacks, pick a renderer, play together four ways; the AI assistant has 53 tools and needs your own API key.',
-      ctaDownload: 'Download {v} APK', ctaAll: 'All versions', ctaFeatures: 'See features',
+      ctaDownload: 'Download {v} APK', ctaAll: 'All versions', ctaFeatures: 'Give it a Star ⭐',
       meta: 'Android 8.0+ · Universal APK · GPL-3.0 + Additional Terms · Unofficial project',
       altHome: 'ZyNova home screen: recently played worlds, Minecraft news and the Play button',
       altAi: 'The AI assistant installing Fabric and Fabric API',

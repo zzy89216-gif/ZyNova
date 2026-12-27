@@ -30,6 +30,7 @@ export default function Home() {
             </a>
             <a className="btn big" href={LINKS.repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
+          <p className="note"><a href={LINKS.repo} target="_blank" rel="noopener noreferrer">{h.hero.ctaFeatures}</a></p>
           <ul className="proof" aria-label={h.release.eyebrow}>
             {v.proof.map(p => <li key={p}>{p}</li>)}
           </ul>
