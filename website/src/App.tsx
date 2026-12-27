@@ -19,6 +19,7 @@ export default function App() {
   const loc = useLocation()
 
   const NAV: [string, string][] = [
+    ['/', t.nav.home],
     ['/product', t.nav.product],
     ['/download', t.nav.download],
     ['/changelog', t.nav.changelog],
@@ -62,7 +63,7 @@ export default function App() {
       <nav className={`nav${scrolled ? ' scrolled' : ''}${open ? ' open' : ''}`} aria-label="Main">
         <Link to="/" className="brand" aria-label="ZyNova"><StarMark className="brand-star" />ZyNova</Link>
         <div className="nav-links">
-          {NAV.map(([p, l]) => <NavLink key={p} to={p} className={({ isActive }) => isActive ? 'active' : ''}>{l}</NavLink>)}
+          {NAV.map(([p, l]) => <NavLink key={p} to={p} end={p === '/'} className={({ isActive }) => isActive ? 'active' : ''}>{l}</NavLink>)}
         </div>
         <div className="nav-side">
           {langSwitch('lang-nav')}
@@ -73,7 +74,7 @@ export default function App() {
         </div>
         {open && (
           <div className="mobile-menu" id="mobile-menu">
-            {NAV.map(([p, l]) => <NavLink key={p} to={p} className={({ isActive }) => isActive ? 'active' : ''}>{l}</NavLink>)}
+            {NAV.map(([p, l]) => <NavLink key={p} to={p} end={p === '/'} className={({ isActive }) => isActive ? 'active' : ''}>{l}</NavLink>)}
             <a className="btn primary" href={downloadUrl(LATEST.version)}>{t.ui.downloadApk} {LATEST.version}</a>
             {langSwitch('lang-nav mobile')}
           </div>

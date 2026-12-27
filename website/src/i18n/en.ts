@@ -10,7 +10,7 @@ export const en: Dict = {
     about: 'About · ZyNova',
     notfound: 'Page not found · ZyNova',
   },
-  nav: { product: 'Product', download: 'Download', changelog: 'Changelog', docs: 'Docs', community: 'Community', about: 'About', github: 'GitHub ↗', menu: 'Menu', skip: 'Skip to content' },
+  nav: { home: 'Home', product: 'Product', download: 'Download', changelog: 'Changelog', docs: 'Docs', community: 'Community', about: 'About', github: 'GitHub ↗', menu: 'Menu', skip: 'Skip to content' },
   banner: 'ZyNova has passed 6,000 total installs — thank you to every user.',
   footer: {
     tagline: 'A Minecraft: Java Edition launcher for Android.', tagline2: 'Based on ZalithLauncher2 · Unofficial · GPL-3.0 + Additional Terms · Completely free, no ads',
@@ -222,6 +222,18 @@ export const en: Dict = {
     search: 'Search all docs…', noResults: 'No matching documents', count: '{n} documents, read on-site — no need to go to GitHub',
     jaNote: '', source: 'Source file (GitHub)', back: '← All docs',
     sections: { 'docs-index': 'Docs hub', i18n: 'Intro pages by language', repo: 'Repository docs (changelog / license / security / contributing)', plugins: 'Plugin guides & examples', reference: 'Developer reference', inapp: 'In-app docs & credits' } as Record<string, string>,
+    searchBig: 'Search docs: download, renderer, multiplayer, errors…', hot: 'Popular', recent: 'Recent', clearRecent: 'Clear',
+    results: '{n} results', browse: 'Browse by topic', toc: 'On this page', copy: 'Copy', copied: 'Copied ✓',
+    prev: '← Previous', next: 'Next →', top: '↑ Back to top', docsUnit: '{n} docs',
+    cats: {
+      start: ['Getting started', 'Install, first launch, sign-in, versions'], download: ['Download & install', 'Which APK, downloads, mirrors, updates'],
+      renderer: ['Renderers', 'Pick a renderer, Vulkan drivers, FPS'], multiplayer: ['Multiplayer', 'Terracotta, PCL, Hongshi, Sakura frp'],
+      mods: ['Mods & resources', 'Mods, modpacks, shaders, worlds, favorites'], plugins: ['Plugins', 'Guide, development tutorial, examples (experimental)'],
+      ai: ['AI assistant', 'Models, API keys, tools and safety'], troubleshoot: ['Troubleshooting', 'Crashes, errors, logs, FAQ'],
+      changelog: ['Changelog', 'Version history and releases'], license: ['Licenses', 'License, third-party notices, trademark'],
+      more: ['More', 'Accounts, controls, interface, data, development, intro pages'],
+    } as Record<string, [string, string]>,
+    hotWords: ['download', 'renderer', 'multiplayer', 'plugin', 'AI', 'error', 'crash', 'mod'],
   },
   community: {
     items: [

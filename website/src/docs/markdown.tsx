@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ALL_DOCS } from './data'
 
@@ -67,14 +67,50 @@ function inline(text: string, fromPath: string, key: string): ReactNode[] {
   return out
 }
 
+export const slugify = (text: string) =>
+  text.toLowerCase().replace(/[`*_~\[\]()]/g, '').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'section'
+
+export function headingsOf(body: string): { level: number; text: string; id: string }[] {
+  const seen = new Map<string, number>()
+  const out: { level: number; text: string; id: string }[] = []
+  let fence = false
+  for (const line of body.split('\n')) {
+    if (/^```/.test(line)) { fence = !fence; continue }
+    if (fence) continue
+    const m = line.match(/^(#{2,3})\s+(.+)$/)
+    if (!m) continue
+    const text = m[2].replace(/[`*_~]/g, '').trim()
+    let id = slugify(text)
+    const n = seen.get(id) ?? 0; seen.set(id, n + 1)
+    if (n) id = `${id}-${n}`
+    out.push({ level: m[1].length, text, id })
+  }
+  return out
+}
+
+function CodeBlock({ code, copyLabel, copiedLabel }: { code: string; copyLabel: string; copiedLabel: string }) {
+  const [done, setDone] = useState(false)
+  return (
+    <div className="md-code">
+      <button type="button" className="md-copy" onClick={() => {
+        navigator.clipboard?.writeText(code).then(() => {
+          setDone(true); setTimeout(() => setDone(false), 1600)
+        }).catch(() => {})
+      }}>{done ? copiedLabel : copyLabel}</button>
+      <pre><code>{code}</code></pre>
+    </div>
+  )
+}
+
 const cells = (line: string) =>
   line.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim())
 
-export function Markdown({ body, fromPath }: { body: string; fromPath: string }) {
+export function Markdown({ body, fromPath, copyLabel = 'Copy', copiedLabel = 'Copied ✓' }: { body: string; fromPath: string; copyLabel?: string; copiedLabel?: string }) {
   const lines = body.split('\n')
   const blocks: ReactNode[] = []
   let i = 0, key = 0
   const para: string[] = []
+  const headingSeen = new Map<string, number>()
   const flush = () => {
     if (para.length) {
       blocks.push(<p key={key++}>{inline(para.join(' '), fromPath, `p${key}`)}</p>)
@@ -89,13 +125,18 @@ export function Markdown({ body, fromPath }: { body: string; fromPath: string })
       i++
       while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++])
       i++
-      blocks.push(<pre key={key++}><code>{buf.join('\n')}</code></pre>)
+      blocks.push(<CodeBlock key={key++} code={buf.join('\n')} copyLabel={copyLabel} copiedLabel={copiedLabel} />)
     } else if (/^#{1,6}\s/.test(line)) {
       flush()
       const level = line.match(/^#+/)![0].length
       const text = line.replace(/^#+\s+/, '')
       const Tag = `h${Math.min(level + 1, 6)}` as 'h2'
-      blocks.push(<Tag key={key++}>{inline(text, fromPath, `h${key}`)}</Tag>)
+      let hid = slugify(text.replace(/[`*_~]/g, ''))
+      if (level >= 2 && level <= 3) {
+        const hn = headingSeen.get(hid) ?? 0; headingSeen.set(hid, hn + 1)
+        if (hn) hid = `${hid}-${hn}`
+      }
+      blocks.push(<Tag key={key++} id={hid} className="md-h">{inline(text, fromPath, `h${key}`)}</Tag>)
       i++
     } else if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
       flush(); blocks.push(<hr key={key++} />); i++
@@ -114,7 +155,7 @@ export function Markdown({ body, fromPath }: { body: string; fromPath: string })
       flush()
       const buf: string[] = []
       while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''))
-      blocks.push(<blockquote key={key++}><Markdown body={buf.join('\n')} fromPath={fromPath} /></blockquote>)
+      blocks.push(<blockquote key={key++}><Markdown body={buf.join('\n')} fromPath={fromPath} copyLabel={copyLabel} copiedLabel={copiedLabel} /></blockquote>)
     } else if (/^\s*([-*+]|\d+[.)])\s+/.test(line)) {
       flush()
       const items: { indent: number; ordered: boolean; text: string }[] = []

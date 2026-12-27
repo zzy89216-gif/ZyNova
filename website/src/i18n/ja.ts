@@ -10,7 +10,7 @@ export const ja: Dict = {
     about: '概要 · ZyNova',
     notfound: 'ページが見つかりません · ZyNova',
   },
-  nav: { product: '製品', download: 'ダウンロード', changelog: '更新履歴', docs: 'ドキュメント', community: 'コミュニティ', about: '概要', github: 'GitHub ↗', menu: 'メニュー', skip: 'コンテンツへスキップ' },
+  nav: { home: 'ホーム', product: '製品', download: 'ダウンロード', changelog: '更新履歴', docs: 'ドキュメント', community: 'コミュニティ', about: '概要', github: 'GitHub ↗', menu: 'メニュー', skip: 'コンテンツへスキップ' },
   banner: 'ZyNova の累計インストール数が 6,000 を突破しました。すべてのユーザーの皆さま、ありがとうございます。',
   footer: {
     tagline: 'Android向け Minecraft: Java Edition ランチャー。', tagline2: 'ZalithLauncher2 ベース · 非公式プロジェクト · GPL-3.0 + 追加条項 · 完全無料、広告なし',
@@ -222,6 +222,18 @@ export const ja: Dict = {
     search: 'ドキュメントを検索…', noResults: '該当するドキュメントがありません', count: '全 {n} 件、サイト内でそのまま読めます',
     jaNote: '日本語の全文ドキュメントはまだありません。以下は英語版です（日本語の紹介ページは「各言語の紹介ページ」にあります）。', source: 'ソースファイル（GitHub）', back: '← ドキュメント一覧',
     sections: { 'docs-index': 'ドキュメントセンター', i18n: '各言語の紹介ページ', repo: 'リポジトリのドキュメント（更新履歴 / ライセンス / セキュリティ / 貢献）', plugins: 'プラグインのガイドとサンプル', reference: '開発者向け参考', inapp: 'アプリ内ドキュメントとクレジット' } as Record<string, string>,
+    searchBig: 'ドキュメント検索：ダウンロード、レンダラー、マルチ、エラー…', hot: '人気', recent: '最近の検索', clearRecent: '消去',
+    results: '{n} 件', browse: '用途で探す', toc: 'このページの目次', copy: 'コピー', copied: 'コピー済み ✓',
+    prev: '← 前へ', next: '次へ →', top: '↑ トップへ戻る', docsUnit: '{n} 件',
+    cats: {
+      start: ['はじめに', 'インストール、初回起動、ログイン、バージョン'], download: ['ダウンロードとインストール', 'APKの選び方、ダウンロード、ミラー、更新'],
+      renderer: ['レンダラー', 'レンダラーの選択、Vulkanドライバー、FPS'], multiplayer: ['マルチプレイ', 'Terracotta、PCL、レッドストーン、桜frp'],
+      mods: ['Modとリソース', 'Mod、Modpack、シェーダー、ワールド、お気に入り'], plugins: ['プラグイン', '説明、開発ガイド、サンプル（実験的）'],
+      ai: ['AIアシスタント', 'モデル、APIキー、ツールと安全性'], troubleshoot: ['トラブルシューティング', 'クラッシュ、エラー、ログ、FAQ'],
+      changelog: ['更新履歴', 'バージョン履歴とリリース'], license: ['ライセンス', 'ライセンス、サードパーティ通知、商標'],
+      more: ['その他', 'アカウント、操作、画面、データ、開発、各言語の紹介'],
+    } as Record<string, [string, string]>,
+    hotWords: ['download', 'renderer', 'multiplayer', 'plugin', 'AI', 'error', 'crash', 'mod'],
   },
   community: {
     items: [

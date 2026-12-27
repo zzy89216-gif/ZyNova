@@ -9,7 +9,7 @@ export const zh = {
     about: '关于 · ZyNova',
     notfound: '页面不存在 · ZyNova',
   },
-  nav: { product: '产品', download: '下载', changelog: '更新日志', docs: '文档', community: '社区', about: '关于', github: 'GitHub ↗', menu: '菜单', skip: '跳到内容' },
+  nav: { home: '首页', product: '产品', download: '下载', changelog: '更新日志', docs: '文档', community: '社区', about: '关于', github: 'GitHub ↗', menu: '菜单', skip: '跳到内容' },
   banner: 'ZyNova 累计装机量突破 6,000，感谢每一位用户。',
   footer: {
     tagline: 'Android 上的 Minecraft: Java Edition 启动器。', tagline2: '基于 ZalithLauncher2 · 非官方项目 · GPL-3.0 + 附加条款 · 完全免费、无广告',
@@ -221,6 +221,18 @@ export const zh = {
     search: '搜索全部文档…', noResults: '没有找到相关文档', count: '共 {n} 篇，站内直接读，不用去 GitHub',
     jaNote: '', source: '源文件（GitHub）', back: '← 全部文档',
     sections: { 'docs-index': '文档中心', i18n: '各语言介绍页', repo: '仓库文档（更新日志 / 许可证 / 安全 / 贡献）', plugins: '插件教程与示例', reference: '开发参考', inapp: '应用内文档与致谢' } as Record<string, string>,
+    searchBig: '搜文档：下载、渲染器、联机、报错…', hot: '热门', recent: '最近搜过', clearRecent: '清除',
+    results: '找到 {n} 篇', browse: '按用途找', toc: '本文目录', copy: '复制', copied: '已复制 ✓',
+    prev: '← 上一篇', next: '下一篇 →', top: '↑ 回到顶部', docsUnit: '{n} 篇',
+    cats: {
+      start: ['开始使用', '安装、首次启动、登录、选版本'], download: ['下载安装', '选 APK、下载、镜像、更新'],
+      renderer: ['渲染器', '选渲染器、Vulkan 驱动、帧率'], multiplayer: ['联机', '陶瓦、PCL、红石、樱花 frp'],
+      mods: ['模组与资源', '装模组、整合包、光影、存档、收藏'], plugins: ['插件', '插件说明、开发教程、示例（实验性）'],
+      ai: ['AI 助手', '配置模型、API Key、工具与安全'], troubleshoot: ['排错', '崩溃、报错、日志、常见问题'],
+      changelog: ['更新日志', '版本历史与发布记录'], license: ['许可证', '许可证、第三方声明、商标'],
+      more: ['更多', '账号、操作、界面、数据、开发与各语言介绍'],
+    } as Record<string, [string, string]>,
+    hotWords: ['下载', '渲染器', '联机', '插件', 'AI', '报错', '崩溃', '模组'],
   },
   community: {
     items: [
