@@ -1,0 +1,13 @@
+<!-- xyc-launcher 赞助方头像（维护者指定随便选，简洁 X 标识） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+  <path
+      android:pathData="M6,2h36a4,4 0,0 1,4 4v36a4,4 0,0 1,-4 4H6a4,4 0,0 1,-4 -4V6a4,4 0,0 1,4 -4z"
+      android:fillColor="#0E7C86"/>
+  <path
+      android:pathData="M14,12h5.2l4.8,6.4L28.8,12H34l-7.4,9.8L34.4,32h-5.2l-5.2,-7 -5.2,7H13.6l7.8,-10.2z"
+      android:fillColor="#FFFFFF"/>
+</vector>

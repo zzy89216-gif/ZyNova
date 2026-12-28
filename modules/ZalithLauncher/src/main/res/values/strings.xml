@@ -1450,6 +1450,8 @@
     <string name="about_launcher_project_link">Project Link</string>
     <string name="about_launcher_sponsor_text">Support the development of %s</string>
     <string name="about_sponsor">Sponsorship Support</string>
+    <string name="about_sponsors_title">Sponsors</string>
+    <string name="about_sponsors_xyc_launcher_text">Thanks to xyc-launcher for sponsoring %s</string>
     <string name="about_acknowledgements_title">Acknowledgements</string>
     <string name="about_acknowledgements_pojav_text">%s uses the launch backend from PojavLauncher</string>
     <string name="about_acknowledgements_pcl_text">%s references parts of the implementation from PCL2</string>

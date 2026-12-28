@@ -226,6 +226,23 @@ fun AboutInfoScreen(
                 }
             }
 
+            //赞助分区（维护者要求单独开一个分区）
+            animatedItem(scope) { yOffset ->
+                ChunkLayout(
+                    modifier = Modifier.offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
+                    title = stringResource(R.string.about_sponsors_title)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        LinkIconItem(
+                            icon = painterResource(R.drawable.img_avatar_xyc_launcher),
+                            title = "xyc-launcher",
+                            text = stringResource(R.string.about_sponsors_xyc_launcher_text, BuildKeys.LAUNCHER_NAME),
+                            openLink = { openLink("https://github.com/xyc-launcher/launcher") }
+                        )
+                    }
+                }
+            }
+
             animatedItem(scope) { yOffset ->
                 ChunkLayout(
                     modifier = Modifier.offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
