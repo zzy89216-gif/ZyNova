@@ -17,17 +17,18 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.9.1** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
+> 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
+> 🧪 **Latest beta (pre-release): 28.9.1** (2026-12-28) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.1) — the main download above stays stable 28.9.0.
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Stable-28.9.1-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
+[![Release](https://img.shields.io/badge/Stable-28.9.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 
 Un launcher per **Minecraft: Java Edition** su Android, mantenuto in modo indipendente dai sorgenti di ZalithLauncher2. Non è una build ufficiale.
 
 
 ## Download
 
-- **Latest stable 28.9.1 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk>
+- **Latest stable 28.9.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk>
 
 Android 8.0 o successivo; installa l'APK direttamente e al primo avvio segui le indicazioni sullo schermo.
 
@@ -38,7 +39,7 @@ Android 8.0 o successivo; installa l'APK direttamente e al primo avvio segui le 
 - **Automatic required dependencies (quick paths)**: quick install from version management, favorites quick download and AI installs resolve and download required dependencies recursively; installing from a project page installs only the chosen file, with dependencies listed in the dialog to open and install manually. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
 - **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
 - **Home screen**: large character model with account and version cards (round launch button on the version card; long-press the version area to pick a version).
-- **Plugin (sperimentale)**: estensioni in processo separato, schede e temi della schermata principale; l’attivazione richiede avviso + verifica con blocco schermo; token dell’account e chiavi API non vengono mai forniti ai plugin. Il workshop è attualmente vuoto (0 voci), il protocollo non è congelato; la versione stabile 28.9.1 include Plugin API v2, schede di accesso su dieci superfici dell’interfaccia e hook per mirror di download e argomenti di avvio.
+- **Plugin (sperimentale)**: estensioni in processo separato, schede e temi della schermata principale; l’attivazione richiede avviso + verifica con blocco schermo; token dell’account e chiavi API non vengono mai forniti ai plugin. Il workshop è attualmente vuoto (0 voci), il protocollo non è congelato; la versione stabile 28.9.0 include Plugin API v2, schede di accesso su dieci superfici dell’interfaccia e hook per mirror di download e argomenti di avvio.
 - **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
 - **Completely free, no ads.**
 

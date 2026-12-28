@@ -30,6 +30,8 @@
 
 <p align="center"><sub>
 最新正式版 <b>28.9.0</b> · Android 8.0+ · 通用 APK（分架构包见 Release 资产） · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
+
+最新测试版（预发布）<b>28.9.1</b>（2026-12-28）：AI 思考过程默认收起显示、公告点空白处关闭、最近游玩含服务器一行、关于页新增赞助分区；未真机验证，主下载仍为正式版 28.9.0 通用包，测试版见 [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.1)。
 </sub></p>
 
 <p align="center">

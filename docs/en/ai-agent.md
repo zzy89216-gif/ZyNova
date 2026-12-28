@@ -19,7 +19,8 @@ installing the game itself / modpacks / resources, editing instance settings, re
 - Assistant replies render **Markdown**: headings, lists, tables, code blocks, quotes and links all display properly;
 - Code blocks get their own block and scroll horizontally, so long commands do not stretch the page;
 - User messages are right-aligned and adapt their width (up to ~82% of the screen), never a card across the full width;
-- During streaming the body keeps updating without re-parse jank while scrolling.
+- During streaming the body keeps updating without re-parse jank while scrolling;
+- Since the 28.9.1 beta: model reasoning is shown collapsed to one line by default, tap to expand (selectable); a spinner shows while thinking. Stable does not show it yet.
 
 ## What it can do
 

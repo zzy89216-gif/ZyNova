@@ -8,10 +8,12 @@
 
 ## Closing it
 
-**Tap the blank area outside the dialog to dismiss**, or press Back,
-or use the buttons. `mode=always` shows on every launcher open;
-blank/Back/Close dismisses only this time and does not mark it read.
-`mode=once` shows once: Ignore, Got it, blank tap, Back, or the link
+**Tap the blank area outside the dialog to dismiss**, or press Back.
+Since the 28.9.1 beta there are no Ignore / Got it buttons; the dialog
+says "tap blank space to close" at the bottom and long bodies scroll
+inside the card (link/sponsor buttons remain). `mode=always` shows on
+every launcher open; blank/Back dismisses only this time and does not
+mark it read. `mode=once` shows once: blank tap, Back, or the link
 button all record the announcement `id` as read locally and it never
 shows again — a new announcement needs a new `id`. Fetching is
 async after startup and never blocks or breaks the home screen;

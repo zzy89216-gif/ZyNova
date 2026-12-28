@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases（2026-12-26 更新至 28.9.0（正式版））。改版本时同步更新。
+// 数据来源：GitHub Releases（2026-12-28 更新至 28.9.1 测试版；最新正式版 28.9.0，主下载只链正式版）。改版本时同步更新。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.9.1",
+    channel: "pre",
+    date: "2026-12-28",
+    notes: ["测试版（预发布）：AI 思考过程默认收起显示（点按展开，思考中转圈）；公告弹窗移除「忽略 / 知道了」按钮，点空白处关闭、正文卡片内滚动；最近游玩世界与已保存服务器混排一行（手机 3 个、平板 4 个）；关于页维护者名字做大，新增「赞助」分区（xyc-launcher）。", "升级影响：设置、账号、版本与渲染器配置全部保留，覆盖安装即可。未真机验证。正式版仍为 28.9.0，官网与介绍页主下载只链正式版通用包，本测试版分架构包只在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.1",
+  },
   {
     version: "28.9.0",
     channel: "stable",

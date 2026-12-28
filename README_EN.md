@@ -28,6 +28,8 @@ Languages: <a href="README.md">简体中文</a> · <b>English</b> · <a href="i1
 
 <p align="center"><sub>
 Latest stable <b>28.9.0</b> · Android 8.0+ · universal APK (per-ABI packages in the Release assets) · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
+
+Latest beta (pre-release) <b>28.9.1</b> (2026-12-28): AI reasoning shown collapsed by default, announcements dismissed by tapping blank space, recently played includes servers in one row, new Sponsors section on the About page; not yet verified on a real device. The main download stays the stable 28.9.0 universal APK; see the [beta Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.1).
 </sub></p>
 
 <p align="center">

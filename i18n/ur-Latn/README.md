@@ -17,17 +17,18 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.9.1** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
+> 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
+> 🧪 **Latest beta (pre-release): 28.9.1** (2026-12-28) · [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.1) — the main download above stays stable 28.9.0.
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Stable-28.9.1-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
+[![Release](https://img.shields.io/badge/Stable-28.9.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 
 Android ke liye **Minecraft: Java Edition** launcher. ZalithLauncher2 ke code se mustaqil tor par banaya aur release kiya jata hai; ye official build nahi hai.
 
 
 ## Download
 
-- **Latest stable 28.9.1 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk>
+- **Latest stable 28.9.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk>
 
 Android 8.0 ya us se naya; APK seedha install karein aur pehli baar kholne par screen ki hidayat par chalein.
 
@@ -38,7 +39,7 @@ Android 8.0 ya us se naya; APK seedha install karein aur pehli baar kholne par s
 - **Automatic required dependencies (quick paths)**: quick install from version management, favorites quick download and AI installs resolve and download required dependencies recursively; installing from a project page installs only the chosen file, with dependencies listed in the dialog to open and install manually. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
 - **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
 - **Home screen**: large character model with account and version cards (round launch button on the version card; long-press the version area to pick a version).
-- **Plugins (tajarbati)**: alag process extensions, home cards aur themes; activation ke liye warning + lock-screen verification lazmi hai; account tokens aur API keys plugins ko kabhi nahi diye jate. Workshop is waqt khali hai (0 entries), protocol frozen nahi hai; stable version 28.9.1 mein Plugin API v2, das interface surfaces par entry cards, aur download-mirror/launch-argument hooks shamil hain.
+- **Plugins (tajarbati)**: alag process extensions, home cards aur themes; activation ke liye warning + lock-screen verification lazmi hai; account tokens aur API keys plugins ko kabhi nahi diye jate. Workshop is waqt khali hai (0 entries), protocol frozen nahi hai; stable version 28.9.0 mein Plugin API v2, das interface surfaces par entry cards, aur download-mirror/launch-argument hooks shamil hain.
 - **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
 - **Completely free, no ads.**
 

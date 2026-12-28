@@ -56,7 +56,7 @@ export const en: Dict = {
     },
     compare: {
       eyebrow: 'Full comparison', title: 'Every gap vs ZalithLauncher2',
-      lead: 'Latest stable is 28.9.0 (player model, account and version cards on the right, round launch button on the version card, long-press the version area to pick a version; the website main download is this universal APK). The plugin workshop currently lists 0 plugins.',
+      lead: 'Latest stable is 28.9.0 (player model, account and version cards on the right, round launch button on the version card, long-press the version area to pick a version; the website main download is this universal APK). The latest beta, 28.9.1, is out (AI reasoning collapsed by default, announcements dismissed by tapping blank space, recently played includes servers); not yet verified on a real device. The plugin workshop currently lists 0 plugins.',
       cols: ['ZyNova', 'ZalithLauncher2 (upstream)'],
       rows: [
         ['Positioning', 'Deeply modified fork with its own name, package, repository and releases; unofficial. GPL-3.0 + additional terms', 'The upstream original. GPL-3.0 + additional naming terms'],
@@ -199,7 +199,7 @@ export const en: Dict = {
   },
   download: {
     latest: { eyebrow: 'Latest stable', lead: 'Minecraft: Java Edition is required. After installation, follow the prompts for region check, storage permission, the three notices and age selection.', note: "Download only from this repository's Releases; installers from other sources are not ZyNova.", github: 'GitHub Releases' },
-    pre: { title: 'Beta (pre-release)', text: 'The most recent beta is {v} ({d}); its changes have since shipped in stable 28.9.0, so most users should download stable. Betas may be unstable; per-ABI packages are only in Release assets, and the site download stays the stable universal APK.', none: 'No confirmed beta at the moment.', cta: 'View this beta Release' },
+    pre: { title: 'Beta (pre-release)', text: 'The most recent beta is {v} ({d}); its changes have not shipped in stable yet, so most users should download stable 28.9.0. Betas may be unstable and are not yet verified on a real device; per-ABI packages are only in Release assets, and the site download stays the stable universal APK.', none: 'No confirmed beta at the moment.', cta: 'View this beta Release' },
     single: { title: 'The website links only the universal package', text: 'The website and intro pages link only the universal APK so nobody picks the wrong architecture; per-ABI packages (arm64-v8a / armeabi-v7a / x86 / x86_64) with identical features are in the Release assets.' },
     launch: { title: 'First launch', text: 'Install the APK (Android 8.0+), then follow the on-screen prompts: region check, storage permission, three notices and age selection.' },
     verify: { title: 'Verify the package', intro: 'Release APKs are signed by the same certificate; verify the certificate SHA-256 with the commands below (use the second line without the SDK):', label: 'Certificate fingerprint:', note: 'If the fingerprint does not match, do not install; go back to', releasesLink: 'Releases' },
