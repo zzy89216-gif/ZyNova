@@ -195,6 +195,21 @@ class AIChatViewModel @Inject constructor() : ViewModel() {
                     permissionMode = AISettings.permissionMode.getValue(),
                 ).collect { event ->
                     when (event) {
+                        is AgentEvent.ReasoningDelta -> {
+                            val id = currentAssistantId
+                            if (id == null) {
+                                val msg = AIMessage(
+                                    role = AIRole.ASSISTANT,
+                                    reasoning = event.text,
+                                    streaming = true,
+                                )
+                                currentAssistantId = msg.id
+                                _messages.value = _messages.value + msg
+                            } else {
+                                replaceMessage(id) { it.copy(reasoning = it.reasoning + event.text) }
+                            }
+                        }
+
                         is AgentEvent.TextDelta -> {
                             val id = currentAssistantId
                             if (id == null) {
@@ -223,6 +238,7 @@ class AIChatViewModel @Inject constructor() : ViewModel() {
                                 replaceMessage(id) {
                                     it.copy(
                                         text = finished.text.ifBlank { it.text },
+                                        reasoning = finished.reasoning.ifBlank { it.reasoning },
                                         toolCalls = finished.toolCalls,
                                         streaming = false,
                                     )

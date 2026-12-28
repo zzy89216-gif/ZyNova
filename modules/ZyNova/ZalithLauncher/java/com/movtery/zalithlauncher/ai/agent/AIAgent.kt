@@ -63,6 +63,9 @@ sealed interface AgentEvent {
     /** 模型正在输出的正文增量 */
     data class TextDelta(val text: String) : AgentEvent
 
+    /** 模型正在输出的思考增量（界面默认收起） */
+    data class ReasoningDelta(val text: String) : AgentEvent
+
     /** 一轮助手消息结束（可能带工具调用）*/
     data class TurnFinished(val message: AIMessage) : AgentEvent
 
@@ -152,11 +155,17 @@ object AIAgent {
             )
 
             val text = StringBuilder()
+            val reasoning = StringBuilder()
             val accumulators = linkedMapOf<Int, ToolCallAccumulator>()
             var failure: String? = null
 
             provider.streamChat(request).collect { event ->
                 when (event) {
+                    is AIStreamEvent.ReasoningDelta -> {
+                        reasoning.append(event.text)
+                        emit(AgentEvent.ReasoningDelta(event.text))
+                    }
+
                     is AIStreamEvent.TextDelta -> {
                         text.append(event.text)
                         emit(AgentEvent.TextDelta(event.text))
@@ -185,6 +194,7 @@ object AIAgent {
                 id = UUID.randomUUID().toString(),
                 role = AIRole.ASSISTANT,
                 text = text.toString(),
+                reasoning = reasoning.toString(),
                 toolCalls = calls,
             )
             history += assistant

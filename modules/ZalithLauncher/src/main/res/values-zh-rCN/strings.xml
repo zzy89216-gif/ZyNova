@@ -1680,6 +1680,9 @@
     <string name="ai_tool_calls">调用了工具：%1$s</string>
     <string name="ai_tool_run_command">运行命令</string>
     <string name="ai_thinking">正在思考…</string>
+    <string name="ai_reasoning_title">思考过程</string>
+    <string name="ai_reasoning_expand">展开思考过程</string>
+    <string name="ai_reasoning_collapse">收起思考过程</string>
     <string name="ai_welcome">它不是只会聊天——装游戏本体、装整合包、装模组、改设置、修崩溃，全都直接替你动手做。</string>
     <string name="ai_welcome_hint">直接下命令：「装个 1.20.1 Fabric，再装个 Sodium」</string>
     <string name="ai_welcome_need_key">请先配置 API Key 并选择模型。</string>
@@ -2318,6 +2321,7 @@
     <string name="announcement_ignore">忽略</string>
     <string name="announcement_know">知道了</string>
     <string name="announcement_open_link">查看详情</string>
+    <string name="announcement_tap_blank_to_close">点击空白处关闭</string>
     <string name="plugin_cert_unknown_title">无法验证这个插件</string>
     <string name="plugin_cert_unknown_message">读不到这个插件的签名证书，批准无法绑定到它的签名，因此不能启用。可以从原来源重新安装后再试；仍不行就不要用这一份。</string>
     <string name="plugin_identity_changed">确认期间插件发生了变化（签名或 Service 已变），没有批准任何东西。请重新核对后再启用。</string>

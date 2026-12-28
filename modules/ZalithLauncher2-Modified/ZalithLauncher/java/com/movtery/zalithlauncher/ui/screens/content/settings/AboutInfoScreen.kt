@@ -202,6 +202,7 @@ fun AboutInfoScreen(
                         ButtonIconItem(
                             icon = painterResource(R.drawable.img_avatar_zzy),
                             title = stringResource(R.string.about_launcher_author_zzy_title),
+                            prominentTitle = true,
                             text = stringResource(R.string.about_launcher_author_zzy_text, BuildKeys.LAUNCHER_NAME),
                             button = {
                                 AboutActionButton(
@@ -629,6 +630,8 @@ private fun ButtonIconItem(
     button: @Composable RowScope.() -> Unit,
     color: Color = itemColor(),
     contentColor: Color = onItemColor(),
+    /** 维护者条目把名字做大（维护者要求），其余条目保持默认 */
+    prominentTitle: Boolean = false,
 ) {
     GlassSurface(
         modifier = modifier,
@@ -657,7 +660,8 @@ private fun ButtonIconItem(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall
+                    style = if (prominentTitle) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall,
+                    fontWeight = if (prominentTitle) androidx.compose.ui.text.font.FontWeight.Bold else null
                 )
                 Text(
                     modifier = Modifier.alpha(0.7f),

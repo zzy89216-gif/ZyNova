@@ -58,6 +58,9 @@ sealed interface AIStreamEvent {
     /** 一段正文增量 */
     data class TextDelta(val text: String) : AIStreamEvent
 
+    /** 一段思考过程增量（DeepSeek reasoning_content / 兼容 reasoning） */
+    data class ReasoningDelta(val text: String) : AIStreamEvent
+
     /**
      * 工具调用增量。
      * OpenAI 会把一次调用拆成多块（id/name 只在第一块出现，参数分片到达），

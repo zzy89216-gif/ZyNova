@@ -146,6 +146,7 @@ fun AIChatScreen(
     val visibleMessages = remember(messages) {
         messages.filter { message ->
             message.text.isNotBlank() ||
+                    message.reasoning.isNotBlank() ||
                     message.toolResults.isNotEmpty() ||
                     message.error != null ||
                     message.streaming ||
@@ -171,7 +172,8 @@ fun AIChatScreen(
     // 用户切到别的页面时「操作确认」弹窗还会突然冒出来盖在别的界面上。
     val isCurrentScreen = backStackViewModel.mainScreen.currentKey is NormalNavKey.AIChat
 
-    var input by remember { mutableStateOf("") }
+    //草稿用 rememberSaveable：旋转/重组不丢已输入内容
+    var input by rememberSaveable { mutableStateOf("") }
     var drawerOpen by remember { mutableStateOf(false) }
     var showClearConfirm by remember { mutableStateOf(false) }
     var deletingId by remember { mutableStateOf<String?>(null) }
@@ -718,6 +720,11 @@ private fun MessageBubble(message: AIMessage) {
         }
 
         AIRole.ASSISTANT -> Column(modifier = Modifier.fillMaxWidth()) {
+            //思考过程：默认收起一行灰字，点开才看全文（参考 dsh Go 的折叠输出，只参考不照抄）
+            if (message.reasoning.isNotBlank()) {
+                ReasoningRow(message)
+                if (message.text.isNotBlank()) Spacer(Modifier.height(6.dp))
+            }
             if (message.text.isNotBlank()) {
                 //AI 输出同样要能长按选字复制
                 SelectionContainer {
@@ -740,7 +747,7 @@ private fun MessageBubble(message: AIMessage) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (message.streaming && message.text.isBlank()) {
+            if (message.streaming && message.text.isBlank() && message.reasoning.isBlank()) {
                 ThinkingRow()
             }
         }
@@ -831,6 +838,68 @@ private fun ToolCommandRow(result: AIToolResult) {
 
 /** 工具名兜底展示：`get_device_info` → `get device info` */
 private fun humanizeToolName(name: String): String = name.replace('_', ' ')
+
+/**
+ * 思考过程行：默认收起，只占一行；点按展开/收起全文。
+ * 判据：渐进披露（Rauch）+ 层级靠关系不靠装饰（设计系统）——
+ * 思考是次级信息，灰字小字号，不抢正文；触控高度至少 44dp（Norman）。
+ */
+@Composable
+private fun ReasoningRow(message: AIMessage) {
+    var expanded by rememberSaveable(message.id) { mutableStateOf(false) }
+    val thinking = message.streaming && message.text.isBlank()
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .heightIn(min = 44.dp)
+                .clickable { expanded = !expanded }
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (thinking) {
+                CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.5.dp)
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(
+                modifier = Modifier.weight(1f),
+                text = stringResource(
+                    if (thinking) R.string.ai_thinking else R.string.ai_reasoning_title
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Icon(
+                painter = painterResource(
+                    if (expanded) R.drawable.ic_keyboard_arrow_up
+                    else R.drawable.ic_keyboard_arrow_down
+                ),
+                contentDescription = stringResource(
+                    if (expanded) R.string.ai_reasoning_collapse else R.string.ai_reasoning_expand
+                ),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        if (expanded) {
+            SelectionContainer {
+                Text(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    text = message.reasoning,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun ThinkingRow() {

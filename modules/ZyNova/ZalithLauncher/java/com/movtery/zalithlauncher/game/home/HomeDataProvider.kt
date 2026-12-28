@@ -72,7 +72,9 @@ data class HomeWorld(
  */
 data class HomeServer(
     val instance: Version,
-    val server: ServerData
+    val server: ServerData,
+    /** servers.dat 修改时间：服务器没有 lastPlayed，用它近似最近游玩排序 */
+    val lastPlayedMillis: Long = 0L
 )
 
 /**
@@ -267,7 +269,7 @@ object HomeDataProvider {
 
             val allServers = AllServers()
             allServers.loadServers(dataFile)
-            allServers.serverList.take(limit).map { HomeServer(instance, it) }
+            allServers.serverList.take(limit).map { HomeServer(instance, it, dataFile.lastModified()) }
         }.getOrElse { e ->
             //⚠️ 协程被取消（离开页面 / 切换实例）不是「读取失败」，不能记 WARNING 也不能吞掉取消信号
             if (e is kotlinx.coroutines.CancellationException) throw e

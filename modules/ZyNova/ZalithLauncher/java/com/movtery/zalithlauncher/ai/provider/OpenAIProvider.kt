@@ -152,6 +152,12 @@ class OpenAIProvider(
 
             val delta = choice["delta"]?.jsonObject ?: return@collect
 
+            //思考过程：DeepSeek 用 reasoning_content，部分兼容服务用 reasoning
+            (delta["reasoning_content"]?.jsonPrimitive?.contentOrNull
+                ?: delta["reasoning"]?.jsonPrimitive?.contentOrNull)
+                ?.takeIf { it.isNotEmpty() }
+                ?.let { emit(AIStreamEvent.ReasoningDelta(it)) }
+
             delta["content"]?.jsonPrimitive?.contentOrNull
                 ?.takeIf { it.isNotEmpty() }
                 ?.let { emit(AIStreamEvent.TextDelta(it)) }
@@ -202,6 +208,10 @@ class OpenAIProvider(
                 put("role", "assistant")
                 // 只有工具调用、没有正文时，content 必须是 null
                 if (msg.text.isNotBlank()) put("content", msg.text) else put("content", JsonNull)
+                //带工具调用的轮次必须把思考原样带回（DeepSeek 思考模式要求），纯正文轮不带
+                if (msg.toolCalls.isNotEmpty() && msg.reasoning.isNotBlank()) {
+                    put("reasoning_content", msg.reasoning)
+                }
                 if (msg.toolCalls.isNotEmpty()) {
                     putJsonArray("tool_calls") {
                         msg.toolCalls.forEach { call ->

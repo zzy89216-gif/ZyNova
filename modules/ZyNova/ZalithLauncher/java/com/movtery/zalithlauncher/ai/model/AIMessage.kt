@@ -103,6 +103,8 @@ data class AIMessage(
     val role: AIRole,
     /** 文本内容（助手回答、用户输入、系统提示）*/
     val text: String = "",
+    /** 模型思考过程（reasoning_content）：界面默认收起，只展示不参与正文 */
+    val reasoning: String = "",
     /** 助手要求调用的工具 */
     val toolCalls: List<AIToolCall> = emptyList(),
     /** 工具执行结果（role = TOOL 时使用）*/
@@ -120,5 +122,5 @@ data class AIMessage(
     val error: String? = null,
 ) {
     val isEmpty: Boolean
-        get() = text.isBlank() && toolCalls.isEmpty() && toolResults.isEmpty() && error == null
+        get() = text.isBlank() && reasoning.isBlank() && toolCalls.isEmpty() && toolResults.isEmpty() && error == null
 }

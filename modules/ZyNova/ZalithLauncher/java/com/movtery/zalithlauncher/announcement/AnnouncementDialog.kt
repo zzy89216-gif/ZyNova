@@ -24,10 +24,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,7 +39,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -95,6 +92,7 @@ fun AnnouncementHost() {
             modifier = Modifier
                 .padding(24.dp)
                 .widthIn(max = 520.dp)
+                .heightIn(max = 600.dp)
                 .fillMaxWidth()
                 //卡片内点击不穿透到空白关闭
                 .clickable(
@@ -114,7 +112,8 @@ fun AnnouncementHost() {
                 Spacer(Modifier.height(12.dp))
                 Column(
                     modifier = Modifier
-                        .heightIn(max = 420.dp)
+                        //正文再长也只在卡片内滚动，底部提示永远可见
+                        .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState())
                 ) {
                     //HTML 子集原生渲染（净化后），纯文本同样兼容
@@ -136,23 +135,17 @@ fun AnnouncementHost() {
                     }
                     Spacer(Modifier.height(4.dp))
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    if (current.isAlways) {
-                        TextButton(onClick = dismiss) {
-                            Text(stringResource(R.string.announcement_close))
-                        }
-                    } else {
-                        TextButton(onClick = dismiss) {
-                            Text(stringResource(R.string.announcement_ignore))
-                        }
-                        TextButton(onClick = dismiss) {
-                            Text(stringResource(R.string.announcement_know))
-                        }
-                    }
-                }
+                //不再放「忽略 / 知道了」按钮：正文长时按钮会被顶没，
+                //统一点空白处关闭，底部明示（维护者要求）
+                Text(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    text = stringResource(R.string.announcement_tap_blank_to_close),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
             }
         }
     }

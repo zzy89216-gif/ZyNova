@@ -111,7 +111,7 @@ private const val RECENT_WORLDS_LIMIT = 4
  */
 private object HomeCardsCache {
     var instances: List<HomeInstance> = emptyList()
-    var recentWorlds: List<HomeWorld> = emptyList()
+    var recentEntries: List<RecentEntry> = emptyList()
     var loaded: Boolean = false
     var loadFailed: Boolean = false
 }
@@ -198,7 +198,7 @@ fun cardHomePage(
     var loaded by remember { mutableStateOf(HomeCardsCache.loaded) }
 
     //最近游玩的 4 个世界（跨实例聚合，按最后游玩时间倒序）
-    var recentWorlds by remember { mutableStateOf(HomeCardsCache.recentWorlds) }
+    var recentEntries by remember { mutableStateOf(HomeCardsCache.recentEntries) }
 
     //创建世界 / 添加服务器后需要重新读取该实例的世界与服务器列表
     var reloadToken by remember { mutableStateOf(0) }
@@ -277,7 +277,7 @@ fun cardHomePage(
         //扫描慢 / 出错时回退到「刚加载好的实例世界聚合」，保证主页立即有内容、不被拖住。
         //回退数据只覆盖已加载的实例模块（最多 4 个实例），是降级路径而不是常态。
         val fallbackWorlds = instances.flatMap { instance -> instance.worlds }
-        recentWorlds = runCatching {
+        val worlds = runCatching {
             kotlinx.coroutines.withTimeout(RECENT_WORLDS_LOAD_TIMEOUT_MS) {
                 HomeDataProvider.allWorlds()
             }
@@ -290,9 +290,16 @@ fun cardHomePage(
         }
             .sortedByDescending { world -> world.lastPlayedMillis }
             .take(RECENT_WORLDS_LIMIT)
+        //最近游玩含服务器：世界与已保存服务器混排按时间倒序，一行最多 4 个
+        val servers = instances.flatMap { it.servers }
+            .distinctBy { "${it.instance.getVersionName()}#${it.server.name}#${it.server.originIp}" }
+        recentEntries = (worlds.map { RecentEntry.World(it) } +
+            servers.map { RecentEntry.Server(it) })
+            .sortedByDescending { it.lastPlayedMillis }
+            .take(RECENT_WORLDS_LIMIT)
 
         loaded = true
-        HomeCardsCache.recentWorlds = recentWorlds
+        HomeCardsCache.recentEntries = recentEntries
         HomeCardsCache.loaded = true
         HomeCardsCache.loadFailed = loadFailed
     }
@@ -340,12 +347,13 @@ fun cardHomePage(
         verticalArrangement = Arrangement.spacedBy(14.dp * cardScale)
     ) {
         //主页顶部：最近游玩的 4 个世界 + 「更多」卡片（没有世界时整块不显示）
-        if (recentWorlds.isNotEmpty()) {
+        if (recentEntries.isNotEmpty()) {
             RecentWorldsSection(
-                worlds = recentWorlds,
+                entries = recentEntries,
                 scale = cardScale,
                 material = material,
                 onPlayWorld = onPlayWorld,
+                onJoinServer = onJoinServer,
                 onOpenWorldList = onOpenWorldList
             )
         }
@@ -607,11 +615,12 @@ internal fun HomeEntryChip(
     scale: Float,
     reorderModifier: Modifier,
     material: HomeButtonMaterial,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    /** 一行等宽均分时为 true：去掉最小宽度，否则手机一行 3 个会被撑破 */
+    fillWidth: Boolean = false
 ) {
     HomeMaterialChip(
-        modifier = Modifier
-            .widthIn(min = (120 * scale).dp, max = (240 * scale).dp)
+        modifier = (if (fillWidth) Modifier else Modifier.widthIn(min = (120 * scale).dp, max = (240 * scale).dp))
             .then(reorderModifier),
         material = material,
         onClick = onClick
