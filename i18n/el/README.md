@@ -17,17 +17,17 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
+> 📌 **Latest stable: 28.9.1** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Stable-28.9.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
+[![Release](https://img.shields.io/badge/Stable-28.9.1-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
 
 Ένας launcher για **Minecraft: Java Edition** σε Android, που συντηρείται ανεξάρτητα με βάση τον κώδικα του ZalithLauncher2. Δεν είναι επίσημη έκδοση.
 
 
 ## Λήψη
 
-- **Latest stable 28.9.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk>
+- **Latest stable 28.9.1 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk>
 
 Android 8.0 ή νεότερο· εγκαταστήστε απευθείας το APK και στην πρώτη εκκίνηση ακολουθήστε τις οδηγίες στην οθόνη.
 
@@ -38,7 +38,7 @@ Android 8.0 ή νεότερο· εγκαταστήστε απευθείας το
 - **Automatic required dependencies (quick paths)**: quick install from version management, favorites quick download and AI installs resolve and download required dependencies recursively; installing from a project page installs only the chosen file, with dependencies listed in the dialog to open and install manually. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
 - **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
 - **Home screen**: large character model with account and version cards (round launch button on the version card; long-press the version area to pick a version).
-- **Πρόσθετα (πειραματικά)**: επεκτάσεις σε ξεχωριστή διεργασία, κάρτες και θέματα αρχικής οθόνης· η ενεργοποίηση απαιτεί προειδοποίηση + επαλήθευση κλειδώματος οθόνης· τα διακριτικά λογαριασμού και τα κλειδιά API δεν παρέχονται ποτέ σε πρόσθετα. Το εργαστήριο είναι αυτή τη στιγμή άδειο (0 καταχωρήσεις), το πρωτόκολλο δεν έχει παγώσει· η σταθερή έκδοση 28.9.0 περιλαμβάνει Plugin API v2, κάρτες εισόδου σε δέκα επιφάνειες διεπαφής και άγκιστρα για καθρέφτες λήψης και ορίσματα εκκίνησης.
+- **Πρόσθετα (πειραματικά)**: επεκτάσεις σε ξεχωριστή διεργασία, κάρτες και θέματα αρχικής οθόνης· η ενεργοποίηση απαιτεί προειδοποίηση + επαλήθευση κλειδώματος οθόνης· τα διακριτικά λογαριασμού και τα κλειδιά API δεν παρέχονται ποτέ σε πρόσθετα. Το εργαστήριο είναι αυτή τη στιγμή άδειο (0 καταχωρήσεις), το πρωτόκολλο δεν έχει παγώσει· η σταθερή έκδοση 28.9.1 περιλαμβάνει Plugin API v2, κάρτες εισόδου σε δέκα επιφάνειες διεπαφής και άγκιστρα για καθρέφτες λήψης και ορίσματα εκκίνησης.
 - **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
 - **Completely free, no ads.**
 

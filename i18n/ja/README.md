@@ -17,22 +17,22 @@
 
 # ZyNova
 
-> 📌 **最新安定版：28.9.0**（ユニバーサル APK、Android 8.0+）· [ダウンロード](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
+> 📌 **最新安定版：28.9.1**（ユニバーサル APK、Android 8.0+）· [ダウンロード](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Stable-28.9.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
+[![Release](https://img.shields.io/badge/Stable-28.9.1-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
 
 Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 のソースから独立して開発・配布しています（公式ビルドではありません）。
 
 
 ## ダウンロードとインストール手順
 
-1. 最新安定版 **28.9.0** のユニバーサル APK をダウンロード：<https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk>（Android 8.0 以降）
+1. 最新安定版 **28.9.1** のユニバーサル APK をダウンロード：<https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk>（Android 8.0 以降）
 2. APK をそのままインストールします（不明なアプリのインストール許可を求められたら許可してください）。
 3. 初回起動時は画面の案内に従い、初期設定・年齢区分の確認・共通ストレージ権限・リソース展開を完了します。
 4. Microsoft アカウントでログインし、バージョンを選んで「ゲームを起動」を押します。Minecraft: Java Edition の所有が別途必要です。
 
-安定版 28.9.0 の起動ボタンはバージョンカード右側の丸いボタンです。バージョン欄を長押しするとバージョンを選べます。公式サイトとこのページの主ダウンロードは安定版です。
+安定版 28.9.1 の起動ボタンはバージョンカード右側の丸いボタンです。バージョン欄を長押しするとバージョンを選べます。公式サイトとこのページの主ダウンロードは安定版です。
 
 ## 完全比較：ZalithLauncher2 との全ての違い
 
@@ -72,7 +72,7 @@ Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 
 - **データ**：ゲームデータは共通ストレージの `/ZyNova/.Minecraft` にあり、アンインストールしても残ります。ローカルアーカイブはアプリ専用フォルダに SHA-256 重複排除で保存され、アンインストールで消えます。
 - **完全無料、広告なし。**
 
-> ⚠️ **実験的機能（安定機能とは分けて考えてください）**：PCL / 紅石マルチプレイ、プラグイン（別プロセス拡張、ホームカードとテーマ。有効化には警告とロック画面認証が必要。アカウントトークンと API キーはプラグインに渡りません。公開されているプラグインはまだ0件、プロトコル未凍結。正式版 28.9.0 には Plugin API v2（10 のインターフェース面への入口カード、ダウンロードミラー／起動引数フック）が含まれます）、LTW-Turbo / MobileGL レンダラー。不安定だったりバージョンで変わる場合があります。大事なセーブは先にバックアップしてください。
+> ⚠️ **実験的機能（安定機能とは分けて考えてください）**：PCL / 紅石マルチプレイ、プラグイン（別プロセス拡張、ホームカードとテーマ。有効化には警告とロック画面認証が必要。アカウントトークンと API キーはプラグインに渡りません。公開されているプラグインはまだ0件、プロトコル未凍結。正式版 28.9.1 には Plugin API v2（10 のインターフェース面への入口カード、ダウンロードミラー／起動引数フック）が含まれます）、LTW-Turbo / MobileGL レンダラー。不安定だったりバージョンで変わる場合があります。大事なセーブは先にバックアップしてください。
 
 ## インストールパッケージの検証
 

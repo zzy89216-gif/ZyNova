@@ -17,17 +17,17 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
+> 📌 **Latest stable: 28.9.1** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Stable-28.9.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
+[![Release](https://img.shields.io/badge/Stable-28.9.1-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
 
 Лаунчер **Minecraft: Java Edition** для Android на коді ZalithLauncher2. Незалежний проєкт, не офіційна збірка.
 
 
 ## Завантаження
 
-- **Latest stable 28.9.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk>
+- **Latest stable 28.9.1 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk>
 
 Android 8.0 або новіше; встановіть APK напряму, а під час першого запуску дотримуйтесь підказок на екрані.
 
@@ -38,7 +38,7 @@ Android 8.0 або новіше; встановіть APK напряму, а п�
 - **Automatic required dependencies (quick paths)**: quick install from version management, favorites quick download and AI installs resolve and download required dependencies recursively; installing from a project page installs only the chosen file, with dependencies listed in the dialog to open and install manually. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
 - **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
 - **Home screen**: large character model with account and version cards (round launch button on the version card; long-press the version area to pick a version).
-- **Плагіни (експериментально)**: розширення в окремому процесі, картки й теми головного екрана; активація потребує попередження + перевірки блокуванням екрана; токени облікового запису та ключі API ніколи не надаються плагінам. Майстерня зараз порожня (0 записів), протокол не заморожено; стабільна версія 28.9.0 містить Plugin API v2, картки входу на десяти поверхнях інтерфейсу та хуки дзеркал завантаження й аргументів запуску.
+- **Плагіни (експериментально)**: розширення в окремому процесі, картки й теми головного екрана; активація потребує попередження + перевірки блокуванням екрана; токени облікового запису та ключі API ніколи не надаються плагінам. Майстерня зараз порожня (0 записів), протокол не заморожено; стабільна версія 28.9.1 містить Plugin API v2, картки входу на десяти поверхнях інтерфейсу та хуки дзеркал завантаження й аргументів запуску.
 - **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
 - **Completely free, no ads.**
 

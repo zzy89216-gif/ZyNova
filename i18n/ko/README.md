@@ -17,17 +17,17 @@
 
 # ZyNova
 
-> 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
+> 📌 **Latest stable: 28.9.1** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-brightgreen)](https://developer.android.com/)
-[![Release](https://img.shields.io/badge/Stable-28.9.0-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
+[![Release](https://img.shields.io/badge/Stable-28.9.1-blue)](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk)
 
 Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스에서 독립적으로 개발·배포하며 공식 빌드가 아닙니다.
 
 
 ## 다운로드
 
-- **Latest stable 28.9.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk>
+- **Latest stable 28.9.1 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.1/ZyNova-28.9.1.apk>
 
 Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 따르세요.
 
@@ -38,7 +38,7 @@ Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 �
 - **Automatic required dependencies (quick paths)**: quick install from version management, favorites quick download and AI installs resolve and download required dependencies recursively; installing from a project page installs only the chosen file, with dependencies listed in the dialog to open and install manually. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
 - **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
 - **Home screen**: large character model with account and version cards (round launch button on the version card; long-press the version area to pick a version).
-- **플러그인(실험적)**: 별도 프로세스 확장, 홈 카드와 테마; 활성화에는 경고 + 잠금 화면 인증이 필요하며, 계정 토큰과 API 키는 플러그인에 절대 제공되지 않습니다. 워크숍은 현재 비어 있고(0개), 프로토콜은 고정되지 않았습니다. 정식 버전 28.9.0에는 Plugin API v2와 열 개 인터페이스 표면의 진입 카드, 다운로드 미러 및 실행 인수 훅이 포함되어 있습니다.
+- **플러그인(실험적)**: 별도 프로세스 확장, 홈 카드와 테마; 활성화에는 경고 + 잠금 화면 인증이 필요하며, 계정 토큰과 API 키는 플러그인에 절대 제공되지 않습니다. 워크숍은 현재 비어 있고(0개), 프로토콜은 고정되지 않았습니다. 정식 버전 28.9.1에는 Plugin API v2와 열 개 인터페이스 표면의 진입 카드, 다운로드 미러 및 실행 인수 훅이 포함되어 있습니다.
 - **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
 - **Completely free, no ads.**
 
