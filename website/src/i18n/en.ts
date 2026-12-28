@@ -56,7 +56,7 @@ export const en: Dict = {
     },
     compare: {
       eyebrow: 'Full comparison', title: 'Every gap vs ZalithLauncher2',
-      lead: 'Latest stable is 28.9.0 (player model, account and version cards on the right, round launch button on the version card, long-press the version area to pick a version; the website main download is this universal APK). The latest beta, 28.9.1, is out (AI reasoning collapsed by default, announcements dismissed by tapping blank space, recently played includes servers); not yet verified on a real device. The plugin workshop currently lists 0 plugins.',
+      lead: 'Latest stable is 28.9.0 (player model, account and version cards on the right, round launch button on the version card, long-press the version area to pick a version; the website main download is this universal APK). The latest beta, 28.9.1, is out (AI reasoning collapsed by default, announcements dismissed by tapping blank space, recently played includes servers, sponsor section on About); not yet verified on a real device. The plugin workshop currently lists 0 plugins.',
       cols: ['ZyNova', 'ZalithLauncher2 (upstream)'],
       rows: [
         ['Positioning', 'Deeply modified fork with its own name, package, repository and releases; unofficial. GPL-3.0 + additional terms', 'The upstream original. GPL-3.0 + additional naming terms'],

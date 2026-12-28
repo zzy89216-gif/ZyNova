@@ -44,7 +44,7 @@
 
 The home screen is **card-based** by default (switch between Blank / Card Home under Settings → Basics → Home). From top to bottom:
 
-1. **Recently played**: worlds you played last, aggregated across instances, up to four of them. Tap one to launch it; **View all** opens the **All worlds** list with search, sorting and filtering by instance / game version — see [Installing or importing worlds](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-world.md). Since the 28.9.1 beta, worlds and saved servers are mixed in a single row (3 on phones, 4 on tablets), long names are ellipsized, and View all sits in the title row.
+1. **Recently played**: worlds you played last, aggregated across instances, up to four of them on stable 28.9.0. Tap one to launch it; **View all** opens the **All worlds** list with search, sorting and filtering by instance / game version — see [Installing or importing worlds](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-world.md). Since the 28.9.1 beta, worlds and saved servers are mixed in a single row (3 on phones, 4 on tablets), long names are ellipsized, and View all sits in the title row.
 2. **News section**: below the recent worlds, your imported custom cards come first, then the built-in news cards (Minecraft news / Java version updates / Modrinth / CurseForge / Minecraft community), **on by default**. The switch and card management are under Settings → Basics → Home: add, remove, hide or reorder cards. When offline or when a request fails it uses the local cache and never blocks the rest of the home page — see [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md).
 
 To add your own content: Settings → Basics → Home → Manage news cards, then use **Import from device** or **Import from link** to create a card. New cards always sit on top of the news section — see [Custom home page](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/custom-home.md).
@@ -110,3 +110,7 @@ To add your own content: Settings → Basics → Home → Manage news cards, the
   Game Assistant, Samsung Game Booster, RedMagic / nubia Game Space, ASUS ROG Armoury Crate). After adding ZyNova
   to the game list, enable performance mode, super resolution, frame interpolation and frame stabilization in the
   system; these visual switches are controlled by the system, and what is available depends on the phone and OS.
+
+## Sponsor section on About
+
+The About page has a dedicated Sponsor section with xyc-launcher, linking to https://github.com/xyc-launcher/launcher , thanking them for sponsoring ZyNova. Stable 28.9.0 does not have this section yet.

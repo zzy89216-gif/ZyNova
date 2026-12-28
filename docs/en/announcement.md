@@ -3,8 +3,7 @@
 > **Version note:** announcements are available since the 28.7.10 beta (prerelease), experimental;
 > **the current stable release includes them (stable 28.7.5 did not)**. The source is one file,
 > `announcement.json` at the repository root, edited by the
-> maintainer; the shipped template has `enabled=false` so nothing
-> pops up on launch. The Chinese edition is authoritative.
+> maintainer; the current announcement is `enabled=true` (6000+80% survey edition, id `celebrate-6000-survey-20261227-1`, once). The Chinese edition is authoritative.
 
 ## Closing it
 
