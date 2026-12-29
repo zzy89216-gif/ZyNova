@@ -152,7 +152,7 @@ export const en: Dict = {
     },
     v2: {
       proof: ['Completely free · No ads', 'Stable 28.9.0', 'Android 8.0+', 'Universal APK'],
-      shotCap: 'Real in-app UI (older home-screen screenshot; 28.9.0 shows a large player model with account/version cards, a round launch button, long-press to pick a version).',
+      shotCap: 'Real in-app UI (stable 28.9.0 home screen: large player model with account/version cards, round launch button, long-press the version area to pick a version).',
       pathsEyebrow: 'Pick by use case', pathsTitle: 'How do you want to play?',
       paths: [
         { t: 'Just play', d: 'Get the stable universal APK and keep defaults. Minecraft: Java Edition required.', a: 'Download stable' },
