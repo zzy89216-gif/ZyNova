@@ -293,7 +293,7 @@ modules 层三类类别目录 `ZalithLauncher2-Original/`（上游原样）/ `Zy
 
 ### 0. 前置
 - 版本号只改 `modules/ZalithLauncher/gradle.properties`（name + code），**别处不要写死版本号**。
-- 同步：`meta/CHANGELOG.md`、`meta/HANDOFF.md`、`meta/HANDOFF_BRIEF.md`、`docs/`，以及介绍页 `README.md`（中文默认）/ `README_EN.md`（英文版） + `i18n/*/README.md`（日/俄/西 3 个语言，含中英主版共 5，索引见 `i18n/README.md`）；**官网内容见本节第 7 步**。
+- 同步：`meta/CHANGELOG.md`、`meta/HANDOFF.md`、`meta/HANDOFF_BRIEF.md`、`docs/`，以及介绍页 `README.md`（中文默认）/ `README_EN.md`（英文版） + `i18n/*/README.md`（日/繁 2 个语言，含中英主版共 4，语言行不折叠，索引见 `i18n/README.md`）；**官网内容见本节第 7 步**。
 - 推送命令（Token 只放命令行，**绝不入库**）：
   ```bash
   git -c credential.helper= push "https://<user>:<TOKEN>@github.com/zzy89216-gif/ZyNova.git" HEAD:main

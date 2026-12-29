@@ -1,9 +1,7 @@
 <p align="center">🎉 <b>ZyNova の累計インストール数が 6,000 を突破しました。すべてのユーザーの皆さま、ありがとうございます。</b> 🎉</p>
 <p align="center"><sub>ユーザー調査（300人）：80%が ZyNova をメインのランチャーとして使っています。</sub></p>
 
-<details align="center"><summary>🌐 Languages</summary>
-<sub><a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <b>日本語</b> · <a href="../ru/README.md">Русский</a> · <a href="../es/README.md">Español</a></sub>
-</details>
+<p align="center"><sub>🌐 <a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <b>日本語</b> · <a href="../zh-Hant/README.md">繁體中文</a></sub></p>
 
 <p align="center"><img src="../../docs/assets/icon.png" width="96" alt="ZyNova"></p>
 

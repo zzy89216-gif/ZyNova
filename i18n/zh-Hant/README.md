@@ -1,9 +1,9 @@
-<p align="center">🎉 <b>ZyNova ha superado las 6.000 instalaciones acumuladas: gracias a cada usuario.</b> 🎉</p>
-<p align="center"><sub>User survey (300 people): 80% already use ZyNova as their main launcher.</sub></p>
+<p align="center">🎉 <b>ZyNova 累計裝機量突破 6,000，感謝每一位用戶。</b> 🎉</p>
+<p align="center"><sub>用戶調查（300 人）：80% 已把 ZyNova 當成主力啟動器。</sub></p>
 
-<details align="center"><summary>🌐 Languages</summary>
-<sub><a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <a href="../ja/README.md">日本語</a> · <a href="../ru/README.md">Русский</a> · <b>Español</b></sub>
-</details>
+<p align="center"><sub>🌐 語言 / Languages: <a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <a href="../ja/README.md">日本語</a> · <b>繁體中文</b></sub></p>
+
+<p align="center"><sub><a href="https://zynova-launcher.pages.dev/">官网 / Website</a></sub></p>
 
 <p align="center"><img src="../../docs/assets/icon.png" width="96" alt="ZyNova"></p>
 
@@ -11,17 +11,19 @@
 
 > 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 
-Un lanzador de **Minecraft: Java Edition** para Android, mantenido de forma independiente a partir del código de ZalithLauncher2. No es una compilación oficial.
+Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原始碼獨立開發與發佈，不是官方版本。
 
-## Descarga
+**28.7.5 更新**：授權變更為 GPL-3.0（附加条款见 LICENSE）；老用戶升級後重新確認三份條款（年齡驗證不重走）。
+
+## 下載
 
 - **Latest stable 28.9.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk>
 
-Android 8.0 o superior; instala el APK directamente y en el primer inicio sigue las indicaciones en pantalla.
+Android 8.0 以上；下載 APK 後直接安裝，首次啟動依畫面提示操作。
 
 <p align="center">
   <img src="../../docs/assets/readme/comparison-zl2.jpg" width="1000" alt="ZyNova vs ZalithLauncher2">
-  <br><sub>Consulte el producto real.</sub>
+  <br><sub>請以實際為準。</sub>
 </p>
 
 <p align="center"><sub>📜 <a href="../../LICENSE">GPL-3.0 + Section 7 Additional Terms</a> · <a href="../../TRADEMARK.md">Trademark</a> · Based on <a href="https://github.com/ZalithLauncher/ZalithLauncher2">ZalithLauncher2</a> · <a href="../../meta/THIRD_PARTY_NOTICES.md">Third-party notices</a></sub></p>
@@ -32,7 +34,7 @@ Android 8.0 o superior; instala el APK directamente y en el primer inicio sigue 
   <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova" alt="ZyNova contributors" />
 </a>
 
-## ⭐ Historial de estrellas y descargas
+## ⭐ 星標歷史與下載量
 
 <p align="center">
   <a href="https://www.star-history.com/#zzy89216-gif/ZyNova&Date">

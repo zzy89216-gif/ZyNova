@@ -17,8 +17,7 @@ Simplified Chinese and English live at the repository root ([README.md](../READM
 | 简体中文 | [README.md](../README.md) | 主页面（默认，中文为主语言） |
 | English | [README_EN.md](../README_EN.md) | 英文版 |
 | 日本語 | [ja](ja/README.md) | — |
-| Русский | [ru](ru/README.md) | — |
-| Español | [es](es/README.md) | — |
+| 繁體中文 | [zh-Hant](zh-Hant/README.md) | — |
 
 > 📚 完整的用户文档目前只有中文与英文两套（[docs/zh](../docs/zh/README.md) · [docs/en](../docs/en/README.md)）；
 > 各语言页面里的文档链接指向英文版。
