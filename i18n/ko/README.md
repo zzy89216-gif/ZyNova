@@ -1,11 +1,20 @@
 <p align="center">🎉 <b>ZyNova 누적 설치 수가 6,000을 돌파했습니다. 모든 사용자분께 감사드립니다.</b> 🎉</p>
 <p align="center"><sub>사용자 조사(300명): 80%가 이미 ZyNova를 주 런처로 사용하고 있습니다.</sub></p>
+<p align="center"><sub>출처: 설치 수는 2026년 12월 기준 유지관리자의 누적 집계입니다(GitHub Release 다운로드 수가 아니며, 실시간 수치는 아래 배지를 참고하세요). 80%는 2026-12-27 유지관리자가 300명의 사용자를 대상으로 실시한 조사 결과입니다.</sub></p>
 
 <p align="center"><sub>🌐 <a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <a href="../ja/README.md">日本語</a> · <b>한국어</b> · <a href="../zh-Hant/README.md">繁體中文</a></sub></p>
 
 <p align="center"><img src="../../docs/assets/icon.png" width="96" alt="ZyNova"></p>
 
 # ZyNova
+
+<p align="center">
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest"><img src="https://img.shields.io/github/v/release/zzy89216-gif/ZyNova?style=flat-square&label=release" alt="Latest release"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases"><img src="https://img.shields.io/github/downloads/zzy89216-gif/ZyNova/total?style=flat-square&label=downloads" alt="GitHub downloads"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/stargazers"><img src="https://img.shields.io/github/stars/zzy89216-gif/ZyNova?style=flat-square" alt="GitHub stars"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+">
+</p>
 
 > 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 

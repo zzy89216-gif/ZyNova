@@ -1,5 +1,6 @@
 <p align="center">🎉 <b>ZyNova 累计装机量突破 6,000，感谢每一位用户。</b> 🎉</p>
 <p align="center"><sub>用户调查（300 人）：80% 已把 ZyNova 当成主力启动器。</sub></p>
+<p align="center"><sub>数据来源：装机量为维护者截至 2026 年 12 月的累计统计（非 GitHub Release 下载量，实时下载见下方徽章）；80% 来自 2026-12-27 维护者对 300 名用户的调查。</sub></p>
 
 <p align="center"><sub>🌐 语言 / Languages: <b>简体中文</b> · <a href="README_EN.md">English</a> · <a href="i18n/ja/README.md">日本語</a> · <a href="i18n/ko/README.md">한국어</a> · <a href="i18n/zh-Hant/README.md">繁體中文</a></sub></p>
 
@@ -15,6 +16,14 @@
 <p align="center">
   <b>为 Android 打造的 Minecraft: Java Edition 启动器</b><br>
   <sub>基于 ZalithLauncher2 · 非官方 · GPL-3.0 + 第七条附加条款</sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest"><img src="https://img.shields.io/github/v/release/zzy89216-gif/ZyNova?style=flat-square&label=release" alt="Latest release"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases"><img src="https://img.shields.io/github/downloads/zzy89216-gif/ZyNova/total?style=flat-square&label=downloads" alt="GitHub downloads"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/stargazers"><img src="https://img.shields.io/github/stars/zzy89216-gif/ZyNova?style=flat-square" alt="GitHub stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+">
 </p>
 
 > 只受理最新正式版/测试版的 Bug 反馈；旧版本问题请自行升级验证，不升级的一律直接 Close，不提供任何技术支持。
