@@ -1,5 +1,8 @@
 <p align="center">🎉 <b>ZyNova 累计装机量突破 6,000，感谢每一位用户。</b> 🎉</p>
-<p align="center"><sub>语言 / Languages: <b>简体中文</b> · <a href="README_EN.md">English</a> · <a href="i18n/ja/README.md">日本語</a> · <a href="i18n/ru/README.md">Русский</a> · <a href="i18n/es/README.md">Español</a></sub>
+<p align="center"><sub>用户调查（300 人）：80% 已把 ZyNova 当成主力启动器。</sub></p>
+
+<details align="center"><summary>🌐 Languages</summary>
+<sub>语言 / Languages: <b>简体中文</b> · <a href="README_EN.md">English</a> · <a href="i18n/ja/README.md">日本語</a> · <a href="i18n/ru/README.md">Русский</a> · <a href="i18n/es/README.md">Español</a></sub>
 </details>
 
 <p align="center">

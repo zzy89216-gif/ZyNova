@@ -1,5 +1,8 @@
 <p align="center">🎉 <b>Общее число установок ZyNova превысило 6 000 — спасибо каждому пользователю.</b> 🎉</p>
-<p align="center"><sub><a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <a href="../ja/README.md">日本語</a> · <b>Русский</b> · <a href="../es/README.md">Español</a></sub>
+<p align="center"><sub>User survey (300 people): 80% already use ZyNova as their main launcher.</sub></p>
+
+<details align="center"><summary>🌐 Languages</summary>
+<sub><a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <a href="../ja/README.md">日本語</a> · <b>Русский</b> · <a href="../es/README.md">Español</a></sub>
 </details>
 
 <p align="center"><img src="../../docs/assets/icon.png" width="96" alt="ZyNova"></p>
