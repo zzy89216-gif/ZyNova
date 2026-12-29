@@ -1,6 +1,6 @@
-<p align="center">🎉 <b>ZyNova 累计装机量突破 6,000，感谢每一位用户。</b> 🎉</p>
+<p align="center">🎉 <b>ZyNova 预计累计装机量 6,000+，感谢每一位用户。</b> 🎉</p>
 <p align="center"><sub>用户调查（300 人）：80% 已把 ZyNova 当成主力启动器。</sub></p>
-<p align="center"><sub>数据来源：装机量为维护者截至 2026 年 12 月的累计统计（非 GitHub Release 下载量，实时下载见下方徽章）；80% 来自 2026-12-27 维护者对 300 名用户的调查。</sub></p>
+<p align="center"><sub>数据来源：6,000+ 为维护者根据各渠道分发、下载等记录作出的估算，并非精确统计，也不是 GitHub Release 下载量（实时下载见下方徽章）；80% 来自 2026-12-27 对 300 名用户的调查。</sub></p>
 
 <p align="center"><sub>🌐 语言 / Languages: <b>简体中文</b> · <a href="README_EN.md">English</a> · <a href="i18n/ja/README.md">日本語</a> · <a href="i18n/ko/README.md">한국어</a> · <a href="i18n/zh-Hant/README.md">繁體中文</a></sub></p>
 

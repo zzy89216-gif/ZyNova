@@ -1,6 +1,6 @@
-<p align="center">🎉 <b>ZyNova has passed 6,000 total installs — thank you to every user.</b> 🎉</p>
+<p align="center">🎉 <b>ZyNova is estimated to have 6,000+ total installs — thank you to every user.</b> 🎉</p>
 <p align="center"><sub>User survey (300 people): 80% already use ZyNova as their main launcher.</sub></p>
-<p align="center"><sub>Source: installs are the maintainer's cumulative count as of December 2026 (not GitHub Release downloads; see the live badge below); 80% is from the maintainer's 2026-12-27 survey of 300 users.</sub></p>
+<p align="center"><sub>Source: 6,000+ is the maintainer's estimate based on distribution and download records across channels — not an exact count, and not GitHub Release downloads (see the live badge below); 80% is from the 2026-12-27 survey of 300 users.</sub></p>
 
 <p align="center"><sub>🌐 Languages: <a href="README.md">简体中文</a> · <b>English</b> · <a href="i18n/ja/README.md">日本語</a> · <a href="i18n/ko/README.md">한국어</a> · <a href="i18n/zh-Hant/README.md">繁體中文</a></sub></p>
 
