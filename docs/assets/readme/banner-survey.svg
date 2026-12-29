@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="84" viewBox="0 0 640 84" role="img" aria-label="80% Use ZyNova as Main Launcher">
+  <rect x="2" y="2" width="636" height="80" rx="18" fill="#ffffff" stroke="#6e40c9" stroke-width="3"/>
+  <circle cx="58" cy="42" r="26" fill="#fff8e1" stroke="#e3b341" stroke-width="3"/>
+  <text x="58" y="54" font-size="30" text-anchor="middle">🥇</text>
+  <text x="320" y="32" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" letter-spacing="2" fill="#6e40c9" text-anchor="middle">USER SURVEY · 300 PEOPLE</text>
+  <text x="320" y="64" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="27" font-weight="700" fill="#3b1d7a" text-anchor="middle">80% Use ZyNova as Main Launcher</text>
+</svg>
