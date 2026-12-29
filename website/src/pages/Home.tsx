@@ -51,6 +51,19 @@ export default function Home() {
         </figure>
       </section>
 
+      <section className="wrap milestone" aria-label="ZyNova milestones">
+        <article className="milestone-card gold">
+          <div className="milestone-num">{t.milestone.installsNum}</div>
+          <h2>{t.milestone.installsLabel}</h2>
+          <p>{t.milestone.installsNote}</p>
+        </article>
+        <article className="milestone-card violet">
+          <div className="milestone-num">{t.milestone.surveyNum}</div>
+          <h2>{t.milestone.surveyLabel}</h2>
+          <p>{t.milestone.surveyNote}</p>
+        </article>
+      </section>
+
       <section className="wrap sec" aria-labelledby="paths-h">
         <SectionHead id="paths-h" eyebrow={v.pathsEyebrow} title={v.pathsTitle} />
         <div className="grid">

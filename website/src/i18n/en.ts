@@ -11,7 +11,8 @@ export const en: Dict = {
     notfound: 'Page not found · ZyNova',
   },
   nav: { home: 'Home', product: 'Product', download: 'Download', changelog: 'Changelog', docs: 'Docs', community: 'Community', about: 'About', github: 'GitHub ↗', menu: 'Menu', skip: 'Skip to content' },
-  banner: 'ZyNova has passed 6,000 total installs — thank you to every user. In a user survey of 300 people, 80% already use ZyNova as their main launcher.',
+  banner: 'ZyNova has an estimated 6,000+ total installs (maintainer estimate from distribution records) — thank you to every user. In a 2026-12-27 survey of 300 users, 80% already use ZyNova as their main launcher.',
+  milestone: { installsNum: '6,000+', installsLabel: 'Estimated total installs', installsNote: 'Maintainer estimate from distribution and download records across channels; not an exact count and not GitHub Release downloads', surveyNum: '80%', surveyLabel: 'Use ZyNova as their main launcher', surveyNote: 'Survey of 300 users, 2026-12-27' },
   footer: {
     tagline: 'A Minecraft: Java Edition launcher for Android.', tagline2: 'Based on ZalithLauncher2 · Unofficial · GPL-3.0 + Additional Terms · Completely free, no ads',
     project: 'Project', community: 'Community', resources: 'Resources',
@@ -77,7 +78,7 @@ export const en: Dict = {
         ['Data directory', 'Public `/ZyNova/.Minecraft`, needs all-files access, game data kept on uninstall', 'App external files directory by default, game directory selectable'],
         ['Java runtimes', 'Built-in 8 / 17 / 21 / 25 (upstream 2.9 built-in JRE update batch not synced)', 'Built-in 8 / 17 / 21 / 25, built-in versions updated from 2.9'],
         ['Accounts & secrets', 'Microsoft / offline / third-party accounts + wardrobe; account, AI and Sakura secrets field-encrypted with Android Keystore', 'Microsoft / offline / third-party accounts + wardrobe; account tokens in a Room database (no field encryption)'],
-        ['Docs & languages', '85 user-doc pages each in Chinese and English, intro pages in 23 languages; website in Chinese, English and Japanese; app languages same as upstream', 'README in Chinese / English / Traditional Chinese, app translations via Weblate'],
+        ['Docs & languages', '85 user-doc pages each in Chinese and English, intro pages in 5 languages (Simplified Chinese / English / Japanese / Korean / Traditional Chinese); website in Chinese, English and Japanese; app languages same as upstream', 'README in Chinese / English / Traditional Chinese, app translations via Weblate'],
       ] as [string, string, string][],
       pick: 'Pick by use case: vanilla/modpacks — defaults are fine; lots of mods — quick install from version management (required dependencies included); multiplayer — try Terracotta/Sakura first; tinkering — then experimental features.',
     },
@@ -199,7 +200,7 @@ export const en: Dict = {
   },
   download: {
     latest: { eyebrow: 'Latest stable', lead: 'Minecraft: Java Edition is required. After installation, follow the prompts for region check, storage permission, the three notices and age selection.', note: "Download only from this repository's Releases; installers from other sources are not ZyNova.", github: 'GitHub Releases' },
-    pre: { title: 'Beta (pre-release)', text: 'The most recent beta is {v} ({d}); its changes have since shipped in stable 28.9.0, so most users should download stable. Betas may be unstable; per-ABI packages are only in Release assets, and the site download stays the stable universal APK.', none: 'No confirmed beta at the moment.', cta: 'View this beta Release' },
+    pre: { title: 'Beta (pre-release)', text: 'The most recent beta is {v} ({d}); stable remains 28.9.0 and most users should download stable; betas are not fully verified on real devices. Betas may be unstable; per-ABI packages are only in Release assets, and the site download stays the stable universal APK.', none: 'No confirmed beta at the moment.', cta: 'View this beta Release' },
     single: { title: 'The website links only the universal package', text: 'The website and intro pages link only the universal APK so nobody picks the wrong architecture; per-ABI packages (arm64-v8a / armeabi-v7a / x86 / x86_64) with identical features are in the Release assets.' },
     launch: { title: 'First launch', text: 'Install the APK (Android 8.0+), then follow the on-screen prompts: region check, storage permission, three notices and age selection.' },
     verify: { title: 'Verify the package', intro: 'Release APKs are signed by the same certificate; verify the certificate SHA-256 with the commands below (use the second line without the SDK):', label: 'Certificate fingerprint:', note: 'If the fingerprint does not match, do not install; go back to', releasesLink: 'Releases' },

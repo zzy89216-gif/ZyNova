@@ -266,3 +266,14 @@ details.toc li.sub button{padding-left:26px;font-size:15px}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* Milestone banners: quality gradient cards, data source stated inline */
+.milestone{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-top:8px;padding-bottom:8px}
+.milestone-card{position:relative;overflow:hidden;border-radius:20px;padding:30px 32px;color:#fff;box-shadow:0 18px 44px rgba(15,23,42,.22)}
+.milestone-card::after{content:"";position:absolute;inset:auto -60px -90px auto;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.16)}
+.milestone-card.gold{background:linear-gradient(120deg,#8a5a00,#d99a06 55%,#f2c94c)}
+.milestone-card.violet{background:linear-gradient(120deg,#3b1d8f,#6d3df5 55%,#9b6bff)}
+.milestone-num{font-size:clamp(44px,6vw,68px);font-weight:900;line-height:1;letter-spacing:-.02em}
+.milestone-card h2{margin:10px 0 6px;font-size:clamp(19px,2.4vw,25px)}
+.milestone-card p{margin:0;opacity:.92;font-size:14px;line-height:1.6;max-width:42em}
+@media (max-width:720px){.milestone{grid-template-columns:1fr}.milestone-card{padding:24px}}

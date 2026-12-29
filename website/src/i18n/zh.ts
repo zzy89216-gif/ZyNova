@@ -10,7 +10,8 @@ export const zh = {
     notfound: '页面不存在 · ZyNova',
   },
   nav: { home: '首页', product: '产品', download: '下载', changelog: '更新日志', docs: '文档', community: '社区', about: '关于', github: 'GitHub ↗', menu: '菜单', skip: '跳到内容' },
-  banner: 'ZyNova 累计装机量突破 6,000，感谢每一位用户。用户调查（300 人）显示，80% 已把 ZyNova 当成主力启动器。',
+  banner: 'ZyNova 预计累计装机量 6,000+（维护者根据各渠道分发记录估算），感谢每一位用户。2026-12-27 用户调查（300 人）显示，80% 已把 ZyNova 当成主力启动器。',
+  milestone: { installsNum: '6,000+', installsLabel: '预计累计装机量', installsNote: '维护者根据各渠道分发、下载等记录估算，非精确统计，也不是 GitHub Release 下载量', surveyNum: '80%', surveyLabel: '用户把它当主力启动器', surveyNote: '2026-12-27 对 300 名用户的调查' },
   footer: {
     tagline: 'Android 上的 Minecraft: Java Edition 启动器。', tagline2: '基于 ZalithLauncher2 · 非官方项目 · GPL-3.0 + 附加条款 · 完全免费、无广告',
     project: '项目', community: '社区', resources: '资源',
@@ -76,7 +77,7 @@ export const zh = {
         ['数据目录', '公共目录 `/ZyNova/.Minecraft`，需所有文件访问权限，卸载保留游戏数据', '默认应用外部文件目录，可选游戏目录'],
         ['Java 运行时', '内置 8 / 17 / 21 / 25（未同步上游 2.9 的内置 JRE 更新批）', '内置 8 / 17 / 21 / 25，2.9 起更新内置版本'],
         ['账号与密钥', '微软 / 离线 / 第三方账号 + 衣橱；账号、AI、樱花密钥经 Android Keystore 字段加密', '微软 / 离线 / 第三方账号 + 衣橱；账号令牌存 Room 数据库（无字段加密）'],
-        ['文档与语言', '中英用户文档各 85 篇、23 个语言介绍页，官网中英日三语；应用语言与上游相同', 'README 中文 / 英文 / 繁体中文，应用翻译经 Weblate'],
+        ['文档与语言', '中英用户文档各 85 篇、5 个语言介绍页（简体中文 / English / 日本語 / 한국어 / 繁體中文），官网中英日三语；应用语言与上游相同', 'README 中文 / 英文 / 繁体中文，应用翻译经 Weblate'],
       ] as [string, string, string][],
       pick: '按用途选：只玩原版/整合包用默认设置即可；爱装模组从版本管理进入用快捷安装（自动带必需前置）；联机先试陶瓦/樱花；爱折腾再看实验性功能。',
     },
@@ -198,7 +199,7 @@ export const zh = {
   },
   download: {
     latest: { eyebrow: '最新正式版', lead: '完全免费、无广告。需要自备 Minecraft: Java Edition。安装后按提示完成初始三页与年龄段确认、公共目录权限与解压。', note: '请只从本仓库 Releases 下载；其他来源的安装包不是 ZyNova。', github: 'GitHub Releases' },
-    pre: { title: '测试版（预发布）', text: '最近的测试版是 {v}（{d}），其内容已转正进正式版 28.9.0；一般用户请下正式版。测试版可能不稳定；分架构包只在 Release 资产，官网主下载仍是正式版通用包。', none: '目前没有已确认的测试版。', cta: '查看该测试版 Release' },
+    pre: { title: '测试版（预发布）', text: '最近的测试版是 {v}（{d}），正式版仍为 28.9.0，一般用户请下正式版；测试版未经真机全量验证。测试版可能不稳定；分架构包只在 Release 资产，官网主下载仍是正式版通用包。', none: '目前没有已确认的测试版。', cta: '查看该测试版 Release' },
     single: { title: '官网只链通用包', text: '官网与介绍页只链通用版 APK，避免下错架构；Release 资产另有 arm64-v8a / armeabi-v7a / x86 / x86_64 分架构包，功能相同、体积更小。' },
     launch: { title: '首次启动', text: '直接安装 APK（Android 8.0+），按屏幕提示完成初始三页与年龄段确认、公共目录权限与解压。' },
     verify: { title: '校验安装包', intro: 'Release APK 长期由同一张证书签名，用以下命令核对证书 SHA-256（无 SDK 时用第二行）：', label: '证书指纹：', note: '指纹不符请不要安装，请回到', releasesLink: 'Releases' },

@@ -2,6 +2,13 @@
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {
+    version: "28.9.1",
+    channel: "pre",
+    date: "2026-12-28",
+    notes: ["测试版（预发布）：AI 思考过程显示但默认收起、公告点空白处关闭、最近游玩世界与服务器混排一行（手机 3 个 / 平板 4 个）、关于页维护者名字做大与赞助分区。正式版仍为 28.9.0，官网主下载仍是正式版通用包；本测试版未真机全量验证。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.1",
+  },
+  {
     version: "28.9.0",
     channel: "stable",
     date: "2026-12-26",

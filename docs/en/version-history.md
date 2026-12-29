@@ -15,7 +15,7 @@ release branch, so any historical version can be reviewed as complete source cod
 - 28.3.1 was an abandoned development branch that never carried a version number, so it has no
   release branch; stage names such as `28.1.0 LTS` belong to their version branch.
 
-## All historical versions (92 + 28.8.1 unreleased)
+## All historical versions (93 + 28.8.1 unreleased)
 
 | Version | Type | Date | Commit | Branch | Release |
 |---|---|---|---|---|---|
@@ -112,3 +112,4 @@ release branch, so any historical version can be reviewed as complete source cod
 | 28.8.7 | Beta | 2026-12-26 | `56665b9` | [release/v28.8.7](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.7) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.7) |
 | 28.8.8 | Beta | 2026-12-26 | `8b828d8` | [release/v28.8.8](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.8) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.8) |
 | 28.9.0 | Stable | 2026-12-26 | `1424fd5` | [release/v28.9.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.0) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.0) |
+| 28.9.1 | Beta | 2026-12-28 | `26f10d1` | [release/v28.9.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.1) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.1) |
