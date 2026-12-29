@@ -86,4 +86,24 @@ The Additional Terms apply only to this project's original material; upstream Za
   <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova" alt="ZyNova contributors" />
 </a>
 
+## ⭐ 스타 기록 및 다운로드 수
+
+<p align="center">
+  <a href="https://www.star-history.com/#zzy89216-gif/ZyNova&Date">
+    <img src="https://api.star-history.com/svg?repos=zzy89216-gif/ZyNova&type=Date" alt="ZyNova Star History" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases">
+    <img src="https://img.shields.io/github/downloads/zzy89216-gif/ZyNova/total?style=for-the-badge&label=Downloads" alt="GitHub Downloads" />
+  </a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest">
+    <img src="https://img.shields.io/github/downloads/zzy89216-gif/ZyNova/latest/total?style=for-the-badge&label=Latest%20Release%20Downloads" alt="Latest Release Downloads" />
+  </a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/stargazers">
+    <img src="https://img.shields.io/github/stars/zzy89216-gif/ZyNova?style=for-the-badge" alt="GitHub Stars" />
+  </a>
+</p>
+
 **ZyNova — Context First. Less Steps.**
