@@ -31,32 +31,11 @@ Un lanceur **Minecraft: Java Edition** pour Android, développé à partir des s
 
 Android 8.0 ou plus ; installez l'APK directement et, au premier lancement, suivez les indications à l'écran.
 
-## Fonctionnalités
+## ZyNova vs ZalithLauncher2
 
-- **AI Agent**: 53 tools — install games, change settings, read logs, launch. DeepSeek by default; bring your own API key.
-- **Renderers**: MobileGlues (default) / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL (last three arm64 only), with automatic fallback by game version and device; Vulkan drivers Turnip / PanVK / PurpleVK.
-- **Automatic required dependencies (quick paths)**: quick install from version management, favorites quick download and AI installs resolve and download required dependencies recursively; installing from a project page installs only the chosen file, with dependencies listed in the dialog to open and install manually. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
-- **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
-- **Home screen**: large character model with account and version cards (round launch button on the version card; long-press the version area to pick a version).
-- **Extensions (expérimental)** : extensions en processus séparé, cartes et thèmes d’accueil ; l’activation exige un avertissement + une vérification par verrouillage d’écran ; les jetons de compte et clés API ne sont jamais fournis aux extensions. L’atelier est actuellement vide (0 entrée), le protocole n’est pas figé ; la version stable 28.9.0 inclut Plugin API v2, des cartes d’accès sur dix surfaces d’interface et des hooks de miroirs de téléchargement et d’arguments de lancement.
-- **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
-- **Completely free, no ads.**
-
-## Vérifier l'APK
-
-Les APK de release sont toujours signés par le même certificat ; vérifiez le SHA-256 du certificat avec `apksigner verify --print-certs ZyNova-<version>.apk` (ou `keytool -printcert -jarfile` sans SDK) :
-
-`8A:DA:D0:D5:A3:6A:B1:87:19:A2:33:18:46:A2:C3:37:31:23:CA:E8:B7:7C:86:B6:9F:55:6C:7A:34:2D:09:1D`
-
-Si l'empreinte ne correspond pas, ne l'installez pas ; si la page de release fournit un fichier SHA256SUMS, comparez aussi le SHA-256 de l'APK.
-
-## Documentation
-
-[Documentation](../../docs/en/README.md) · [CHANGELOG](../../meta/CHANGELOG.md)
-
-## Soutien
-
-[Issues](https://github.com/zzy89216-gif/ZyNova/issues) · [Discord](https://discord.gg/dbHTApYNYJ) · [X](https://x.com/ZyNovaProject) · <ZyNovaLauncher@outlook.com> · [Afdian](https://afdian.com/a/hizzy)
+<p align="center">
+  <img src="../../docs/assets/readme/comparison-zl2.jpg" width="1000" alt="ZyNova vs ZalithLauncher2">
+</p>
 
 ## 📜 License
 

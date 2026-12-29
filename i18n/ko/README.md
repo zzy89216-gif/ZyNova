@@ -31,32 +31,11 @@ Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스�
 
 Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 따르세요.
 
-## 주요 기능
+## ZyNova vs ZalithLauncher2
 
-- **AI Agent**: 53 tools — install games, change settings, read logs, launch. DeepSeek by default; bring your own API key.
-- **Renderers**: MobileGlues (default) / Ironized Zink / GL4ES / LTW-Turbo / Krypton Wrapper / MobileGL (last three arm64 only), with automatic fallback by game version and device; Vulkan drivers Turnip / PanVK / PurpleVK.
-- **Automatic required dependencies (quick paths)**: quick install from version management, favorites quick download and AI installs resolve and download required dependencies recursively; installing from a project page installs only the chosen file, with dependencies listed in the dialog to open and install manually. Prerequisite APIs are added by the install flow (the mod-API lock is on by default: then they cannot be searched, manually duplicated or deleted; turn it off in Settings → Advanced to manage them normally).
-- **Content & multiplayer**: favourites, local archive, music player; Terracotta / PCL / Hongshi / Sakura multiplayer (PCL and Hongshi are experimental).
-- **Home screen**: large character model with account and version cards (round launch button on the version card; long-press the version area to pick a version).
-- **플러그인(실험적)**: 별도 프로세스 확장, 홈 카드와 테마; 활성화에는 경고 + 잠금 화면 인증이 필요하며, 계정 토큰과 API 키는 플러그인에 절대 제공되지 않습니다. 워크숍은 현재 비어 있고(0개), 프로토콜은 고정되지 않았습니다. 정식 버전 28.9.0에는 Plugin API v2와 열 개 인터페이스 표면의 진입 카드, 다운로드 미러 및 실행 인수 훅이 포함되어 있습니다.
-- **Data**: game data lives in the public `/ZyNova/.Minecraft` folder and survives uninstall; local archive copies live in the app-private folder with SHA-256 dedupe and are cleared on uninstall.
-- **Completely free, no ads.**
-
-## 설치 패키지 검증
-
-Release APK는 항상 같은 인증서로 서명됩니다. `apksigner verify --print-certs ZyNova-<버전>.apk`(SDK가 없으면 `keytool -printcert -jarfile`)로 인증서 SHA-256을 확인하세요:
-
-`8A:DA:D0:D5:A3:6A:B1:87:19:A2:33:18:46:A2:C3:37:31:23:CA:E8:B7:7C:86:B6:9F:55:6C:7A:34:2D:09:1D`
-
-지문이 일치하지 않으면 설치하지 마세요. 릴리스 페이지에 SHA256SUMS가 있으면 APK의 SHA-256도 함께 대조할 수 있습니다.
-
-## 문서
-
-[문서](../../docs/en/README.md) · [CHANGELOG](../../meta/CHANGELOG.md)
-
-## 지원
-
-[Issues](https://github.com/zzy89216-gif/ZyNova/issues) · [Discord](https://discord.gg/dbHTApYNYJ) · [X](https://x.com/ZyNovaProject) · <ZyNovaLauncher@outlook.com> · [Afdian](https://afdian.com/a/hizzy)
+<p align="center">
+  <img src="../../docs/assets/readme/comparison-zl2.jpg" width="1000" alt="ZyNova vs ZalithLauncher2">
+</p>
 
 ## 📜 License
 
