@@ -1,7 +1,7 @@
 <p align="center">🎉 <b>ZyNova 累計裝機量突破 6,000，感謝每一位用戶。</b> 🎉</p>
 <p align="center"><sub>用戶調查（300 人）：80% 已把 ZyNova 當成主力啟動器。</sub></p>
 
-<p align="center"><sub>🌐 語言 / Languages: <a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <a href="../ja/README.md">日本語</a> · <b>繁體中文</b></sub></p>
+<p align="center"><sub>🌐 語言 / Languages: <a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <a href="../ja/README.md">日本語</a> · <a href="../ko/README.md">한국어</a> · <b>繁體中文</b></sub></p>
 
 <p align="center"><sub><a href="https://zynova-launcher.pages.dev/">官网 / Website</a></sub></p>
 
