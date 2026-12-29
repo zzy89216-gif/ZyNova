@@ -16,29 +16,9 @@ Simplified Chinese and English live at the repository root ([README.md](../READM
 |---|---|---|
 | 简体中文 | [README.md](../README.md) | 主页面（默认，中文为主语言） |
 | English | [README_EN.md](../README_EN.md) | 英文版 |
-| 繁體中文 | [zh-Hant](zh-Hant/README.md) | 台灣／香港用語 |
 | 日本語 | [ja](ja/README.md) | — |
-| 한국어 | [ko](ko/README.md) | — |
-| Türkçe | [tr](tr/README.md) | — |
 | Русский | [ru](ru/README.md) | — |
-| Українська | [uk](uk/README.md) | — |
-| Polski | [pl](pl/README.md) | — |
-| Deutsch | [de](de/README.md) | — |
-| Français | [fr](fr/README.md) | — |
 | Español | [es](es/README.md) | — |
-| Italiano | [it](it/README.md) | — |
-| Português (Brasil) | [pt-BR](pt-BR/README.md) | — |
-| Română | [ro](ro/README.md) | — |
-| Български | [bg](bg/README.md) | — |
-| Ελληνικά | [el](el/README.md) | — |
-| Tiếng Việt | [vi](vi/README.md) | — |
-| ไทย | [th](th/README.md) | — |
-| Bahasa Indonesia | [id](id/README.md) | — |
-| മലയാളം | [ml](ml/README.md) | — |
-| فارسی | [fa](fa/README.md) | 由右至左排版 |
-| العربية | [ar](ar/README.md) | 由右至左排版 |
-| Roman Urdu | [ur-Latn](ur-Latn/README.md) | 拉丁字母書寫 |
-| 文言 | [lzh](lzh/README.md) | 文言文書面語 |
 
 > 📚 完整的用户文档目前只有中文与英文两套（[docs/zh](../docs/zh/README.md) · [docs/en](../docs/en/README.md)）；
 > 各语言页面里的文档链接指向英文版。

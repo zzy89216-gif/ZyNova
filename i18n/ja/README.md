@@ -1,10 +1,5 @@
 <p align="center">🎉 <b>ZyNova の累計インストール数が 6,000 を突破しました。すべてのユーザーの皆さま、ありがとうございます。</b> 🎉</p>
-<p align="center"><sub>ユーザー調査（300人）：80%が ZyNova をメインのランチャーとして使っています。</sub></p>
-
-<details align="center"><summary>🌐 Languages</summary>
-<sub><a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <a href="../zh-Hant/README.md">繁體中文</a> · <b>日本語</b> · <a href="../ko/README.md">한국어</a> · <a href="../tr/README.md">Türkçe</a> · <a href="../ru/README.md">Русский</a> · <a href="../vi/README.md">Tiếng Việt</a> · <a href="../th/README.md">ไทย</a> · <a href="../de/README.md">Deutsch</a> · <a href="../es/README.md">Español</a> · <a href="../fr/README.md">Français</a>
-<br>
-<a href="../uk/README.md">Українська</a> · <a href="../pl/README.md">Polski</a> · <a href="../pt-BR/README.md">Português (Brasil)</a> · <a href="../ar/README.md">العربية</a> · <a href="../fa/README.md">فارسی</a> · <a href="../id/README.md">Bahasa Indonesia</a> · <a href="../it/README.md">Italiano</a> · <a href="../el/README.md">Ελληνικά</a> · <a href="../ml/README.md">മലയാളം</a> · <a href="../ur-Latn/README.md">Roman Urdu</a> · <a href="../ro/README.md">Română</a> · <a href="../bg/README.md">Български</a> · <a href="../lzh/README.md">文言</a></sub>
+<p align="center"><sub><a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <b>日本語</b> · <a href="../ru/README.md">Русский</a> · <a href="../es/README.md">Español</a></sub>
 </details>
 
 <p align="center"><img src="../../docs/assets/icon.png" width="96" alt="ZyNova"></p>

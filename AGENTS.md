@@ -293,7 +293,7 @@ modules 层三类类别目录 `ZalithLauncher2-Original/`（上游原样）/ `Zy
 
 ### 0. 前置
 - 版本号只改 `modules/ZalithLauncher/gradle.properties`（name + code），**别处不要写死版本号**。
-- 同步：`meta/CHANGELOG.md`、`meta/HANDOFF.md`、`meta/HANDOFF_BRIEF.md`、`docs/`，以及介绍页 `README.md`（中文默认）/ `README_EN.md`（英文版） + `i18n/*/README.md`（23 个语言，含中英主版共 25，索引见 `i18n/README.md`）；**官网内容见本节第 7 步**。
+- 同步：`meta/CHANGELOG.md`、`meta/HANDOFF.md`、`meta/HANDOFF_BRIEF.md`、`docs/`，以及介绍页 `README.md`（中文默认）/ `README_EN.md`（英文版） + `i18n/*/README.md`（日/俄/西 3 个语言，含中英主版共 5，索引见 `i18n/README.md`）；**官网内容见本节第 7 步**。
 - 推送命令（Token 只放命令行，**绝不入库**）：
   ```bash
   git -c credential.helper= push "https://<user>:<TOKEN>@github.com/zzy89216-gif/ZyNova.git" HEAD:main
@@ -413,7 +413,7 @@ POST /repos/zzy89216-gif/ZyNova/releases
    推送后分别打开 `/zh-CN/`、`/EN/` 与 `/JA/` 确认，并检查顶栏/页脚三语切换正常。
 
 8. **入口同步**：`README.md` / `README_EN.md`、`i18n/*/README.md` 各语言介绍页、`docs/README.md` 与
-   `docs/zh|en/README.md` 索引都必须保留官网链接。**中文介绍页**（`README.md`、`i18n/zh-Hant/README.md`）
+   `docs/zh|en/README.md` 索引都必须保留官网链接。**中文介绍页**（`README.md`）
    指向国内镜像 <https://zynova-launcher.pages.dev/>；**其他语言**指向 GitHub Pages 主站
    <https://zzy89216-gif.github.io/ZyNova/>。发版时检查这些入口不要失效或指向旧站。
 9. **镜像站（Cloudflare Pages）**：`.github/workflows/website.yml` 会用 `base=/` 再构建一份并发布到 Cloudflare Pages
