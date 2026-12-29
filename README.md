@@ -28,6 +28,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=for-the-badge" alt="License: GPL-3.0"></a>
 </p>
 
+<p align="center">
+  <a href="https://zynova-launcher.pages.dev/"><img src="docs/assets/readme/banner-milestones.svg" width="1000" alt="预计累计装机量 6,000+；80% 用户把 ZyNova 当主力启动器"></a>
+</p>
+
 > 只受理最新正式版/测试版的 Bug 反馈；旧版本问题请自行升级验证，不升级的一律直接 Close，不提供任何技术支持。
 
 <p align="center">

@@ -29,6 +29,10 @@
 </p>
 
 <p align="center">
+  <a href="https://zynova-launcher.pages.dev/"><img src="docs/assets/readme/banner-milestones.svg" width="1000" alt="6,000+ estimated total installs; 80% use ZyNova as main launcher"></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk"><img src="docs/assets/readme/download.png" width="560" alt="Download the latest stable APK (Android 8.0+)"></a>
 </p>
 

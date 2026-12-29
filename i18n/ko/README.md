@@ -18,6 +18,10 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=for-the-badge" alt="License: GPL-3.0"></a>
 </p>
 
+<p align="center">
+  <a href="https://zynova-launcher.pages.dev/"><img src="../../docs/assets/readme/banner-milestones.svg" width="1000" alt="예상 누적 설치 6,000+; 80%가 ZyNova를 주 런처로 사용"></a>
+</p>
+
 > 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 
 Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스에서 독립적으로 개발·배포하며 공식 빌드가 아닙니다.
