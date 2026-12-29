@@ -49,6 +49,18 @@ export const zh = {
       altHome: 'ZyNova 主界面截图：最近游玩、Minecraft 新闻与启动游戏按钮',
       altAi: 'AI 助手正在安装 Fabric 与 Fabric API',
     },
+    promo: {
+      eyebrow: 'ZyNova',
+      title: '为想玩的人而作',
+      lead: '不用折腾。打开、选版本、点启动——Minecraft Java，就在你的 Android 上。',
+      panels: [
+        { k: 'ZYNOVA', t: '打开，就能玩', d: '大人物模型、账号卡与版本卡，圆形按钮一键启动；长按版本区选版本。', src: 'shots/home.jpg', cap: '正式版 28.9.0 主界面' },
+        { k: 'DOWNLOAD', t: '想玩的，随手装好', d: '版本、整合包与模组一处下载；快捷安装自动补齐必需前置。', src: 'shots/download.jpg', cap: '下载与管理游戏版本' },
+        { k: 'AI ASSISTANT', t: '说一句，AI 帮你装', d: '53 个工具可查版本、装资源、分析崩溃。需自备 API Key，不用 AI 不花钱。', src: 'shots/ai-install.jpg', cap: 'AI 助手正在安装 Fabric 与 Fabric API' },
+        { k: 'MULTIPLAYER', t: '和朋友一起玩', d: '陶瓦、樱花 frp 等四种联机方式；PCL、红石为实验性，先备份存档。', src: 'shots/multiplayer.jpg', cap: '多人联机界面' },
+      ] as { k: string; t: string; d: string; src: string; cap: string }[],
+      foot: '完全免费 · 无广告 · Android 8.0+',
+    },
     about: {
       eyebrow: '关于 ZyNova', h2a: '基于 ZalithLauncher2，', h2b: '独立维护。',
       lead: '独立的名称、包名、仓库与发布流程；与上游无隶属关系。许可证 GPL-3.0 + 附加条款。',

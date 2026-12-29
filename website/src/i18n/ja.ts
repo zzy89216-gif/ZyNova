@@ -50,6 +50,18 @@ export const ja: Dict = {
       altHome: 'ZyNova ホーム画面のスクリーンショット：最近プレイしたワールド、Minecraft ニュース、ゲーム起動ボタン',
       altAi: 'Fabric と Fabric API をインストール中のAIアシスタント',
     },
+    promo: {
+      eyebrow: 'ZyNova',
+      title: '遊びたい人のために',
+      lead: '面倒な設定なし。開いて、バージョンを選んで、起動するだけ。Minecraft Java が、あなたの Android に。',
+      panels: [
+        { k: 'ZYNOVA', t: '開けば、遊べる', d: '大きなキャラクターモデル、アカウントとバージョンのカード、丸い起動ボタン。バージョンエリアを長押しで切り替え。', src: 'shots/home.jpg', cap: '正式版 28.9.0 ホーム画面' },
+        { k: 'DOWNLOAD', t: '遊びたいものを、すぐ入れる', d: 'バージョン、モッドパック、モッドを一か所で。クイックインストールが必要な前提MODを自動で揃えます。', src: 'shots/download.jpg', cap: 'ゲームバージョンのダウンロードと管理' },
+        { k: 'AI ASSISTANT', t: '一言で、AIが入れる', d: '53のツールでバージョン確認、リソースのインストール、クラッシュ解析。API Key は各自でご用意ください。AIを使わなければ費用はかかりません。', src: 'shots/ai-install.jpg', cap: 'Fabric と Fabric API をインストール中のAIアシスタント' },
+        { k: 'MULTIPLAYER', t: '友達と一緒に遊ぶ', d: '陶瓦、桜frpなど4種類のマルチプレイ。PCLとレッドストーンは実験的なので、先にワールドのバックアップを。', src: 'shots/multiplayer.jpg', cap: 'マルチプレイ画面' },
+      ] as { k: string; t: string; d: string; src: string; cap: string }[],
+      foot: '完全無料 · 広告なし · Android 8.0+',
+    },
     about: {
       eyebrow: 'ZyNova について', h2a: 'ZalithLauncher2ベース、', h2b: '独立して開発・維持。',
       lead: '名称、パッケージ名、リポジトリ、リリース手順はいずれも独自で、アップストリームとは無関係です。ライセンスは GPL-3.0 + 追加条項。',

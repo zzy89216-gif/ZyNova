@@ -51,6 +51,34 @@ export default function Home() {
         </figure>
       </section>
 
+      <section className="wrap promo" aria-labelledby="promo-h">
+        <div className="promo-head">
+          <p className="promo-brand"><img src={asset('icon.png')} alt="" width={44} height={44} />{h.promo.eyebrow}</p>
+          <h2 id="promo-h">{h.promo.title}</h2>
+          <p>{h.promo.lead}</p>
+        </div>
+        <div className="promo-grid">
+          {h.promo.panels.map(panel => (
+            <article className="promo-panel" key={panel.k}>
+              <p className="promo-k">{panel.k}</p>
+              <h3>{panel.t}</h3>
+              <p className="promo-d">{panel.d}</p>
+              <figure className="promo-shot">
+                <img src={asset(panel.src)} alt={panel.cap} width={2000} height={905}
+                  loading="lazy" decoding="async" />
+                <figcaption>{panel.cap}</figcaption>
+              </figure>
+            </article>
+          ))}
+        </div>
+        <div className="promo-foot">
+          <p>{h.promo.foot}</p>
+          <a className="btn primary big" href={downloadUrl(LATEST.version)}>
+            {h.hero.ctaDownload.replace('{v}', LATEST.version)}
+          </a>
+        </div>
+      </section>
+
       <section className="wrap milestone" aria-label="ZyNova milestones">
         <article className="milestone-card gold">
           <div className="milestone-num">{t.milestone.installsNum}</div>

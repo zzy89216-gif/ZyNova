@@ -277,3 +277,38 @@ details.toc li.sub button{padding-left:26px;font-size:15px}
 .milestone-card h2{margin:10px 0 6px;font-size:clamp(19px,2.4vw,25px)}
 .milestone-card p{margin:0;opacity:.92;font-size:14px;line-height:1.6;max-width:42em}
 @media (max-width:720px){.milestone{grid-template-columns:1fr}.milestone-card{padding:24px}}
+
+/* Promo: Claude-style cinematic panels — warm dark, big serif
+   headlines, real screenshots in cards cropped like app-store slides. */
+.promo{padding-top:64px;padding-bottom:24px}
+.promo-head{text-align:center;max-width:46em;margin:0 auto 36px}
+.promo-brand{display:flex;align-items:center;justify-content:center;gap:12px;font-size:22px;font-weight:700;letter-spacing:.02em;margin:0 0 18px}
+.promo-brand img{width:44px;height:44px;border-radius:12px}
+.promo-head h2{font-family:Georgia,"Times New Roman","Songti SC","Noto Serif CJK SC","Noto Serif CJK JP",serif;font-weight:500;font-size:clamp(34px,5.6vw,58px);line-height:1.15;margin:0 0 16px}
+.promo-head p{color:var(--ink2);font-size:18px;margin:0}
+.promo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.promo-panel{position:relative;overflow:hidden;border-radius:28px;padding:40px 36px 0;text-align:center;color:#fff;min-width:0;background:linear-gradient(165deg,#2b1a10,#17100b 58%,#0d0906)}
+.promo-panel:nth-child(2){background:linear-gradient(165deg,#10233b,#0a1424 58%,#060b14)}
+.promo-panel:nth-child(3){background:linear-gradient(165deg,#2a1430,#170c1e 58%,#0d0712)}
+.promo-panel:nth-child(4){background:linear-gradient(165deg,#0f2b22,#0a1a15 58%,#050f0c)}
+.promo-panel::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(closest-side,rgba(255,180,110,.28),transparent);pointer-events:none}
+.promo-panel:nth-child(2)::before{background:radial-gradient(closest-side,rgba(90,160,255,.30),transparent)}
+.promo-panel:nth-child(3)::before{background:radial-gradient(closest-side,rgba(200,120,255,.28),transparent)}
+.promo-panel:nth-child(4)::before{background:radial-gradient(closest-side,rgba(80,220,170,.26),transparent)}
+.promo-k{position:relative;color:#f0b48a;font-size:13px;font-weight:700;letter-spacing:.22em;margin:0 0 14px}
+.promo-panel:nth-child(2) .promo-k{color:#8fc0ff}
+.promo-panel:nth-child(3) .promo-k{color:#d8a6ff}
+.promo-panel:nth-child(4) .promo-k{color:#7fe3bb}
+.promo-panel h3{position:relative;font-family:Georgia,"Times New Roman","Songti SC","Noto Serif CJK SC","Noto Serif CJK JP",serif;font-weight:500;font-size:clamp(28px,3.6vw,42px);line-height:1.18;margin:0 0 14px}
+.promo-d{position:relative;color:rgba(255,255,255,.82);font-size:16px;max-width:30em;margin:0 auto}
+.promo-shot{position:relative;margin:32px 0 0}
+.promo-shot img{width:100%;height:270px;object-fit:cover;object-position:top center;border-radius:22px 22px 0 0;border:1px solid rgba(255,255,255,.18);border-bottom:0;box-shadow:0 -12px 44px rgba(0,0,0,.45)}
+.promo-shot figcaption{position:absolute;left:0;right:0;bottom:0;margin:0;padding:26px 16px 12px;color:rgba(255,255,255,.85);font-size:13px;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.promo-foot{text-align:center;padding:36px 0 8px}
+.promo-foot p{color:var(--ink2);margin:0 0 18px;font-size:16px}
+@media (max-width:760px){
+  .promo{padding-top:44px}
+  .promo-grid{grid-template-columns:minmax(0,1fr)}
+  .promo-panel{padding:32px 22px 0;border-radius:24px}
+  .promo-shot img{height:215px}
+}

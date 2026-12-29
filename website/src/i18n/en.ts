@@ -50,6 +50,18 @@ export const en: Dict = {
       altHome: 'ZyNova home screen: recently played worlds, Minecraft news and the Play button',
       altAi: 'The AI assistant installing Fabric and Fabric API',
     },
+    promo: {
+      eyebrow: 'ZyNova',
+      title: 'Made for people who just want to play',
+      lead: 'No tinkering. Open, pick a version, tap launch — Minecraft Java, right on your Android.',
+      panels: [
+        { k: 'ZYNOVA', t: 'Open it. Play.', d: 'A big character model, account and version cards, and a round launch button. Long-press the version area to switch versions.', src: 'shots/home.jpg', cap: 'Stable 28.9.0 home screen' },
+        { k: 'DOWNLOAD', t: 'Get what you want to play', d: 'Versions, modpacks and mods in one place; quick install fetches required dependencies for you.', src: 'shots/download.jpg', cap: 'Download and manage game versions' },
+        { k: 'AI ASSISTANT', t: 'Say it. AI installs it.', d: '53 tools to look up versions, install resources and analyse crashes. Bring your own API Key; no AI, no cost.', src: 'shots/ai-install.jpg', cap: 'AI assistant installing Fabric and Fabric API' },
+        { k: 'MULTIPLAYER', t: 'Play together', d: 'Four ways to play multiplayer, including Terracotta and Sakura frp; PCL and Redstone are experimental — back up your worlds first.', src: 'shots/multiplayer.jpg', cap: 'Multiplayer screen' },
+      ] as { k: string; t: string; d: string; src: string; cap: string }[],
+      foot: 'Completely free · No ads · Android 8.0+',
+    },
     about: {
       eyebrow: 'About ZyNova', h2a: 'Based on ZalithLauncher2,', h2b: 'maintained independently.',
       lead: 'Its own name, package, repository and release pipeline; no affiliation with upstream. Licensed GPL-3.0 + Additional Terms.',
