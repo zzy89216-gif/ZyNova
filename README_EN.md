@@ -114,6 +114,12 @@ This project's code is licensed under **GPL-3.0 with Additional Terms under Sect
 - Based on [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) (GPL-3.0); portions originating from upstream remain available under GPL-3.0 from their original sources.
 - Third-party components and their licenses: [THIRD_PARTY_NOTICES.md](meta/THIRD_PARTY_NOTICES.md) (including Terracotta: AGPL-3.0).
 
+## Contributors
+
+<a href="https://github.com/zzy89216-gif/ZyNova/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova" alt="ZyNova contributors" />
+</a>
+
 ---
 
 <p align="center"><sub>

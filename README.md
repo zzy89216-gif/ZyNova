@@ -116,6 +116,12 @@ Release APK 长期由同一张证书签名，用 `apksigner verify --print-certs
 - 基于 [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2)（GPL-3.0）开发；源自上游的部分仍可从其原始来源按 GPL-3.0 获得。
 - 第三方组件与各自的许可证见 [THIRD_PARTY_NOTICES.md](meta/THIRD_PARTY_NOTICES.md)（含 Terracotta：AGPL-3.0）。
 
+## 贡献者
+
+<a href="https://github.com/zzy89216-gif/ZyNova/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova" alt="ZyNova 贡献者" />
+</a>
+
 ---
 
 <p align="center"><sub>
