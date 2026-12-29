@@ -41,6 +41,7 @@
 
 <p align="center">
   <img src="docs/assets/readme/comparison-zl2.jpg" width="1000" alt="ZyNova vs ZalithLauncher2">
+  <br><sub>请以实际为准。</sub>
 </p>
 
 <p align="center"><sub>📜 <a href="LICENSE">GPL-3.0 + 第七条附加条款</a> · <a href="TRADEMARK.md">商标</a> · 基于 <a href="https://github.com/ZalithLauncher/ZalithLauncher2">ZalithLauncher2</a> · <a href="meta/THIRD_PARTY_NOTICES.md">第三方许可</a></sub></p>

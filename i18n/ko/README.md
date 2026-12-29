@@ -23,6 +23,7 @@ Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 �
 
 <p align="center">
   <img src="../../docs/assets/readme/comparison-zl2.jpg" width="1000" alt="ZyNova vs ZalithLauncher2">
+  <br><sub>실제 제품을 기준으로 해주세요.</sub>
 </p>
 
 <p align="center"><sub>📜 <a href="../../LICENSE">GPL-3.0 + Section 7 Additional Terms</a> · <a href="../../TRADEMARK.md">Trademark</a> · Based on <a href="https://github.com/ZalithLauncher/ZalithLauncher2">ZalithLauncher2</a> · <a href="../../meta/THIRD_PARTY_NOTICES.md">Third-party notices</a></sub></p>
