@@ -40,6 +40,7 @@ import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.movtery.zalithlauncher.context.GlobalContext
+import com.movtery.zalithlauncher.game.home.ServerLastPlayedStore
 import com.movtery.zalithlauncher.game.launch.GameLaunchFlow
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
@@ -217,6 +218,7 @@ class LaunchGameViewModel : ViewModel() {
         address: String
     ) {
         if (launchGameOperation.value == LaunchGameOperation.None && _launchFlow.value == null) {
+            ServerLastPlayedStore.recordJoined(version.getVersionName(), address)
             updateOperation(
                 LaunchGameOperation.TryLaunch(
                     version = version,

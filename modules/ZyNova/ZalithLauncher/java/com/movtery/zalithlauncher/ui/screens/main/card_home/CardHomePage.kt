@@ -60,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +72,8 @@ import com.movtery.zalithlauncher.plugin.PluginManager
 import com.movtery.zalithlauncher.plugin.PluginRegistry
 import com.movtery.zalithlauncher.game.home.HomeInstance
 import com.movtery.zalithlauncher.game.home.HomeLayoutStore
+import com.movtery.zalithlauncher.game.home.HomeRecentEntry
+import com.movtery.zalithlauncher.game.home.mergeRecentEntries
 import com.movtery.zalithlauncher.game.home.HomeServer
 import com.movtery.zalithlauncher.game.home.HomeWorld
 import com.movtery.zalithlauncher.game.version.installed.Version
@@ -88,8 +91,9 @@ import com.movtery.zalithlauncher.utils.logging.Logger
 
 private const val TAG = "CardHomePage"
 
-/** 主页顶部「最近游玩的 4 个世界」数量 */
-private const val RECENT_WORLDS_LIMIT = 4
+/** 主页顶部「最近游玩」一行数量：手机 3 个、平板 4 个（世界与服务器混排） */
+private const val RECENT_LIMIT_PHONE = 3
+private const val RECENT_LIMIT_TABLET = 4
 
 /**
  * 主页数据的**跨页面内存缓存**。
@@ -105,7 +109,7 @@ private const val RECENT_WORLDS_LIMIT = 4
  */
 private object HomeCardsCache {
     var instances: List<HomeInstance> = emptyList()
-    var recentWorlds: List<HomeWorld> = emptyList()
+    var recentEntries: List<HomeRecentEntry> = emptyList()
     var loaded: Boolean = false
     var loadFailed: Boolean = false
 }
@@ -191,8 +195,10 @@ fun cardHomePage(
     var instances by remember { mutableStateOf(HomeCardsCache.instances) }
     var loaded by remember { mutableStateOf(HomeCardsCache.loaded) }
 
-    //最近游玩的 4 个世界（跨实例聚合，按最后游玩时间倒序）
-    var recentWorlds by remember { mutableStateOf(HomeCardsCache.recentWorlds) }
+    //最近游玩一行（跨实例世界+服务器混排，按最后游玩时间倒序；手机3平板4）
+    val recentLimit = if (LocalConfiguration.current.screenWidthDp >= 720)
+        RECENT_LIMIT_TABLET else RECENT_LIMIT_PHONE
+    var recentEntries by remember { mutableStateOf(HomeCardsCache.recentEntries) }
 
     //创建世界 / 添加服务器后需要重新读取该实例的世界与服务器列表
     var reloadToken by remember { mutableStateOf(0) }
@@ -264,29 +270,31 @@ fun cardHomePage(
             }
         }
 
-        //「最近游玩的 4 个世界」：按最后游玩时间跨**全部实例**聚合，取前 4 个。
-        //
-        //数据由 HomeDataProvider.allWorlds() 提供（内部在 IO 线程扫描、有 20 秒内存缓存、
-        //结果按 lastPlayedMillis 倒序），这里再套 4 秒超时：
-        //扫描慢 / 出错时回退到「刚加载好的实例世界聚合」，保证主页立即有内容、不被拖住。
-        //回退数据只覆盖已加载的实例模块（最多 4 个实例），是降级路径而不是常态。
-        val fallbackWorlds = instances.flatMap { instance -> instance.worlds }
-        recentWorlds = runCatching {
+        //「最近游玩」一行：世界与服务器跨实例聚合混排。以前只取世界，
+        //服务器永远不显示（真机反馈）；服务器时间见 HomeServer 说明。
+        val fallbackWorlds = instances.flatMap { it.worlds }
+        val fallbackServers = instances.flatMap { it.servers }
+        val loadedEntries = runCatching {
             kotlinx.coroutines.withTimeout(RECENT_WORLDS_LOAD_TIMEOUT_MS) {
-                HomeDataProvider.allWorlds()
+                mergeRecentEntries(
+                    HomeDataProvider.allWorlds(),
+                    HomeDataProvider.allServers(),
+                    recentLimit
+                )
             }
         }.getOrElse { e ->
-            //只有超时 / 读取失败才降级；页面被关闭导致的协程取消必须继续抛出，不能吞掉
             if (e is kotlinx.coroutines.CancellationException &&
                 e !is kotlinx.coroutines.TimeoutCancellationException
             ) throw e
-            fallbackWorlds
+            mergeRecentEntries(fallbackWorlds, fallbackServers, recentLimit)
         }
-            .sortedByDescending { world -> world.lastPlayedMillis }
-            .take(RECENT_WORLDS_LIMIT)
+        //混排为空但有旧缓存时保留旧的，避免刷新失败整块消失
+        if (loadedEntries.isNotEmpty() || recentEntries.isEmpty()) {
+            recentEntries = loadedEntries
+        }
 
         loaded = true
-        HomeCardsCache.recentWorlds = recentWorlds
+        HomeCardsCache.recentEntries = recentEntries
         HomeCardsCache.loaded = true
         HomeCardsCache.loadFailed = loadFailed
     }
@@ -334,12 +342,13 @@ fun cardHomePage(
         verticalArrangement = Arrangement.spacedBy(12.dp * cardScale)
     ) {
         //主页顶部：最近游玩的 4 个世界 + 「更多」卡片（没有世界时整块不显示）
-        if (recentWorlds.isNotEmpty()) {
+        if (recentEntries.isNotEmpty()) {
             RecentWorldsSection(
-                worlds = recentWorlds,
+                entries = recentEntries.take(recentLimit),
                 scale = cardScale,
                 material = material,
                 onPlayWorld = onPlayWorld,
+                onJoinServer = onJoinServer,
                 onOpenWorldList = onOpenWorldList
             )
         }

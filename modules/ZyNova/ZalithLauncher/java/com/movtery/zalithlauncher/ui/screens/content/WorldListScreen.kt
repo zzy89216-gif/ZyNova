@@ -154,7 +154,7 @@ private sealed interface WorldListEntry {
             get() = server.server.name.ifBlank { server.server.originIp }
         override val minecraftVersion: String?
             get() = server.instance.getVersionInfo()?.minecraftVersion
-        override val lastPlayedMillis: Long get() = 0L
+        override val lastPlayedMillis: Long get() = server.lastPlayedMillis
         override val key: String
             get() = "server#" + server.instance.getVersionName() + "#" +
                     server.server.originIp + "#" + server.server.name + "#" + occurrence
