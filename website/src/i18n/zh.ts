@@ -68,7 +68,7 @@ export const zh = {
     },
     compare: {
       eyebrow: '完整对比', title: '和 ZalithLauncher2 的所有差距',
-      lead: '最新正式版 28.9.0（官网主下载即此版通用包）；29.0.0 发版前待 CI 与真机验证，Release 资产全部上传确认后主下载才切换。插件入口卡片级、工坊当前 0 条，Starling 不内置。',
+      lead: '最新正式版 28.9.0（官网主下载即此版通用包）；28.9.2 发版前待 CI 与真机验证，Release 资产全部上传确认后主下载才切换。插件入口卡片级、工坊当前 0 条，Starling 不内置。',
       cols: ['ZyNova', 'ZalithLauncher2（上游）'],
       rows: [
         ['定位', '基于上游深度修改，独立名称、包名、仓库与发布，非官方；GPL-3.0 + 附加条款', '上游原版；GPL-3.0 + 附加命名条款'],
@@ -212,7 +212,7 @@ export const zh = {
   },
   download: {
     latest: { eyebrow: '最新正式版', lead: '完全免费、无广告。需要自备 Minecraft: Java Edition。安装后按提示完成初始三页与年龄段确认、公共目录权限与解压。', note: '请只从本仓库 Releases 下载；其他来源的安装包不是 ZyNova。', github: 'GitHub Releases' },
-    pre: { title: '发版前 / 测试版', text: '{v}（{d}）尚未正式发布，待 CI 与真机验证；正式版仍为 28.9.0，一般用户请下正式版。官网主下载仍是 28.9.0 通用包，29.0.0 Release 资产全部上传确认后才切换；分架构包只在 Release 资产。', none: '目前没有已确认的测试版。', cta: '查看该测试版 Release' },
+    pre: { title: '发版前 / 测试版', text: '{v}（{d}）尚未正式发布，待 CI 与真机验证；正式版仍为 28.9.0，一般用户请下正式版。官网主下载仍是 28.9.0 通用包，28.9.2 Release 资产全部上传确认后才切换；分架构包只在 Release 资产。', none: '目前没有已确认的测试版。', cta: '查看该测试版 Release' },
     single: { title: '官网只链通用包', text: '官网与介绍页只链通用版 APK，避免下错架构；Release 资产另有 arm64-v8a / armeabi-v7a / x86 / x86_64 分架构包，功能相同、体积更小。' },
     launch: { title: '首次启动', text: '直接安装 APK（Android 8.0+），按屏幕提示完成初始三页与年龄段确认、公共目录权限与解压。' },
     verify: { title: '校验安装包', intro: 'Release APK 长期由同一张证书签名，用以下命令核对证书 SHA-256（无 SDK 时用第二行）：', label: '证书指纹：', note: '指纹不符请不要安装，请回到', releasesLink: 'Releases' },
