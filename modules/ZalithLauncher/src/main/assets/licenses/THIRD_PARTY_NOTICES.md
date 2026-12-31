@@ -135,17 +135,17 @@ EasyTier 节点接口、PCL-FE 的 Scaffolding 房间码格式
 |---|---|
 | 上游 | https://github.com/MobileGL-Dev/MobileGlues |
 | 发行版 | https://github.com/MobileGL-Dev/MobileGlues-release |
-| 版本 | 2.0.1-dev（上游 ZalithLauncher2 2.8.1 内置的预发布构建） |
+| 版本 | 2.0.1.1（同步上游 ZalithLauncher2 提交 `27b6819` 内置构建） |
 | 许可证 | **GNU LGPL-2.1**（含上游版权头 `Copyright (c) 2025-2026 MobileGL-Dev`）——完整文本见 `modules/ZalithLauncher/src/main/res/raw/mobileglues_license.txt` |
 | 随附形式 | 未经修改的预编译共享库 `libmobileglues.so`（arm64-v8a / armeabi-v7a / x86 / x86_64） |
-| 二进制来源 | 上游 ZalithLauncher2 2.8.1 的 `modules/ZalithLauncher/libs/MobileGlues-release.aar`（`jni/<abi>/libmobileglues.so`） |
+| 二进制来源 | 上游 ZalithLauncher2 提交 `27b6819` 的 `ZalithLauncher/libs/MobileGlues-release.aar`（`jni/<abi>/libmobileglues.so`，原样提取未修改） |
 
 **对应源码（LGPL-2.1 §6 要求）**：所分发的 `libmobileglues.so` 取自上述 AAR，
 本项目**未做任何修改**。上游构建对应的 MobileGlues 源码为：
 
 - 核心库：https://github.com/MobileGL-Dev/MobileGlues
-- 对应提交：`97558a6915`（合并 `0f1e10b5` 的 multidraw grow-only 修复，2026-09-22）
-- 分支：`main`（即 2.0.0 之后、尚未打正式 tag 的 2.0.1-dev 版本）
+- 版本：2.0.1.1（上游 ZalithLauncher2 以 `MobileGlues-release.aar` 形式内置，本项目原样提取四个 ABI 的 `libmobileglues.so`）
+- 注意：2.0.1.1 仍不含 Minecraft 26.3+ 缓冲对齐查询修复，ZyNova 的 MobileGlues × Minecraft ≥ 26.3 禁用规则保留不变
 
 该库以独立动态库形式随 APK 分发（`lib/<abi>/libmobileglues.so`），
 具备相应能力的用户可将其替换为自己编译的同名库，从而实现 LGPL 意义上的重新链接。
