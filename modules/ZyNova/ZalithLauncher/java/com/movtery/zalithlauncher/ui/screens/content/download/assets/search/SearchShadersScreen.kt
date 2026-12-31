@@ -76,10 +76,14 @@ fun SearchShadersScreen(
             when (platform) {
                 Platform.CURSEFORGE -> CurseForgeShadersCategory.entries
                 Platform.MODRINTH -> ModrinthShadersCategory.entries
+                //BBSMC 类别与 Modrinth 对不上，不给类别筛选
+                Platform.BBSMC -> emptyList()
             }
         },
         mapCategories = { platform, string ->
             when (platform) {
+                Platform.BBSMC -> null
+
                 Platform.MODRINTH -> {
                     ModrinthShadersCategory.entries.find { it.facetValue() == string }
                         ?: ModrinthFeatures.entries.find { it.facetValue() == string }

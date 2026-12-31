@@ -76,10 +76,14 @@ fun SearchResourcePackScreen(
             when (platform) {
                 Platform.CURSEFORGE -> CurseForgeResourcePackCategory.entries
                 Platform.MODRINTH -> ModrinthResourcePackCategory.entries
+                //BBSMC 类别与 Modrinth 对不上，不给类别筛选
+                Platform.BBSMC -> emptyList()
             }
         },
         mapCategories = { platform, string ->
             when (platform) {
+                Platform.BBSMC -> null
+
                 Platform.MODRINTH -> {
                     ModrinthResourcePackCategory.entries.find { it.facetValue() == string }
                         ?: ModrinthFeatures.entries.find { it.facetValue() == string }

@@ -277,6 +277,12 @@
     <string name="download_assets_platform_all">All</string>
     <string name="download_assets_platform_curseforge">CurseForge</string>
     <string name="download_assets_platform_modrinth">Modrinth</string>
+    <string name="download_assets_platform_bbsmc">BBSMC</string>
+    <string name="download_assets_bbsmc_source">Source: BBSMC</string>
+    <string name="download_assets_bbsmc_disk_badge">Cloud drive</string>
+    <string name="download_assets_bbsmc_disk_title">Download from cloud drive</string>
+    <string name="download_assets_bbsmc_disk_text">This pack is on a cloud drive. Tap confirm to download it there, then import it here.</string>
+    <string name="download_assets_bbsmc_disk_pick">This pack is on a cloud drive. Pick one to download it, then import it here.</string>
     <string name="download_assets_filter_search_name">Search Name</string>
     <string name="download_assets_filter_search_platform">Target Platform</string>
     <string name="download_assets_filter_game_version">Game Version</string>

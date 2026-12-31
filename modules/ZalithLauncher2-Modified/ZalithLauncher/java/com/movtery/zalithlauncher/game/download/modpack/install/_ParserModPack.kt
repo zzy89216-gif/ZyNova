@@ -84,7 +84,29 @@ suspend fun parserModPack(
     //所以使用emptyFile填充，创建对象而已
     val emptyFile = File("")
 
-    when (platform) {
+    //BBSMC 直链包格式不固定：先看包内清单，再按对应格式解析。
+    //只有 MCBBS 清单的包在线安装暂不支持，本地导入可以装，报错说清。
+    val effectivePlatform = if (platform == Platform.BBSMC) {
+        val entries = runCatching {
+            JdkZipFile(file).use { zip -> zip.entries().toList().map { it.name } }
+        }.getOrElse {
+            ApacheZipFile.builder().setFile(file).get().use { zip ->
+                zip.entries.toList().map { it.name }
+            }
+        }
+        when {
+            "modrinth.index.json" in entries -> Platform.MODRINTH
+            "manifest.json" in entries && "mcbbs.packmeta" !in entries -> Platform.CURSEFORGE
+            else -> throw IOException(
+                "This BBSMC modpack format is not supported for in-launcher install. " +
+                    "Download it from the cloud drive and import it locally instead."
+            )
+        }
+    } else {
+        platform
+    }
+
+    when (effectivePlatform) {
         Platform.CURSEFORGE -> {
             val config = PackParserConfig(
                 manifestPath = "manifest.json",
@@ -107,6 +129,7 @@ suspend fun parserModPack(
             )
             parseModPackGeneric(file, targetFolder, task, config)
         }
+        Platform.BBSMC -> error("BBSMC packs are dispatched by manifest above")
     }
 }
 
