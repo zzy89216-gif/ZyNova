@@ -506,8 +506,10 @@
     <string name="world_list_title">كل العوالم</string>
     <string name="world_list_all_instances">كل النسخ</string>
     <string name="world_list_all_versions">كل إصدارات اللعبة</string>
-    <string name="world_list_empty">لا توجد عوالم تطابق البحث أو عوامل التصفية الحالية.</string>
+    <string name="world_list_empty">لا توجد عوالم أو خوادم تطابق البحث أو عوامل التصفية الحالية.</string>
     <string name="world_list_never_played">لم تُلعب قط</string>
+    <string name="world_list_server_label">خادم</string>
+    <string name="world_list_join_server">انضمام</string>
     <string name="home_feed_title">رئيسية مخصصة</string>
     <string name="home_feed_empty">لا يوجد شيء لعرضه الآن. سيتم التحديث تلقائيًا لاحقًا.</string>
     <string name="home_feed_source_minecraft_news">أخبار Minecraft</string>

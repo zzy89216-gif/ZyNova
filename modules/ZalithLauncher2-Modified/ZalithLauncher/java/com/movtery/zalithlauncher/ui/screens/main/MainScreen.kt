@@ -924,6 +924,12 @@ private fun NavigationUI(
                             eventViewModel.sendEvent(
                                 EventViewModel.Event.Launch.PlaySave(version, saveName)
                             )
+                        },
+                        //议题 #116：「全部世界」页混排服务器，点击以所属实例快速加入
+                        onJoinServer = { version, address ->
+                            eventViewModel.sendEvent(
+                                EventViewModel.Event.Launch.PlayServer(version, address)
+                            )
                         }
                     )
                 }

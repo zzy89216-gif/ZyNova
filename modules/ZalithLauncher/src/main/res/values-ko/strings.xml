@@ -1109,8 +1109,10 @@
     <string name="world_list_title">모든 월드</string>
     <string name="world_list_all_instances">모든 인스턴스</string>
     <string name="world_list_all_versions">모든 게임 버전</string>
-    <string name="world_list_empty">현재 검색이나 필터와 일치하는 월드가 없습니다.</string>
+    <string name="world_list_empty">현재 검색이나 필터와 일치하는 월드나 서버가 없습니다.</string>
     <string name="world_list_never_played">플레이한 적 없음</string>
+    <string name="world_list_server_label">서버</string>
+    <string name="world_list_join_server">참가</string>
     <string name="home_feed_title">사용자 지정 홈</string>
     <string name="home_feed_empty">지금은 표시할 콘텐츠가 없습니다. 나중에 자동으로 새로고침됩니다.</string>
     <string name="home_feed_source_minecraft_news">Minecraft 뉴스</string>

@@ -126,6 +126,12 @@ object HomeDataProvider {
     /** 全部世界列表最多返回多少条，避免极端情况下一次解析几百个存档 */
     private const val MAX_ALL_WORLDS = 300
 
+    /** 「全部世界」列表里单个实例最多读取多少个已保存服务器 */
+    private const val MAX_SERVERS_PER_INSTANCE_FOR_LIST = 200
+
+    /** 跨实例服务器列表最多返回多少条，避免极端情况下列表过长 */
+    private const val MAX_ALL_SERVERS = 500
+
     /** 跨实例世界扫描结果的内存缓存有效期（20 秒）：主页与「更多世界」页不会各扫一遍 */
     private const val WORLDS_CACHE_TTL_MS = 20_000L
 
@@ -245,6 +251,38 @@ object HomeDataProvider {
     suspend fun savedServers(limit: Int = DEFAULT_LIMIT): List<HomeServer> = withContext(Dispatchers.IO) {
         val instance = activeInstance() ?: return@withContext emptyList()
         loadServers(instance, limit)
+    }
+
+    /**
+     * 跨实例聚合的全部已保存服务器（议题 #116）
+     *
+     * 使用方：「全部世界」独立列表页与本地世界混排展示，
+     * 服务器和存档都能在同一页快捷进入；同一服务器在多个实例下各保留一条，
+     * 用户选哪条就用哪个实例（版本）加入。
+     *
+     * 实现：`servers.dat` 解析远比存档 `level.dat` 轻，所以不像 [allWorlds]
+     * 那样只扫最近的几个实例，而是扫全部有效实例（按最近使用排序）；
+     * 单个实例与总数仍有限量（[MAX_SERVERS_PER_INSTANCE_FOR_LIST] /
+     * [MAX_ALL_SERVERS]），极端情况下优先保留最近使用实例的服务器。
+     * 地址为空的条目无法加入，直接过滤。
+     */
+    suspend fun allServers(): List<HomeServer> = withContext(Dispatchers.IO) {
+        val versions = VersionsManager.versions.value
+            .filter { it.isValid() }
+            .sortedByDescending { version ->
+                runCatching { version.getVersionPath().lastModified() }.getOrDefault(0L)
+            }
+
+        val servers = mutableListOf<HomeServer>()
+        versions.forEach { instance ->
+            if (servers.size >= MAX_ALL_SERVERS) return@forEach
+            ensureActive()
+            //loadServers 内部已兜底单个实例的读取失败（返回空列表），一个坏文件不拖垮整页
+            loadServers(instance, MAX_SERVERS_PER_INSTANCE_FOR_LIST)
+                .filter { it.server.originIp.isNotBlank() }
+                .let(servers::addAll)
+        }
+        servers.take(MAX_ALL_SERVERS)
     }
 
     /**

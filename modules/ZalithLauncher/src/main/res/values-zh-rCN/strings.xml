@@ -2178,8 +2178,10 @@
     <string name="home_recent_worlds_title">最近游玩的</string>
     <string name="world_list_all_instances">全部实例</string>
     <string name="world_list_all_versions">全部游戏版本</string>
-    <string name="world_list_empty">没有符合当前搜索或筛选条件的世界。</string>
+    <string name="world_list_empty">没有符合当前搜索或筛选条件的世界或服务器。</string>
     <string name="world_list_never_played">从未游玩</string>
+    <string name="world_list_server_label">服务器</string>
+    <string name="world_list_join_server">加入</string>
     <string name="world_list_title">全部世界</string>
     <string name="settings_advanced_mod_title">模组与前置 API</string>
     <string name="settings_mod_api_lock_title">模组 API 锁死</string>

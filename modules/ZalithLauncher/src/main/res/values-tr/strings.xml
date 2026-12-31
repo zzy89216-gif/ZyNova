@@ -1315,8 +1315,10 @@ Bunları elle kurun, aksi hâlde oyun açılırken çökebilir.</string>
     <string name="world_list_title">Tüm dünyalar</string>
     <string name="world_list_all_instances">Tüm örnekler</string>
     <string name="world_list_all_versions">Tüm oyun sürümleri</string>
-    <string name="world_list_empty">Geçerli arama veya filtrelerle eşleşen dünya yok.</string>
+    <string name="world_list_empty">Geçerli arama veya filtrelerle eşleşen dünya veya sunucu yok.</string>
     <string name="world_list_never_played">Hiç oynanmadı</string>
+    <string name="world_list_server_label">Sunucu</string>
+    <string name="world_list_join_server">Katıl</string>
     <string name="home_feed_title">Özel ana sayfa</string>
     <string name="home_feed_empty">Şu anda gösterilecek bir şey yok. Daha sonra otomatik olarak yenilenecek.</string>
     <string name="home_feed_source_minecraft_news">Minecraft haberleri</string>

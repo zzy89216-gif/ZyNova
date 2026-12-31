@@ -2207,8 +2207,10 @@
     <string name="home_recent_worlds_title">Recently played</string>
     <string name="world_list_all_instances">All instances</string>
     <string name="world_list_all_versions">All game versions</string>
-    <string name="world_list_empty">No worlds match the current search or filters.</string>
+    <string name="world_list_empty">No worlds or servers match the current search or filters.</string>
     <string name="world_list_never_played">Never played</string>
+    <string name="world_list_server_label">Server</string>
+    <string name="world_list_join_server">Join</string>
     <string name="world_list_title">All worlds</string>
     <string name="settings_advanced_mod_title">Mods and required APIs</string>
     <string name="settings_mod_api_lock_title">Mod API lock</string>

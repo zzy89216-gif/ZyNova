@@ -252,8 +252,10 @@
     <string name="world_list_title">Lahat ng mundo</string>
     <string name="world_list_all_instances">Lahat ng instance</string>
     <string name="world_list_all_versions">Lahat ng bersyon ng laro</string>
-    <string name="world_list_empty">Walang mundo na tugma sa kasalukuyang paghahanap o mga filter.</string>
+    <string name="world_list_empty">Walang mundo o server na tumutugma sa kasalukuyang paghahanap o mga filter.</string>
     <string name="world_list_never_played">Hindi pa nalalaro</string>
+    <string name="world_list_server_label">Server</string>
+    <string name="world_list_join_server">Sumali</string>
     <string name="home_feed_title">Pasadya na home</string>
     <string name="home_feed_empty">Wala pang maipapakita ngayon. Awtomatiko itong magre-refresh mamaya.</string>
     <string name="home_feed_source_minecraft_news">Balita ng Minecraft</string>

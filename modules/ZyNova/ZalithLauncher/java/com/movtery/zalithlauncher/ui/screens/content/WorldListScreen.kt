@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.home.HomeDataProvider
+import com.movtery.zalithlauncher.game.home.HomeServer
 import com.movtery.zalithlauncher.game.home.HomeWorld
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.ui.base.BaseScreen
@@ -91,13 +92,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 「更多世界」独立列表页（议题 #91）
+ * 「全部世界」独立列表页（议题 #91 / #116）
  *
  * 从主页「最近游玩的 4 个世界」区块的第 5 张卡片进入，
- * 展示**全部实例下的全部本地世界**，并支持：
- * - 搜索（世界名 / 存档文件夹名 / 实例名）
- * - 排序（最后游玩 / 名称，可切换升序降序）
- * - 筛选（按游戏版本 / 按实例）
+ * 展示**全部实例下的全部本地世界与全部已保存服务器**（混排），并支持：
+ * - 搜索（世界名 / 存档文件夹名 / 服务器名 / 服务器地址 / 实例名）
+ * - 排序（最后游玩 / 名称，可切换升序降序；服务器没有最后游玩时间，
+ *   按 0 处理，默认倒序时排在世界之后，可用名称排序或搜索定位）
+ * - 筛选（按游戏版本 / 按实例；服务器按其所属实例的游戏版本筛选，
+ *   同一服务器在多个实例下各有一条，选哪条就用哪个版本加入）
+ *
+ * 世界行点击以其所属实例快速进入存档，服务器行点击以其所属实例快速加入，
+ * 与卡片式主页的快捷进入走同一条通路。
  *
  * 卡片样式复用卡片式主页的世界条目（同样的卡片背景、玻璃层与文字层级），
  * 不另造一套视觉。
@@ -107,9 +113,52 @@ fun WorldListScreen(
     screenKey: TitledNavKey,
     currentKey: TitledNavKey?,
     onPlayWorld: (Version, String) -> Unit,
+    onJoinServer: (Version, String) -> Unit,
 ) {
     BaseScreen(screenKey = screenKey, currentKey = currentKey) {
-        WorldListContent(onPlayWorld = onPlayWorld)
+        WorldListContent(onPlayWorld = onPlayWorld, onJoinServer = onJoinServer)
+    }
+}
+
+/** 列表里的一条：本地世界或已保存服务器，筛选 / 排序 / 搜索统一走这层 */
+private sealed interface WorldListEntry {
+    val instance: Version
+    val name: String
+    /** 筛选用游戏版本：世界取存档记录的版本，服务器取所属实例的版本 */
+    val minecraftVersion: String?
+    /** 最后游玩时间；服务器没有这个数据，按 0 处理 */
+    val lastPlayedMillis: Long
+    /** LazyColumn 的 key，必须全局唯一 */
+    val key: String
+    /** 搜索额外匹配的文本（存档文件夹名 / 服务器地址） */
+    val searchExtra: String
+
+    data class World(val world: HomeWorld) : WorldListEntry {
+        override val instance: Version get() = world.instance
+        override val name: String get() = world.name
+        override val minecraftVersion: String? get() = world.save.levelMCVersion
+        override val lastPlayedMillis: Long get() = world.lastPlayedMillis
+        //存档目录名在实例内唯一，实例名 + 目录名全局唯一
+        override val key: String
+            get() = "world#" + world.instance.getVersionName() + "#" + world.save.saveFile.name
+        override val searchExtra: String get() = world.save.saveFile.name
+    }
+
+    data class Server(
+        val server: HomeServer,
+        /** 同一实例下同名同地址的服务器可能有多条，用出现序号保证 key 唯一 */
+        val occurrence: Int,
+    ) : WorldListEntry {
+        override val instance: Version get() = server.instance
+        override val name: String
+            get() = server.server.name.ifBlank { server.server.originIp }
+        override val minecraftVersion: String?
+            get() = server.instance.getVersionInfo()?.minecraftVersion
+        override val lastPlayedMillis: Long get() = 0L
+        override val key: String
+            get() = "server#" + server.instance.getVersionName() + "#" +
+                    server.server.originIp + "#" + server.server.name + "#" + occurrence
+        override val searchExtra: String get() = server.server.originIp
     }
 }
 
@@ -117,14 +166,15 @@ fun WorldListScreen(
 @Composable
 private fun WorldListContent(
     onPlayWorld: (Version, String) -> Unit,
+    onJoinServer: (Version, String) -> Unit,
 ) {
     var worlds by remember { mutableStateOf<List<HomeWorld>?>(null) }
+    var servers by remember { mutableStateOf<List<HomeServer>?>(null) }
 
-    //按需加载：只有真正进入这个页面才扫描实例与存档
+    //按需加载：只有真正进入这个页面才扫描实例、存档与服务器列表
     LaunchedEffect(Unit) {
-        worlds = withContext(Dispatchers.IO) {
-            HomeDataProvider.allWorlds()
-        }
+        worlds = withContext(Dispatchers.IO) { HomeDataProvider.allWorlds() }
+        servers = withContext(Dispatchers.IO) { HomeDataProvider.allServers() }
     }
 
     var search by remember { mutableStateOf("") }
@@ -133,35 +183,50 @@ private fun WorldListContent(
     var instanceFilter by remember { mutableStateOf<String?>(null) }
     var versionFilter by remember { mutableStateOf<String?>(null) }
 
-    val allWorlds = worlds
+    val isLoading = worlds == null || servers == null
 
-    val instanceNames = remember(allWorlds) {
-        allWorlds.orEmpty()
+    val allEntries = remember(worlds, servers) {
+        val entries = mutableListOf<WorldListEntry>()
+        worlds.orEmpty().mapTo(entries) { WorldListEntry.World(it) }
+        //同一实例下同名同地址的服务器可能重复添加，逐条编号保证列表 key 唯一
+        val serverOccurrences = mutableMapOf<String, Int>()
+        servers.orEmpty().mapTo(entries) { server ->
+            val identity = server.instance.getVersionName() + "#" +
+                    server.server.originIp + "#" + server.server.name
+            val occurrence = serverOccurrences[identity] ?: 0
+            serverOccurrences[identity] = occurrence + 1
+            WorldListEntry.Server(server, occurrence)
+        }
+        entries
+    }
+
+    val instanceNames = remember(allEntries) {
+        allEntries
             .map { it.instance.getVersionName() }
             .distinct()
             .sorted()
     }
-    val versionNames = remember(allWorlds) {
-        allWorlds.orEmpty()
-            .mapNotNull { it.save.levelMCVersion?.takeIf(String::isNotBlank) }
+    val versionNames = remember(allEntries) {
+        allEntries
+            .mapNotNull { it.minecraftVersion?.takeIf(String::isNotBlank) }
             .distinct()
             .sorted()
     }
 
-    val filteredWorlds = remember(
-        allWorlds, search, sortByEnum, isAscending, instanceFilter, versionFilter
+    val filteredEntries = remember(
+        allEntries, search, sortByEnum, isAscending, instanceFilter, versionFilter
     ) {
-        allWorlds.orEmpty()
-            .filter { world ->
+        allEntries
+            .filter { entry ->
                 val keyword = search.trim()
                 val matchesSearch = keyword.isEmpty() ||
-                        world.name.contains(keyword, ignoreCase = true) ||
-                        world.save.saveFile.name.contains(keyword, ignoreCase = true) ||
-                        world.instance.getVersionName().contains(keyword, ignoreCase = true)
+                        entry.name.contains(keyword, ignoreCase = true) ||
+                        entry.searchExtra.contains(keyword, ignoreCase = true) ||
+                        entry.instance.getVersionName().contains(keyword, ignoreCase = true)
                 val matchesInstance = instanceFilter == null ||
-                        world.instance.getVersionName() == instanceFilter
+                        entry.instance.getVersionName() == instanceFilter
                 val matchesVersion = versionFilter == null ||
-                        world.save.levelMCVersion == versionFilter
+                        entry.minecraftVersion == versionFilter
                 matchesSearch && matchesInstance && matchesVersion
             }
             .sortedWith { left, right ->
@@ -170,7 +235,11 @@ private fun WorldListContent(
                     SortByEnum.Name -> left.name.compareTo(right.name, ignoreCase = true)
                     else -> left.lastPlayedMillis.compareTo(right.lastPlayedMillis)
                 }
-                if (isAscending) value else -value
+                when {
+                    value != 0 -> if (isAscending) value else -value
+                    //同值（例如服务器都没有最后游玩时间）按名称稳定排序，不随方向翻转
+                    else -> left.name.compareTo(right.name, ignoreCase = true)
+                }
             }
     }
 
@@ -249,7 +318,7 @@ private fun WorldListContent(
         }
 
         when {
-            allWorlds == null -> {
+            isLoading -> {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -259,7 +328,7 @@ private fun WorldListContent(
                     LoadingIndicator()
                 }
             }
-            filteredWorlds.isEmpty() -> {
+            filteredEntries.isEmpty() -> {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -281,16 +350,22 @@ private fun WorldListContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(
-                        items = filteredWorlds,
-                        //存档目录名在实例内唯一，实例名 + 目录名全局唯一，作为列表 key
-                        key = { world ->
-                            world.instance.getVersionName() + "#" + world.save.saveFile.name
-                        }
-                    ) { world ->
+                        items = filteredEntries,
+                        key = { entry -> entry.key }
+                    ) { entry ->
                         WorldListRow(
-                            world = world,
+                            entry = entry,
                             onClick = {
-                                onPlayWorld(world.instance, world.save.saveFile.name)
+                                when (entry) {
+                                    is WorldListEntry.World -> onPlayWorld(
+                                        entry.world.instance,
+                                        entry.world.save.saveFile.name
+                                    )
+                                    is WorldListEntry.Server -> onJoinServer(
+                                        entry.server.instance,
+                                        entry.server.server.originIp
+                                    )
+                                }
                             }
                         )
                     }
@@ -300,10 +375,10 @@ private fun WorldListContent(
     }
 }
 
-/** 单个世界卡片：样式与主页世界条目一致，整行可点直接进入游戏 */
+/** 单个世界 / 服务器卡片：样式与主页条目一致，整行可点直接进入游戏 */
 @Composable
 private fun WorldListRow(
-    world: HomeWorld,
+    entry: WorldListEntry,
     onClick: () -> Unit,
 ) {
     val material = rememberHomeButtonMaterial()
@@ -328,7 +403,7 @@ private fun WorldListRow(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
-                text = world.name,
+                text = entry.name,
                 style = MaterialTheme.typography.titleSmall,
                 color = onCardColor(),
                 maxLines = 1,
@@ -336,20 +411,34 @@ private fun WorldListRow(
             )
             Text(
                 text = buildString {
-                    append(world.instance.getVersionName())
-                    world.save.levelMCVersion?.takeIf { it.isNotBlank() }?.let {
-                        append(" · ").append(it)
-                    }
-                    val lastPlayed = world.lastPlayedMillis
-                    append(" · ")
-                    append(
-                        if (lastPlayed > 0L) {
-                            //本地时区的「最后游玩」，和存档管理页口径一致
-                            formatDate(lastPlayed, "yyyy-MM-dd HH:mm")
-                        } else {
-                            context.getString(R.string.world_list_never_played)
+                    when (entry) {
+                        is WorldListEntry.World -> {
+                            append(entry.instance.getVersionName())
+                            entry.minecraftVersion?.takeIf { it.isNotBlank() }?.let {
+                                append(" · ").append(it)
+                            }
+                            val lastPlayed = entry.lastPlayedMillis
+                            append(" · ")
+                            append(
+                                if (lastPlayed > 0L) {
+                                    //本地时区的「最后游玩」，和存档管理页口径一致
+                                    formatDate(lastPlayed, "yyyy-MM-dd HH:mm")
+                                } else {
+                                    context.getString(R.string.world_list_never_played)
+                                }
+                            )
                         }
-                    )
+                        is WorldListEntry.Server -> {
+                            //明示这是服务器，并给出地址与所属实例 / 版本，
+                            //同一服务器多条时靠实例名区分用哪个版本加入
+                            append(context.getString(R.string.world_list_server_label))
+                            append(" · ").append(entry.instance.getVersionName())
+                            entry.minecraftVersion?.takeIf { it.isNotBlank() }?.let {
+                                append(" · ").append(it)
+                            }
+                            append(" · ").append(entry.server.server.originIp)
+                        }
+                    }
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -360,7 +449,12 @@ private fun WorldListRow(
 
         HomeMaterialButton(
             onClick = onClick,
-            text = stringResource(R.string.home_instance_launch),
+            text = stringResource(
+                when (entry) {
+                    is WorldListEntry.World -> R.string.home_instance_launch
+                    is WorldListEntry.Server -> R.string.world_list_join_server
+                }
+            ),
             material = material,
             shape = MaterialTheme.shapes.medium,
             minHeight = 32.dp,
