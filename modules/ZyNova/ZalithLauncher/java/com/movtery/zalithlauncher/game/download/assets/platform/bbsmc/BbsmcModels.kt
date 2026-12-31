@@ -142,7 +142,11 @@ fun classifyBbsmcDownload(
     diskUrls: List<BbsmcDiskUrl>,
     files: List<BbsmcFile>
 ): BbsmcDownload {
-    val links = diskUrls.filter { it.url.isNotBlank() }
+    val links = diskUrls.filter { it.url.isNotBlank() }.ifEmpty {
+        // disk_only 但 disk_urls 为空时，files 里塞的网盘链接就是网盘入口，不能当直链下空文件
+        if (diskOnly) files.filter { it.url.startsWith("http") && !it.isDirect() }
+            .map { BbsmcDiskUrl("", it.url) } else emptyList()
+    }
     val direct = files.firstOrNull { it.primary && it.isDirect() }
         ?: files.firstOrNull { it.isDirect() }
     return when {
@@ -416,7 +420,12 @@ class BbsmcVersion(
     override fun platform(): Platform = Platform.BBSMC
     override fun platformId(): String = id
     override fun platformDisplayName(): String = name.ifBlank { versionNumber }
-    override fun platformFileName(): String = directFile?.fileName ?: ""
+    override fun platformFileName(): String = directFile?.let { file ->
+        file.fileName.ifBlank {
+            // 文件名缺失时从直链取，别让下载器拿 hash 当文件名
+            java.net.URLDecoder.decode(file.url.substringAfterLast('/').substringBefore('?'), "UTF-8")
+        }
+    } ?: ""
     override fun platformGameVersion(): Array<String> = gameVersions
 
     override fun platformLoaders(): List<PlatformDisplayLabel> =
@@ -440,7 +449,9 @@ class BbsmcVersion(
     override fun platformDownloadUrl(): String = directFile?.url ?: ""
     override fun platformDatePublished(): Instant =
         parseInstantOrNull(datePublished) ?: Instant.EPOCH
-    override fun platformSha1(): String? = directFile?.hashes?.sha1
+    // BBSMC 直链 sha1 与 CDN 实际文件对不上（真机整合包/光影均复现校验失败），
+    // 不能拿它拦截下载；大小校验仍在。等官方字段可信后再恢复。
+    override fun platformSha1(): String? = null
     override fun platformFileSize(): Long = directFile?.size ?: 0L
     override fun platformVersion(): String = versionNumber
 }

@@ -620,7 +620,8 @@ fun PlatformListLayout(
             }
         },
         title = stringResource(R.string.download_assets_filter_search_platform),
-        cancelable = false
+        cancelable = false,
+        maxListHeight = 320.dp
     )
 }
 
