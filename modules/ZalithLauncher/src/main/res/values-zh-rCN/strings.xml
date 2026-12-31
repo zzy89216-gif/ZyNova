@@ -701,18 +701,20 @@
     <!--  Jre  -->
     <string name="multirt_runtime_corrupt">Java 运行环境损坏</string>
     <string name="multirt_runtime_incompatible_arch">不兼容的架构：%s</string>
-    <string name="multirt_runtime_delete_message">您确定要删除 Java 环境 %s 吗？此操作不可逆！</string>
+    <string name="multirt_runtime_delete_message">删除 Java 环境 %s？删了不能恢复。</string>
     <string name="multirt_runtime_deleting">删除 Java 环境：%s</string>
     <string name="multirt_runtime_delete_failed">删除 Java 环境失败</string>
     <string name="multirt_runtime_import_failed">导入 Java 环境失败</string>
     <string name="multirt_runtime_import_failed_file_name">无法获取到目标文件的文件名</string>
     <string name="multirt_runtime_import_failed_input_stream">无法读取文件</string>
     <string name="multirt_runtime_provided_by_launcher">内置</string>
+    <string name="multirt_runtime_empty">还没有 Java 环境，点上面导入。</string>
+    <string name="multirt_runtime_builtin_no_delete">内置，不能删</string>
     <string name="multirt_runtime_version_name">版本：%s</string>
     <string name="multirt_runtime_version_code">版本号：%s</string>
     <string name="multirt_runtime_version_arch">架构：%s</string>
-    <string name="multirt_no_java_8">未找到 Java 8，要使用这个功能，您必须安装 Java 8。</string>
-    <string name="execute_jar_title">执行 Jar 文件</string>
+    <string name="multirt_no_java_8">没装 Java 8，这个功能用不了。</string>
+    <string name="execute_jar_title">执行 Jar</string>
     <!--  版本  -->
     <string name="versions_manage_game_path_default">默认游戏目录</string>
     <string name="versions_manage_game_path_add_new">添加游戏目录</string>

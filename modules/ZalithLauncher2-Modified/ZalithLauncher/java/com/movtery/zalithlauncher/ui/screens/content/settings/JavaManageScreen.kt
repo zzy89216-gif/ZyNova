@@ -148,7 +148,8 @@ fun JavaManageScreen(
                 .fillMaxSize()
                 .padding(all = 12.dp)
                 .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
-            position = CardPosition.Single
+            position = CardPosition.Single,
+            influencedByBackground = false
         ) {
             CardTitleLayout {
                 Row(
@@ -203,14 +204,23 @@ fun JavaManageScreen(
                         state = scrollState.scrollIndicatorState!!,
                         orientation = Orientation.Vertical,
                     ),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                contentPadding = PaddingValues(all = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 state = scrollState,
             ) {
+                if (runtimes.isEmpty()) {
+                    item {
+                        Text(
+                            modifier = Modifier.padding(all = 16.dp),
+                            text = stringResource(R.string.multirt_runtime_empty),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
                 items(runtimes) { runtime ->
                     JavaRuntimeItem(
                         runtime = runtime,
-                        modifier = Modifier
-                            .padding(vertical = 6.dp),
                         onDeleteClick = {
                             runtimeOperation = RuntimeOperation.PreDelete(runtime)
                         }
@@ -354,7 +364,7 @@ private fun JavaRuntimeItem(
         onClick = onClick
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
@@ -367,25 +377,25 @@ private fun JavaRuntimeItem(
                 //环境标签
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (runtime.isProvidedByLauncher) {
                         Text(
-                            text = stringResource(R.string.multirt_runtime_provided_by_launcher),
-                            style = MaterialTheme.typography.bodySmall
+                            text = stringResource(if (runtime.isCompatible()) R.string.multirt_runtime_builtin_no_delete else R.string.multirt_runtime_provided_by_launcher),
+                            style = MaterialTheme.typography.labelSmall
                         )
                     }
                     Text(
                         text =  runtime.versionString?.let {
                             stringResource(R.string.multirt_runtime_version_name, it)
                         } ?: stringResource(R.string.multirt_runtime_corrupt),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = if (runtime.versionString != null) contentColor else MaterialTheme.colorScheme.error
                     )
                     runtime.javaVersion.takeIf { it != 0 }?.let { javaVersion ->
                         Text(
                             text = stringResource(R.string.multirt_runtime_version_code, javaVersion),
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.labelSmall
                         )
                     }
                     runtime.arch?.let { arch ->
@@ -396,7 +406,7 @@ private fun JavaRuntimeItem(
                             }?.let {
                                 stringResource(R.string.multirt_runtime_version_arch, it)
                             } ?: stringResource(R.string.multirt_runtime_incompatible_arch, arch),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.labelSmall,
                             color = if (compatible) contentColor else MaterialTheme.colorScheme.error
                         )
                     }

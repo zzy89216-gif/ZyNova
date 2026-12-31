@@ -701,18 +701,20 @@
     <!-- Java Runtime -->
     <string name="multirt_runtime_corrupt">Corrupted Java runtime</string>
     <string name="multirt_runtime_incompatible_arch">Incompatible architecture: %s</string>
-    <string name="multirt_runtime_delete_message">Are you sure you want to delete Java runtime %s? This cannot be undone!</string>
+    <string name="multirt_runtime_delete_message">Delete Java runtime %s? This cannot be undone.</string>
     <string name="multirt_runtime_deleting">Deleting Java runtime: %s</string>
     <string name="multirt_runtime_delete_failed">Failed to delete Java runtime</string>
     <string name="multirt_runtime_import_failed">Failed to import Java runtime</string>
     <string name="multirt_runtime_import_failed_file_name">Could not get the target file name</string>
     <string name="multirt_runtime_import_failed_input_stream">Failed to read file</string>
     <string name="multirt_runtime_provided_by_launcher">Built-in</string>
+    <string name="multirt_runtime_empty">No Java runtime yet; import one above.</string>
+    <string name="multirt_runtime_builtin_no_delete">Built-in, cannot delete</string>
     <string name="multirt_runtime_version_name">Version: %s</string>
     <string name="multirt_runtime_version_code">Version code: %s</string>
     <string name="multirt_runtime_version_arch">Architecture: %s</string>
-    <string name="multirt_no_java_8">Java 8 is required for this feature, but was not found.</string>
-    <string name="execute_jar_title">Execute Jar</string>
+    <string name="multirt_no_java_8">Java 8 is not installed, so this cannot run.</string>
+    <string name="execute_jar_title">Run Jar</string>
     <!-- Version Management -->
     <string name="versions_manage_game_path_default">Default Game Folder</string>
     <string name="versions_manage_game_path_add_new">Add Game Folder</string>
