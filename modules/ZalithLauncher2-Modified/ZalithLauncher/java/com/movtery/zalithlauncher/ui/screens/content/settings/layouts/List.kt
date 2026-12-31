@@ -98,7 +98,8 @@ private fun <E> BaseListSettingsCard(
     enabled: Boolean = true,
     itemListPadding: PaddingValues = PaddingValues(start = 8.dp, end = 8.dp, bottom = 8.dp),
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
-    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall
+    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
+    influencedByBackground: Boolean = true
 ) {
     require(items.isNotEmpty()) { "Items list cannot be empty" }
 
@@ -110,7 +111,8 @@ private fun <E> BaseListSettingsCard(
         modifier = modifier,
         position = position,
         outerShape = outerShape,
-        innerShape = innerShape
+        innerShape = innerShape,
+        influencedByBackground = influencedByBackground
     ) {
         Row(
             modifier = Modifier
@@ -206,7 +208,8 @@ fun <E> ListSettingsCard(
     itemListPadding: PaddingValues = PaddingValues(start = 8.dp, end = 8.dp, bottom = 8.dp),
     onValueChange: (E) -> Unit = {},
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
-    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall
+    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
+    influencedByBackground: Boolean = true
 ) {
     require(items.isNotEmpty()) { "Items list cannot be empty" }
 
@@ -257,7 +260,8 @@ fun <E> ListSettingsCard(
         enabled = enabled,
         itemListPadding = itemListPadding,
         titleStyle = titleStyle,
-        summaryStyle = summaryStyle
+        summaryStyle = summaryStyle,
+        influencedByBackground = influencedByBackground
     )
 }
 
@@ -280,7 +284,8 @@ fun <E> ListSettingsCard(
     itemListPadding: PaddingValues = PaddingValues(start = 8.dp, end = 8.dp, bottom = 8.dp),
     onValueChange: (E) -> Unit = {},
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
-    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall
+    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
+    influencedByBackground: Boolean = true
 ) {
     ListSettingsCard(
         modifier = modifier,
@@ -304,7 +309,8 @@ fun <E> ListSettingsCard(
             onValueChange(item)
         },
         titleStyle = titleStyle,
-        summaryStyle = summaryStyle
+        summaryStyle = summaryStyle,
+        influencedByBackground = influencedByBackground
     )
 }
 

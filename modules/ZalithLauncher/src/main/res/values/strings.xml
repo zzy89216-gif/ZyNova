@@ -957,6 +957,7 @@
     <!-- Settings -->
     <string name="settings_title_blur">Blur Effect</string>
     <string name="settings_element_selected">Selected: %s</string>
+    <string name="settings_element_default_suffix"> (default)</string>
     <string name="settings_label_ignore_if_blank">Leave blank to ignore</string>
     <string name="settings_tab_renderer">Renderer</string>
     <string name="settings_tab_game">Game</string>
@@ -966,7 +967,7 @@
     <string name="settings_tab_java_manage">Java</string>
     <string name="settings_tab_control_manage">Key Layouts</string>
     <string name="settings_tab_info_about">About &amp; Plugins</string>
-    <string name="settings_renderer_global_renderer_title">Global Renderer</string>
+    <string name="settings_renderer_global_renderer_title">Renderer</string>
     <string name="settings_renderer_global_renderer_summary">Renderer used by default (MobileGlues by default); six built in, and each version can set its own</string>
     <string name="settings_renderer_global_vulkan_driver_title">Vulkan Driver</string>
     <string name="settings_renderer_env_title">Environment Variable: %s</string>
@@ -974,18 +975,18 @@
     <string name="settings_renderer_from_plugins">From %s plugin</string>
     <string name="settings_renderer_resolution_scale_title">Resolution Scale</string>
     <string name="settings_renderer_resolution_scale_summary">Lower values improve performance; higher values enhance graphics quality. Adjust according to your needs</string>
-    <string name="settings_renderer_full_screen_title">Game Fullscreen</string>
+    <string name="settings_renderer_full_screen_title">Fullscreen</string>
     <string name="settings_renderer_full_screen_summary">Enable fullscreen mode, ignoring safe areas like notches and punch-holes</string>
-    <string name="settings_renderer_sustained_performance_title">Sustained Performance Mode</string>
+    <string name="settings_renderer_sustained_performance_title">Sustained Performance</string>
     <string name="settings_renderer_sustained_performance_summary">When enabled, the system provides more stable performance for the game, suitable for long play sessions, but may slightly reduce device responsiveness to prevent overheating</string>
     <string name="settings_renderer_shader_dump_title">Shader Logging</string>
     <string name="settings_renderer_shader_dump_summary">Output the converted shader code during game runtime to a log file for easier debugging and graphics rendering analysis</string>
     <string name="settings_renderer_vulkan_driver_system_title">Use System Vulkan Driver</string>
     <string name="settings_renderer_vulkan_driver_system_summary">When enabled, the launcher will force the use of the system\'s built-in Vulkan driver (for Adreno GPUs) instead of the default Turnip driver. This setting only affects the Zink backend and related mods that use Vulkan rendering</string>
-    <string name="settings_renderer_zink_driver_adreno">The launcher detected your device has an Adreno GPU. Enabling this option may cause the Zink renderer to malfunction. Are you sure you want to enable it?</string>
-    <string name="settings_renderer_vsync_in_zink_title">Zink Vsync</string>
+    <string name="settings_renderer_zink_driver_adreno">Your GPU is Adreno. Turning this on may break Ironized Zink. Turn it on anyway?</string>
+    <string name="settings_renderer_vsync_in_zink_title">Vsync</string>
     <string name="settings_renderer_vsync_in_zink_summary">Enable vertical sync for the Zink renderer via the system interface</string>
-    <string name="settings_renderer_surface_title">Use SurfaceView Rendering</string>
+    <string name="settings_renderer_surface_title">SurfaceView</string>
     <string name="settings_renderer_surface_summary">Renders using a separate layer outside the UI</string>
     <string name="settings_game_version_isolation_title">Global Version Isolation</string>
     <string name="settings_game_version_isolation_summary">Isolates all versions so that their data does not interfere with each other</string>
