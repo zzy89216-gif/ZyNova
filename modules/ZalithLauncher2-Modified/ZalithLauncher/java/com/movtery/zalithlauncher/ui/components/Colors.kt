@@ -53,8 +53,18 @@ fun Color.desaturate(factor: Float): Color {
 }
 
 /**
+ * 卡片类底色的最低不透明度。
+ *
+ * 背景图本身照常显示（不透明度 / 模糊设置不动），但卡片底色不能跟着
+ * 拉到 20%~80%：那样背景图案会透进卡片、文字发糊，而且有的卡片传
+ * `influencedByBackground = false` 是全不透明、有的跟着设置走，
+ * 同一页深浅不一。卡片统一至少 94%，只留一点背景感，文字保持清楚。
+ */
+const val CARD_MIN_ALPHA = 0.94f
+
+/**
  * 受背景内容影响的颜色，设置背景内容时，支持调整不透明度用于适配背景内容画面
- * @param influencedAlpha 受影响时，调整的 alpha 值
+ * @param influencedAlpha 受影响时，调整的 alpha 值（不低于 [CARD_MIN_ALPHA]）
  */
 @Composable
 fun influencedByBackgroundColor(
@@ -64,7 +74,7 @@ fun influencedByBackgroundColor(
 ): Color {
     return influencedByBackground(
         value = color,
-        influenced = color.copy(alpha = influencedAlpha),
+        influenced = color.copy(alpha = influencedAlpha.coerceIn(CARD_MIN_ALPHA, 1f)),
         enabled = enabled
     )
 }
