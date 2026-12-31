@@ -95,6 +95,11 @@
     <string name="theme_color_verdant_field">原野暮光</string>
     <string name="theme_color_urban_ash">钛影</string>
     <string name="theme_color_verdant_dawn">静林之晨</string>
+    <string name="theme_color_graphite">石墨</string>
+    <string name="theme_color_mist_gray">雾灰</string>
+    <string name="theme_color_deep_sea">深海</string>
+    <string name="theme_color_pine_green">松绿</string>
+    <string name="theme_color_warm_sand">暖砂</string>
     <string name="theme_color_picker_title">颜色选择器</string>
     <string name="theme_color_picker_edit_hex">编辑 Hex</string>
     <string name="theme_color_picker_edit_hex_invalid">无效 Hex</string>
