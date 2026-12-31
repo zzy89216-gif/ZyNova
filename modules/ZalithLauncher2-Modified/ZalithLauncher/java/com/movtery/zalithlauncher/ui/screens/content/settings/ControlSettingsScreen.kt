@@ -164,14 +164,16 @@ fun ControlSettingsScreen(
                                     tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
                                 )
                             }
-                        }
+                        },
+                        influencedByBackground = false
                     )
 
                     var operation by remember { mutableStateOf<PhysicalKeyOperation>(PhysicalKeyOperation.None) }
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Bottom,
-                        onClick = { operation = PhysicalKeyOperation.Bind }
+                        onClick = { operation = PhysicalKeyOperation.Bind },
+                        influencedByBackground = false
                     ) {
                         PhysicalKeyImeTrigger(
                             modifier = Modifier
@@ -321,7 +323,8 @@ fun ControlSettingsScreen(
                         summary = stringResource(R.string.hint_control_mouse_size),
                         valueRange = AllSettings.mouseSize.floatRange,
                         suffix = "Dp",
-                        fineTuningControl = true
+                        fineTuningControl = true,
+                        influencedByBackground = false
                     )
                 }
             }
@@ -337,16 +340,18 @@ fun ControlSettingsScreen(
                         position = CardPosition.Top,
                         unit = AllSettings.hideMouse,
                         title = stringResource(R.string.settings_control_mouse_hide_title),
-                        summary = stringResource(R.string.settings_control_mouse_hide_summary),
-                        enabled = AllSettings.mouseControlMode.state == MouseControlMode.CLICK //仅点击模式下可更改设置
+                        summary = stringResource(if (AllSettings.mouseControlMode.state == MouseControlMode.CLICK) R.string.settings_control_mouse_hide_summary else R.string.settings_control_mouse_hide_inactive),
+                        enabled = AllSettings.mouseControlMode.state == MouseControlMode.CLICK //仅点击模式下可更改设置,
+                        influencedByBackground = false
                     )
 
                     SwitchSettingsCard(
                         unit = AllSettings.enableMouseClick,
                         position = CardPosition.Middle,
                         title = stringResource(R.string.settings_control_mouse_enable_click_title),
-                        summary = stringResource(R.string.settings_control_mouse_enable_click_summary),
-                        enabled = AllSettings.mouseControlMode.state == MouseControlMode.SLIDE //仅滑动模式下可更改设置
+                        summary = stringResource(if (AllSettings.mouseControlMode.state == MouseControlMode.SLIDE) R.string.settings_control_mouse_enable_click_summary else R.string.settings_control_mouse_enable_click_inactive),
+                        enabled = AllSettings.mouseControlMode.state == MouseControlMode.SLIDE //仅滑动模式下可更改设置,
+                        influencedByBackground = false
                     )
 
                     ListSettingsCard(
@@ -356,7 +361,8 @@ fun ControlSettingsScreen(
                         items = MouseControlMode.entries,
                         title = stringResource(R.string.settings_control_mouse_control_mode_title),
                         summary = stringResource(R.string.settings_control_mouse_control_mode_summary),
-                        getItemText = { stringResource(it.nameRes) }
+                        getItemText = { stringResource(it.nameRes) },
+                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -367,7 +373,8 @@ fun ControlSettingsScreen(
                         summary = stringResource(R.string.settings_control_mouse_sensitivity_summary),
                         valueRange = AllSettings.cursorSensitivity.floatRange,
                         suffix = "%",
-                        fineTuningControl = true
+                        fineTuningControl = true,
+                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -378,7 +385,8 @@ fun ControlSettingsScreen(
                         summary = stringResource(R.string.hint_control_mouse_capture_sensitivity),
                         valueRange = AllSettings.mouseCaptureSensitivity.floatRange,
                         suffix = "%",
-                        fineTuningControl = true
+                        fineTuningControl = true,
+                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -389,7 +397,8 @@ fun ControlSettingsScreen(
                         summary = stringResource(R.string.settings_control_mouse_long_press_delay_summary),
                         valueRange = AllSettings.mouseLongPressDelay.floatRange,
                         suffix = "ms",
-                        fineTuningControl = true
+                        fineTuningControl = true,
+                        influencedByBackground = false
                     )
                 }
             }
@@ -405,7 +414,8 @@ fun ControlSettingsScreen(
                         position = CardPosition.Top,
                         unit = AllSettings.gestureControl,
                         title = stringResource(R.string.settings_control_gesture_control_title),
-                        summary = stringResource(R.string.settings_control_gesture_control_summary)
+                        summary = stringResource(R.string.settings_control_gesture_control_summary),
+                        influencedByBackground = false
                     )
 
                     ListSettingsCard(
@@ -414,9 +424,10 @@ fun ControlSettingsScreen(
                         unit = AllSettings.gestureTapMouseAction,
                         items = GestureActionType.entries,
                         title = stringResource(R.string.settings_control_gesture_tap_action_title),
-                        summary = stringResource(R.string.settings_control_gesture_tap_action_summary),
+                        summary = stringResource(if (AllSettings.gestureControl.state) R.string.settings_control_gesture_tap_action_summary else R.string.settings_control_gesture_inactive),
                         getItemText = { stringResource(it.nameRes) },
-                        enabled = AllSettings.gestureControl.state
+                        enabled = AllSettings.gestureControl.state,
+                        influencedByBackground = false
                     )
 
                     ListSettingsCard(
@@ -425,9 +436,10 @@ fun ControlSettingsScreen(
                         unit = AllSettings.gestureLongPressMouseAction,
                         items = GestureActionType.entries,
                         title = stringResource(R.string.settings_control_gesture_long_press_action_title),
-                        summary = stringResource(R.string.settings_control_gesture_long_press_action_summary),
+                        summary = stringResource(if (AllSettings.gestureControl.state) R.string.settings_control_gesture_long_press_action_summary else R.string.settings_control_gesture_inactive),
                         getItemText = { stringResource(it.nameRes) },
-                        enabled = AllSettings.gestureControl.state
+                        enabled = AllSettings.gestureControl.state,
+                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -435,11 +447,12 @@ fun ControlSettingsScreen(
                         position = CardPosition.Bottom,
                         unit = AllSettings.gestureLongPressDelay,
                         title = stringResource(R.string.settings_control_gesture_long_press_delay_title),
-                        summary = stringResource(R.string.settings_control_mouse_long_press_delay_summary),
+                        summary = stringResource(if (AllSettings.gestureControl.state) R.string.settings_control_mouse_long_press_delay_summary else R.string.settings_control_gesture_inactive),
                         valueRange = AllSettings.gestureLongPressDelay.floatRange,
                         suffix = "ms",
                         enabled = AllSettings.gestureControl.state,
-                        fineTuningControl = true
+                        fineTuningControl = true,
+                        influencedByBackground = false
                     )
                 }
             }
@@ -461,7 +474,7 @@ fun ControlSettingsScreen(
                         position = CardPosition.Top,
                         unit = AllSettings.gyroscopeControl,
                         title = stringResource(R.string.settings_control_gyroscope_title),
-                        summary = stringResource(R.string.settings_control_gyroscope_summary),
+                        summary = stringResource(if (isGyroscopeAvailable) R.string.settings_control_gyroscope_summary else R.string.settings_control_gyroscope_unsupported),
                         enabled = isGyroscopeAvailable,
                         trailingIcon = if (!isGyroscopeAvailable) {
                             @Composable {
@@ -479,7 +492,8 @@ fun ControlSettingsScreen(
                                     )
                                 }
                             }
-                        } else null
+                        } else null,
+                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -487,11 +501,12 @@ fun ControlSettingsScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.gyroscopeSensitivity,
                         title = stringResource(R.string.settings_control_gyroscope_sensitivity_title),
-                        summary = stringResource(R.string.hint_control_gyroscope_sensitivity),
+                        summary = stringResource(if (isGyroscopeAvailable && AllSettings.gyroscopeControl.state) R.string.hint_control_gyroscope_sensitivity else R.string.settings_control_gyroscope_inactive),
                         valueRange = AllSettings.gyroscopeSensitivity.floatRange,
                         suffix = "%",
                         enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state,
-                        fineTuningControl = true
+                        fineTuningControl = true,
+                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -499,11 +514,12 @@ fun ControlSettingsScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.gyroscopeSampleRate,
                         title = stringResource(R.string.settings_control_gyroscope_sample_rate_title),
-                        summary = stringResource(R.string.settings_control_gyroscope_sample_rate_summary),
+                        summary = stringResource(if (isGyroscopeAvailable && AllSettings.gyroscopeControl.state) R.string.settings_control_gyroscope_sample_rate_summary else R.string.settings_control_gyroscope_inactive),
                         valueRange = AllSettings.gyroscopeSampleRate.floatRange,
                         suffix = "ms",
                         enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state,
-                        fineTuningControl = true
+                        fineTuningControl = true,
+                        influencedByBackground = false
                     )
 
                     SwitchSettingsCard(
@@ -511,8 +527,9 @@ fun ControlSettingsScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.gyroscopeSmoothing,
                         title = stringResource(R.string.settings_control_gyroscope_smoothing_title),
-                        summary = stringResource(R.string.settings_control_gyroscope_smoothing_summary),
-                        enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state
+                        summary = stringResource(if (isGyroscopeAvailable && AllSettings.gyroscopeControl.state) R.string.settings_control_gyroscope_smoothing_summary else R.string.settings_control_gyroscope_inactive),
+                        enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state,
+                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -520,9 +537,10 @@ fun ControlSettingsScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.gyroscopeSmoothingWindow,
                         title = stringResource(R.string.settings_control_gyroscope_smoothing_window_title),
-                        summary = stringResource(R.string.settings_control_gyroscope_smoothing_window_summary),
+                        summary = stringResource(if (isGyroscopeAvailable && AllSettings.gyroscopeControl.state && AllSettings.gyroscopeSmoothing.state) R.string.settings_control_gyroscope_smoothing_window_summary else R.string.settings_control_gyroscope_smoothing_inactive),
                         valueRange = AllSettings.gyroscopeSmoothingWindow.floatRange,
-                        enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state && AllSettings.gyroscopeSmoothing.state
+                        enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state && AllSettings.gyroscopeSmoothing.state,
+                        influencedByBackground = false
                     )
 
                     SwitchSettingsCard(
@@ -530,8 +548,9 @@ fun ControlSettingsScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.gyroscopeInvertX,
                         title = stringResource(R.string.settings_control_gyroscope_invert_x_title),
-                        summary = stringResource(R.string.settings_control_gyroscope_invert_x_summary),
-                        enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state
+                        summary = stringResource(if (isGyroscopeAvailable && AllSettings.gyroscopeControl.state) R.string.settings_control_gyroscope_invert_x_summary else R.string.settings_control_gyroscope_inactive),
+                        enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state,
+                        influencedByBackground = false
                     )
 
                     SwitchSettingsCard(
@@ -539,8 +558,9 @@ fun ControlSettingsScreen(
                         position = CardPosition.Bottom,
                         unit = AllSettings.gyroscopeInvertY,
                         title = stringResource(R.string.settings_control_gyroscope_invert_y_title),
-                        summary = stringResource(R.string.settings_control_gyroscope_invert_y_summary),
-                        enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state
+                        summary = stringResource(if (isGyroscopeAvailable && AllSettings.gyroscopeControl.state) R.string.settings_control_gyroscope_invert_y_summary else R.string.settings_control_gyroscope_inactive),
+                        enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state,
+                        influencedByBackground = false
                     )
                 }
             }
@@ -717,7 +737,8 @@ private fun MousePointerCard(
 
     SettingsCard(
         modifier = modifier,
-        position = position
+        position = position,
+        influencedByBackground = false
     ) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Column(

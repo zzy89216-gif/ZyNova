@@ -6,11 +6,11 @@
 -->
 <resources>
     <!-- 设置 → 控制 -->
-    <string name="hint_control_mouse_size">Size of the virtual mouse pointer, in Dp (24 by default). Bigger is easier to see and tap; smaller covers less of the game screen. Change it when the pointer feels too small or blocks your view.</string>
-    <string name="hint_control_gyroscope_sensitivity">Gyroscope sensitivity in percent (100% by default): how far the view turns for the same device rotation. Raise it if the view turns too little; lower it if it turns too much or makes you dizzy. Turn on gyroscope control first.</string>
-    <string name="hint_control_mouse_pointer_crosshair">The crosshair-shaped pointer used in game. Tap the card to use your own image, and reset it if you do not like the result. Requires Minecraft 1.21.9 or later for the pointer to switch shapes automatically.</string>
-    <string name="hint_control_mouse_pointer_resize_all">The all-directions resize pointer. Tap the card to use your own image, and reset it if needed. Requires Minecraft 1.21.9 or later for the pointer to switch shapes automatically.</string>
-    <string name="hint_control_mouse_capture_sensitivity">Mouse sensitivity while the game locks the cursor for camera control (100% by default). Raise it if turning the view takes too much hand movement; lower it if aiming feels too fast.</string>
+    <string name="hint_control_mouse_size">Bigger is easier to see, smaller blocks less.</string>
+    <string name="hint_control_gyroscope_sensitivity">Raise if the view lags, lower if too twitchy.</string>
+    <string name="hint_control_mouse_pointer_crosshair">Tap to change the image; auto-switches on MC 1.21.9+.</string>
+    <string name="hint_control_mouse_pointer_resize_all">Tap to change the image; auto-switches on MC 1.21.9+.</string>
+    <string name="hint_control_mouse_capture_sensitivity">Raise if turning is slow, lower if too fast.</string>
 
     <!-- 设置 → 手柄 -->
     <string name="hint_gamepad_input_mode">How gamepad input reaches the game. Mapped turns buttons and sticks into virtual keyboard and mouse input, which works with any game and can be remapped; SDL Direct passes the gamepad straight to the game, for versions with built-in gamepad support (Minecraft 26.3 and later). Pick Mapped for older versions or custom bindings.</string>

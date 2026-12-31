@@ -6,11 +6,11 @@
 -->
 <resources>
     <!-- 设置 → 控制 -->
-    <string name="hint_control_mouse_size">虚拟鼠标指针的大小，单位 Dp（默认 24）。调大更容易看清和点中，调小更少挡住游戏画面；觉得指针太小或太占地方时改。</string>
-    <string name="hint_control_gyroscope_sensitivity">陀螺仪灵敏度（百分比，默认 100%）：转动同样角度时视角转动的幅度。转了设备视角跟不上就调高；太灵敏、容易头晕就调低。需要先打开上面的「陀螺仪控制」。</string>
-    <string name="hint_control_mouse_pointer_crosshair">游戏里瞄准用的十字准星指针。点卡片可以换成自己的图片，不满意可以重置。需要 Minecraft 1.21.9 或更高版本才会自动切换指针形状。</string>
-    <string name="hint_control_mouse_pointer_resize_all">表示「可以整体缩放」的全向箭头指针。点卡片可以换成自己的图片，不满意可以重置。需要 Minecraft 1.21.9 或更高版本才会自动切换指针形状。</string>
-    <string name="hint_control_mouse_capture_sensitivity">游戏锁定鼠标、用鼠标转视角时的灵敏度（默认 100%）。要多动手才转得动视角就调高；瞄准太快、容易转过头就调低。</string>
+    <string name="hint_control_mouse_size">调大更好看清，调小少挡画面。</string>
+    <string name="hint_control_gyroscope_sensitivity">视角跟不上调高，太灵敏调低。</string>
+    <string name="hint_control_mouse_pointer_crosshair">点卡片换图片；MC 1.21.9+ 自动切换。</string>
+    <string name="hint_control_mouse_pointer_resize_all">点卡片换图片；MC 1.21.9+ 自动切换。</string>
+    <string name="hint_control_mouse_capture_sensitivity">转视角太慢调高，太快调低。</string>
 
     <!-- 设置 → 手柄 -->
     <string name="hint_gamepad_input_mode">手柄的按键和摇杆怎么交给游戏：「映射（虚拟按键）」把它们当成虚拟键盘鼠标，任何游戏都能用，还能自己改键；「SDL 直通」把手柄原样交给游戏，适合自带手柄支持的版本（Minecraft 26.3 及以后）。老版本或想自定义按键就选映射。</string>
