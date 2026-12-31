@@ -40,14 +40,14 @@
     <string name="hint_advanced_favorites_entry">Opens favorites and the local archive, where you can import, view and delete saved mods, resource packs, shaders, worlds and more. Use it to tidy up or find something you saved earlier.</string>
 
     <!-- 设置 → 游戏 -->
-    <string name="hint_game_version_isolation">Gives every instance its own saves, mods and config files, so they do not affect each other. On by default; when off, all instances share one set of data, so mods installed in one also change the others. Keep it on unless you know the consequences.</string>
-    <string name="hint_game_skip_integrity_check">Whether to skip the game file check before launching. Off by default, so missing or damaged files are checked and repaired; turning it on starts faster, but broken files are not fixed automatically and the game may fail with an error.</string>
-    <string name="hint_game_java_runtime">Which Java runtime games use by default. Usually leave this to Auto-select below; pick one manually only if you installed Java yourself or a version needs a specific Java.</string>
-    <string name="hint_game_java_memory">How much memory the game may use, in MB. The launcher picks a value based on the device memory when it first runs; raise it for many mods or shader packs, but stay within the slider limit, since giving too much makes the phone stutter or the game crash.</string>
-    <string name="hint_game_jvm_args">Extra arguments passed to Java at launch; leave it empty normally. Fill in only the arguments a modpack author asks for, because a wrong format makes the game fail to start.</string>
-    <string name="hint_game_show_log_automatic">Shows the log window right after launching, then hides it once the game actually starts rendering. Off by default; turn it on to see errors straight away when a game refuses to start.</string>
-    <string name="hint_game_log_text_size">Text size in the log window, in Sp (15 by default, 5 to 20). Raise it if the log is hard to read; lower it to fit more lines on screen.</string>
-    <string name="hint_game_log_flush_interval">How often log lines are written to the file, in milliseconds (200 ms by default, 100 to 1000 ms). Frequent writes show logs sooner but cost performance; too long may lose the last lines, so keep the default when a game crashes.</string>
+    <string name="hint_game_version_isolation">Each version keeps its own data. Turning it off shares data and can mix things up.</string>
+    <string name="hint_game_skip_integrity_check">Faster start, but broken files will not be fixed and may error.</string>
+    <string name="hint_game_java_runtime">Auto is fine; pick manually only for special versions.</string>
+    <string name="hint_game_java_memory">Raise it for many mods; too much can stutter or crash.</string>
+    <string name="hint_game_jvm_args">Usually leave blank; wrong values break startup.</string>
+    <string name="hint_game_show_log_automatic">Turn on when the game will not start, to see errors first.</string>
+    <string name="hint_game_log_text_size">Bigger to read easier, smaller to fit more lines.</string>
+    <string name="hint_game_log_flush_interval">More often is fresher but costs performance; keep the default.</string>
 
     <!-- 实例设置（版本配置） -->
     <string name="hint_version_config_renderer">Which renderer this instance uses. Follow global uses the global setting; pick a specific renderer only when this instance renders badly or needs a different renderer than the others. Other instances are not affected.</string>

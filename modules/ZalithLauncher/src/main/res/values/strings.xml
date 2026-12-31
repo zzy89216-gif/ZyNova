@@ -993,9 +993,9 @@
     <string name="settings_game_skip_game_integrity_check_title">Skip Integrity Check</string>
     <string name="settings_game_skip_game_integrity_check_summary">When launching the game, mismatched game files will not be re-downloaded</string>
     <string name="settings_game_version_custom_info_title">Custom Version Info</string>
-    <string name="settings_game_version_custom_info_summary">Custom info is shown at the bottom-left of the main menu and top-left of the F3 debug screen. It may not work for special versions or external account logins. You can add the [zl_version] tag, which will be replaced with the current version number automatically</string>
+    <string name="settings_game_version_custom_info_summary">Shown in the main menu and F3 screen; [zl_version] works.</string>
     <string name="settings_game_auto_pick_java_runtime_title">Auto-Select Java</string>
-    <string name="settings_game_auto_pick_java_runtime_summary">When Java is required, the launcher will automatically select the appropriate environment. If unable to determine, it will use the default Java environment</string>
+    <string name="settings_game_auto_pick_java_runtime_summary">Pick a suitable Java automatically when needed.</string>
     <string name="settings_game_java_runtime_title">Java Runtime</string>
     <string name="settings_game_java_runtime_summary">Specify the default Java environment to use</string>
     <string name="settings_game_java_memory_title">Memory Allocation</string>
@@ -1003,7 +1003,8 @@
     <string name="settings_game_java_memory_used_text">Used: %1$dMB / %2$dMB</string>
     <string name="settings_game_java_memory_allocation_text">Allocated: %dMB</string>
     <string name="settings_game_native_lib_plugin_title">Native Library Plugins</string>
-    <string name="settings_game_native_lib_plugin_summary">Lists all loaded native library plugins. You can enable or disable them in the list.</string>
+    <string name="settings_game_native_lib_plugin_summary">Enable or disable native library plugins here.</string>
+    <string name="settings_game_native_lib_plugin_empty">No plugins yet; tap download on the right.</string>
     <string name="settings_game_graphics_api_title">Graphics API</string>
     <string name="settings_game_graphics_api_summary">Set the graphics API used by Minecraft 26.4 Snapshot 1</string>
     <string name="settings_game_graphics_api_default">Follow game settings</string>
@@ -1871,7 +1872,7 @@
     <string name="settings_advanced_control_entry_summary">Mouse, gestures, gyroscope and sensitivity.</string>
     <string name="settings_advanced_gamepad_entry_summary">Gamepad mapping, stick mode and dead zone.</string>
     <string name="settings_game_entries_title">More game settings</string>
-    <string name="settings_game_java_entry_summary">Install, import or remove Java runtimes.</string>
+    <string name="settings_game_java_entry_summary">Install, import or delete Java.</string>
     <string name="settings_game_control_entry_summary">Mouse, gestures and gyroscope.</string>
     <string name="settings_game_gamepad_entry_summary">Gamepad mapping and sensitivity.</string>
     <string name="settings_ai_advanced_title">API address (usually no need to change)</string>

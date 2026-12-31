@@ -993,9 +993,9 @@
     <string name="settings_game_skip_game_integrity_check_title">不检查游戏完整性</string>
     <string name="settings_game_skip_game_integrity_check_summary">启动游戏时，若已存在的游戏文件与实际不匹配，是否进行重新下载</string>
     <string name="settings_game_version_custom_info_title">自定义版本信息</string>
-    <string name="settings_game_version_custom_info_summary">自定义信息会显示在游戏主菜单左下角和 F3 调试界面左上角。部分特殊版本或使用外置账号登录时可能不生效。您也可以添加 [zl_version] 字段，启动器会自动替换为当前版本号</string>
+    <string name="settings_game_version_custom_info_summary">显示在主菜单和 F3 界面，可用 [zl_version]。</string>
     <string name="settings_game_auto_pick_java_runtime_title">自动选择 Java 环境</string>
-    <string name="settings_game_auto_pick_java_runtime_summary">在需要使用 Java 时，启动器将自动选择合适的环境。若无法判断，将使用默认 Java 环境</string>
+    <string name="settings_game_auto_pick_java_runtime_summary">需要时自动选合适的 Java。</string>
     <string name="settings_game_java_runtime_title">游戏 Java 环境</string>
     <string name="settings_game_java_runtime_summary">指定默认使用的 Java 环境</string>
     <string name="settings_game_java_memory_title">内存分配</string>
@@ -1003,7 +1003,8 @@
     <string name="settings_game_java_memory_used_text">已使用：%1$dMB/ %2$dMB</string>
     <string name="settings_game_java_memory_allocation_text">已分配：%dMB</string>
     <string name="settings_game_native_lib_plugin_title">原生库插件</string>
-    <string name="settings_game_native_lib_plugin_summary">列出所有已加载的原生库插件，您可在列表中启用或禁用它们</string>
+    <string name="settings_game_native_lib_plugin_summary">在这里启用或禁用原生库插件。</string>
+    <string name="settings_game_native_lib_plugin_empty">还没装插件，点右边下载。</string>
     <string name="settings_game_graphics_api_title">图形 API</string>
     <string name="settings_game_graphics_api_summary">设置 Minecraft 26.4 Snapshot 1 将使用的图形 API</string>
     <string name="settings_game_graphics_api_default">跟随游戏设置</string>
@@ -1842,7 +1843,7 @@
     <string name="settings_advanced_control_entry_summary">改鼠标、手势、陀螺仪和灵敏度。</string>
     <string name="settings_advanced_gamepad_entry_summary">手柄按键映射、摇杆和死区。</string>
     <string name="settings_game_entries_title">更多游戏设置</string>
-    <string name="settings_game_java_entry_summary">安装、导入或删除 Java 运行环境。</string>
+    <string name="settings_game_java_entry_summary">安装、导入或删除 Java。</string>
     <string name="settings_game_control_entry_summary">鼠标、手势、陀螺仪。</string>
     <string name="settings_game_gamepad_entry_summary">手柄按键映射与灵敏度。</string>
     <string name="settings_ai_advanced_title">接口地址（一般不用改）</string>

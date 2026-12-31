@@ -40,14 +40,14 @@
     <string name="hint_advanced_favorites_entry">打开收藏与本地归档：可以导入、查看和删除收藏的模组、材质包、光影、存档等内容。想整理收藏或找回以前保存的资源时点这里。</string>
 
     <!-- 设置 → 游戏 -->
-    <string name="hint_game_version_isolation">每个实例使用自己独立的存档、模组和配置文件，互不影响。默认开启；关掉后所有实例共用同一份数据，容易出现「这个实例装了模组，另一个实例也变了」。除非清楚后果，否则保持开启。</string>
-    <string name="hint_game_skip_integrity_check">启动前要不要跳过游戏文件检查。默认关闭，会检查并补回缺失或损坏的文件；打开后启动更快，但文件缺失或损坏时不会自动修复，可能直接报错。</string>
-    <string name="hint_game_java_runtime">默认给游戏用哪个 Java 环境。一般交给下面的「自动选择」就行；只有自己装了 Java，或某个版本必须用特定 Java 时才在这里手动选。</string>
-    <string name="hint_game_java_memory">给游戏用的内存大小，单位 MB。第一次使用启动器时会按手机内存自动给一个值；装很多模组或光影可以适当调大，但不要超过滑块上限，分太多反而会卡顿甚至闪退。</string>
-    <string name="hint_game_jvm_args">启动游戏时额外传给 Java 的参数，一般留空。只有整合包作者明确要求时才按原样填写；格式写错会导致游戏直接启动失败。</string>
-    <string name="hint_game_show_log_automatic">启动游戏后先显示日志窗口，等游戏真正开始渲染画面时再自动收起。默认关闭；进不去游戏、想第一时间看到报错时打开。</string>
-    <string name="hint_game_log_text_size">日志窗口里文字的大小，单位 Sp（默认 15，可调 5–20）。看着费劲就调大，想一屏多看几行就调小。</string>
-    <string name="hint_game_log_flush_interval">日志内容每隔多少毫秒写入文件一次（默认 200ms，可调 100–1000ms）。写得越勤日志越实时、但更吃性能；写得太少可能丢掉最后一段日志，游戏崩溃时建议保持默认。</string>
+    <string name="hint_game_version_isolation">每个版本的数据分开，互不影响。关掉会共用，容易串。</string>
+    <string name="hint_game_skip_integrity_check">打开启动更快，但坏文件不会自动修，可能报错。</string>
+    <string name="hint_game_java_runtime">一般自动选就行，特殊版本再手动选。</string>
+    <string name="hint_game_java_memory">模组多可调大，分太多反而卡或闪退。</string>
+    <string name="hint_game_jvm_args">一般留空，写错会启动失败。</string>
+    <string name="hint_game_show_log_automatic">进不去游戏时打开，先看报错。</string>
+    <string name="hint_game_log_text_size">看不清调大，想多看几行调小。</string>
+    <string name="hint_game_log_flush_interval">写得勤更实时但费性能，一般保持默认。</string>
 
     <!-- 实例设置（版本配置） -->
     <string name="hint_version_config_renderer">这个实例用哪个渲染器。默认「跟随全局」使用全局设置；只有这个实例画面异常、或需要和别的实例用不同渲染器时才单独指定，指定后不影响其他实例。</string>
