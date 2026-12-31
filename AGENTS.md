@@ -150,6 +150,7 @@ Before touching code, read this file's section on the three-way code split and t
 - 介绍页：`README.md`（中文主版，项目主语言为中文）/ `README_EN.md`（英文版）/ `i18n/*/README.md` 的版本、下载、链接入口（中文介绍页指镜像站，其它语言指主站）；
 - 文档：`docs/zh` + `docs/en`（成对）、`docs/*/README.md` 索引、`meta/CHANGELOG.md`、`meta/HANDOFF.md` 与 `meta/HANDOFF_BRIEF.md`（两份交接文档一起更新）；
 - APK：`gradle.properties` 版本号 → Release 资产 → 官网下载直链版本号一致。
+- GitHub 个人主页：版本更新同步主页（`zzy89216-gif/zzy89216-gif` Profile README 的版本、项目状态与下载入口），发版清单必查，英文为主、中文只留格言。
 
 **发布前逐项确认**：主站 <https://zzy89216-gif.github.io/ZyNova/>、中文 <https://zzy89216-gif.github.io/ZyNova/zh-CN/>、
 镜像站 <https://zynova-launcher.pages.dev/>（根路径按浏览器语言判定中英日）、`/EN/`、`/JA/`、页脚「镜像站」入口、README 链接、坏链 0、CI 全绿。

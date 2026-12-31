@@ -189,3 +189,5 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - 插件 API v2（隐私除外）：十个界面面在页面底部渲染插件入口卡片，条目/引擎/领域扩展为入口卡片（不接入宿主对应系统）；下载镜像与启动参数钩子真进链路（高风险）；密钥不经协议提供。随 28.8.4 测试版发布，正式版不含。
 
 - Starling Rust 版示范插件：`examples/starling-rust-plugin/` 用插件接口注册 starling 引擎（下载页入口）、数据独立 ZyNova/Starling/、账号只用 logged_in 布尔不读密钥、许可证声明免费无广告；仓库不含 Starling 本体、CI 构建时下载校验后内嵌进插件包，本体不恢复内置，未真机验证。随 28.8.4 测试版发布（示范工程随仓库分发）。
+
+- 发版清单：版本更新同步 GitHub 个人主页（Profile README 版本、项目状态与下载入口），英文为主、中文只留格言。
