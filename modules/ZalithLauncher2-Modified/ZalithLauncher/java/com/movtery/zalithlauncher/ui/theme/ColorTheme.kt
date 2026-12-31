@@ -57,5 +57,10 @@ enum class ColorThemeType {
     VERDANTFIELD,
     URBAN_ASH,
     VERDANT_DAWN,
+    GRAPHITE,
+    MIST_GRAY,
+    DEEP_SEA,
+    PINE_GREEN,
+    WARM_SAND,
     CUSTOM
 }

@@ -212,6 +212,11 @@ fun LauncherSettingsScreen(
                                 ColorThemeType.VERDANTFIELD -> stringResource(R.string.theme_color_verdant_field)
                                 ColorThemeType.URBAN_ASH -> stringResource(R.string.theme_color_urban_ash)
                                 ColorThemeType.VERDANT_DAWN -> stringResource(R.string.theme_color_verdant_dawn)
+                                ColorThemeType.GRAPHITE -> stringResource(R.string.theme_color_graphite)
+                                ColorThemeType.MIST_GRAY -> stringResource(R.string.theme_color_mist_gray)
+                                ColorThemeType.DEEP_SEA -> stringResource(R.string.theme_color_deep_sea)
+                                ColorThemeType.PINE_GREEN -> stringResource(R.string.theme_color_pine_green)
+                                ColorThemeType.WARM_SAND -> stringResource(R.string.theme_color_warm_sand)
                                 ColorThemeType.CUSTOM -> stringResource(R.string.generic_custom)
                             }
                         },
