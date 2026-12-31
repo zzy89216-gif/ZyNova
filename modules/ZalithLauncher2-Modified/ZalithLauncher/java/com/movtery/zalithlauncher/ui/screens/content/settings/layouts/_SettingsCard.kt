@@ -275,12 +275,14 @@ fun SettingsCard(
     innerPadding: PaddingValues = PaddingValues(all = 16.dp),
     onClick: () -> Unit,
     trailingIcon: (@Composable RowScope.() -> Unit)? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    influencedByBackground: Boolean = true
 ) {
     val shape = rememberSettingsCardShape(position, outerShape, innerShape)
 
     BackgroundCard(
         modifier = modifier,
+        influencedByBackground = influencedByBackground,
         shape = shape,
         onClick = onClick,
         enabled = enabled

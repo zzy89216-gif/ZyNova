@@ -210,7 +210,8 @@ fun IntSliderSettingsCard(
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
     summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
     appendContent: @Composable () -> Unit = {},
-    previewContent: @Composable ColumnScope.() -> Unit = {}
+    previewContent: @Composable ColumnScope.() -> Unit = {},
+    influencedByBackground: Boolean = true
 ) {
     IntSliderSettingsCard(
         value = unit.state ?: unit.min,
@@ -234,6 +235,7 @@ fun IntSliderSettingsCard(
         titleStyle = titleStyle,
         summaryStyle = summaryStyle,
         appendContent = appendContent,
-        previewContent = previewContent
+        previewContent = previewContent,
+        influencedByBackground = influencedByBackground
     )
 }

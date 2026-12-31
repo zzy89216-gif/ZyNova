@@ -73,13 +73,15 @@ fun TextInputSettingsCard(
     singleLine: Boolean = true,
     minLines: Int = 1,
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
-    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall
+    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
+    influencedByBackground: Boolean = true
 ) {
     SettingsCard(
         modifier = modifier,
         position = position,
         outerShape = outerShape,
-        innerShape = innerShape
+        innerShape = innerShape,
+        influencedByBackground = influencedByBackground
     ) {
         Column(
             modifier = Modifier
@@ -135,7 +137,8 @@ fun TextInputSettingsCard(
     singleLine: Boolean = true,
     minLines: Int = 1,
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
-    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall
+    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
+    influencedByBackground: Boolean = true
 ) {
     TextInputSettingsCard(
         modifier = modifier,
@@ -159,6 +162,7 @@ fun TextInputSettingsCard(
         singleLine = singleLine,
         minLines = minLines,
         titleStyle = titleStyle,
-        summaryStyle = summaryStyle
+        summaryStyle = summaryStyle,
+        influencedByBackground = influencedByBackground
     )
 }

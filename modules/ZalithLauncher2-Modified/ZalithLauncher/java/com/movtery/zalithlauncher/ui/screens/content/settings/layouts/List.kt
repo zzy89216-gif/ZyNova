@@ -74,6 +74,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.unit.EnumSettingUnit
 import com.movtery.zalithlauncher.setting.unit.StringListSettingUnit
 import com.movtery.zalithlauncher.setting.unit.StringSettingUnit
+import com.movtery.zalithlauncher.ui.components.CheckChip
 import com.movtery.zalithlauncher.ui.components.IDItem
 import com.movtery.zalithlauncher.ui.components.SimpleListItem
 import com.movtery.zalithlauncher.ui.components.TitleAndSummary
@@ -250,10 +251,16 @@ fun <E> ListSettingsCard(
         innerShape = innerShape,
         summary = summary,
         middleLayout = {
-            Text(
-                modifier = Modifier.alpha(0.7f),
-                text = stringResource(R.string.settings_element_selected, getItemText(selectedItem)),
-                style = MaterialTheme.typography.labelSmall
+            CheckChip(
+                selected = true,
+                enabled = enabled,
+                onClick = { expanded = !expanded },
+                label = {
+                    Text(
+                        text = getItemText(selectedItem),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
             )
         },
         trailingIcon = trailingIcon,
@@ -331,7 +338,8 @@ fun <E: Enum<E>> ListSettingsCard(
     itemListPadding: PaddingValues = PaddingValues(start = 8.dp, end = 8.dp, bottom = 8.dp),
     onValueChange: (E) -> Unit = {},
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
-    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall
+    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
+    influencedByBackground: Boolean = true
 ) {
     ListSettingsCard(
         modifier = modifier,
@@ -354,7 +362,8 @@ fun <E: Enum<E>> ListSettingsCard(
             onValueChange(item)
         },
         titleStyle = titleStyle,
-        summaryStyle = summaryStyle
+        summaryStyle = summaryStyle,
+        influencedByBackground = influencedByBackground
     )
 }
 
@@ -377,7 +386,8 @@ fun <E> StringListSettingsCard(
     enabled: Boolean = true,
     itemListPadding: PaddingValues = PaddingValues(start = 8.dp, end = 8.dp, bottom = 8.dp),
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
-    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall
+    summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
+    influencedByBackground: Boolean = true
 ) {
     require(items.isNotEmpty()) { "Items list cannot be empty" }
 
@@ -416,7 +426,8 @@ fun <E> StringListSettingsCard(
         enabled = enabled,
         itemListPadding = itemListPadding,
         titleStyle = titleStyle,
-        summaryStyle = summaryStyle
+        summaryStyle = summaryStyle,
+        influencedByBackground = influencedByBackground
     )
 }
 
@@ -431,6 +442,7 @@ fun SimpleIDListCard(
     summary: String? = null,
     enabled: Boolean = true,
     itemListPadding: PaddingValues = PaddingValues(bottom = 4.dp),
+    influencedByBackground: Boolean = true,
     onValueChange: (IDItem) -> Unit = {}
 ) {
     ListSettingsCard(
@@ -445,6 +457,7 @@ fun SimpleIDListCard(
         getItemId = { it.id },
         enabled = enabled,
         itemListPadding = itemListPadding,
+        influencedByBackground = influencedByBackground,
         onValueChange = onValueChange
     )
 }
