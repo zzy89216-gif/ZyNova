@@ -388,6 +388,7 @@ fun ExportInfoScreen(
                             .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
                         position = optionalItemIDs.rememberCardPosition(OPTIONAL_PACK_CURSEFORGE),
                         title = finalText,
+                        summary = if (enabled) null else stringResource(R.string.versions_export_pack_curseforge_disabled),
                         checked = info.packCurseForge,
                         onCheckedChange = {
                             onInfoEdited(info.copy(packCurseForge = it))
@@ -451,7 +452,7 @@ fun ExportInfoScreen(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center
+                        horizontalArrangement = Arrangement.End
                     ) {
                         Button(
                             onClick = onFinishClick,

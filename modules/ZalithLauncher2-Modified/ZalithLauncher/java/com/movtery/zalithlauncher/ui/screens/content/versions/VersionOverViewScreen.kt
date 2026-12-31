@@ -171,7 +171,7 @@ fun VersionOverViewScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScrollWithBar(state = rememberScrollState())
-                .padding(all = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             isVisible = isVisible
         ) { scope ->
             AnimatedItem(scope) { yOffset ->
@@ -360,12 +360,14 @@ private fun VersionManagementLayout(
                     .padding(horizontal = 8.dp)
                     .padding(top = 4.dp, bottom = 8.dp),
                 text = stringResource(R.string.versions_settings_overview_management),
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.titleSmall
             )
 
-            FlowRow {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     onClick = onEditSummary
                 ) {
                     Text(
@@ -373,7 +375,6 @@ private fun VersionManagementLayout(
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     onClick = onRename
                 ) {
                     Text(
@@ -381,7 +382,6 @@ private fun VersionManagementLayout(
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     onClick = onExport
                 ) {
                     Text(
@@ -389,7 +389,6 @@ private fun VersionManagementLayout(
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     enabled = logExists,
                     onClick = {
                         onShareLog(logFile)
@@ -409,6 +408,16 @@ private fun VersionManagementLayout(
                         text = stringResource(R.string.versions_manage_delete_version)
                     )
                 }
+            }
+            if (!logExists) {
+                Text(
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp)
+                        .padding(top = 8.dp, bottom = 4.dp),
+                    text = stringResource(R.string.versions_overview_log_missing),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
@@ -435,12 +444,14 @@ private fun VersionQuickActions(
                     .padding(horizontal = 8.dp)
                     .padding(top = 4.dp, bottom = 8.dp),
                 text = stringResource(R.string.versions_settings_overview_quick_actions),
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.titleSmall
             )
 
-            FlowRow {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     onClick = { accessFolder("") }
                 ) {
                     Text(
@@ -448,7 +459,6 @@ private fun VersionQuickActions(
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     onClick = { accessFolder(VersionFolders.SAVES.folderName) }
                 ) {
                     Text(
@@ -456,7 +466,6 @@ private fun VersionQuickActions(
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     onClick = { accessFolder(VersionFolders.RESOURCE_PACK.folderName) }
                 ) {
                     Text(
@@ -464,7 +473,6 @@ private fun VersionQuickActions(
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     onClick = { accessFolder(VersionFolders.SHADERS.folderName) }
                 ) {
                     Text(
@@ -472,7 +480,6 @@ private fun VersionQuickActions(
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     onClick = { accessFolder(VersionFolders.MOD.folderName) }
                 ) {
                     Text(
@@ -480,7 +487,6 @@ private fun VersionQuickActions(
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     onClick = { accessFolder("screenshots") }
                 ) {
                     Text(
@@ -488,7 +494,6 @@ private fun VersionQuickActions(
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     onClick = { accessFolder("logs") }
                 ) {
                     Text(
@@ -496,7 +501,6 @@ private fun VersionQuickActions(
                     )
                 }
                 OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
                     onClick = { accessFolder("crash-reports") }
                 ) {
                     Text(

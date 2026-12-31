@@ -68,7 +68,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -140,22 +139,40 @@ fun ExportSelectFilesScreen(
                 },
             )
 
-            Button(
-                modifier = Modifier.padding(all = 12.dp),
-                onClick = onFinish,
-                enabled = !isSelectingFolder && selectedFiles
+            Row(
+                modifier = Modifier.padding(all = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val text = stringResource(R.string.versions_export_pack_select_output)
-                    Icon(
-                        painter = painterResource(R.drawable.ic_file_export_outlined),
-                        contentDescription = text
+                if (isSelectingFolder || !selectedFiles) {
+                    Text(
+                        text = stringResource(
+                            if (isSelectingFolder) {
+                                R.string.versions_export_pack_selecting_folder
+                            } else {
+                                R.string.versions_export_pack_select_files_first
+                            }
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+                Button(
+                    onClick = onFinish,
+                    enabled = !isSelectingFolder && selectedFiles
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val text = stringResource(R.string.versions_export_pack_select_output)
+                        Icon(
+                            painter = painterResource(R.drawable.ic_file_export_outlined),
+                            contentDescription = text
+                        )
 
-                    Text(text = text)
+                        Text(text = text)
+                    }
                 }
             }
         }
@@ -180,7 +197,7 @@ private fun FileSelectorList(
         LazyColumn(
             modifier = modifier
                 .horizontalScroll(rememberScrollState()),
-            contentPadding = PaddingValues(all = 12.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         ) {
             item {
                 Row(
@@ -190,7 +207,7 @@ private fun FileSelectorList(
                 ) {
                     Text(
                         text = stringResource(R.string.versions_export_pack_files),
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleSmall
                     )
 
                     if (isRefreshingFiles) {
@@ -241,10 +258,10 @@ private fun FileNodeItem(
                     Text(
                         modifier = Modifier
                             .padding(vertical = 8.dp)
-                            .padding(start = 46.dp)
-                            .alpha(0.7f),
+                            .padding(start = 46.dp),
                         text = stringResource(R.string.versions_export_pack_dir_empty),
-                        style = MaterialTheme.typography.labelMedium
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 is VisibleNode.FileNode -> {
@@ -297,9 +314,9 @@ private fun FileNodeItem(
                         //文件别名
                         data.alias?.let { alias ->
                             Text(
-                                modifier = Modifier.alpha(0.7f),
                                 text = stringResource(alias),
-                                style = MaterialTheme.typography.labelMedium
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         //文件名

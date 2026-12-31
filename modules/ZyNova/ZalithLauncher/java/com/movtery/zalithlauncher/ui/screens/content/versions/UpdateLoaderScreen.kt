@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.runtime.Composable
@@ -51,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
@@ -536,7 +538,7 @@ fun UpdateLoaderScreen(
                     orientation = Orientation.Vertical,
                 ),
             isVisible = isVisible,
-            contentPadding = PaddingValues(all = 12.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             state = scrollState,
         ) { scope ->
             animatedItem(scope) { yOffset ->
@@ -620,8 +622,23 @@ fun UpdateLoaderScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (!viewModel.canUpdate) {
+                        Text(
+                            modifier = Modifier.weight(1f),
+                            text = stringResource(
+                                if (viewModel.isLoaded) {
+                                    R.string.versions_update_loader_select_first
+                                } else {
+                                    R.string.versions_update_loader_waiting_for_others
+                                }
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Button(
                         enabled = viewModel.canUpdate,
                         onClick = {

@@ -50,9 +50,9 @@
     <string name="hint_game_log_flush_interval">More often is fresher but costs performance; keep the default.</string>
 
     <!-- 实例设置（版本配置） -->
-    <string name="hint_version_config_renderer">Which renderer this instance uses. Follow global uses the global setting; pick a specific renderer only when this instance renders badly or needs a different renderer than the others. Other instances are not affected.</string>
-    <string name="hint_version_config_vulkan_driver">Which Vulkan driver this instance uses; only affects Vulkan-based renderers. Follow global uses the global setting; set it here to try another driver for this instance without changing the others.</string>
-    <string name="hint_version_config_control">Which on-screen control layout this instance uses. Follow global uses the global choice; pick one here when a layout you imported or edited should only be used by this instance.</string>
-    <string name="hint_versions_config_java_runtime">Which Java runtime this instance uses. Follow global uses the global setting; pick one here when a version needs a specific Java, for example Java 8 for very old versions.</string>
-    <string name="hint_version_config_isolation">When on, this instance keeps its saves, mods and configs in a separate folder that other instances cannot affect. Follow global follows the global setting (on by default); turn it off only when you want to share data with other instances.</string>
+    <string name="hint_version_config_renderer">This instance only. Set it when rendering looks wrong.</string>
+    <string name="hint_version_config_vulkan_driver">Vulkan renderers only, this instance only.</string>
+    <string name="hint_version_config_control">Pick a layout used only by this instance.</string>
+    <string name="hint_versions_config_java_runtime">Pick one when a version needs a specific Java, e.g. Java 8.</string>
+    <string name="hint_version_config_isolation">Saves, mods and configs stay separate. Follows global by default.</string>
 </resources>
