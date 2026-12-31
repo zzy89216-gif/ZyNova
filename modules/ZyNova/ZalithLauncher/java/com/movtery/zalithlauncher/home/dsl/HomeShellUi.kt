@@ -50,10 +50,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
@@ -106,7 +104,7 @@ private fun ShellNavItemView(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(MaterialTheme.shapes.medium)
             .clickable {
                 when {
                     item.action != null ->
@@ -116,16 +114,16 @@ private fun ShellNavItemView(
                         callbacks.onAction("plugin_callback", null, item.id)
                 }
             }
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (icons && glyph != null) {
-            Text(text = glyph, fontSize = 20.sp, textAlign = TextAlign.Center)
+            Text(text = glyph, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
         if (labels || glyph == null || !icons) {
             Text(
                 text = label,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center,
                 maxLines = 1
             )
@@ -135,13 +133,13 @@ private fun ShellNavItemView(
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.error)
-                .padding(horizontal = 5.dp, vertical = 1.dp)
+                .padding(horizontal = 4.dp, vertical = 1.dp)
         ) {
             Text(
                 text = badge,
-                fontSize = 10.sp,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onError,
                 maxLines = 1
             )
@@ -183,7 +181,7 @@ fun ShellSidebarBar(
             Column(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .padding(vertical = 12.dp, horizontal = 6.dp),
+                    .padding(vertical = 12.dp, horizontal = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -206,24 +204,20 @@ fun ShellTopBarView(
     modifier: Modifier = Modifier
 ) {
     if (!topBar.show) return
-    BackgroundCard(
-        modifier = modifier.fillMaxWidth(),
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = topBar.title ?: "ZyNova",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            topBar.actions.forEach { item ->
-                ShellNavItemView(item, labels = true, icons = true, callbacks = callbacks)
-            }
+        Text(
+            text = topBar.title ?: "ZyNova",
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            modifier = Modifier.weight(1f)
+        )
+        topBar.actions.forEach { item ->
+            ShellNavItemView(item, labels = true, icons = true, callbacks = callbacks)
         }
     }
 }
@@ -239,11 +233,6 @@ fun ShellLaunchButtonView(
         "small" -> 44.dp
         "large" -> 68.dp
         else -> 56.dp
-    }
-    val fontSize = when (launchButton.size) {
-        "small" -> 15.sp
-        "large" -> 20.sp
-        else -> 17.sp
     }
     var menuExpanded by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
@@ -283,9 +272,12 @@ fun ShellLaunchButtonView(
     ) {
         Text(
             text = launchButton.text,
-            fontSize = fontSize,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 18.dp)
+            style = if (launchButton.size == "large") {
+                MaterialTheme.typography.titleLarge
+            } else {
+                MaterialTheme.typography.titleMedium
+            },
+            modifier = Modifier.padding(horizontal = 16.dp)
         )
     }
     DropdownMenu(
@@ -362,13 +354,13 @@ fun HomeShellHost(
             if (shell.topBar.show) {
                 ShellTopBarView(
                     shell.topBar, callbacks,
-                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    Modifier.padding(vertical = 4.dp)
                 )
             }
             if (shell.sidebar.position == "top") {
                 ShellSidebarBar(
                     shell.sidebar, callbacks,
-                    Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                    Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                 )
             }
             Row(
@@ -403,7 +395,7 @@ fun HomeShellHost(
             if (shell.sidebar.position == "bottom") {
                 ShellSidebarBar(
                     shell.sidebar, callbacks,
-                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             } else {
                 Spacer(Modifier.height(4.dp))
@@ -415,7 +407,7 @@ fun HomeShellHost(
                 Modifier
                     .align(Alignment.BottomEnd)
                     .padding(
-                        end = 20.dp,
+                        end = 16.dp,
                         bottom = if (shell.sidebar.position == "bottom") 96.dp else 24.dp
                     )
             )
@@ -424,7 +416,7 @@ fun HomeShellHost(
                 Modifier
                     .align(Alignment.BottomStart)
                     .padding(
-                        start = 20.dp,
+                        start = 16.dp,
                         bottom = if (shell.sidebar.position == "bottom") 96.dp else 24.dp
                     )
             )

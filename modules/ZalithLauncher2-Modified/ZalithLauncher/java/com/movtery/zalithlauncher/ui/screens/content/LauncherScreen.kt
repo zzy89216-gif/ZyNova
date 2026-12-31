@@ -615,9 +615,7 @@ private fun RightMenuContent(
                     VersionManagerLayout(
                         isRefreshing = isRefreshing,
                         version = version,
-                        modifier = Modifier
-                            .padding(8.dp)
-                            .fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth(),
                         swapToVersionManage = toVersionManageScreen,
                         openListMenu = { showList = true },
                     )
@@ -643,7 +641,7 @@ private fun RightMenuContent(
             DropdownMenu(
                 expanded = showList && menuAnchor != null,
                 onDismissRequest = { showList = false },
-                modifier = Modifier.width(260.dp),
+                modifier = Modifier.width(320.dp),
                 offset = DpOffset(
                     x = with(LocalDensity.current) { menuAnchorX.toDp() },
                     y = with(LocalDensity.current) { (-menuAnchorHeight).toDp() } - 8.dp
@@ -825,17 +823,17 @@ private fun VersionManagerLayout(
                         .align(Alignment.CenterVertically)
                 ) {
                     Text(
-                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                         text = version.getVersionName(),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     if (version.isValid()) {
                         Text(
-                            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                             text = version.getVersionSummary(),
                             style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                     }
                 }
