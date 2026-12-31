@@ -110,11 +110,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -139,7 +137,6 @@ import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
-import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.EdgeDirection
 import com.movtery.zalithlauncher.ui.components.IconTextButton
 import com.movtery.zalithlauncher.ui.components.LittleTextLabel
@@ -665,7 +662,7 @@ fun ModsManagerScreen(
         VersionChunkBackground(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(all = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
                 .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
             paddingValues = PaddingValues()
         ) {
@@ -937,7 +934,7 @@ private fun ModsActionsHeader(
                     hint = {
                         Text(
                             text = stringResource(R.string.generic_search),
-                            style = TextStyle(color = LocalContentColor.current).copy(fontSize = 12.sp)
+                            style = MaterialTheme.typography.bodySmall.copy(color = LocalContentColor.current)
                         )
                     },
                     color = inputFieldColor,
@@ -990,7 +987,7 @@ private fun ModsActionsHeader(
                             )
                         }
 
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         VerticalDivider(
                             modifier = Modifier
@@ -1001,7 +998,7 @@ private fun ModsActionsHeader(
                     }
                 }
 
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(8.dp))
 
                 val scrollState = rememberScrollState()
                 LaunchedEffect(Unit) {
@@ -1187,7 +1184,7 @@ private fun ModItemLayout(
         onLoad()
     }
 
-    GlassSurface(
+    Surface(
         modifier = modifier
             .graphicsLayer(scaleY = scale.value, scaleX = scale.value)
             .border(
@@ -1206,7 +1203,7 @@ private fun ModItemLayout(
         ) {
             //模组的封面图标
             ModIcon(
-                modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
+                modifier = Modifier.clip(shape = RoundedCornerShape(8.dp)),
                 mod = mod,
                 iconSize = 48.dp
             )
@@ -1447,7 +1444,7 @@ private fun WarningItem(
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
     }
 
-    GlassSurface(
+    Surface(
         modifier = modifier
             .graphicsLayer(scaleY = scale.value, scaleX = scale.value),
         onClick = {},
@@ -1492,7 +1489,7 @@ private fun LocalModInfoTooltip(
         modifier = Modifier.size(38.dp),
         tooltip = {
             RichTooltip(
-                modifier = Modifier.padding(all = 3.dp),
+                modifier = Modifier.padding(all = 4.dp),
                 title = { Text(text = stringResource(R.string.mods_manage_info)) },
                 shadowElevation = 3.dp
             ) {
