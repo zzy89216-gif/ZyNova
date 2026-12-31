@@ -371,11 +371,11 @@ private fun IconTip(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Icon(
-            modifier = Modifier.size(68.dp),
+            modifier = Modifier.size(64.dp),
             painter = icon,
             contentDescription = null
         )
-        Text(text = text)
+        Text(text = text, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -455,7 +455,7 @@ private fun ResultLayout(
                     ) {
                         Text(
                             text = stringResource(R.string.download_assets_links),
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleSmall
                         )
 
                         FlowRow(
