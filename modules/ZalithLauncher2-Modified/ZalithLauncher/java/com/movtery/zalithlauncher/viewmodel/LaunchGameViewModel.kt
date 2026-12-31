@@ -218,6 +218,11 @@ class LaunchGameViewModel : ViewModel() {
         address: String
     ) {
         if (launchGameOperation.value == LaunchGameOperation.None && _launchFlow.value == null) {
+<<<<<<< HEAD
+=======
+            //启动被接受才记「最近加入」：全部世界页、主页、版本设置等入口都走这里，
+            //记一处即可；记录失败不挡启动（store 内部已兜底）。
+>>>>>>> cec3cdc (feat: 全部世界与服务器默认按最近游玩混排)
             ServerLastPlayedStore.recordJoined(version.getVersionName(), address)
             updateOperation(
                 LaunchGameOperation.TryLaunch(

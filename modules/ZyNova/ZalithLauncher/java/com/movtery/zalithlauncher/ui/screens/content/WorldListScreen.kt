@@ -74,6 +74,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.home.HomeDataProvider
 import com.movtery.zalithlauncher.game.home.HomeServer
 import com.movtery.zalithlauncher.game.home.HomeWorld
+import com.movtery.zalithlauncher.game.home.compareLastPlayed
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.HomeMaterialButton
@@ -97,8 +98,9 @@ import kotlinx.coroutines.withContext
  * 从主页「最近游玩的 4 个世界」区块的第 5 张卡片进入，
  * 展示**全部实例下的全部本地世界与全部已保存服务器**（混排），并支持：
  * - 搜索（世界名 / 存档文件夹名 / 服务器名 / 服务器地址 / 实例名）
- * - 排序（最后游玩 / 名称，可切换升序降序；服务器没有最后游玩时间，
- *   按 0 处理，默认倒序时排在世界之后，可用名称排序或搜索定位）
+ * - 排序（最后游玩 / 名称，可切换升序降序；默认最后游玩倒序，世界用存档的
+ *   最后游玩时间、服务器用最近一次从启动器加入的时间，两者混排，
+ *   没时间的排在最后）
  * - 筛选（按游戏版本 / 按实例；服务器按其所属实例的游戏版本筛选，
  *   同一服务器在多个实例下各有一条，选哪条就用哪个版本加入）
  *
@@ -126,7 +128,7 @@ private sealed interface WorldListEntry {
     val name: String
     /** 筛选用游戏版本：世界取存档记录的版本，服务器取所属实例的版本 */
     val minecraftVersion: String?
-    /** 最后游玩时间；服务器没有这个数据，按 0 处理 */
+    /** 最后游玩时间；服务器取最近一次从启动器加入的时间，无记录为 0 */
     val lastPlayedMillis: Long
     /** LazyColumn 的 key，必须全局唯一 */
     val key: String
@@ -230,15 +232,20 @@ private fun WorldListContent(
                 matchesSearch && matchesInstance && matchesVersion
             }
             .sortedWith { left, right ->
-                //基准比较器统一按「升序」写，最后再按用户选择的顺序取反，避免两种排序方向互相打结
-                val value = when (sortByEnum) {
-                    SortByEnum.Name -> left.name.compareTo(right.name, ignoreCase = true)
-                    else -> left.lastPlayedMillis.compareTo(right.lastPlayedMillis)
-                }
-                when {
-                    value != 0 -> if (isAscending) value else -value
-                    //同值（例如服务器都没有最后游玩时间）按名称稳定排序，不随方向翻转
-                    else -> left.name.compareTo(right.name, ignoreCase = true)
+                when (sortByEnum) {
+                    SortByEnum.Name -> {
+                        val value = left.name.compareTo(right.name, ignoreCase = true)
+                        if (isAscending) value else -value
+                    }
+                    //默认就是这一支（最后游玩倒序）：世界与服务器按各自的
+                    //最后游玩 / 最近加入时间混排，没时间的排最后
+                    else -> compareLastPlayed(
+                        leftMillis = left.lastPlayedMillis,
+                        leftName = left.name,
+                        rightMillis = right.lastPlayedMillis,
+                        rightName = right.name,
+                        ascending = isAscending
+                    )
                 }
             }
     }
@@ -437,6 +444,13 @@ private fun WorldListRow(
                                 append(" · ").append(it)
                             }
                             append(" · ").append(entry.server.server.originIp)
+                            //有最近加入记录时把时间写出来，混排顺序一眼能对上
+                            val lastJoined = entry.lastPlayedMillis
+                            if (lastJoined > 0L) {
+                                append(" · ").append(
+                                    formatDate(lastJoined, "yyyy-MM-dd HH:mm")
+                                )
+                            }
                         }
                     }
                 },
