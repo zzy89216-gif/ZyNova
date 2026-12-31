@@ -290,6 +290,8 @@
     <string name="download_assets_filter_category_with_source">%1$s (%2$s only)</string>
     <string name="download_assets_filter_modloader">Mod Loader</string>
     <string name="download_assets_filter_none">None Selected</string>
+    <string name="download_assets_filter_category_unavailable">No category filters for this source</string>
+    <string name="download_assets_filter_default">Default</string>
     <string name="download_assets_filter_sort_by_relevant">Relevance</string>
     <string name="download_assets_filter_sort_by_total_downloads">Total Downloads</string>
     <string name="download_assets_filter_sort_by_popularity">Popularity</string>

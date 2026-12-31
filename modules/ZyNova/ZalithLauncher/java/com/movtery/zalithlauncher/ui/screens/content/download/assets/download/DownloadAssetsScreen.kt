@@ -53,7 +53,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -71,11 +70,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -499,22 +496,16 @@ private fun Versions(
                         value = viewModel.searchMCVersion,
                         onValueChange = { viewModel.filterWith(searchMCVersion = it) },
                         singleLine = true,
-                        textStyle = TextStyle(color = onCardColor()).copy(fontSize = 12.sp),
+                        textStyle = MaterialTheme.typography.labelMedium.copy(color = onCardColor()),
                         hint = {
                             Text(
                                 text = stringResource(R.string.download_assets_search_mc_versions),
-                                style = TextStyle(color = onCardColor()).copy(fontSize = 12.sp)
+                                style = MaterialTheme.typography.labelMedium.copy(color = onCardColor())
                             )
                         }
                     )
                 }
 
-                HorizontalDivider(
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp)
-                        .fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                )
 
                 val scrollState = rememberLazyListState()
 
@@ -638,12 +629,12 @@ private fun ProjectInfo(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 32.dp),
+                                .padding(top = 24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             ShimmerBox(
                                 modifier = Modifier
-                                    .clip(shape = RoundedCornerShape(10.dp))
+                                    .clip(shape = RoundedCornerShape(12.dp))
                                     .size(72.dp)
                             )
                             Column(
@@ -690,11 +681,11 @@ private fun ProjectInfo(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 32.dp),
+                                .padding(top = 24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             AssetsIcon(
-                                modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
+                                modifier = Modifier.clip(shape = RoundedCornerShape(12.dp)),
                                 size = 72.dp,
                                 iconUrl = iconUrl
                             )
@@ -737,7 +728,7 @@ private fun ProjectInfo(
                             ) {
                                 Text(
                                     text = stringResource(R.string.download_assets_links),
-                                    style = MaterialTheme.typography.titleMedium
+                                    style = MaterialTheme.typography.titleSmall
                                 )
 
                                 ProjectUrlsContent(

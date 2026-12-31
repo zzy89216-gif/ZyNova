@@ -199,7 +199,7 @@ fun SearchModPackScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(all = 16.dp),
+                            .padding(all = 12.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {

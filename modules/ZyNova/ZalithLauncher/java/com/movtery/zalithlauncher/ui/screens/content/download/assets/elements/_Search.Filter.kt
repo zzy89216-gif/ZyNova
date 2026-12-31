@@ -101,6 +101,7 @@ import com.movtery.zalithlauncher.game.download.assets.utils.ModTranslations
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.components.LittleTextLabel
 import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
+import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
@@ -236,6 +237,24 @@ fun SearchFilter(
                 getItemLabel = { item ->
                     stringResource(item.getDisplayName())
                 },
+                itemLayout = { item ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(item.getDisplayName()),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        //默认排序标在选项旁
+                        if (item == PlatformSortField.DOWNLOADS) {
+                            LittleTextLabel(
+                                text = stringResource(R.string.download_assets_filter_default),
+                                shape = MaterialTheme.shapes.small
+                            )
+                        }
+                    }
+                },
                 title = stringResource(R.string.sort_by),
                 cancelable = false
             )
@@ -263,7 +282,9 @@ fun SearchFilter(
                         stringResource(R.string.download_assets_filter_category),
                         source
                     )
-                } ?: stringResource(R.string.download_assets_filter_category)
+                } ?: stringResource(R.string.download_assets_filter_category),
+                enabled = allCategories.isNotEmpty(),
+                disabledReason = stringResource(R.string.download_assets_filter_category_unavailable)
             )
         }
 
@@ -326,10 +347,10 @@ private fun <E> SuggestionsText(
     ) {
         val fieldShape by animateShapeAsState(
             if (showSuggestions) RoundedCornerShape(
-                topStart = 16.0.dp, topEnd = 16.0.dp,
+                topStart = 12.dp, topEnd = 12.dp,
                 bottomStart = 0.dp, bottomEnd = 0.dp
             )
-            else RoundedCornerShape(16.0.dp)
+            else RoundedCornerShape(12.dp)
         )
         OwnOutlinedTextField(
             modifier = modifier
@@ -370,7 +391,7 @@ private fun <E> SuggestionsText(
             },
             shape = RoundedCornerShape(
                 topStart = 0.dp, topEnd = 0.dp,
-                bottomStart = 16.0.dp, bottomEnd = 16.0.dp,
+                bottomStart = 12.dp, bottomEnd = 12.dp,
             )
         ) {
             suggestions.forEach { item ->
@@ -458,14 +479,16 @@ fun <E> FilterListLayout(
         )
     },
     cancelable: Boolean = true,
-    maxListHeight: Dp = 200.dp
+    maxListHeight: Dp = 200.dp,
+    enabled: Boolean = true,
+    disabledReason: String? = null
 ) {
     var expanded by remember { mutableStateOf(false) }
 
     val selected = selectedItems.isNotEmpty()
     val isSingle = selectionMode == FilterSelectionMode.Single
 
-    BaseFilterLayout(modifier = modifier) {
+    BaseFilterLayout(modifier = modifier.alpha(if (enabled) 1f else DisabledAlpha)) {
         Column(modifier = Modifier.fillMaxWidth()) {
             FilterHeader(
                 title = title,
@@ -483,10 +506,17 @@ fun <E> FilterListLayout(
                         }
                     }
                 },
-                cancelable = cancelable,
-                onExpandToggle = { expanded = !expanded },
+                cancelable = cancelable && enabled,
+                onExpandToggle = { if (enabled) expanded = !expanded },
                 onClear = { onSelectionChange(emptyList()) }
             )
+            if (!enabled && disabledReason != null) {
+                Text(
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+                    text = disabledReason,
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
 
             AnimatedVisibility(
                 visible = expanded,
@@ -635,10 +665,12 @@ private fun FilterHeader(
             )
             Icon(
                 modifier = Modifier
-                    .size(28.dp)
+                    .size(24.dp)
                     .rotate(rotation),
                 painter = painterResource(R.drawable.ic_arrow_drop_down_rounded),
-                contentDescription = null
+                contentDescription = stringResource(
+                    if (expanded) R.string.generic_collapse else R.string.generic_expand
+                )
             )
             AnimatedVisibility(
                 visible = selected && cancelable
