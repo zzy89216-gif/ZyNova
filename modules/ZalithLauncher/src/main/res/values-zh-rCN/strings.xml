@@ -970,7 +970,7 @@
     <string name="settings_tab_launcher">启动器设置</string>
     <string name="settings_tab_java_manage">Java 管理</string>
     <string name="settings_tab_control_manage">按键布局</string>
-    <string name="settings_tab_info_about">关于与插件</string>
+    <string name="settings_tab_info_about">关于</string>
     <string name="settings_renderer_global_renderer_title">渲染器</string>
     <string name="settings_renderer_global_renderer_summary">默认使用的渲染器，默认 MobileGlues；内置 6 个，版本配置可单独指定</string>
     <string name="settings_renderer_global_vulkan_driver_title">Vulkan 驱动</string>
@@ -1770,8 +1770,12 @@
     <string name="settings_tab_plugins">插件</string>
     <string name="plugin_manage_title">插件管理</string>
     <string name="plugin_experimental_badge">实验性</string>
-    <string name="plugin_manage_summary">插件是独立安装的扩展 APP，在自己的进程里运行：可以加主页卡片、改主题颜色、打开自己的页面、接收启动器事件，但永远碰不到你的账号令牌、API 密钥等敏感数据。启用插件需要先确认警告，再通过锁屏密码验证。</string>
-    <string name="plugin_none">还没有发现插件。点左上角「插件工坊」卡片下载一个，或安装一个声明了 ZyNova 插件接口的扩展 APP，它就会出现在这里。</string>
+    <string name="plugin_manage_summary">插件是独立安装的扩展，在自己进程运行；目前多为入口卡片级扩展，启用要过警告与锁屏验证，碰不到账号与密钥。</string>
+    <string name="plugin_manage_detail">插件是独立安装的扩展 APP，在自己的进程里运行：可以加主页卡片、改主题颜色、打开自己的页面、接收启动器事件，但永远碰不到你的账号令牌、API 密钥等敏感数据。启用插件需要先确认警告，再通过锁屏密码验证。\n\n现状：领域扩展多是在页面底部加一个入口卡片，不会替换启动器核心；工坊条目以实际列表为准，暂无上架时显示 0 条。</string>
+    <string name="plugin_detail">详情</string>
+    <string name="plugin_busy_reason">操作进行中，稍等一下</string>
+    <string name="plugin_download_busy_reason">已有插件在下载，稍等一下</string>
+    <string name="plugin_none">还没有插件。可以去插件工坊看看，或安装一个 ZyNova 插件扩展。</string>
     <string name="plugin_search_hint">搜索插件（名称 / 简介 / 包名）</string>
     <string name="plugin_search_workshop_hint">搜索工坊插件（名称 / 简介 / 作者 / 包名）</string>
     <string name="plugin_search_no_results">没有找到与“%1$s”匹配的插件。换个关键词，或点搜索框右侧的 × 清空。</string>
@@ -2386,9 +2390,11 @@
     <string name="plugin_uninstall_failed">无法打开系统卸载，请到系统设置里卸载这个插件。</string>
     <string name="plugin_workshop_entry_summary">浏览并下载已上架插件</string>
     <string name="plugin_workshop_entry_count">已上架 %1$d 个插件，点此浏览下载</string>
+    <string name="plugin_workshop_entry_empty">工坊暂无上架插件（0 条），点此查看</string>
     <string name="plugin_workshop_back">← 返回已安装</string>
     <string name="plugin_workshop_title">插件工坊</string>
-    <string name="plugin_workshop_summary">这里的插件由作者通过 PR 上架。下载后会先校验包名与签名证书指纹与索引一致，才调起系统安装器。安装完成后，启用插件仍需警告确认与锁屏验证。</string>
+    <string name="plugin_workshop_summary">作者上架的插件在这里下载；下载会先校验，启用仍要过警告与锁屏验证。</string>
+    <string name="plugin_workshop_detail">这里的插件由作者通过 PR 上架。下载后会先校验包名与签名证书指纹与索引一致，才调起系统安装器。安装完成后，启用插件仍需警告确认与锁屏验证。</string>
     <string name="plugin_workshop_refresh">刷新</string>
     <string name="plugin_workshop_loading">正在加载工坊索引…</string>
     <string name="plugin_workshop_empty">暂无上架插件。作者可向 ZyNova 仓库提 PR 上架。</string>
