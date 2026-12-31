@@ -23,6 +23,10 @@
   <a href="https://zynova-launcher.pages.dev/"><img src="../../docs/assets/readme/banner-milestones.svg" width="1000" alt="예상 누적 설치 6,000+; 80%가 ZyNova를 주 런처로 사용"></a>
 </p>
 
+<p align="center"><sub>예상 누적 설치 6,000+는 각 채널 배포·다운로드 기록에 기반한 유지관리자 추정이며 정확한 통계가 아닙니다; 80%는 2026-12-27 사용자 300명 조사입니다.</sub></p>
+
+> 29.0.0(versionCode 2900000)은 출시 전으로 CI와 실기기 검증 대기 중이며 아직 공개되지 않았습니다. 메인 다운로드는 계속 정식판 28.9.0 범용 APK이며, 29.0.0 Release 자산이 모두 업로드 확인된 뒤 전환합니다.
+
 > 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 
 Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스에서 독립적으로 개발·배포하며 공식 빌드가 아닙니다.
@@ -34,13 +38,14 @@ Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스�
 Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 따르세요.
 
 <details>
-<summary>ZalithLauncher2와의 전체 비교(19개 항목, 상류가 앞서는 항목 포함)</summary>
+<summary>ZalithLauncher2와의 전체 비교(20개 항목, 상류가 앞서는 항목 포함)</summary>
 
 | 기능 / 특성 | ZyNova | ZalithLauncher2(상류) |
 | --- | --- | --- |
 | 포지셔닝 | 상류를 대폭 수정하고 이름·패키지·저장소·배포가 독립적, 비공식; GPL-3.0 + 추가 조항 | 상류 원본; GPL-3.0 + 추가 명명 조항 |
 | AI 어시스턴트 | 도구 53개로 버전 확인, 리소스 설치, 설정 변경, 크래시 분석; API Key는 직접 준비 | 내장 AI Agent 없음 |
 | 모드 전제 조건 | 빠른 설치, 즐겨찾기 빠른 다운로드, AI 설치는 필수 전제를 재귀 다운로드; 상세 페이지는 선택한 것만, 전제는 수동 | 다운로드 창에서 필수 전제가 기본 선택되어 재귀 설치 |
+| 리소스 출처 | Modrinth / CurseForge / BBSMC(출처 표시; BBSMC 클라우드 드라이브 패키지는 클라우드 드라이브로 이동해 다운로드 후 로컬 가져오기, 추천이나 허가를 의미하지 않음) | Modrinth / CurseForge |
 | 즐겨찾기와 아카이브 | 리소스 즐겨찾기 + 빠른 다운로드; 로컬 아카이브, SHA-256 중복 제거 | 리소스 즐겨찾기 + 빠른 다운로드; 로컬 아카이브 없음 |
 | 렌더러 | 6종: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo(실험) / Krypton Wrapper / MobileGL(실험) | 7종: Krypton Wrapper / GL4ES / Kopper Zink 등, 렌더러 플러그인 가능 |
 | Vulkan 드라이버 | Turnip / PanVK / PurpleVK 내장 | Turnip 24.3.4 내장; 나머지는 드라이버 플러그인 경유 |

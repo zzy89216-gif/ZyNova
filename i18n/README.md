@@ -1,4 +1,4 @@
-> Latest stable: **28.9.0** universal APK · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
+> Latest stable: **28.9.0** universal APK · 29.0.0 (versionCode 2900000) is pre-release pending CI/real-device verification; main download switches only after its Release assets are uploaded · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../docs/assets/readme/header-dark.png">

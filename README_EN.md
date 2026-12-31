@@ -33,6 +33,10 @@
   <a href="https://zynova-launcher.pages.dev/"><img src="docs/assets/readme/banner-milestones.svg" width="1000" alt="6,000+ estimated total installs; 80% use ZyNova as main launcher"></a>
 </p>
 
+<p align="center"><sub>6,000+ is the maintainer's estimated total installs from distribution/download records across channels, not an exact count; 80% is from a 2026-12-27 survey of 300 users.</sub></p>
+
+> 29.0.0 (versionCode 2900000) is pre-release, pending CI and real-device verification, not yet published; the main download stays the stable 28.9.0 universal APK and switches only after all 29.0.0 Release assets are uploaded and confirmed.
+
 <p align="center">
   <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk"><img src="docs/assets/readme/download.png" width="560" alt="Download the latest stable APK (Android 8.0+)"></a>
 </p>
@@ -52,13 +56,14 @@ Latest stable <b>28.9.0</b> · Android 8.0+ · universal APK (per-ABI packages i
 </p>
 
 <details>
-<summary>Full comparison with ZalithLauncher2 (19 rows, including where upstream leads)</summary>
+<summary>Full comparison with ZalithLauncher2 (20 rows, including where upstream leads)</summary>
 
 | Feature | ZyNova | ZalithLauncher2 (upstream) |
 | --- | --- | --- |
 | Positioning | Heavily modified fork with its own name, package, repo and releases; unofficial; GPL-3.0 + additional terms | Upstream original; GPL-3.0 + additional naming terms |
 | AI assistant | 53 tools to check versions, install resources, change settings and analyze crashes; bring your own API key | No built-in AI agent |
 | Mod dependencies | Quick install, favorites quick-download and AI install fetch required dependencies recursively; detail pages install only the selected file, dependencies are manual | Download dialog pre-checks required dependencies and installs them recursively |
+| Resource sources | Modrinth / CurseForge / BBSMC (source labelled; BBSMC cloud-drive packages open the cloud drive to download, then import locally; no recommendation or authorization implied) | Modrinth / CurseForge |
 | Favorites & archives | Resource favorites + quick download; local archives with SHA-256 dedup | Resource favorites + quick download; no local archives |
 | Renderers | 6: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo (experimental) / Krypton Wrapper / MobileGL (experimental) | 7: Krypton Wrapper / GL4ES / Kopper Zink, etc.; renderer plugins supported |
 | Vulkan drivers | Built-in Turnip / PanVK / PurpleVK | Built-in Turnip 24.3.4; others via driver plugins |

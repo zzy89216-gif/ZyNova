@@ -15,6 +15,8 @@ release branch, so any historical version can be reviewed as complete source cod
 - 28.3.1 was an abandoned development branch that never carried a version number, so it has no
   release branch; stage names such as `28.1.0 LTS` belong to their version branch.
 
+29.0.0 (versionCode 2900000) is pre-release, pending CI and real-device verification, not yet published and with no Release; the main download stays the stable 28.9.0 universal APK. It joins the table below only after all Release assets are uploaded and confirmed.
+
 ## All historical versions (93 + 28.8.1 unreleased)
 
 | Version | Type | Date | Commit | Branch | Release |
