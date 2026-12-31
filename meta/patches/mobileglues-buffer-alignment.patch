@@ -1,0 +1,31 @@
+diff --git a/MobileGlues-cpp/gl/enable.cpp b/MobileGlues-cpp/gl/enable.cpp
+index 53740f7..f8a9cfa 100644
+--- a/MobileGlues-cpp/gl/enable.cpp
++++ b/MobileGlues-cpp/gl/enable.cpp
+@@ -372,6 +372,26 @@ bool mg_enable_query_int(GLenum pname, GLint* out) {
+         // test enabled on viewport 3 is remembered and reported, not applied.
+         *out = MG_MAX_VIEWPORTS;
+         return true;
++    case GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT:
++    case GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT:
++    case GL_TEXTURE_BUFFER_OFFSET_ALIGNMENT:
++    case GL_MIN_MAP_BUFFER_ALIGNMENT: {
++        // ZyNova fork: never report 0 for buffer alignments. Minecraft 26.3+
++        // divides by this value during DynamicGpuDataStorageMapped init, and
++        // some GLES backends reject these queries (GL_MIN_MAP_BUFFER_ALIGNMENT
++        // does not exist in GLES; the others fail without a current context),
++        // leaving the caller's variable at 0 and crashing with divide-by-zero
++        // before the main menu. Prefer the backend value; fall back to 256,
++        // a conservative alignment every backend here satisfies.
++        GLint n = 0;
++        if (GLES.glGetIntegerv) GLES.glGetIntegerv(pname, &n);
++        if (n <= 0) {
++            EN_WARN_ONCE("buffer alignment query 0x%x returned %d, reporting 256", pname, n);
++            n = 256;
++        }
++        *out = n;
++        return true;
++    }
+     case GL_MAX_DRAW_BUFFERS: {
+         // Clamped to what blend_indexed can hold, so glEnablei(GL_BLEND, i) is
+         // never rejected for an index the application was told it could use.

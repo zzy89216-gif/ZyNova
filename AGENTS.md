@@ -256,8 +256,9 @@ modules 层三类类别目录 `ZalithLauncher2-Original/`（上游原样）/ `Zy
   渲染设置里 Vulkan 驱动卡紧跟渲染器卡下方**常显**、「使用系统 Vulkan 驱动」开关同常显
   （当前渲染器不走 Vulkan 时明示不生效；垂直同步仍仅 Ironized Zink 显示），不要再按渲染器隐藏驱动入口。
   各渲染器参数全部在**设置 → 高级设置**开放（每个渲染器一页），版本配置可单独选渲染器与 Vulkan 驱动。
-  **MobileGlues × Minecraft ≥ 26.3 的除零崩溃在上游仍未修复**（已同步上游 MobileGlues 2.0.1.1，
-  该版本仍不含缓冲对齐查询修复、MobileGlues issue #70 仍 open）——不要因为「MobileGlues 升级了」就删掉这条禁用规则；
+  **MobileGlues × Minecraft ≥ 26.3 的除零崩溃在上游仍未修复**（已同步 MobileGlues 2.0.1.1 并叠加
+  ZyNova 缓冲对齐修复补丁 `meta/patches/mobileglues-buffer-alignment.patch` 自行构建，
+  但未经真机验证、MobileGlues issue #70 仍 open）——真机验证通过前不要删掉这条禁用规则；
   真要删，先有上游修复的证据与真机验证。
 - **主界面与人物模型**：新版主界面右侧大人物模型裸站完整显示（脱离背景卡、相机距离留余量不裁切），
   下方玻璃圆角账号卡与版本卡，版本卡右侧圆形启动按钮（启动区移植 Zalith Launcher 2 界面，28.9.0 正式版；只有一个启动入口）；旧版启动区保留、
