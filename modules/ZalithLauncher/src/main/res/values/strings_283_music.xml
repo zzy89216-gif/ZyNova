@@ -36,4 +36,8 @@
     <string name="music_remote_subtitle">Playing from the launcher\'s music player</string>
     <string name="music_remote_hint">Pick a track below to start playing. Import and delete are available on the launcher\'s Music page.</string>
     <string name="music_remote_unavailable">Cannot reach the playback service</string>
+    <string name="music_empty_short">Import audio from your device.</string>
+    <string name="music_detail">Details</string>
+    <string name="music_seek_disabled">Duration unknown, so seeking is unavailable.</string>
+    <string name="music_controls_disabled">Pick a track first to control playback.</string>
 </resources>
