@@ -778,6 +778,7 @@
     <string name="versions_overview_logs_folder">Log Folder</string>
     <string name="versions_overview_crash_report_folder">Crash Report Folder</string>
     <string name="versions_overview_log">Running Log</string>
+    <string name="versions_overview_log_missing">No run log yet. Launch the game once to share it.</string>
     <string name="versions_config_version_settings">Version-Specific Settings</string>
     <string name="versions_config_game_settings">Game-Specific Settings</string>
     <string name="versions_config_support_settings">Additional Support Settings</string>

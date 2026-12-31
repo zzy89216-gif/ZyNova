@@ -778,6 +778,7 @@
     <string name="versions_overview_logs_folder">日志文件夹</string>
     <string name="versions_overview_crash_report_folder">崩溃报告文件夹</string>
     <string name="versions_overview_log">运行日志</string>
+    <string name="versions_overview_log_missing">暂无运行日志，启动一次游戏后可分享。</string>
     <string name="versions_config_version_settings">版本独立设置</string>
     <string name="versions_config_game_settings">游戏独立设置</string>
     <string name="versions_config_support_settings">额外支持设置</string>
