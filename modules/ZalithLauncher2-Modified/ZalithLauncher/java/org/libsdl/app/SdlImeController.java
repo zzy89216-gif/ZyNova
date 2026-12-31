@@ -285,7 +285,9 @@ final class SdlImeController {
         if (imm == null) {
             return;
         }
-        imm.showSoftInput(edit, InputMethodManager.SHOW_IMPLICIT);
+        // 游戏已明确请求文本输入，属于显式唤起：不能用 SHOW_IMPLICIT，
+        // 用户此前主动收起过键盘后系统会压制它，键盘弹不出来。
+        imm.showSoftInput(edit, 0);
         // showSoftInput 的返回值在部分 ROM 上并不可靠（返回 true 但键盘不出来），
         // 一律以窗口实际上报的 IME 可见性为准；没看到键盘就持续重试
         if (isImeVisible(edit)) {
