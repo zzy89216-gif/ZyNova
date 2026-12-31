@@ -840,6 +840,8 @@
     <string name="versions_export_pack_also_pack_curseforge">一并打包 CurseForge 的远程资源</string>
     <string name="versions_export_pack_select_files">选择文件</string>
     <string name="versions_export_pack_select_output">导出为</string>
+    <string name="versions_export_pack_selecting_folder">正在选择文件夹…</string>
+    <string name="versions_export_pack_select_files_first">先选要导出的文件。</string>
     <string name="versions_export_pack_select_folder_title">选择导出目录</string>
     <string name="versions_export_pack_select_folder_message">请选择一个目录用于启动器生成最终的整合包文件</string>
     <string name="versions_export_pack_files">要打包的内容</string>

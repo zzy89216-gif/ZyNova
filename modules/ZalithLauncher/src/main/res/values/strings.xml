@@ -840,6 +840,8 @@
     <string name="versions_export_pack_also_pack_curseforge">Include CurseForge remote resources in the package</string>
     <string name="versions_export_pack_select_files">Select Files</string>
     <string name="versions_export_pack_select_output">Export As</string>
+    <string name="versions_export_pack_selecting_folder">Selecting folder…</string>
+    <string name="versions_export_pack_select_files_first">Select files to export first.</string>
     <string name="versions_export_pack_select_folder_title">Select Export Directory</string>
     <string name="versions_export_pack_select_folder_message">Please select a directory for the launcher to generate the final modpack file</string>
     <string name="versions_export_pack_files">Content to Package</string>
