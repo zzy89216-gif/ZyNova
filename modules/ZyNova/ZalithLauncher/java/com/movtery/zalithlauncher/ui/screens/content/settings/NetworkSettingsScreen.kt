@@ -128,7 +128,8 @@ fun NetworkSettingsScreen(
                         items = MirrorSourceType.entries,
                         title = stringResource(R.string.settings_launcher_mirror_game_source_title),
                         summary = stringResource(R.string.settings_network_sources_summary),
-                        getItemText = { stringResource(it.textRes) }
+                        getItemText = { stringResource(it.textRes) },
+                        influencedByBackground = false
                     )
 
                     ListSettingsCard(
@@ -138,7 +139,8 @@ fun NetworkSettingsScreen(
                         items = MirrorSourceType.entries,
                         title = stringResource(R.string.settings_launcher_mirror_asset_platform_source_title),
                         summary = stringResource(R.string.hint_network_asset_platform_source),
-                        getItemText = { stringResource(it.textRes) }
+                        getItemText = { stringResource(it.textRes) },
+                        influencedByBackground = false
                     )
                 }
             }
@@ -156,7 +158,8 @@ fun NetworkSettingsScreen(
                         unit = AllSettings.downloadConnections,
                         title = stringResource(R.string.settings_network_connections_title),
                         summary = stringResource(R.string.settings_network_connections_summary),
-                        valueRange = AllSettings.downloadConnections.floatRange
+                        valueRange = AllSettings.downloadConnections.floatRange,
+                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -166,7 +169,8 @@ fun NetworkSettingsScreen(
                         title = stringResource(R.string.settings_network_connect_timeout_title),
                         summary = stringResource(R.string.settings_network_connect_timeout_summary),
                         valueRange = AllSettings.downloadConnectTimeout.floatRange,
-                        suffix = "s"
+                        suffix = "s",
+                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -176,7 +180,8 @@ fun NetworkSettingsScreen(
                         title = stringResource(R.string.settings_network_read_timeout_title),
                         summary = stringResource(R.string.settings_network_read_timeout_summary),
                         valueRange = AllSettings.downloadReadTimeout.floatRange,
-                        suffix = "s"
+                        suffix = "s",
+                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -185,7 +190,8 @@ fun NetworkSettingsScreen(
                         unit = AllSettings.downloadRetryCount,
                         title = stringResource(R.string.settings_network_retry_title),
                         summary = stringResource(R.string.settings_network_retry_summary),
-                        valueRange = AllSettings.downloadRetryCount.floatRange
+                        valueRange = AllSettings.downloadRetryCount.floatRange,
+                        influencedByBackground = false
                     )
                 }
             }
@@ -268,17 +274,17 @@ fun NetworkSettingsScreen(
                             TextButton(onClick = { confirmClear = true }) {
                                 Text(text = stringResource(R.string.settings_network_cache_clear))
                             }
-                        }
+                        },
+                        influencedByBackground = false
                     )
 
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Bottom,
                         title = stringResource(R.string.settings_network_tasks_title),
-                        summary = stringResource(R.string.settings_network_tasks_summary, tasks.size),
-                        onClick = {
-                            if (tasks.isNotEmpty()) confirmCancelAll = true
-                        },
+                        summary = if (tasks.isEmpty()) stringResource(R.string.settings_network_tasks_empty) else stringResource(R.string.settings_network_tasks_summary, tasks.size),
+                        enabled = tasks.isNotEmpty(),
+                        onClick = { confirmCancelAll = true },
                         trailingIcon = {
                             TextButton(
                                 onClick = { confirmCancelAll = true },
@@ -286,7 +292,8 @@ fun NetworkSettingsScreen(
                             ) {
                                 Text(text = stringResource(R.string.settings_network_tasks_cancel_all))
                             }
-                        }
+                        },
+                        influencedByBackground = false
                     )
 
                     if (confirmClear) {
@@ -347,7 +354,8 @@ private fun UrlOverrideCard(
 
     SettingsCard(
         modifier = Modifier.fillMaxWidth(),
-        position = position
+        position = position,
+        influencedByBackground = false
     ) {
         Column(
             modifier = Modifier

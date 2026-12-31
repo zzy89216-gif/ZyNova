@@ -20,7 +20,7 @@
     <string name="hint_gamepad_config_create">新建一套独立的按键绑定。</string>
 
     <!-- 设置 → 网络与下载 -->
-    <string name="hint_network_asset_platform_source">下载模组、整合包、材质包、光影时优先用哪个来源。「自动」在中国大陆优先镜像、其他地区优先官方，失败后再换另一个；「官方优先」「镜像优先」则固定先试那个来源。浏览或下载很慢、老是失败时手动换一个试试。</string>
+    <string name="hint_network_asset_platform_source">慢或老失败时换一个试试。</string>
 
     <!-- 设置 → 渲染器 -->
     <string name="hint_renderer_global_renderer">花屏或进不去游戏时换一个。</string>

@@ -20,7 +20,7 @@
     <string name="hint_gamepad_config_create">Create a separate set of bindings.</string>
 
     <!-- 设置 → 网络与下载 -->
-    <string name="hint_network_asset_platform_source">Which source to try first for mods, modpacks, resource packs and shaders. Auto prefers the mirror in mainland China and the official source elsewhere, then falls back to the other one; Official first and Mirror first always try that source first. Switch manually if browsing or downloading is slow or keeps failing.</string>
+    <string name="hint_network_asset_platform_source">Switch if it is slow or keeps failing.</string>
 
     <!-- 设置 → 渲染器 -->
     <string name="hint_renderer_global_renderer">Change it if the screen glitches or the game will not start.</string>
