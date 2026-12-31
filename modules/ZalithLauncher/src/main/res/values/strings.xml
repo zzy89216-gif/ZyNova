@@ -941,6 +941,9 @@
     <string name="servers_list_failed_to_connect">Unable to Connect to Server</string>
     <string name="servers_list_undefined">Undefined</string>
     <string name="servers_list_players_full">Full</string>
+    <string name="servers_list_unknown_players" translatable="false">\?\?\?</string>
+    <string name="servers_list_old_version">Old</string>
+    <string name="servers_list_incompatible_version">Incompatible (%1$s)</string>
     <string name="servers_list_add_server">Add Server</string>
     <string name="servers_list_add_server_name">Server Name</string>
     <string name="servers_list_add_server_default_name">Minecraft Server</string>

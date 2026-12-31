@@ -818,9 +818,10 @@ private fun ServerItem(
                             val undefined = stringResource(R.string.servers_list_undefined)
 
                             //服务器延迟显示部分
+                            val pingMs = ot.result.pingMs
                             val signalStrength = remember(ot) {
-                                val pingMs = ot.result.pingMs
-                                if (pingMs < 150L) 5
+                                if (pingMs == null) 0
+                                else if (pingMs < 150L) 5
                                 else if (pingMs < 300L) 4
                                 else if (pingMs < 600L) 3
                                 else if (pingMs < 1000L) 2
@@ -836,7 +837,11 @@ private fun ServerItem(
                                 )
                                 Text(
                                     modifier = alphaModifier,
-                                    text = "${ot.result.pingMs} ms",
+                                    text = if (pingMs != null) "$pingMs ms"
+                                    else stringResource(
+                                        R.string.servers_list_incompatible_version,
+                                        ot.result.legacy?.gameVersion ?: stringResource(R.string.servers_list_old_version)
+                                    ),
                                     style = MaterialTheme.typography.labelSmall
                                 )
                             }
@@ -844,8 +849,10 @@ private fun ServerItem(
                             //在线人数显示部分
                             val playerFull = stringResource(R.string.servers_list_players_full)
 
+                            val unknownPlayers = stringResource(R.string.servers_list_unknown_players)
                             val onlineStatus = remember(ot) {
                                 val players = ot.result.status.players
+                                    ?: return@remember unknownPlayers
 
                                 buildString {
                                     val max = players.max
