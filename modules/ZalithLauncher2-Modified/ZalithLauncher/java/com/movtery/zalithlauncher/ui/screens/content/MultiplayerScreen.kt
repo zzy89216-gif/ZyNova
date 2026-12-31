@@ -456,7 +456,6 @@ fun TutorialMenu(
         SecondaryTabRow(
             containerColor = influencedByBackgroundColor(
                 color = cardTitleColor(),
-                influencedAlpha = 0.5f * (AllSettings.launcherBackgroundOpacity.state.toFloat() / 100f)
             ),
             selectedTabIndex = selectedTabIndex
         ) {

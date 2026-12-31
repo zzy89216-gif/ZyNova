@@ -90,7 +90,7 @@ fun PlayerModelSettingsDialog(
             shape = MaterialTheme.shapes.extraLarge,
             //不透明实色背景（维护者明确要求不要透明）：
             //无半透明、无玻璃透视，底下主界面不透出来，深浅色都清晰
-            color = MaterialTheme.colorScheme.surface,
+            color = MaterialTheme.colorScheme.surfaceBright,
             contentColor = MaterialTheme.colorScheme.onSurface
         ) {
             Column(

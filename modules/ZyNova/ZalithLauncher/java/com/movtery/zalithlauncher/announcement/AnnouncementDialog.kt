@@ -55,6 +55,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.theme.cardColor
 
 /**
  * 公告弹窗宿主：挂在主界面最上层。启动后异步拉取（不阻塞首屏），
@@ -103,8 +104,7 @@ fun AnnouncementHost() {
                     onClick = {}
                 ),
             shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp
+            color = cardColor()
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Text(

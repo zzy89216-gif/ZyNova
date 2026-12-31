@@ -107,6 +107,7 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.ui.components.SmallOutlinedEditField
 import com.movtery.zalithlauncher.ui.components.markdown.ZyMarkdown
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
+import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.viewmodel.AIChatViewModel
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 
@@ -802,7 +803,7 @@ private fun ToolCommandRow(result: AIToolResult) {
                     .fillMaxWidth()
                     .padding(top = 4.dp, bottom = 2.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                    .background(itemColor())
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 text = result.content.take(4000),
                 style = MaterialTheme.typography.bodySmall,

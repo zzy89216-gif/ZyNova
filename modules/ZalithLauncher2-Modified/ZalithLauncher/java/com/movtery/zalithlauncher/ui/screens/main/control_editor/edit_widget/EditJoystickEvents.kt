@@ -317,7 +317,7 @@ private fun AreaButton(
         if (isSelected) {
             MaterialTheme.colorScheme.secondary
         } else {
-            itemColor(false).copy(alpha = 0.5f)
+            itemColor()
         }
     )
     val contentColor by animateColorAsState(

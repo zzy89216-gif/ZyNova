@@ -73,6 +73,7 @@ import com.movtery.zalithlauncher.ui.screens.main.home_feed.CustomHomeCardStore
 import com.movtery.zalithlauncher.ui.screens.main.home_feed.CustomHomeCardType
 import com.movtery.zalithlauncher.ui.screens.main.home_feed.HomeFeedEntry
 import com.movtery.zalithlauncher.ui.screens.main.home_feed.HomeFeedStore
+import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import kotlinx.coroutines.launch
 
@@ -336,7 +337,7 @@ private fun ImportEntryRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .background(itemColor())
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -389,7 +390,7 @@ private fun ManagedCardRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .background(itemColor())
             .reorderItem(key = entry.id, state = reorderState)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -453,7 +454,7 @@ private fun RemovedCardRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+            .background(itemColor())
             .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

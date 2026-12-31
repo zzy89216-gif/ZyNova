@@ -102,6 +102,7 @@ import com.movtery.zalithlauncher.ui.components.CheckChip
 import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
 import com.movtery.zalithlauncher.ui.components.SmallOutlinedEditField
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
+import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.toAndroidString
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import kotlinx.coroutines.launch
@@ -304,7 +305,7 @@ fun AIConfigContent(
                                 .fillMaxWidth()
                                 .heightIn(max = 240.dp)
                                 .clip(MaterialTheme.shapes.small)
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f))
+                                .background(itemColor())
                         ) {
                             AiChoiceFlow(
                                 modifier = Modifier
@@ -649,11 +650,11 @@ private fun PermissionOption(
             .clip(MaterialTheme.shapes.small)
             .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.small,
-        color = if (selected) accent.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.35f),
+        color = if (selected) accent.copy(alpha = 0.10f) else itemColor(),
         border = BorderStroke(
             width = 1.dp,
             color = if (selected) accent.copy(alpha = 0.55f)
-            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+            else MaterialTheme.colorScheme.outlineVariant
         )
     ) {
         Row(
