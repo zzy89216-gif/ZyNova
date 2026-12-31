@@ -1176,9 +1176,9 @@
     <string name="settings_launcher_swap_animate_type_title">Transition Animation</string>
     <string name="settings_launcher_swap_animate_type_summary">Pick the page transition animation.</string>
     <string name="settings_launcher_log_retention_days_title">Log Retention Days</string>
-    <string name="settings_launcher_log_retention_days_summary">Set how many days launcher logs should be retained. Logs older than this will be automatically deleted</string>
+    <string name="settings_launcher_log_retention_days_summary">Logs older than this are deleted.</string>
     <string name="settings_launcher_log_share_title">Share Launcher Logs</string>
-    <string name="settings_launcher_log_share_summary">Tap to share the launcher log files, so developers can identify and fix issues with the launcher</string>
+    <string name="settings_launcher_log_share_summary">Pack logs to send for troubleshooting.</string>
     <string name="settings_launcher_log_share_packing">Package launcher log files</string>
     <string name="settings_launcher_mirror_game_source_title">Game Download Source</string>
     <string name="settings_launcher_mirror_asset_platform_source_title">Mod Download Source</string>
@@ -1968,7 +1968,7 @@
     <string name="settings_mg_advanced_group">MobileGlues advanced keys</string>
     <string name="settings_advanced_renderer_zink">Ironized Zink</string>
     <string name="settings_renderer_ltw_name">LTW-Turbo (Experimental)</string>
-    <string name="settings_renderer_ltw_summary">Experimental · not recommended — LTW-Turbo is an early-stage GL-to-GLES wrapper; crashes and rendering glitches are expected</string>
+    <string name="settings_renderer_ltw_summary">Experimental, not recommended; may crash or glitch.</string>
     <string name="settings_advanced_renderer_ltw">LTW-Turbo (Experimental)</string>
     <string name="settings_renderer_ltw_warning_title">Experimental renderer</string>
     <string name="settings_renderer_ltw_warning_message">LTW-Turbo is still in early development and only ships an arm64-v8a library. Use it only if you are willing to test crashes; do not report its bugs as launcher bugs. The options below map to LTW\'s native environment switches.</string>
@@ -2234,7 +2234,7 @@
     <string name="world_list_title">All worlds</string>
     <string name="settings_advanced_mod_title">Mods and required APIs</string>
     <string name="settings_mod_api_lock_title">Mod API lock</string>
-    <string name="settings_mod_api_lock_summary">On: choosing Fabric, Quilt or Legacy Fabric adds the matching API automatically, and that API cannot be deleted or disabled in mod management. Off: nothing is added automatically and manual install, deletion and disabling are allowed; install or skip the APIs yourself.</string>
+    <string name="settings_mod_api_lock_summary">Auto-adds required APIs and locks them. Off means you decide.</string>
     <!-- 游戏内「多人联机」独立页面（需求 5） -->
     <string name="igmp_terracotta_disabled_hint">Multiplayer is off. Turn it on here and read the notice, then choose Host or Join.</string>
     <string name="igmp_frp_process_hint">SakuraFrp here is managed by the game process. Stop the tunnel before leaving the game if you no longer need it.</string>
@@ -2449,9 +2449,9 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="settings_renderer_driver_panvk_summary">Built-in experimental Vulkan driver for Arm Mali (Android 12+). Falls back to the system driver on other GPUs.</string>
     <string name="settings_renderer_driver_purplevk_summary">Built-in experimental Vulkan driver for Qualcomm Adreno (Android 11+). Falls back to the system driver on other GPUs.</string>
     <string name="settings_renderer_krypton_name">Krypton Wrapper</string>
-    <string name="settings_renderer_krypton_summary">Compatibility-first OpenGL wrapper for all GPUs, good as a fallback when other renderers fail.</string>
+    <string name="settings_renderer_krypton_summary">Compatibility first; fallback when others will not start.</string>
     <string name="settings_renderer_mobilegl_name">MobileGL (Experimental)</string>
-    <string name="settings_renderer_mobilegl_summary">Experimental OpenGL 4.6 renderer with Vulkan/OpenGL ES backends, arm64 only. May crash; MobileGlues remains the stable choice.</string>
+    <string name="settings_renderer_mobilegl_summary">Experimental, arm64 only, may crash.</string>
     <string name="settings_advanced_renderer_krypton">Krypton Wrapper</string>
     <string name="settings_advanced_renderer_mobilegl">MobileGL (Experimental)</string>
     <string name="settings_krypton_no_error_title">Disable GL error checks</string>

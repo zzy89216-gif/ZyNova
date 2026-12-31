@@ -1176,9 +1176,9 @@
     <string name="settings_launcher_swap_animate_type_title">页面切换动画</string>
     <string name="settings_launcher_swap_animate_type_summary">选页面切换动画。</string>
     <string name="settings_launcher_log_retention_days_title">日志保留天数</string>
-    <string name="settings_launcher_log_retention_days_summary">设置启动器的日志保留天数，超过此天数的日志将被自动删除</string>
+    <string name="settings_launcher_log_retention_days_summary">超过天数的日志自动删。</string>
     <string name="settings_launcher_log_share_title">分享启动器日志</string>
-    <string name="settings_launcher_log_share_summary">点击以分享启动器的日志文件，以供开发者定位并修复启动器的问题</string>
+    <string name="settings_launcher_log_share_summary">打包日志发给开发者排查问题。</string>
     <string name="settings_launcher_log_share_packing">打包启动器日志文件</string>
     <string name="settings_launcher_mirror_game_source_title">游戏内容下载源</string>
     <string name="settings_launcher_mirror_asset_platform_source_title">资源平台下载源</string>
@@ -1939,7 +1939,7 @@
     <string name="settings_mg_advanced_group">MobileGlues 高级键</string>
     <string name="settings_advanced_renderer_zink">Ironized Zink</string>
     <string name="settings_renderer_ltw_name">LTW-Turbo（实验性）</string>
-    <string name="settings_renderer_ltw_summary">实验性 · 不推荐 —— LTW-Turbo 仍处于早期开发阶段，崩溃与画面异常都可能出现</string>
+    <string name="settings_renderer_ltw_summary">实验性，不推荐，可能崩溃或花屏。</string>
     <string name="settings_advanced_renderer_ltw">LTW-Turbo（实验性）</string>
     <string name="settings_renderer_ltw_warning_title">实验性渲染器</string>
     <string name="settings_renderer_ltw_warning_message">LTW-Turbo 仍在早期开发，且只提供 arm64-v8a 库。只建议愿意承担崩溃风险的用户手动选择；不要把它的 bug 当成启动器 bug 上报。下面的开关对应 LTW native 真正读取的环境变量。</string>
@@ -2205,7 +2205,7 @@
     <string name="world_list_title">全部世界</string>
     <string name="settings_advanced_mod_title">模组与前置 API</string>
     <string name="settings_mod_api_lock_title">模组 API 锁死</string>
-    <string name="settings_mod_api_lock_summary">开启时，选择 Fabric / Quilt / Legacy Fabric 会自动补齐对应的前置 API，模组管理里也不能单独删除或禁用。关闭后不再自动补齐，也不会拦截手动安装；前置 API 按普通模组处理，装不装由你自己决定。</string>
+    <string name="settings_mod_api_lock_summary">自动补齐前置 API，且不能单独删或禁用。关掉后自己决定。</string>
     <!-- 游戏内「多人联机」独立页面（需求 5） -->
     <string name="igmp_terracotta_disabled_hint">多人联机未启用。先在这里打开开关并阅读须知，再选择当房主或房客。</string>
     <string name="igmp_frp_process_hint">这里的樱花隧道由游戏进程托管。不用了请在离开游戏前停止隧道。</string>
@@ -2420,9 +2420,9 @@
     <string name="settings_renderer_driver_panvk_summary">内置实验性 Vulkan 驱动，适配 Arm Mali（Android 12+）。其它 GPU 自动回落系统驱动。</string>
     <string name="settings_renderer_driver_purplevk_summary">内置实验性 Vulkan 驱动，适配高通 Adreno（Android 11+）。其它 GPU 自动回落系统驱动。</string>
     <string name="settings_renderer_krypton_name">Krypton Wrapper</string>
-    <string name="settings_renderer_krypton_summary">兼容优先的 OpenGL 包装渲染器，适配全部 GPU，其它渲染器起不来时可作兜底。</string>
+    <string name="settings_renderer_krypton_summary">兼容优先，其它渲染器起不来时兜底。</string>
     <string name="settings_renderer_mobilegl_name">MobileGL（实验性）</string>
-    <string name="settings_renderer_mobilegl_summary">实验性 OpenGL 4.6 渲染器，Vulkan/OpenGL ES 双后端，仅 arm64。可能崩溃，稳定选择仍是 MobileGlues。</string>
+    <string name="settings_renderer_mobilegl_summary">实验性，仅 arm64，可能崩溃。</string>
     <string name="settings_advanced_renderer_krypton">Krypton Wrapper</string>
     <string name="settings_advanced_renderer_mobilegl">MobileGL（实验性）</string>
     <string name="settings_krypton_no_error_title">关闭 GL 错误检查</string>

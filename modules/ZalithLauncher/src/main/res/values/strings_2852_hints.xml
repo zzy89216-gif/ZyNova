@@ -35,9 +35,9 @@
     <string name="hint_renderer_shader_dump">For diagnosing picture problems; the log grows a lot.</string>
 
     <!-- 设置 → 高级设置 -->
-    <string name="hint_advanced_renderer_mobileglues_entry">Opens the detailed MobileGlues options: OpenGL version, ANGLE backend, extension switches, shader cache size and multidraw order. The defaults suit most devices; come in only when rendering breaks or you want to tune performance.</string>
-    <string name="hint_advanced_renderer_gl4es_entry">Opens the detailed GL4ES options: mipmaps, error checking, integer-overflow compatibility and normal normalization. The defaults suit most older devices; come in only when rendering breaks or the game will not start.</string>
-    <string name="hint_advanced_favorites_entry">Opens favorites and the local archive, where you can import, view and delete saved mods, resource packs, shaders, worlds and more. Use it to tidy up or find something you saved earlier.</string>
+    <string name="hint_advanced_renderer_mobileglues_entry">For picture problems or tuning; defaults suit most devices.</string>
+    <string name="hint_advanced_renderer_gl4es_entry">For picture problems or startup failures; defaults suit old devices.</string>
+    <string name="hint_advanced_favorites_entry">Import, view or delete saved resources.</string>
 
     <!-- 设置 → 游戏 -->
     <string name="hint_game_version_isolation">Each version keeps its own data. Turning it off shares data and can mix things up.</string>

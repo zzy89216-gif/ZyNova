@@ -35,9 +35,9 @@
     <string name="hint_renderer_shader_dump">排查画面问题时打开，日志会变大。</string>
 
     <!-- 设置 → 高级设置 -->
-    <string name="hint_advanced_renderer_mobileglues_entry">打开 MobileGlues 的详细参数：OpenGL 版本、ANGLE 后端、扩展开关、着色器缓存大小和多绘制顺序。默认值适合大多数设备；只有画面异常或想进一步调性能时才需要进来。</string>
-    <string name="hint_advanced_renderer_gl4es_entry">打开 GL4ES 的详细参数：mipmap、错误检查、整数溢出兼容和法线归一化。默认值适合大多数老设备；只有画面异常或游戏无法启动时才需要进来。</string>
-    <string name="hint_advanced_favorites_entry">打开收藏与本地归档：可以导入、查看和删除收藏的模组、材质包、光影、存档等内容。想整理收藏或找回以前保存的资源时点这里。</string>
+    <string name="hint_advanced_renderer_mobileglues_entry">画面异常或调性能时进来，默认适合多数设备。</string>
+    <string name="hint_advanced_renderer_gl4es_entry">画面异常或进不去时进来，默认适合老设备。</string>
+    <string name="hint_advanced_favorites_entry">导入、查看或删除收藏的资源。</string>
 
     <!-- 设置 → 游戏 -->
     <string name="hint_game_version_isolation">每个版本的数据分开，互不影响。关掉会共用，容易串。</string>
