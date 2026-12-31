@@ -35,10 +35,36 @@ Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原�
 
 Android 8.0 以上；下載 APK 後直接安裝，首次啟動依畫面提示操作。
 
-<p align="center">
-  <img src="../../docs/assets/readme/comparison-zl2.jpg" width="1000" alt="ZyNova vs ZalithLauncher2">
-  <br><sub>請以實際為準。</sub>
-</p>
+<details>
+<summary>與 ZalithLauncher2 的完整對比（19 項，含上游領先項）</summary>
+
+| 功能 / 特性 | ZyNova | ZalithLauncher2（上游） |
+| --- | --- | --- |
+| 定位 | 基於上游深度修改，獨立名稱、包名、倉庫與發佈，非官方；GPL-3.0 + 附加條款 | 上游原版；GPL-3.0 + 附加命名條款 |
+| AI 助手 | 53 個工具，可查版本、裝資源、改設定、分析崩潰；自備 API Key | 無內建 AI Agent |
+| 裝模組前置 | 快捷安裝、收藏快捷下載、AI 安裝自動遞迴必需前置；詳情頁只裝所選，前置手動裝 | 下載彈窗必裝前置預設勾選，隨資源遞迴安裝 |
+| 收藏與歸檔 | 資源收藏 + 快捷下載；本地歸檔、SHA-256 去重 | 資源收藏 + 快捷下載；無本地歸檔 |
+| 渲染器 | 6 個：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo（實驗）/ Krypton Wrapper / MobileGL（實驗） | 7 個：Krypton Wrapper / GL4ES / Kopper Zink 等，可裝渲染器插件 |
+| Vulkan 驅動 | 內建 Turnip / PanVK / PurpleVK | 內建 Turnip 24.3.4；其餘經驅動插件接入 |
+| 聯機 | 陶瓦聯機、櫻花 frp（正式）；PCL、紅石聯機（實驗） | 陶瓦聯機 |
+| 插件 | 渲染器 / 驅動 / Native / FFmpeg 插件 + 通用擴展（實驗）：目前主要是入口卡片與分級，未真正接入或替換宿主核心，工坊 0 條，Starling 不內建 | 渲染器 / 驅動 / Native / FFmpeg 插件；無通用擴展工坊 |
+| 音樂 | 通用播放器：MP3 / AAC / FLAC / OGG / Opus / WAV + LRC 歌詞；不支援 NBS | Note Weaver 音符盒播放器，只播 NBS |
+| 主介面與人物 | 玻璃擬態、新版 / 舊版介面開關、FCL 動畫預設、長按人物設定 | 卡片式主介面、選單可拖換邊、PetLib 渲染 |
+| 內容管理 | 模組 / 資源包 / 存檔 / 光影 / 截圖管理（舊後端） | 同類管理 + 統一內容管理器後端 |
+| 崩潰與日誌 | 崩潰分析啟發式提示 + 日誌 | 日誌解析高亮 + 日誌分享 |
+| 首次啟動與合規 | 開場頁、三份聲明、年齡 / 地區檢查、公告系統（實驗） | 歡迎 / 解包 / 協議同意；無年齡驗證 |
+| 系統適配 | 高刷新率請求、各品牌遊戲空間入口 | 高刷新率請求；無遊戲空間入口 |
+| 遊戲內選單 | 幀率 + 記憶體顯示預設開，音樂控制 | 幀率預設開、記憶體預設關，Note Weaver 面板 |
+| 資料目錄 | 公共目錄 `/ZyNova/.Minecraft`，需所有檔案存取權限 | 預設應用外部目錄，可選遊戲目錄 |
+| Java 執行時 | 內建 8 / 17 / 21 / 25 | 內建 8 / 17 / 21 / 25，2.9 起更新 |
+| 帳號與密鑰 | 微軟 / 離線 / 第三方 + 衣櫥；密鑰經 Android Keystore 加密 | 微軟 / 離線 / 第三方 + 衣櫥；令牌存 Room 資料庫 |
+| 文件與語言 | 中英文件各 85 篇、5 個語言介紹頁，官網中英日三語 | README 中文 / 英文 / 繁體中文，翻譯經 Weblate |
+
+按用途選：只玩原版 / 整合包下載正式版通用包；愛裝模組用快捷安裝 / 收藏下載；想聯機先試陶瓦 / 櫻花；愛折騰再看實驗性功能。最新正式版：28.9.0。
+
+</details>
+
+<p align="center"><sub>請以實際為準。</sub></p>
 
 <p align="center"><sub>📜 <a href="../../LICENSE">GPL-3.0 + Section 7 Additional Terms</a> · <a href="../../TRADEMARK.md">Trademark</a> · Based on <a href="https://github.com/ZalithLauncher/ZalithLauncher2">ZalithLauncher2</a> · <a href="../../meta/THIRD_PARTY_NOTICES.md">Third-party notices</a></sub></p>
 

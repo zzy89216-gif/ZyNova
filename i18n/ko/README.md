@@ -33,10 +33,36 @@ Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스�
 
 Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 따르세요.
 
-<p align="center">
-  <img src="../../docs/assets/readme/comparison-zl2.jpg" width="1000" alt="ZyNova vs ZalithLauncher2">
-  <br><sub>실제 제품을 기준으로 해주세요.</sub>
-</p>
+<details>
+<summary>ZalithLauncher2와의 전체 비교(19개 항목, 상류가 앞서는 항목 포함)</summary>
+
+| 기능 / 특성 | ZyNova | ZalithLauncher2(상류) |
+| --- | --- | --- |
+| 포지셔닝 | 상류를 대폭 수정하고 이름·패키지·저장소·배포가 독립적, 비공식; GPL-3.0 + 추가 조항 | 상류 원본; GPL-3.0 + 추가 명명 조항 |
+| AI 어시스턴트 | 도구 53개로 버전 확인, 리소스 설치, 설정 변경, 크래시 분석; API Key는 직접 준비 | 내장 AI Agent 없음 |
+| 모드 전제 조건 | 빠른 설치, 즐겨찾기 빠른 다운로드, AI 설치는 필수 전제를 재귀 다운로드; 상세 페이지는 선택한 것만, 전제는 수동 | 다운로드 창에서 필수 전제가 기본 선택되어 재귀 설치 |
+| 즐겨찾기와 아카이브 | 리소스 즐겨찾기 + 빠른 다운로드; 로컬 아카이브, SHA-256 중복 제거 | 리소스 즐겨찾기 + 빠른 다운로드; 로컬 아카이브 없음 |
+| 렌더러 | 6종: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo(실험) / Krypton Wrapper / MobileGL(실험) | 7종: Krypton Wrapper / GL4ES / Kopper Zink 등, 렌더러 플러그인 가능 |
+| Vulkan 드라이버 | Turnip / PanVK / PurpleVK 내장 | Turnip 24.3.4 내장; 나머지는 드라이버 플러그인 경유 |
+| 멀티플레이 | 테라코타, 사쿠라 frp(정식); PCL, 레드스톤(실험) | 테라코타만 |
+| 플러그인 | 렌더러 / 드라이버 / Native / FFmpeg 플러그인 + 범용 확장(실험): 현재는 주로 진입 카드와 등급 수준으로 호스트 핵심에 실제로 연결·대체되지 않았고, 워크숍 0개, Starling 미내장 | 렌더러 / 드라이버 / Native / FFmpeg 플러그인; 범용 확장 워크숍 없음 |
+| 음악 | 범용 플레이어: MP3 / AAC / FLAC / OGG / Opus / WAV + LRC 가사; NBS 미지원 | Note Weaver 노트 블록 플레이어, NBS만 |
+| 홈 화면과 캐릭터 | 글래스모피즘, 신/구 홈 전환, FCL 애니메이션 프리셋, 길게 눌러 캐릭터 설정 | 카드형 홈, 메뉴 좌우 전환, PetLib 렌더링 |
+| 콘텐츠 관리 | 모드 / 리소스팩 / 월드 / 셰이더 / 스크린샷 관리(구 백엔드) | 같은 관리 + 통합 콘텐츠 관리자 백엔드 |
+| 크래시와 로그 | 크래시 분석 힌트 + 로그 | 로그 파싱 하이라이트 + 로그 공유 |
+| 첫 실행과 준수 | 시작 페이지, 선언 3종, 연령 / 지역 확인, 공지 시스템(실험) | 환영 / 압축 해제 / 동의; 연령 확인 없음 |
+| 시스템 적응 | 고주사율 요청, 브랜드별 게임 공간 진입 | 고주사율 요청; 게임 공간 진입 없음 |
+| 게임 내 메뉴 | FPS + 메모리 표시 기본 켜짐, 음악 제어 | FPS 기본 켜짐, 메모리 기본 꺼짐, Note Weaver 패널 |
+| 데이터 디렉터리 | 공용 디렉터리 `/ZyNova/.Minecraft`, 모든 파일 접근 권한 필요 | 기본 앱 외부 디렉터리, 게임 디렉터리 선택 가능 |
+| Java 런타임 | 8 / 17 / 21 / 25 내장 | 8 / 17 / 21 / 25 내장, 2.9부터 업데이트 |
+| 계정과 키 | Microsoft / 오프라인 / 서드파티 + 옷장; 키는 Android Keystore로 암호화 | Microsoft / 오프라인 / 서드파티 + 옷장; 토큰은 Room DB |
+| 문서와 언어 | 중·영 문서 각 85편, 언어 소개 5페이지, 공식 사이트 중·영·일 | README 중문 / 영문 / 번체중문, 번역은 Weblate |
+
+용도별 선택: 바닐라/모드팩은 정식 범용 APK; 모드를 많이 설치하면 빠른 설치/즐겨찾기 다운로드; 멀티는 테라코타/사쿠라부터; 이것저것 만져보려면 실험 기능 참고. 최신 정식 버전: 28.9.0.
+
+</details>
+
+<p align="center"><sub>실제 제품을 기준으로 해주세요.</sub></p>
 
 <p align="center"><sub>📜 <a href="../../LICENSE">GPL-3.0 + Section 7 Additional Terms</a> · <a href="../../TRADEMARK.md">Trademark</a> · Based on <a href="https://github.com/ZalithLauncher/ZalithLauncher2">ZalithLauncher2</a> · <a href="../../meta/THIRD_PARTY_NOTICES.md">Third-party notices</a></sub></p>
 

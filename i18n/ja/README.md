@@ -27,10 +27,36 @@
 
 Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 のソースから独立して開発・配布しています（公式ビルドではありません）。
 
-<p align="center">
-  <img src="../../docs/assets/readme/comparison-zl2.jpg" width="1000" alt="ZyNova vs ZalithLauncher2">
-  <br><sub>実際の製品をご確認ください。</sub>
-</p>
+<details>
+<summary>ZalithLauncher2 との完全な比較（19 項目、上流が優れている項目を含む）</summary>
+
+| 機能 / 特性 | ZyNova | ZalithLauncher2（上流） |
+| --- | --- | --- |
+| 位置付け | 上流を大幅に改変し、名称・パッケージ・リポジトリ・配布は独立、非公式；GPL-3.0 + 追加条項 | 上流オリジナル；GPL-3.0 + 追加命名条項 |
+| AI アシスタント | 53 ツールでバージョン確認、リソース導入、設定変更、クラッシュ解析；API Key は自前 | 内蔵 AI Agent なし |
+| MOD 前提 | クイックインストール、お気に入り高速ダウンロード、AI 導入は必須前提を再帰取得；詳細ページは選択分のみ、前提は手動 | ダウンロード画面で必須前提が初期チェックされ再帰導入 |
+| お気に入りとアーカイブ | リソースお気に入り + 高速ダウンロード；ローカルアーカイブ、SHA-256 重複排除 | リソースお気に入り + 高速ダウンロード；ローカルアーカイブなし |
+| レンダラー | 6 種：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo（実験）/ Krypton Wrapper / MobileGL（実験） | 7 種：Krypton Wrapper / GL4ES / Kopper Zink など、レンダラープラグイン可 |
+| Vulkan ドライバ | Turnip / PanVK / PurpleVK 内蔵 | Turnip 24.3.4 内蔵；他はドライバプラグイン経由 |
+| マルチプレイ | 陶瓦、桜 frp（正式）；PCL、紅石（実験） | 陶瓦のみ |
+| プラグイン | レンダラー / ドライバ / Native / FFmpeg プラグイン + 汎用拡張（実験）：現状は主に入口カードと階層付けで、ホスト中核への実接続・置換は未了、工房 0 件、Starling 非内蔵 | レンダラー / ドライバ / Native / FFmpeg プラグイン；汎用拡張工房なし |
+| 音楽 | 汎用プレーヤー：MP3 / AAC / FLAC / OGG / Opus / WAV + LRC 歌詞；NBS 非対応 | Note Weaver 音符ブロックプレーヤー、NBS のみ |
+| ホームとキャラクター | グラスモーフィズム、新旧ホーム切替、FCL アニメーションプリセット、長押し設定 | カード式ホーム、メニュー左右切替、PetLib 描画 |
+| コンテンツ管理 | MOD / リソースパック / ワールド / シェーダー / スクリーンショット管理（旧バックエンド） | 同種管理 + 統一コンテンツ管理バックエンド |
+| クラッシュとログ | クラッシュ解析ヒント + ログ | ログ解析ハイライト + ログ共有 |
+| 初回起動と遵守 | 開始ページ、3 つの宣言、年齢 / 地域確認、お知らせ（実験） | 歓迎 / 展開 / 同意；年齢確認なし |
+| システム適応 | 高リフレッシュレート要求、各ブランドのゲーム空間入口 | 高リフレッシュレート要求；ゲーム空間入口なし |
+| ゲーム内メニュー | FPS + メモリ表示が初期オン、音楽操作 | FPS 初期オン、メモリ初期オフ、Note Weaver パネル |
+| データディレクトリ | 公開ディレクトリ `/ZyNova/.Minecraft`、全ファイルアクセス権限が必要 | 既定はアプリ外部ディレクトリ、ゲームディレクトリ選択可 |
+| Java ランタイム | 8 / 17 / 21 / 25 内蔵 | 8 / 17 / 21 / 25 内蔵、2.9 から更新 |
+| アカウントと鍵 | Microsoft / オフライン / サードパーティ + ワードローブ；鍵は Android Keystore で暗号化 | Microsoft / オフライン / サードパーティ + ワードローブ；トークンは Room DB |
+| ドキュメントと言語 | 中英ドキュメント各 85 篇、言語紹介 5 ページ、公式サイト中英日 | README 中文 / 英文 / 繁体中文、翻訳は Weblate |
+
+用途で選ぶ：バニラ / MOD パックは安定版ユニバーサル APK；MOD を多く入れるならクイックインストール / お気に入りダウンロード；マルチはまず陶瓦 / 桜；いじりたい人は実験的機能へ。最新安定版：28.9.0。
+
+</details>
+
+<p align="center"><sub>実際の製品をご確認ください。</sub></p>
 
 <p align="center"><sub>📜 <a href="../../LICENSE">GPL-3.0 + Section 7 Additional Terms</a> · <a href="../../TRADEMARK.md">Trademark</a> · Based on <a href="https://github.com/ZalithLauncher/ZalithLauncher2">ZalithLauncher2</a> · <a href="../../meta/THIRD_PARTY_NOTICES.md">Third-party notices</a></sub></p>
 
