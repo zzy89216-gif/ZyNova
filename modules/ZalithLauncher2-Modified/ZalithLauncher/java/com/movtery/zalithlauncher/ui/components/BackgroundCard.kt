@@ -111,7 +111,7 @@ fun BackgroundCard(
             modifier = Modifier
                 .then(if (fillContentWidth) Modifier.fillMaxWidth() else Modifier)
                 .clip(shape)
-                .backgroundGlass(blur, colors.containerColor, influencedByBackground),
+                .backgroundGlass(blur, colors.containerColor, true),
             content = content
         )
     }
@@ -173,7 +173,7 @@ fun BackgroundCard(
             modifier = Modifier
                 .then(if (fillContentWidth) Modifier.fillMaxWidth() else Modifier)
                 .clip(shape)
-                .backgroundGlass(blur, colors.containerColor, influencedByBackground),
+                .backgroundGlass(blur, colors.containerColor, true),
             content = content
         )
     }
@@ -187,7 +187,7 @@ fun BackgroundCard(
  * 强度跟随「玻璃强度」设置。以前不少主要界面直接用裸 [Surface] + [cardColor]，
  * 只有半透明底色、没有玻璃层，和 [BackgroundCard] 摆在一起深浅 / 边缘都不一致；
  * 这类位置统一改走本组件，底色仍由调用方传（默认 [cardColor]，跟随背景不透明度，
- * 悬浮胶囊 / 对话框传 `cardColor(false)` 保持可读性），玻璃层恒定叠加。
+ * 所有卡片同一不透明度），玻璃层恒定叠加。
  *
  * 内容不是 [ColumnScope] 的位置（Row 列表项、胶囊、对话框）用本组件；
  * 纵向卡片继续用 [BackgroundCard]，两者是同一套材质。
@@ -259,17 +259,12 @@ fun GlassSurface(
 
 /**
  * 适合在背景卡片组件顶部使用的标题栏Layout
- * @param alpha 组件背景颜色不透明度
  */
 @Composable
 fun CardTitleLayout(
     modifier: Modifier = Modifier,
-    influencedByBackground: Boolean = true,
-    alpha: Float = 0.5f,
-    color: Color = influencedByBackgroundColor(
-        color = cardTitleColor(alpha),
-        enabled = influencedByBackground
-    ),
+    @Suppress("UNUSED_PARAMETER") influencedByBackground: Boolean = true,
+    color: Color = cardTitleColor(),
     contentColor: Color = onCardColor(),
     blur: Int = AllSettings.backgroundBlur.state,
     content: @Composable @UiComposable ColumnScope.() -> Unit
@@ -283,7 +278,7 @@ fun CardTitleLayout(
             contentColor = contentColor,
         ) {
             Column(
-                modifier = Modifier.backgroundGlass(blur, color, influencedByBackground),
+                modifier = Modifier.backgroundGlass(blur, color, true),
                 content = content
             )
         }
