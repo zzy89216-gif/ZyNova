@@ -191,7 +191,6 @@ class LaunchGameViewModel : ViewModel() {
         saveName: String
     ) {
         if (launchGameOperation.value == LaunchGameOperation.None && _launchFlow.value == null) {
-            ServerLastPlayedStore.recordJoined(version.getVersionName(), address)
             updateOperation(
                 LaunchGameOperation.TryLaunch(
                     version = version,
@@ -219,6 +218,7 @@ class LaunchGameViewModel : ViewModel() {
         address: String
     ) {
         if (launchGameOperation.value == LaunchGameOperation.None && _launchFlow.value == null) {
+            ServerLastPlayedStore.recordJoined(version.getVersionName(), address)
             updateOperation(
                 LaunchGameOperation.TryLaunch(
                     version = version,
