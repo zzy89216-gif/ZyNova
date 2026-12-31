@@ -100,6 +100,7 @@ import com.movtery.zalithlauncher.path.URL_ZY_NOVA_NOTICES
 import com.movtery.zalithlauncher.path.URL_ZY_NOVA_SUPPORT
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedLazyColumn
+import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.GlassSurface
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
@@ -193,9 +194,9 @@ fun AboutInfoScreen(
                         //非官方声明
                         Text(
                             text = stringResource(R.string.about_launcher_unofficial_notice),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                            modifier = Modifier.padding(horizontal = 14.dp)
+                            modifier = Modifier.padding(horizontal = 16.dp)
                         )
 
                         //项目维护者（使用维护者本人的社交头像，避免与启动器图标混淆）
@@ -336,13 +337,28 @@ fun AboutInfoScreen(
                     modifier = Modifier.offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
                     title = stringResource(R.string.about_compliance_title)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        var showComplianceDetail by remember { mutableStateOf(false) }
+                        if (showComplianceDetail) {
+                            SimpleAlertDialog(
+                                title = stringResource(R.string.about_compliance_title),
+                                text = stringResource(R.string.about_compliance_detail),
+                                onDismiss = { showComplianceDetail = false }
+                            )
+                        }
                         Text(
                             text = stringResource(R.string.about_compliance_summary),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                            modifier = Modifier.padding(horizontal = 14.dp)
+                            modifier = Modifier.padding(horizontal = 16.dp)
                         )
+
+                        TextButton(
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            onClick = { showComplianceDetail = true }
+                        ) {
+                            Text(text = stringResource(R.string.about_compliance_detail_button))
+                        }
 
                         //版本号 + 包名：出问题时用户能直接报清楚是哪个包
                         Text(
@@ -354,11 +370,11 @@ fun AboutInfoScreen(
                             ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 14.dp)
+                            modifier = Modifier.padding(horizontal = 16.dp)
                         )
 
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             //GPL-3.0 + 附加条款全文在应用内打开（res/raw/zynova_license.txt，与仓库 LICENSE 一致）
@@ -375,7 +391,7 @@ fun AboutInfoScreen(
 
                         //AGPL 义务提示：比 GPL 更严格，必须让用户看得到
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -397,7 +413,7 @@ fun AboutInfoScreen(
                         //新版主界面启动卡片布局参考上游启动区，
                         //人物模型为 ZyNova 现有皮肤预览，未引入 PetLib。
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -513,7 +529,8 @@ private fun ChunkLayout(
 ) {
     SettingsCard(
         modifier = modifier,
-        position = CardPosition.Single
+        position = CardPosition.Single,
+        influencedByBackground = false
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             CardTitleLayout {
@@ -555,14 +572,14 @@ private fun LinkIconItem(
     ) {
         Row(
             modifier = Modifier
-                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             val iconModifier = Modifier
-                .size(34.dp)
-                .clip(shape = RoundedCornerShape(6.dp))
+                .size(32.dp)
+                .clip(shape = RoundedCornerShape(8.dp))
             if (useImage) {
                 Image(
                     modifier = iconModifier,
@@ -588,7 +605,7 @@ private fun LinkIconItem(
                 Text(
                     modifier = Modifier.alpha(0.7f),
                     text = text,
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.labelSmall
                 )
             }
 
@@ -638,15 +655,15 @@ private fun ButtonIconItem(
     ) {
         Row(
             modifier = Modifier
-                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
                 modifier = Modifier
-                    .size(34.dp)
-                    .clip(shape = RoundedCornerShape(6.dp)),
+                    .size(32.dp)
+                    .clip(shape = RoundedCornerShape(8.dp)),
                 painter = icon,
                 contentDescription = null,
                 contentScale = ContentScale.Fit
@@ -662,7 +679,7 @@ private fun ButtonIconItem(
                 Text(
                     modifier = Modifier.alpha(0.7f),
                     text = text,
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.labelSmall
                 )
             }
 
@@ -700,7 +717,7 @@ private fun PluginInfoItem(
                 }
                 AsyncImage(
                     modifier = Modifier
-                        .size(34.dp)
+                        .size(32.dp)
                         .clip(shape = RoundedCornerShape(8.dp)),
                     model = model,
                     contentDescription = null,
@@ -708,7 +725,7 @@ private fun PluginInfoItem(
                 )
             } else {
                 Image(
-                    modifier = Modifier.size(34.dp),
+                    modifier = Modifier.size(32.dp),
                     painter = painterResource(R.drawable.ic_unknown_icon),
                     contentDescription = null,
                     contentScale = ContentScale.Fit
@@ -728,12 +745,12 @@ private fun PluginInfoItem(
                 ) {
                     Text(
                         text = apkPlugin.packageName,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.labelSmall
                     )
                     if (apkPlugin.appVersion.isNotEmpty()) {
                         Text(
                             text = apkPlugin.appVersion,
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.labelSmall
                         )
                     }
                 }
@@ -760,7 +777,7 @@ private fun LibraryInfoItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
             Column(
                 modifier = Modifier.weight(1f),
@@ -776,7 +793,7 @@ private fun LibraryInfoItem(
                     info.copyrightInfo?.let { copyrightInfo ->
                         Text(
                             text = copyrightInfo,
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.labelSmall
                         )
                     }
                     Text(
@@ -786,7 +803,7 @@ private fun LibraryInfoItem(
                             }
                         ),
                         text = "Licensed under the ${info.license.name}",
-                        style = MaterialTheme.typography.bodySmall.copy(
+                        style = MaterialTheme.typography.labelSmall.copy(
                             textDecoration = TextDecoration.Underline
                         )
                     )

@@ -1457,14 +1457,14 @@
     <string name="about_launcher_version">启动器版本：%s</string>
     <string name="about_easter_egg_title">你发现了一个彩蛋</string>
     <string name="about_easter_egg_text">谢谢你连点版本号七次。ZyNova 基于 Zalith Launcher 2，人物模型动画参考 Fold Craft Launcher。启动器里还藏着别的彩蛋：试试连点人物模型十次，或者让「邦友的酒」连续播满一分钟。</string>
-    <string name="about_launcher_unofficial_notice">ZyNova 是 ZalithLauncher2 的非官方修改版本，由 zzy 独立维护，并非官方发布。</string>
+    <string name="about_launcher_unofficial_notice">ZyNova 是 ZalithLauncher2 的非官方修改版，由 zzy 维护。</string>
     <string name="about_launcher_license">许可证</string>
     <string name="about_launcher_author_movtery_title">墨北MovTery</string>
     <string name="about_launcher_author_zzy_title">zzy</string>
     <string name="about_launcher_author_zzy_text">%s 项目维护者</string>
     <string name="about_launcher_discord">Discord</string>
     <string name="about_acknowledgements_discord_community">Discord 社区</string>
-    <string name="about_acknowledgements_discord_community_text">欢迎加入 ZyNova 的 Discord 服务器反馈问题与交流</string>
+    <string name="about_acknowledgements_discord_community_text">加入 Discord 反馈问题与交流。</string>
     <string name="about_launcher_author_movtery_text">%s 的作者</string>
     <string name="about_launcher_project_link">项目地址</string>
     <string name="about_launcher_sponsor_text">支持 %s 的持续开发</string>
@@ -1472,7 +1472,7 @@
     <string name="about_acknowledgements_title">鸣谢</string>
     <string name="about_acknowledgements_pojav_text">%s 使用了 PojavLauncher 的启动后端</string>
     <string name="about_acknowledgements_pcl_text">%s 参考了 PCL2 部分代码实现</string>
-    <string name="about_acknowledgements_fcl_text">%s 参考了 FCL 的实现与参数（GPL-3.0）；主界面长按人物模型设置面板与「邦友的酒」等动画的参数参考 FCL、借鉴重写，未复制其代码——感谢 FCL 团队！</string>
+    <string name="about_acknowledgements_fcl_text">%s 参考了 FCL 的实现与参数（GPL-3.0），感谢 FCL 团队。</string>
     <string name="about_acknowledgements_hmcl_text">%s 引用了 HMCL 部分代码，参考了部分代码实现</string>
     <string name="about_acknowledgements_mcmod">MC 百科（mcmod.cn）</string>
     <string name="about_acknowledgements_mcmod_text">%s 使用了来自 MC 百科 的模组、整合包翻译</string>
@@ -2086,14 +2086,18 @@
     <string name="main_return_to_game">返回游戏</string>
     <string name="main_return_to_game_hint">游戏仍在后台运行</string>
     <string name="about_compliance_title">开源与合规</string>
-    <string name="about_compliance_summary">本应用是开源软件，按 GPL-3.0（附加条款见 LICENSE）分发：修改版本不得使用 “zynovalauncher”/“ZNL” 及相近混淆名称，须在启动页面或主界面明显标注“是zynova非官方修改版”。随包内置的第三方组件各自适用其许可证，下面列出主要组件。</string>
+    <string name="about_compliance_summary">开源软件，按 GPL-3.0 + 附加条款分发。</string>
+    <string name="about_compliance_detail">本应用是开源软件，按 GPL-3.0（附加条款见 LICENSE）分发：修改版本不得使用 “zynovalauncher”/“ZNL” 及相近混淆名称，须在启动页面或主界面明显标注“是zynova非官方修改版”。随包内置的第三方组件各自适用其许可证，下面列出主要组件。
+
+上游项目：Zalith Launcher 2（ZalithLauncher2），Copyright (C) MovTery and contributors。ZyNova 是其非官方修改版，与上游官方无关；上游部分按 GPL-3.0 分发，ZyNova 原创与修改部分按 GPL-3.0 + 第七条附加条款分发（见 LICENSE）。主界面新版启动卡片与人物模型布局参考上游启动区，人物模型使用 ZyNova 现有皮肤预览实现，未引入 PetLib。</string>
+    <string name="about_compliance_detail_button">详情</string>
     <string name="about_compliance_version">版本 %1$s（%2$d） · 包名 %3$s</string>
     <string name="about_compliance_source">查看源码</string>
     <string name="about_compliance_notices">第三方声明</string>
     <string name="about_compliance_license_text">GPL-3.0 + 附加条款全文</string>
-    <string name="about_compliance_agpl">⚠️ 内置的陶瓦联机（Terracotta）按 AGPL-3.0 分发，二进制未做修改。AGPL 比 GPL 更严格：如果你修改它并再分发，需要公开对应源码。</string>
+    <string name="about_compliance_agpl">⚠️ 陶瓦联机按 AGPL-3.0 分发，改了再分发要公开源码。</string>
     <string name="about_compliance_agpl_source">Terracotta 源码</string>
-    <string name="about_compliance_upstream_zl2">上游项目：Zalith Launcher 2（ZalithLauncher2），Copyright (C) MovTery and contributors。ZyNova 是其非官方修改版，与上游官方无关；上游部分按 GPL-3.0 分发，ZyNova 原创与修改部分按 GPL-3.0 + 第七条附加条款分发（见 LICENSE）。主界面新版启动卡片与人物模型布局参考上游启动区，人物模型使用 ZyNova 现有皮肤预览实现，未引入 PetLib。</string>
+    <string name="about_compliance_upstream_zl2">上游：Zalith Launcher 2，ZyNova 是非官方修改版。</string>
     <string name="about_compliance_upstream_zl2_source">Zalith Launcher 2 源码</string>
     <string name="frp_edit_name_locked">官方接口不支持改名，需要改名请删除后重建</string>
     <string name="frp_field_note">备注（可选）</string>

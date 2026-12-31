@@ -125,14 +125,14 @@ private fun ContactItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 modifier = Modifier
                     .size(28.dp)
-                    .clip(RoundedCornerShape(6.dp)),
+                    .clip(RoundedCornerShape(8.dp)),
                 painter = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
@@ -142,7 +142,7 @@ private fun ContactItem(
                 Text(
                     modifier = Modifier.alpha(0.7f),
                     text = value,
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.labelSmall
                 )
             }
             Spacer(Modifier.width(4.dp))
