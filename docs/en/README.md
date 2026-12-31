@@ -172,6 +172,7 @@ Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [Known issues and limits](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/known-issues.md) |
 | [Glossary](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/glossary.md) |
 | [Licenses & third-party notices](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses.md) |
+| [ZyNova UI Rules](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/ui-rules.md) |
 
 ## Maintenance
 

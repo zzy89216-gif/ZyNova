@@ -746,7 +746,9 @@ fun Modifier.touchControllerInputModifier(
 @Composable
 fun Modifier.touchControllerTouchModifier(
     screenSize: IntSize,
-) = this.pointerInput(Unit) {
+    //screenSize 必须作 key：写 Unit 会把第一次的尺寸捕获住，
+    //全屏/窗口尺寸变了之后归一化还按旧尺寸算，坐标整体偏移
+) = this.pointerInput(screenSize) {
     awaitPointerEventScope {
         val activePointers = mutableMapOf<PointerId, Int>()
         var nextPointerId = 1

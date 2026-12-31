@@ -777,7 +777,7 @@
     <string name="settings_tab_launcher">啟動器設定</string>
     <string name="settings_tab_java_manage">Java 管理</string>
     <string name="settings_tab_control_manage">控制管理</string>
-    <string name="settings_tab_info_about">關於與插件</string>
+    <string name="settings_tab_info_about">關於</string>
     <string name="settings_renderer_auto_title">自動</string>
     <string name="settings_renderer_auto_summary">依實例自動挑選合適的渲染器，不需要自己選。</string>
     <string name="settings_renderer_global_renderer_title">全域渲染器</string>
@@ -1978,8 +1978,10 @@
     <string name="world_list_title">全部世界</string>
     <string name="world_list_all_instances">全部例項</string>
     <string name="world_list_all_versions">全部遊戲版本</string>
-    <string name="world_list_empty">沒有符合目前搜尋或篩選條件的世界。</string>
+    <string name="world_list_empty">沒有符合目前搜尋或篩選條件的世界或伺服器。</string>
     <string name="world_list_never_played">從未遊玩</string>
+    <string name="world_list_server_label">伺服器</string>
+    <string name="world_list_join_server">加入</string>
     <string name="home_feed_title">自訂首頁</string>
     <string name="home_feed_empty">暫時沒有內容，稍後會自動重新整理。</string>
     <string name="home_feed_source_minecraft_news">Minecraft 新聞</string>

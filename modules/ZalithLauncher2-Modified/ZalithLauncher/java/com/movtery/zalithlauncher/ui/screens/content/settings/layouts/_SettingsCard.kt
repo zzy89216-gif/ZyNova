@@ -226,12 +226,14 @@ fun SettingsCard(
     position: CardPosition,
     outerShape: Dp = cardCornerRadius,
     innerShape: Dp = 4.dp,
+    influencedByBackground: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = rememberSettingsCardShape(position, outerShape, innerShape)
 
     BackgroundCard(
         modifier = modifier,
+        influencedByBackground = influencedByBackground,
         shape = shape,
         content = content
     )
@@ -245,12 +247,14 @@ fun SettingsCard(
     innerShape: Dp = 4.dp,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    influencedByBackground: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = rememberSettingsCardShape(position, outerShape, innerShape)
 
     BackgroundCard(
         modifier = modifier,
+        influencedByBackground = influencedByBackground,
         shape = shape,
         onClick = onClick,
         enabled = enabled,
@@ -271,12 +275,14 @@ fun SettingsCard(
     innerPadding: PaddingValues = PaddingValues(all = 16.dp),
     onClick: () -> Unit,
     trailingIcon: (@Composable RowScope.() -> Unit)? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    influencedByBackground: Boolean = true
 ) {
     val shape = rememberSettingsCardShape(position, outerShape, innerShape)
 
     BackgroundCard(
         modifier = modifier,
+        influencedByBackground = influencedByBackground,
         shape = shape,
         onClick = onClick,
         enabled = enabled

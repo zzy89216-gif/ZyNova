@@ -39,8 +39,13 @@ import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformClasses
 import com.movtery.zalithlauncher.game.download.assets.platform.Platform
 import com.movtery.zalithlauncher.game.download.assets.favorites.FavoriteProjectsRepository
+import com.movtery.zalithlauncher.game.download.assets.favorites.FavoriteCompatibility
 import com.movtery.zalithlauncher.game.download.assets.favorites.FavoriteInstallOutcome
 import com.movtery.zalithlauncher.game.download.assets.favorites.FavoriteQuickInstaller
+import com.movtery.zalithlauncher.game.download.assets.favorites.classifyMatchError
+import com.movtery.zalithlauncher.game.download.assets.favorites.pruneFavoriteSelection
+import com.movtery.zalithlauncher.game.download.assets.favorites.toggleFavoriteSelection
+import com.movtery.zalithlauncher.game.download.assets.favorites.visibleFavorites
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -62,6 +67,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -103,8 +109,14 @@ import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.toAndroidString
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.MessageDigest
@@ -147,11 +159,16 @@ private fun LocalArchiveContent(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val versions by VersionsManager.versions.collectAsStateWithLifecycle()
+    val currentVersion by VersionsManager.currentVersion.collectAsStateWithLifecycle()
     val targetVersion = remember(versions, installTargetVersion) {
         installTargetVersion?.let { name -> versions.firstOrNull { it.getVersionName() == name } }
     }
+    /** 批量安装装进哪个实例：有安装上下文用它，没有就用当前实例 */
+    val effectiveVersion = targetVersion ?: currentVersion
 
     var entries by remember { mutableStateOf<List<FavoriteEntry>>(emptyList()) }
+    /** 多选：已勾选的归档条目 id */
+    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var totalSize by remember { mutableStateOf(0L) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -260,6 +277,59 @@ private fun LocalArchiveContent(
             } else {
                 performInstall(entry, version)
             }
+        }
+    }
+
+    //条目被删 / 刷新后，已选集合只留还存在、还能装的
+    LaunchedEffect(entries) {
+        selectedIds = pruneFavoriteSelection(
+            selectedIds,
+            entries.filter { it.type.canInstall }.map { it.id }.toSet()
+        )
+    }
+
+    /**
+     * 一键安装所选的多个归档文件
+     *
+     * 逐个装（本地文件复制 + 前置下载，串行才不会互相抢目录）；
+     * 查清与目标实例版本不匹配的跳过不装（和单装时先问一句一个道理，
+     * 批量时不能替用户点「仍然安装」），查不清的照常装。
+     * 本地归档是用户自己的文件，这里只跳过安装、不隐藏条目，
+     * 删除 / 导出 / 详情随时可用。
+     */
+    fun performBatchInstall(selected: List<FavoriteEntry>, version: Version) {
+        if (busy || selected.isEmpty()) return
+        busy = true
+        message = context.getString(R.string.favorites_batch_installing)
+        scope.launch {
+            var installed = 0
+            var skipped = 0
+            var failed = 0
+            val installedIds = mutableSetOf<String>()
+            selected.forEach { entry ->
+                val precheck = runCatching { FavoriteInstaller.precheck(entry, version) }.getOrNull()
+                if (precheck != null && precheck.compatibleWithInstance == false) {
+                    skipped++
+                    return@forEach
+                }
+                runCatching { FavoriteInstaller.install(entry, version) }
+                    .onSuccess {
+                        installed++
+                        installedIds += entry.id
+                    }
+                    .onFailure { th ->
+                        if (th is CancellationException) throw th
+                        failed++
+                    }
+            }
+            selectedIds = selectedIds - installedIds
+            message = context.getString(
+                R.string.favorites_batch_done_skipped,
+                installed,
+                skipped,
+                failed
+            )
+            busy = false
         }
     }
 
@@ -373,6 +443,53 @@ private fun LocalArchiveContent(
                         )
                     }
 
+                    //多选批量安装：勾几个装几个，装进目标 / 当前实例
+                    val batchTarget = effectiveVersion
+                    if (batchTarget != null && entries.any { it.type.canInstall }) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    R.string.favorites_selected_count,
+                                    selectedIds.size
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            TextButton(
+                                enabled = !busy,
+                                onClick = {
+                                    selectedIds = entries
+                                        .filter { it.type.canInstall }
+                                        .map { it.id }
+                                        .toSet()
+                                }
+                            ) {
+                                Text(text = stringResource(R.string.favorites_select_all))
+                            }
+                            Spacer(modifier = Modifier.weight(1f))
+                            FilledTonalButton(
+                                enabled = !busy && selectedIds.isNotEmpty(),
+                                onClick = {
+                                    performBatchInstall(
+                                        entries.filter { it.id in selectedIds },
+                                        batchTarget
+                                    )
+                                }
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.favorites_install_selected,
+                                        selectedIds.size
+                                    )
+                                )
+                            }
+                        }
+                    }
+
                     Text(
                         text = stringResource(R.string.favorites_uninstall_note),
                         style = MaterialTheme.typography.labelSmall,
@@ -401,6 +518,17 @@ private fun LocalArchiveContent(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+                            //多选勾选：只有能装进实例、且有目标 / 当前实例时才出现
+                            if (effectiveVersion != null && entry.type.canInstall) {
+                                Checkbox(
+                                    checked = entry.id in selectedIds,
+                                    enabled = !busy,
+                                    onCheckedChange = {
+                                        selectedIds = toggleFavoriteSelection(selectedIds, entry.id)
+                                    }
+                                )
+                            }
+
                             //和资源下载卡片一致的「左图标 + 中信息」结构
                             Box(
                                 modifier = Modifier
@@ -869,17 +997,24 @@ private fun OnlineFavoritesContent(
     val entries = FavoriteProjectsRepository.projects.values
         .sortedByDescending { it.project.followTime }
     val versions by VersionsManager.versions.collectAsStateWithLifecycle()
+    val currentVersion by VersionsManager.currentVersion.collectAsStateWithLifecycle()
 
-    //安装上下文提示：从「版本设置 → 资源管理」进来时，告诉用户这些下载会装到哪个实例
-    val installContext = remember(installTargetVersion, versions) {
-        if (installTargetVersion == null) {
-            null
-        } else {
-            val info = versions
-                .firstOrNull { it.getVersionName() == installTargetVersion }
-                ?.getVersionInfo()
+    /**
+     * 当前实例：有安装上下文（版本管理进来）用它，没有就用当前选中的实例。
+     * 过滤和批量安装都按它走——按它的游戏版本 + 加载器判断收藏有没有可用版本。
+     */
+    val effectiveInstance = remember(installTargetVersion, versions, currentVersion) {
+        installTargetVersion
+            ?.let { name -> versions.firstOrNull { it.getVersionName() == name } }
+            ?: currentVersion
+    }
+
+    //安装上下文提示：告诉用户这些下载会装到哪个实例（实例名 · 游戏版本 · 加载器）
+    val installContext = remember(effectiveInstance) {
+        effectiveInstance?.let { instance ->
+            val info = instance.getVersionInfo()
             listOfNotNull(
-                installTargetVersion,
+                instance.getVersionName(),
                 info?.minecraftVersion,
                 info?.loaderInfo?.loader?.displayName
             ).joinToString(" · ")
@@ -892,21 +1027,108 @@ private fun OnlineFavoritesContent(
     var installingKey by remember { mutableStateOf<String?>(null) }
     /** 操作结果提示（安装完成 / 已取消收藏等） */
     var message by remember { mutableStateOf<String?>(null) }
-    /** 已知「没有当前实例版本」的资源：收藏键 → 目标实例的 Minecraft 版本 */
-    var missingVersions by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    /**
+     * 每条收藏与当前实例的兼容结论：收藏键 → 结论。
+     * 查清没有当前实例版本的直接不显示（不是变灰）；
+     * 还没查 / 查不清（没网等）的照常显示，绝不把收藏藏没。
+     */
+    var compatibility by remember {
+        mutableStateOf<Map<String, FavoriteCompatibility>>(emptyMap())
+    }
+    /** 上面的结论是按哪个实例查的；换实例要重查 */
+    var compatibilityInstanceName by remember { mutableStateOf<String?>(null) }
+    var checkingCompatibility by remember { mutableStateOf(false) }
+    /** 多选：已勾选的收藏键 */
+    var selectedKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
+    /** 批量安装中还没回结果的收藏键 */
+    var batchInstallingKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
     /** 待确认取消的在线收藏 */
     var pendingUnfavorite by remember { mutableStateOf<OnlineFavoriteEntry?>(null) }
     /** 没有兼容版本时弹出的可操作提示 */
     var noVersionDialog by remember { mutableStateOf<OnlineNoVersionInfo?>(null) }
 
-    //切换目标实例后，之前记下的「无 XX 版本」结论作废
-    LaunchedEffect(installTargetVersion) {
-        missingVersions = emptyMap()
+    //只显示有当前实例版本的收藏；整合包有单独流程、已失效的要留着能取消，都不参与过滤
+    val visibleEntries = visibleFavorites(entries) { entry ->
+        compatibility[onlineFavoriteKey(entry.platform, entry.project.projectId)]
+            ?: FavoriteCompatibility.UNKNOWN
+    }
+    val hiddenCount = entries.size - visibleEntries.size
+    val selectableKeys = visibleEntries
+        .filter { it.project.classes != PlatformClasses.MOD_PACK && !it.invalid }
+        .map { onlineFavoriteKey(it.platform, it.project.projectId) }
+        .toSet()
+
+    //被隐藏 / 被取消的收藏不能还留在已选里
+    LaunchedEffect(selectableKeys) {
+        selectedKeys = pruneFavoriteSelection(selectedKeys, selectableKeys)
+    }
+
+    /**
+     * 按当前实例的游戏版本 + 加载器逐个核对收藏有没有可用版本。
+     *
+     * 复用安装时同一条版本匹配（[ResourceManager.matchVersion]），
+     * 判断口径和真安装完全一致；只有确证「没有兼容版本」才隐藏，
+     * 网络失败等查不清的保持显示。同一实例查过的结论留着，
+     * 新增收藏只查新增的那几条。
+     */
+    LaunchedEffect(
+        effectiveInstance?.getVersionName(),
+        entries.map { onlineFavoriteKey(it.platform, it.project.projectId) }
+    ) {
+        val instance = effectiveInstance
+        if (instance == null) {
+            compatibility = emptyMap()
+            compatibilityInstanceName = null
+            checkingCompatibility = false
+            return@LaunchedEffect
+        }
+        val instanceName = instance.getVersionName()
+        val base = if (compatibilityInstanceName == instanceName) compatibility else emptyMap()
+        val pending = entries.filter { entry ->
+            entry.project.classes != PlatformClasses.MOD_PACK && !entry.invalid &&
+                onlineFavoriteKey(entry.platform, entry.project.projectId) !in base
+        }
+        if (pending.isEmpty()) {
+            compatibility = base
+            compatibilityInstanceName = instanceName
+            return@LaunchedEffect
+        }
+        checkingCompatibility = true
+        try {
+            val semaphore = Semaphore(4)
+            val results = coroutineScope {
+                pending.map { entry ->
+                    async {
+                        semaphore.withPermit {
+                            val key = onlineFavoriteKey(entry.platform, entry.project.projectId)
+                            val result = try {
+                                ResourceManager.matchVersion(
+                                    platform = entry.platform,
+                                    projectId = entry.project.projectId,
+                                    type = ResourceType.of(entry.project.classes),
+                                    instance = instance
+                                )
+                                FavoriteCompatibility.COMPATIBLE
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Throwable) {
+                                classifyMatchError(e)
+                            }
+                            key to result
+                        }
+                    }
+                }.awaitAll()
+            }
+            compatibility = base + results.toMap()
+            compatibilityInstanceName = instanceName
+        } finally {
+            checkingCompatibility = false
+        }
     }
 
     //一键安装：失败时给出可操作的下一步，而不是只弹一个错误
     fun startInstall(entry: OnlineFavoriteEntry) {
-        if (installingKey != null) return
+        if (installingKey != null || batchInstallingKeys.isNotEmpty()) return
         //整合包有单独的安装流程（解压 + 输入版本名），直接去详情页选版本安装
         if (entry.project.classes == PlatformClasses.MOD_PACK) {
             val browse = onBrowseVersions
@@ -936,7 +1158,7 @@ private fun OnlineFavoritesContent(
             installingKey = null
             when (outcome) {
                 is FavoriteInstallOutcome.Installed -> {
-                    missingVersions = missingVersions - key
+                    compatibility = compatibility + (key to FavoriteCompatibility.COMPATIBLE)
                     message = buildString {
                         append(
                             context.getString(
@@ -951,8 +1173,8 @@ private fun OnlineFavoritesContent(
                     }
                 }
                 is FavoriteInstallOutcome.NoCompatibleVersion -> {
-                    //记下结论：卡片上补一条「无 1.20.1 版本」的轻量提示
-                    missingVersions = missingVersions + (key to outcome.minecraftVersion)
+                    //记下结论：这条没有当前实例的版本，卡片直接隐藏，弹窗说明下一步
+                    compatibility = compatibility + (key to FavoriteCompatibility.INCOMPATIBLE)
                     noVersionDialog = OnlineNoVersionInfo(entry, outcome)
                 }
                 is FavoriteInstallOutcome.NoInstance -> {
@@ -985,6 +1207,72 @@ private fun OnlineFavoritesContent(
         if (!accepted) installingKey = null
     }
 
+    /**
+     * 一键安装所选的多个收藏
+     *
+     * 每个都走单装同一条链路（[FavoriteQuickInstaller]，任务面板照旧显示进度），
+     * 同时提交、各自回结果；全部回完后给一句汇总。
+     * 装好的自动取消勾选；查清没有当前实例版本的直接隐藏。
+     */
+    fun startBatchInstall() {
+        if (installingKey != null || batchInstallingKeys.isNotEmpty()) return
+        val instance = effectiveInstance ?: return
+        val selected = visibleEntries.filter { entry ->
+            onlineFavoriteKey(entry.platform, entry.project.projectId) in selectedKeys &&
+                entry.project.classes != PlatformClasses.MOD_PACK
+        }
+        if (selected.isEmpty()) return
+
+        message = context.getString(R.string.favorites_batch_installing)
+        batchInstallingKeys = selected
+            .map { onlineFavoriteKey(it.platform, it.project.projectId) }
+            .toSet()
+
+        var installed = 0
+        var failed = 0
+        val finished = mutableSetOf<String>()
+        //结果回调保证在主线程；同一个键只记一次
+        //（提交被拒时下面会记失败，之后迟到的回调不再重复计数）
+        fun finish(key: String, success: Boolean) {
+            if (!finished.add(key)) return
+            if (success) {
+                installed++
+                selectedKeys = selectedKeys - key
+            } else {
+                failed++
+            }
+            batchInstallingKeys = batchInstallingKeys - key
+            if (finished.size == selected.size) {
+                message = context.getString(R.string.favorites_batch_done, installed, failed)
+            }
+        }
+
+        selected.forEach { entry ->
+            val key = onlineFavoriteKey(entry.platform, entry.project.projectId)
+            val accepted = FavoriteQuickInstaller.install(
+                platform = entry.platform,
+                projectId = entry.project.projectId,
+                classes = entry.project.classes,
+                targetVersionName = instance.getVersionName()
+            ) { outcome ->
+                when (outcome) {
+                    is FavoriteInstallOutcome.Installed -> {
+                        compatibility =
+                            compatibility + (key to FavoriteCompatibility.COMPATIBLE)
+                        finish(key, true)
+                    }
+                    is FavoriteInstallOutcome.NoCompatibleVersion -> {
+                        compatibility =
+                            compatibility + (key to FavoriteCompatibility.INCOMPATIBLE)
+                        finish(key, false)
+                    }
+                    else -> finish(key, false)
+                }
+            }
+            if (!accepted) finish(key, false)
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1012,14 +1300,72 @@ private fun OnlineFavoritesContent(
             )
         }
 
+        //按当前实例过滤的状态：检查中 / 已隐藏几条，说清收藏为什么没显示
+        if (checkingCompatibility) {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.favorites_checking_compatibility),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (hiddenCount > 0) {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.favorites_hidden_no_version, hiddenCount),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        //多选批量安装：勾几个装几个，装进当前实例
+        if (effectiveInstance != null && selectableKeys.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.favorites_selected_count, selectedKeys.size),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(
+                    enabled = batchInstallingKeys.isEmpty(),
+                    onClick = { selectedKeys = selectableKeys }
+                ) {
+                    Text(text = stringResource(R.string.favorites_select_all))
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                FilledTonalButton(
+                    enabled = selectedKeys.isNotEmpty() &&
+                        installingKey == null && batchInstallingKeys.isEmpty(),
+                    onClick = { startBatchInstall() }
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.favorites_install_selected,
+                            selectedKeys.size
+                        )
+                    )
+                }
+            }
+        }
+
         if (entries.isEmpty()) {
             FavoritesEmptyCard(
                 text = stringResource(R.string.favorites_online_empty),
                 iconRes = R.drawable.ic_favorite_outlined
             )
+        } else if (visibleEntries.isEmpty() && !checkingCompatibility) {
+            //收藏都在，只是没有当前实例的版本：上面已有隐藏说明，这里给空状态
+            FavoritesEmptyCard(
+                text = stringResource(R.string.favorites_hidden_no_version, hiddenCount),
+                iconRes = R.drawable.ic_favorite_outlined
+            )
         }
 
-        entries.forEach { entry ->
+        visibleEntries.forEach { entry ->
             val remote = entry.remote
             //简化卡片：只有图标 / 标题 / 作者与类别，右侧两个按钮——取消收藏（小）与下载（大）
             val title = remember(entry) {
@@ -1061,6 +1407,20 @@ private fun OnlineFavoritesContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    //多选勾选：整合包走单独流程、已失效的不能装，都不给勾
+                    val favoriteKey =
+                        onlineFavoriteKey(entry.platform, entry.project.projectId)
+                    if (effectiveInstance != null && favoriteKey in selectableKeys) {
+                        Checkbox(
+                            checked = favoriteKey in selectedKeys,
+                            enabled = batchInstallingKeys.isEmpty(),
+                            onCheckedChange = {
+                                selectedKeys =
+                                    toggleFavoriteSelection(selectedKeys, favoriteKey)
+                            }
+                        )
+                    }
+
                     AssetsIcon(
                         modifier = Modifier.clip(RoundedCornerShape(8.dp)),
                         size = 44.dp,
@@ -1081,20 +1441,7 @@ private fun OnlineFavoritesContent(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        //已知这个资源没有目标实例的版本时，卡片上直接标出来，
-                        //省得用户点一遍下载才发现装不上
-                        missingVersions[onlineFavoriteKey(entry.platform, entry.project.projectId)]
-                            ?.let { missingVersion ->
-                                Text(
-                                    text = stringResource(
-                                        R.string.favorites_online_no_version,
-                                        missingVersion
-                                    ),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                    maxLines = 1
-                                )
-                            }
+                        //没有当前实例版本的收藏已直接隐藏，不再在卡片上标红字
                     }
 
                     //取消收藏：刻意做小，别抢标题和下载按钮的位置；
@@ -1115,11 +1462,12 @@ private fun OnlineFavoritesContent(
                     //点一下直接装进该实例，含必需前置）；其它入口隐藏，
                     //安装走卡片点击进入的详情页。爱心按钮始终保留。
                     if (showQuickDownload) {
-                        val favoriteKey = onlineFavoriteKey(entry.platform, entry.project.projectId)
-                        val installing = installingKey == favoriteKey
+                        val installing = installingKey == favoriteKey ||
+                            favoriteKey in batchInstallingKeys
                         IconButton(
                             modifier = Modifier.size(46.dp),
-                            enabled = !installing && installingKey == null,
+                            enabled = !installing && installingKey == null &&
+                                batchInstallingKeys.isEmpty(),
                             onClick = { startInstall(entry) }
                         ) {
                             if (installing) {

@@ -51,6 +51,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.movtery.zalithlauncher.game.download.assets.downloadSingleForVersions
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformVersion
+import com.movtery.zalithlauncher.game.download.assets.platform.bbsmc.BbsmcDownload
+import com.movtery.zalithlauncher.game.download.assets.platform.bbsmc.BbsmcVersion
 import com.movtery.zalithlauncher.game.download.assets.quickInstallAsset
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
@@ -109,6 +111,9 @@ fun AssetInfoScreen(
                 //从版本管理进来时直接装进那个实例；纯浏览时详情页不给快捷入口
                 targetVersionName = key.installTargetVersion
             )
+        },
+        openLink = { url ->
+            eventViewModel.sendEvent(EventViewModel.Event.OpenLink(url))
         }
     )
 
@@ -135,7 +140,11 @@ fun AssetInfoScreen(
                         key = assetsKey,
                         eventViewModel = eventViewModel,
                         onItemClicked = { classes, version, _, deps ->
-                            operation = if (isUsingMobileData(context)) {
+                            //BBSMC 网盘包不走安装流程，确认后直达网盘
+                            val disk = (version as? BbsmcVersion)?.download() as? BbsmcDownload.Disk
+                            operation = if (disk != null) {
+                                DownloadSingleOperation.DiskDownload(disk.links)
+                            } else if (isUsingMobileData(context)) {
                                 DownloadSingleOperation.WarningForMobileData(classes, version, deps)
                             } else {
                                 DownloadSingleOperation.SelectVersion(classes, version, deps)
@@ -146,7 +155,10 @@ fun AssetInfoScreen(
                         //只有带目标实例（从版本管理进来）才提供快捷安装
                         onQuickInstall = key.installTargetVersion?.let { target ->
                             { classes, version: PlatformVersion ->
-                                operation = DownloadSingleOperation.QuickInstall(
+                                val disk = (version as? BbsmcVersion)?.download() as? BbsmcDownload.Disk
+                                operation = if (disk != null) {
+                                    DownloadSingleOperation.DiskDownload(disk.links)
+                                } else DownloadSingleOperation.QuickInstall(
                                     classes = classes,
                                     version = version,
                                     targetVersionName = target

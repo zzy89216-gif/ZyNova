@@ -124,6 +124,7 @@ import com.movtery.zalithlauncher.ui.control.gyroscope.isGyroscopeAvailable
 import com.movtery.zalithlauncher.ui.control.hotbarPercentage
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
 import com.movtery.zalithlauncher.ui.control.mouse.SwitchableMouseLayout
+import com.movtery.zalithlauncher.ui.control.mouse.TouchCoordinateMapping
 import com.movtery.zalithlauncher.ui.screens.game.elements.DraggableGameBall
 import com.movtery.zalithlauncher.ui.screens.game.elements.ForceCloseOperation
 import com.movtery.zalithlauncher.ui.screens.game.elements.GameMenuSubscreen
@@ -138,7 +139,6 @@ import com.movtery.zalithlauncher.ui.screens.game.multiplayer.InGameMultiplayerD
 import com.movtery.zalithlauncher.ui.screens.game.multiplayer.TerracottaVpnPermissionEffect
 import com.movtery.zalithlauncher.ui.screens.game.multiplayer.rememberTerracottaViewModel
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.ControlEditor
-import com.movtery.zalithlauncher.utils.getDisplayFriendlyRes
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.viewmodel.EditorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
@@ -157,7 +157,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.lwjgl.glfw.CallbackBridge
 import java.io.File
-import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "GameScreen"
@@ -1108,27 +1107,29 @@ private fun MouseControlLayout(
  * 配合 [ZLBridgeStates.windowChangeKey] 观察；还没启动完成（仍为 0）时退回设置比例。
  */
 private fun currentGameRenderSize(screenSize: IntSize): IntSize {
-    val applied = IntSize(CallbackBridge.windowWidth, CallbackBridge.windowHeight)
-    if (applied.width > 0 && applied.height > 0 && screenSize.width > 0 && screenSize.height > 0) {
-        //同一局内渲染宽高比一定等于视图宽高比；差太多说明是上一局 / JVM 残留的旧窗口值，
-        //不能拿来换算（此时退回设置比例，等窗口尺寸真正刷新后 windowChangeKey 会再触发一次）
-        val viewAspect = screenSize.width.toFloat() / screenSize.height.toFloat()
-        val renderAspect = applied.width.toFloat() / applied.height.toFloat()
-        if (abs(renderAspect - viewAspect) <= 0.02f) return applied
-    }
-
-    val ratio = AllSettings.resolutionRatio.state / 100f
-    return IntSize(
-        width = getDisplayFriendlyRes(screenSize.width, ratio),
-        height = getDisplayFriendlyRes(screenSize.height, ratio)
+    //同一局内渲染宽高比一定等于视图宽高比；差太多说明是上一局 / JVM 残留的旧窗口值，
+    //不能拿来换算（此时退回设置比例，等窗口尺寸真正刷新后 windowChangeKey 会再触发一次）
+    val (width, height) = TouchCoordinateMapping.appliedRenderSize(
+        viewWidth = screenSize.width,
+        viewHeight = screenSize.height,
+        appliedWidth = CallbackBridge.windowWidth,
+        appliedHeight = CallbackBridge.windowHeight,
+        resolutionRatioPercent = AllSettings.resolutionRatio.state
     )
+    return IntSize(width, height)
 }
 
 /**
  * 视图坐标 → 游戏渲染坐标（按实际渲染尺寸 / 视图尺寸逐轴换算）
  */
 private fun Offset.toGamePosition(screenSize: IntSize, gameRenderSize: IntSize): Offset {
-    val scaleX = if (screenSize.width > 0) gameRenderSize.width.toFloat() / screenSize.width.toFloat() else 1f
-    val scaleY = if (screenSize.height > 0) gameRenderSize.height.toFloat() / screenSize.height.toFloat() else 1f
-    return Offset(x * scaleX, y * scaleY)
+    val (gameX, gameY) = TouchCoordinateMapping.toGamePosition(
+        x = x,
+        y = y,
+        viewWidth = screenSize.width,
+        viewHeight = screenSize.height,
+        renderWidth = gameRenderSize.width,
+        renderHeight = gameRenderSize.height
+    )
+    return Offset(gameX, gameY)
 }

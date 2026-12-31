@@ -1328,8 +1328,10 @@ Hãy cài thủ công, nếu không trò chơi có thể bị treo khi khởi ch
     <string name="world_list_title">Tất cả thế giới</string>
     <string name="world_list_all_instances">Tất cả instance</string>
     <string name="world_list_all_versions">Tất cả phiên bản game</string>
-    <string name="world_list_empty">Không có thế giới nào khớp với tìm kiếm hoặc bộ lọc hiện tại.</string>
+    <string name="world_list_empty">Không có thế giới hoặc máy chủ nào khớp với tìm kiếm hoặc bộ lọc hiện tại.</string>
     <string name="world_list_never_played">Chưa từng chơi</string>
+    <string name="world_list_server_label">Máy chủ</string>
+    <string name="world_list_join_server">Tham gia</string>
     <string name="home_feed_title">Trang chủ tùy chỉnh</string>
     <string name="home_feed_empty">Hiện chưa có gì để hiển thị. Nội dung sẽ tự làm mới sau.</string>
     <string name="home_feed_source_minecraft_news">Tin tức Minecraft</string>

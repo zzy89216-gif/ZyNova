@@ -22,6 +22,7 @@ PurpleVK (Qualcomm Adreno, Android 11+); mismatched GPUs fall back to the system
   are all open under **Settings → Advanced settings**, and each version can pick its own renderer and driver.
 - **MobileGlues is not usable on Minecraft 26.3 and later** (it crashes on startup; an upstream
   renderer defect), so the launcher never selects it there and falls back to Ironized Zink
-  when Vulkan works. Upstream MobileGlues 2.0.1.1 still does not fix it.
+  when Vulkan works. Upstream MobileGlues 2.0.1.1 still does not fix it; the ZyNova
+  build carries a buffer-alignment fix patch, unverified on a real device, so the block stays.
 - Do not stack multiple renderer plugins.
 - Ironized Zink is built in — no renderer plugin needed; its OpenGL version and presets are independent (see `renderers.md`).

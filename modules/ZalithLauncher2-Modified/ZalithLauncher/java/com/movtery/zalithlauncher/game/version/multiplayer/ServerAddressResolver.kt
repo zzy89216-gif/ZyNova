@@ -11,7 +11,7 @@
  */
 /*
  * Zalith Launcher 2
- * Copyright (C) 2025 MovTery <movtery228@qq.com> and contributors
+ * Copyright (C) 2025-2026 MovTery <movtery228@qq.com> and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,25 +25,18 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
- *
- * As distributed in ZyNova, ZyNova's contributions to this file are
- * licensed under GPL-3.0 with Additional Terms under Section 7 (see LICENSE) — see the LICENSE
- * file and NOTICE for the Additional Terms (Terms 1-6 under
- * GPLv3 Section 7; trademark reserved). Upstream portions remain
- * available under
- * GPL-3.0 from their original sources.
  */
 
 package com.movtery.zalithlauncher.game.version.multiplayer
 
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.ServerAddress
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.UnknownHostException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val TAG = "ServerAddressResolver"
 
@@ -51,15 +44,18 @@ data class ResolvedServerAddress(
     val hostName: String,
     val hostIp: String?,
     val port: Int,
-    val address: InetSocketAddress
+    val address: InetSocketAddress,
+    /** 玩家填写的原始地址 */
+    val original: ServerAddress
 )
 
-private fun InetSocketAddress.toData(): ResolvedServerAddress {
+private fun InetSocketAddress.toData(original: ServerAddress): ResolvedServerAddress {
     return ResolvedServerAddress(
         hostName = address.hostName,
         hostIp = address.hostAddress,
         port = port,
-        address = this
+        address = this,
+        original = original
     )
 }
 
@@ -73,7 +69,7 @@ suspend fun ServerAddress.resolve(): ResolvedServerAddress {
             return try {
                 val resolvedAddress = InetAddress.getByName(getASCIIHost(""))
                 val address = InetSocketAddress(resolvedAddress, port)
-                address.toData()
+                address.toData(this@resolve)
             } catch (e: UnknownHostException) {
                 Logger.warning(TAG, "Couldn't resolve server $host address", e)
                 null

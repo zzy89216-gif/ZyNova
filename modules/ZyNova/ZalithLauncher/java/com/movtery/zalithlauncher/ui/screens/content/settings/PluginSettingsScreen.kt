@@ -31,7 +31,6 @@ import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +39,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -110,7 +108,6 @@ import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
-import com.movtery.zalithlauncher.ui.theme.cardShape
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -147,8 +144,9 @@ fun PluginSettingsScreen(
     //正在启停 / 撤销 / 批准中的插件包名：开关连拨直接忽略，
     //防并行启停竞态把状态拨乱
     var busyPackages by remember { mutableStateOf<Set<String>>(emptySet()) }
-    //默认直接是已安装列表；工坊是左上角小卡片点进去的子页面
+    //默认直接是已安装列表；工坊是入口列表行点进去的子页面
     var showWorkshop by remember { mutableStateOf(false) }
+    var showManageDetail by remember { mutableStateOf(false) }
     //已安装 / 工坊各自的关键词搜索，状态放父页面，
     //两个列表来回切不丢输入；实时过滤见 PluginSearch
     var installedQuery by remember { mutableStateOf("") }
@@ -355,15 +353,19 @@ fun PluginSettingsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = stringResource(R.string.plugin_manage_title),
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleSmall
                         )
                         Spacer(Modifier.size(8.dp))
                         ExperimentalBadge()
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick = { showManageDetail = true }) {
+                            Text(stringResource(R.string.plugin_detail))
+                        }
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.plugin_manage_summary),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(16.dp))
@@ -384,7 +386,7 @@ fun PluginSettingsScreen(
                             }
                         )
                     } else {
-                        //工坊小分区：左上角一张小玻璃卡片，点进去才是工坊列表；
+                        //工坊入口：一行列表行，点进去才是工坊列表；
                         //默认进来直接是已安装列表，不再有大页签栏。
                         WorkshopEntryCard(
                             pluginCount = (workshopState as? WorkshopUiState.Loaded)
@@ -401,7 +403,7 @@ fun PluginSettingsScreen(
                         if (statuses.isEmpty()) {
                             Text(
                                 text = stringResource(R.string.plugin_none),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         } else {
@@ -421,7 +423,7 @@ fun PluginSettingsScreen(
                                     R.string.plugin_search_no_results,
                                     installedQuery.trim()
                                 ),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -564,6 +566,14 @@ fun PluginSettingsScreen(
         )
     }
 
+    if (showManageDetail) {
+        SimpleAlertDialog(
+            title = stringResource(R.string.plugin_manage_title),
+            text = stringResource(R.string.plugin_manage_detail),
+            onDismiss = { showManageDetail = false }
+        )
+    }
+
     if (showCertUnknown) {
         SimpleAlertDialog(
             title = stringResource(R.string.plugin_cert_unknown_title),
@@ -583,8 +593,7 @@ fun PluginSettingsScreen(
 
 /**
  * 插件关键词搜索框（已安装 / 工坊共用）：与其它界面一致走
- * OwnOutlinedTextField，圆角跟随全局卡片圆角
- * （launcherCornerRadius 经 cardShape），半透明主题色底配玻璃
+ * OwnOutlinedTextField，圆角 12dp，半透明主题色底配玻璃
  * 卡片；输入实时过滤，有内容时右侧 × 一键清空。
  */
 @Composable
@@ -598,7 +607,7 @@ private fun PluginSearchField(
         onValueChange = onQueryChange,
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        shape = cardShape,
+        shape = RoundedCornerShape(12.dp),
         placeholder = {
             Text(text = stringResource(hintRes))
         },
@@ -638,9 +647,9 @@ private fun PluginSearchField(
 private fun ExperimentalBadge() {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(percent = 50))
+            .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.tertiaryContainer)
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         Text(
             text = stringResource(R.string.plugin_experimental_badge),
@@ -651,31 +660,26 @@ private fun ExperimentalBadge() {
 }
 
 /**
- * 卡片内小胶囊按钮：独立描边 + 低透明底色，边界可辨识，
- * 不用一排纯文字挤在一起。error=true 时错误色区分（卸载）。
+ * 卡片内操作按钮：ZL2 常规 TextButton，不自制胶囊描边；
+ * error=true 时错误色区分（卸载），禁用时走默认变灰。
  */
 @Composable
-private fun CompactCapsuleButton(
+private fun PluginActionButton(
     text: String,
     onClick: () -> Unit,
     error: Boolean = false,
     enabled: Boolean = true
 ) {
-    val content = if (error) {
-        MaterialTheme.colorScheme.error
-    } else {
-        MaterialTheme.colorScheme.primary
-    }
     TextButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(percent = 50),
-        border = BorderStroke(1.dp, content.copy(alpha = 0.45f)),
-        colors = ButtonDefaults.textButtonColors(
-            containerColor = content.copy(alpha = 0.08f),
-            contentColor = content
-        ),
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+        colors = if (error) {
+            ButtonDefaults.textButtonColors(
+                contentColor = MaterialTheme.colorScheme.error
+            )
+        } else {
+            ButtonDefaults.textButtonColors()
+        }
     ) {
         Text(text)
     }
@@ -692,12 +696,12 @@ private fun <T> PluginCardGrid(
     itemContent: @Composable (T, Modifier) -> Unit
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val columns = ((maxWidth + 10.dp) / 330.dp).toInt().coerceIn(1, 2)
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val columns = ((maxWidth + 12.dp) / 332.dp).toInt().coerceIn(1, 2)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items.chunked(columns).forEach { rowItems ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.Top
                 ) {
                     rowItems.forEach { item ->
@@ -734,7 +738,7 @@ private fun PluginCard(
         runCatching { context.packageManager.getApplicationIcon(plugin.packageName) }
             .getOrNull()
     }
-    //紧凑规格与工坊卡片统一：12dp 内边距、16dp 圆角、简介两行省略，
+    //紧凑规格与工坊卡片统一：12dp 内边距、简介两行省略，
     //玻璃 BackgroundCard 不变。按钮行可换行，保证双列窄卡也点得到。
     BackgroundCard(modifier = modifier) {
         Column(modifier = Modifier.padding(all = 12.dp)) {
@@ -752,7 +756,7 @@ private fun PluginCard(
                         contentDescription = null,
                         modifier = Modifier.size(32.dp)
                     )
-                    Spacer(Modifier.size(10.dp))
+                    Spacer(Modifier.size(12.dp))
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -778,7 +782,7 @@ private fun PluginCard(
                     enabled = actionsEnabled
                 )
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             val stateText = when (status.state) {
                 PluginLoadState.LOADED -> stringResource(R.string.plugin_enabled)
                 PluginLoadState.CONNECTING -> stringResource(R.string.plugin_connecting)
@@ -823,11 +827,11 @@ private fun PluginCard(
             }
             Spacer(Modifier.height(8.dp))
             @OptIn(ExperimentalLayoutApi::class)
-            //按钮拉开间距、各自独立胶囊容器，紧凑但不糊在一起；
+            //按钮拉开间距，紧凑但不糊在一起；
             //与上方开关/状态行也留足距离（Spacer 8dp）
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 //未批准 / 未声明 page 能力 / 页面非导出时不给打开入口
@@ -835,7 +839,7 @@ private fun PluginCard(
                 if (approved && plugin.pageClass.isNotEmpty() && plugin.pageOpenable &&
                     ZyNovaPluginApi.CAPABILITY_PAGE in plugin.capabilities
                 ) {
-                    CompactCapsuleButton(
+                    PluginActionButton(
                         text = stringResource(R.string.plugin_open_page),
                         onClick = onOpenPage,
                         enabled = actionsEnabled
@@ -846,23 +850,31 @@ private fun PluginCard(
                 if (approved && status.state != PluginLoadState.LOADED &&
                     status.state != PluginLoadState.DISABLED
                 ) {
-                    CompactCapsuleButton(
+                    PluginActionButton(
                         text = stringResource(R.string.plugin_reload),
                         onClick = onReload,
                         enabled = actionsEnabled
                     )
                 }
                 if (approved) {
-                    CompactCapsuleButton(
+                    PluginActionButton(
                         text = stringResource(R.string.plugin_revoke),
                         onClick = onRevoke,
                         enabled = actionsEnabled
                     )
                 }
-                CompactCapsuleButton(
+                PluginActionButton(
                     text = stringResource(R.string.plugin_uninstall),
                     onClick = onUninstall,
                     error = true
+                )
+            }
+            if (!actionsEnabled) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.plugin_busy_reason),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -886,28 +898,29 @@ private sealed interface WorkshopUiState {
 }
 
 /**
- * 工坊入口小卡片（已安装列表左上角）：玻璃卡片风格与全局一致
- * （BackgroundCard），写明「插件工坊」+ 一句小字与已上架数量，
- * 点进去才是工坊列表子页面。
+ * 工坊入口列表行（已安装列表上方）：整行可点，写明「插件工坊」+
+ * 一句小字与已上架数量（0 条时照实写 0 条），点进去才是工坊列表。
  */
 @Composable
 private fun WorkshopEntryCard(
     pluginCount: Int?,
     onClick: () -> Unit
 ) {
-    //fillContentWidth=false：小卡片按内容收缩靠左，不被玻璃层撑成整行
-    BackgroundCard(fillContentWidth = false, onClick = onClick) {
+    BackgroundCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(
                 text = stringResource(R.string.plugin_workshop_title),
                 style = MaterialTheme.typography.titleSmall
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
-                text = if (pluginCount != null) {
-                    stringResource(R.string.plugin_workshop_entry_count, pluginCount)
-                } else {
-                    stringResource(R.string.plugin_workshop_entry_summary)
+                text = when {
+                    pluginCount == 0 ->
+                        stringResource(R.string.plugin_workshop_entry_empty)
+                    pluginCount != null ->
+                        stringResource(R.string.plugin_workshop_entry_count, pluginCount)
+                    else ->
+                        stringResource(R.string.plugin_workshop_entry_summary)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -934,6 +947,7 @@ private fun PluginWorkshopSection(
     val scope = rememberCoroutineScope()
     //正在下载的包名 -> 进度 0..1
     var downloading by remember { mutableStateOf<Pair<String, Float>?>(null) }
+    var showWorkshopDetail by remember { mutableStateOf(false) }
     val installPermissionText = stringResource(R.string.plugin_workshop_install_permission)
     val downloadFailedText = stringResource(R.string.plugin_workshop_download_failed)
 
@@ -982,17 +996,27 @@ private fun PluginWorkshopSection(
         ) {
             Text(
                 text = stringResource(R.string.plugin_workshop_title),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleSmall
             )
             Spacer(Modifier.size(8.dp))
             ExperimentalBadge()
             Spacer(Modifier.weight(1f))
-            CompactCapsuleButton(
+            TextButton(onClick = { showWorkshopDetail = true }) {
+                Text(stringResource(R.string.plugin_detail))
+            }
+            PluginActionButton(
                 text = stringResource(R.string.plugin_workshop_refresh),
                 onClick = onRefresh
             )
         }
-        Spacer(Modifier.height(6.dp))
+        if (showWorkshopDetail) {
+            SimpleAlertDialog(
+                title = stringResource(R.string.plugin_workshop_title),
+                text = stringResource(R.string.plugin_workshop_detail),
+                onDismiss = { showWorkshopDetail = false }
+            )
+        }
+        Spacer(Modifier.height(4.dp))
         Text(
             text = stringResource(R.string.plugin_workshop_summary),
             style = MaterialTheme.typography.bodySmall,
@@ -1005,7 +1029,7 @@ private fun PluginWorkshopSection(
                 Spacer(Modifier.size(12.dp))
                 Text(
                     text = stringResource(R.string.plugin_workshop_loading),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -1018,7 +1042,7 @@ private fun PluginWorkshopSection(
                             R.string.plugin_workshop_failed_detail, current.detail
                         )
                     },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error
                 )
                 Spacer(Modifier.height(8.dp))
@@ -1038,7 +1062,7 @@ private fun PluginWorkshopSection(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(8.dp))
                 }
                 //部分条目失败明示（M-16）：不拿残缺列表装完整，
                 //用户可点右上角刷新重试
@@ -1051,12 +1075,12 @@ private fun PluginWorkshopSection(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(8.dp))
                 }
                 if (current.plugins.isEmpty()) {
                     Text(
                         text = stringResource(R.string.plugin_workshop_empty),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
@@ -1075,7 +1099,7 @@ private fun PluginWorkshopSection(
                         text = stringResource(
                             R.string.plugin_search_no_results, query.trim()
                         ),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -1110,8 +1134,8 @@ private fun WorkshopCard(
     onDownload: () -> Unit
 ) {
     val context = LocalContext.current
-    //紧凑规格与已安装卡片统一：12dp 内边距、16dp 圆角、简介两行省略，
-    //玻璃 BackgroundCard 不变；状态与按钮同一行，按钮独立胶囊拉开间距。
+    //紧凑规格与已安装卡片统一：12dp 内边距、简介两行省略，
+    //玻璃 BackgroundCard 不变；状态与按钮同一行。
     BackgroundCard(modifier = modifier) {
         Column(modifier = Modifier.padding(all = 12.dp)) {
             Text(
@@ -1129,7 +1153,7 @@ private fun WorkshopCard(
                 overflow = TextOverflow.Ellipsis
             )
             if (plugin.description.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(
                     text = plugin.description,
                     style = MaterialTheme.typography.bodySmall,
@@ -1138,13 +1162,13 @@ private fun WorkshopCard(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                //状态靠左占剩余宽度，按钮靠右且彼此留 10dp 间隔
+                //状态靠左占剩余宽度，按钮靠右且彼此留 8dp 间隔
                 Box(modifier = Modifier.weight(1f)) {
                     when {
                         downloadProgress != null -> Text(
@@ -1173,13 +1197,20 @@ private fun WorkshopCard(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                        !downloadEnabled -> Text(
+                            text = stringResource(R.string.plugin_download_busy_reason),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
                 //homepage 解析时已只留 https（M-14），点击前再核一遍，
                 //任意 scheme（intent:// 深链等）绝不进 ACTION_VIEW
                 plugin.homepage?.takeIf { PluginWorkshop.isValidHttpsUrl(it) }
                     ?.let { homepage ->
-                    CompactCapsuleButton(
+                    PluginActionButton(
                         text = stringResource(R.string.plugin_workshop_homepage),
                         onClick = {
                             runCatching {
@@ -1196,9 +1227,7 @@ private fun WorkshopCard(
                 ) {
                     Button(
                         onClick = onDownload,
-                        enabled = downloadEnabled,
-                        shape = RoundedCornerShape(percent = 50),
-                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 6.dp)
+                        enabled = downloadEnabled
                     ) {
                         Text(
                             stringResource(

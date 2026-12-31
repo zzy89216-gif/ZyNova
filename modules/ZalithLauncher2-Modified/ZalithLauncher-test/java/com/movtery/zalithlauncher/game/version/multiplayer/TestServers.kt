@@ -11,7 +11,7 @@
  */
 /*
  * Zalith Launcher 2
- * Copyright (C) 2025 MovTery <movtery228@qq.com> and contributors
+ * Copyright (C) 2025-2026 MovTery <movtery228@qq.com> and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,28 +25,21 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
- *
- * As distributed in ZyNova, ZyNova's contributions to this file are
- * licensed under GPL-3.0 with Additional Terms under Section 7 (see LICENSE) — see the LICENSE
- * file and NOTICE for the Additional Terms (Terms 1-6 under
- * GPLv3 Section 7; trademark reserved). Upstream portions remain
- * available under
- * GPL-3.0 from their original sources.
  */
 
 package com.movtery.zalithlauncher.game.version.multiplayer
 
 import com.movtery.zalithlauncher.utils.network.ServerAddress
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import org.junit.Ignore
+import kotlinx.coroutines.withTimeout
 import org.junit.Test
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.util.concurrent.TimeoutException
 
-/*
- * ⚠️ 手动联机测试：会真的去解析 / ping cn.mccisland.net。
- * CI 里没必要联外网，也不该因为目标服务器不可达而变慢，默认忽略。
- */
-@Ignore("手动运行：需要真实网络（ping 公共服务器），不进 CI")
 class TestServers {
 
     @Test
@@ -61,7 +54,44 @@ class TestServers {
                     val result = pingServer(resolvedAddress)
                     println("ip = $ip, Ping = ${result.pingMs}, status = ${result.status}")
                 }.onFailure {
+                    if (it is CancellationException) throw it
                     it.printStackTrace()
+                }
+            }
+        }
+    }
+
+    @Test(expected = TimeoutException::class)
+    fun testPingTimeoutIsNotCancellation() {
+        ServerSocket(0).use { server ->
+            val resolved = ResolvedServerAddress(
+                hostName = "localhost",
+                hostIp = "127.0.0.1",
+                port = server.localPort,
+                address = InetSocketAddress("127.0.0.1", server.localPort),
+                original = ServerAddress("localhost", server.localPort)
+            )
+
+            runBlocking {
+                pingServer(resolved, timeoutMillis = 100)
+            }
+        }
+    }
+
+    @Test(expected = TimeoutCancellationException::class)
+    fun testParentTimeoutRemainsCancellation() {
+        ServerSocket(0).use { server ->
+            val resolved = ResolvedServerAddress(
+                hostName = "localhost",
+                hostIp = "127.0.0.1",
+                port = server.localPort,
+                address = InetSocketAddress("127.0.0.1", server.localPort),
+                original = ServerAddress("localhost", server.localPort)
+            )
+
+            runBlocking {
+                withTimeout(100) {
+                    pingServer(resolved, timeoutMillis = 5000)
                 }
             }
         }

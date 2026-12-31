@@ -36,8 +36,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -78,16 +76,12 @@ import com.movtery.zalithlauncher.game.home.HomeWorld
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.enums.HomeButtonMaterial
-import com.movtery.zalithlauncher.ui.components.HomeMaterialButton
 import com.movtery.zalithlauncher.ui.components.HomeMaterialChip
 import com.movtery.zalithlauncher.ui.screens.main.home_feed.HomeFeedSection
 import com.movtery.zalithlauncher.ui.screens.main.custom_home.MarkdownBlock
 import com.movtery.zalithlauncher.ui.components.homeButtonTextStyle
-import com.movtery.zalithlauncher.ui.components.ReorderState
 import com.movtery.zalithlauncher.ui.components.rememberHomeButtonMaterial
-import com.movtery.zalithlauncher.ui.components.reorderItem
 import com.movtery.zalithlauncher.ui.components.rememberReorderState
-import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -336,8 +330,8 @@ fun cardHomePage(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp * cardScale)
+            .padding(all = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp * cardScale)
     ) {
         //主页顶部：最近游玩的 4 个世界 + 「更多」卡片（没有世界时整块不显示）
         if (recentWorlds.isNotEmpty()) {
@@ -364,7 +358,7 @@ fun cardHomePage(
                 )
                 Button(onClick = onOpenDownload) {
                     Icon(
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(20.dp),
                         painter = painterResource(R.drawable.ic_download_2_filled),
                         contentDescription = null
                     )
@@ -385,213 +379,6 @@ fun cardHomePage(
             scale = cardScale,
             onHomePageEvent = onHomePageEvent
         )
-    }
-}
-
-/**
- * 单个游戏实例模块
- *
- * 顶部是该实例的版本信息与启动入口，
- * 下面按「世界 / 服务器」两组直接列出属于该实例的内容。
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun InstanceModule(
-    instance: HomeInstance,
-    /** 卡片大小比例（1f = 100%） */
-    scale: Float,
-    material: HomeButtonMaterial,
-    reorderState: ReorderState,
-    reorderKey: String,
-    onWorldsReordered: (List<HomeWorld>, Boolean) -> Unit,
-    onServersReordered: (List<HomeServer>, Boolean) -> Unit,
-    onLaunch: () -> Unit,
-    onPlayWorld: (Version, String) -> Unit,
-    onJoinServer: (Version, String) -> Unit,
-    onWorldCreated: () -> Unit,
-    onServerCreated: () -> Unit,
-) {
-    //该实例内部的世界 / 服务器各自的拖动排序
-    //与实例卡片一致：拖动过程只改内存顺序，落盘放到拖动结束（避免每帧写存储导致闪屏）
-    val worldReorder = rememberReorderState(
-        onMove = { dragged, target ->
-            //用存档目录名做落点标识（显示名可能重复）；落盘顺序仍由 orderKey 决定
-            val from = instance.worlds.indexOfFirst { it.reorderIdentity() == dragged }
-            val to = instance.worlds.indexOfFirst { it.reorderIdentity() == target }
-            if (from >= 0 && to >= 0 && from != to) {
-                onWorldsReordered(instance.worlds.moveToAdjacent(from, to), false)
-            }
-        },
-        onEnd = { onWorldsReordered(instance.worlds, true) }
-    )
-    val serverReorder = rememberReorderState(
-        onMove = { dragged, target ->
-            val from = instance.servers.indexOfFirst { it.orderKey() == dragged }
-            val to = instance.servers.indexOfFirst { it.orderKey() == target }
-            if (from >= 0 && to >= 0 && from != to) {
-                onServersReordered(instance.servers.moveToAdjacent(from, to), false)
-            }
-        },
-        onEnd = { onServersReordered(instance.servers, true) }
-    )
-
-    //⚠️ 卡片只有**一层**背景：圆角裁剪 + 卡片色，不叠加描边、不使用阴影。
-    //之前用 Surface + shadowElevation + graphicsLayer 缩放时，
-    //会在卡片边缘形成一圈可见的「边框」（内边距环与内容区明暗不一致），见反馈。
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            //⚠️ 顺序很重要：位移（拖动/让位）必须作用在**最外层**，
-            //否则 clip/background 不会跟着移动，卡片背景留在原地、内容被顶下去
-            .reorderItem(key = reorderKey, state = reorderState)
-            .clip(MaterialTheme.shapes.large)
-            .background(cardColor())
-            // 动态玻璃：首页卡片此前完全没有走玻璃层，和其它页面观感不一致
-            .backgroundGlass(AllSettings.backgroundBlur.state, cardColor())
-            .clickable(onClick = onLaunch)
-    ) {
-        Column(
-            modifier = Modifier.padding(
-                horizontal = (14 * scale).dp,
-                vertical = (12 * scale).dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(10.dp * scale)
-        ) {
-            //版本标题行
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp * scale),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        text = instance.instance.getVersionName(),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontSize = MaterialTheme.typography.titleMedium.fontSize * scale,
-                        color = onCardColor(),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = buildString {
-                            if (instance.minecraftVersion.isNotBlank()) append(instance.minecraftVersion)
-                            instance.loaderName?.takeIf { it.isNotBlank() }?.let {
-                                if (isNotEmpty()) append(" · ")
-                                append(it)
-                            }
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        fontSize = MaterialTheme.typography.labelSmall.fontSize * scale,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                //小尺寸幽灵按钮：创建世界 / 添加服务器 / 启动并排放在标题右侧
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp * scale),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    HomeMaterialButton(
-                        onClick = onLaunch,
-                        text = stringResource(R.string.home_instance_launch),
-                        material = material,
-                        shape = MaterialTheme.shapes.medium,
-                        minHeight = 32.dp,
-                        textStyle = MaterialTheme.typography.labelMedium,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 3.dp)
-                    )
-                }
-            }
-
-            if (instance.isEmpty) {
-                Text(
-                    text = stringResource(R.string.home_instance_empty),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontSize = MaterialTheme.typography.bodySmall.fontSize * scale,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            //该实例的本地世界
-            if (instance.worlds.isNotEmpty()) {
-                HomeGroup(titleRes = R.string.home_card_worlds_title, scale = scale) {
-                    instance.worlds.forEach { world ->
-                        //⚠️ 必须带 key：拖动中列表顺序一变，没有 key 的话
-                        //pointerInput(key) 会跟着槽位重启，手势被当场取消（拖动只动一下就停）。
-                        //这里用存档目录名（实例内唯一）而不是显示名，避免两个同名世界共用状态。
-                        key(world.reorderIdentity()) {
-                            HomeEntryChip(
-                                title = world.name,
-                                subtitle = world.save.levelMCVersion,
-                                scale = scale,
-                                reorderModifier = Modifier.reorderItem(
-                                    key = world.reorderIdentity(),
-                                    state = worldReorder
-                                ),
-                                material = material,
-                                onClick = { onPlayWorld(world.instance, world.save.saveFile.name) }
-                            )
-                        }
-                    }
-                }
-            }
-
-            //该实例的服务器
-            if (instance.servers.isNotEmpty()) {
-                HomeGroup(titleRes = R.string.home_card_servers_title, scale = scale) {
-                    instance.servers.forEach { server ->
-                        key(server.orderKey()) {
-                            HomeEntryChip(
-                                title = server.server.name.ifBlank { server.server.originIp },
-                                subtitle = server.server.originIp,
-                                scale = scale,
-                                reorderModifier = Modifier.reorderItem(
-                                    key = server.orderKey(),
-                                    state = serverReorder
-                                ),
-                                material = material,
-                                onClick = { onJoinServer(server.instance, server.server.originIp) }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * 模块内的一组内容（世界 / 服务器）
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun HomeGroup(
-    titleRes: Int,
-    scale: Float,
-    content: @Composable () -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp * scale)
-    ) {
-        Text(
-            text = stringResource(titleRes),
-            style = MaterialTheme.typography.labelLarge,
-            fontSize = MaterialTheme.typography.labelLarge.fontSize * scale,
-            color = onCardColor()
-        )
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp * scale),
-            verticalArrangement = Arrangement.spacedBy(8.dp * scale)
-        ) {
-            content()
-        }
     }
 }
 
@@ -628,7 +415,7 @@ internal fun HomeEntryChip(
                 text = subtitle,
                 style = homeButtonTextStyle(MaterialTheme.typography.labelSmall, material),
                 fontSize = MaterialTheme.typography.labelSmall.fontSize * scale,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -644,10 +431,10 @@ internal fun HomeEntryChip(
 private fun PluginCardsSection(scale: Float) {
     val cards by PluginRegistry.cards.collectAsStateWithLifecycle()
     if (cards.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp * scale)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp * scale)) {
         Text(
             text = stringResource(R.string.plugin_home_section),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         cards.forEach { registered ->
@@ -655,7 +442,7 @@ private fun PluginCardsSection(scale: Float) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.large)
+                        .clip(MaterialTheme.shapes.medium)
                         .background(cardColor())
                         .clickable {
                             PluginManager.onCardClicked(
@@ -663,7 +450,7 @@ private fun PluginCardsSection(scale: Float) {
                                 registered.card.id
                             )
                         }
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(

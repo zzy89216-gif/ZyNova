@@ -65,6 +65,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -80,7 +81,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -90,6 +90,7 @@ import com.movtery.zalithlauncher.game.music.MusicLibrary
 import com.movtery.zalithlauncher.game.music.MusicPlayerController
 import com.movtery.zalithlauncher.game.music.MusicTrack
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.CheckChip
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -222,88 +223,79 @@ fun MusicPlayerPanel(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // ── 顶部：标题 / 数量 / 导入（紧凑一行）──────────────────────
-        BackgroundCard(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+        // ── 顶部：标题左、导入右（不套卡片）──────────────────────
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(
-                        modifier = Modifier.size(18.dp),
-                        painter = painterResource(R.drawable.ic_music_filled),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                    Text(
+                        text = stringResource(R.string.music_title),
+                        style = MaterialTheme.typography.titleMedium
                     )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(1.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.music_title),
-                            style = MaterialTheme.typography.titleSmall
+                    Text(
+                        text = stringResource(R.string.music_library_summary, tracks.size),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                FilledTonalButton(
+                    enabled = !importing,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    onClick = { importer.launch(arrayOf(MusicLibrary.AUDIO_MIME)) }
+                ) {
+                    if (importing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp
                         )
-                        Text(
-                            text = stringResource(R.string.music_library_summary, tracks.size),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        Icon(
+                            modifier = Modifier.size(20.dp),
+                            painter = painterResource(R.drawable.ic_add),
+                            contentDescription = null
                         )
                     }
-                    FilledTonalButton(
-                        enabled = !importing,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        onClick = { importer.launch(arrayOf(MusicLibrary.AUDIO_MIME)) }
-                    ) {
-                        if (importing) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(14.dp),
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Icon(
-                                modifier = Modifier.size(16.dp),
-                                painter = painterResource(R.drawable.ic_add),
-                                contentDescription = null
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(
-                                if (importing) R.string.music_importing else R.string.music_import
-                            ),
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
-                }
-
-                message?.let { text ->
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = text,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        text = stringResource(
+                            if (importing) R.string.music_importing else R.string.music_import
+                        ),
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
-                //播放/焦点相关的错误（格式不支持、被别的 App 抢走焦点等）
-                MusicPlayerController.lastError?.let { error ->
-                    Text(
-                        text = error,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            }
+            message?.let { text ->
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            //播放/焦点相关的错误（格式不支持、被别的 App 抢走焦点等），警告不删
+            MusicPlayerController.lastError?.let { error ->
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
 
@@ -370,7 +362,7 @@ private fun LyricsPanel(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
             when {
                 hasLyrics -> LyricLines(
@@ -416,21 +408,20 @@ private fun LyricLines(
         modifier = modifier,
         state = listState,
         contentPadding = PaddingValues(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         itemsIndexed(items = lyrics) { index, line ->
             val isCurrent = index == currentIndex
             Text(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 3.dp),
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
                 text = line.text,
                 style = if (isCurrent) {
                     MaterialTheme.typography.bodyMedium
                 } else {
-                    MaterialTheme.typography.labelMedium
+                    MaterialTheme.typography.bodySmall
                 },
-                fontWeight = if (isCurrent) FontWeight.SemiBold else null,
                 color = if (isCurrent) {
                     MaterialTheme.colorScheme.primary
                 } else {
@@ -461,7 +452,7 @@ private fun LyricsLoadingHint() {
             )
             Text(
                 text = stringResource(R.string.music_lyrics_loading),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -475,7 +466,7 @@ private fun NoLyricsHint(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -486,7 +477,7 @@ private fun NoLyricsHint(
         )
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(1.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = stringResource(R.string.music_lyrics_empty),
@@ -502,17 +493,17 @@ private fun NoLyricsHint(
         }
         FilledTonalButton(
             enabled = !importing,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             onClick = onImport
         ) {
             if (importing) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(16.dp),
                     strokeWidth = 2.dp
                 )
             } else {
                 Icon(
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(20.dp),
                     painter = painterResource(R.drawable.ic_add),
                     contentDescription = null
                 )
@@ -522,7 +513,7 @@ private fun NoLyricsHint(
                 text = stringResource(
                     if (importing) R.string.music_lyrics_importing else R.string.music_lyrics_import
                 ),
-                style = MaterialTheme.typography.labelMedium
+                style = MaterialTheme.typography.bodySmall
             )
         }
     }
@@ -564,7 +555,7 @@ private fun NowPlayingCard() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             //一行装下「曲名 / 状态 + 全部控制键」：横屏宽度够，把省下的高度留给歌词与曲库
             Row(
@@ -580,11 +571,11 @@ private fun NowPlayingCard() {
                 )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(1.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
                         text = current?.title ?: stringResource(R.string.music_nothing_playing),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -606,7 +597,7 @@ private fun NowPlayingCard() {
                     )
                 }
                 FilledIconButton(
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(48.dp),
                     enabled = MusicPlayerController.playlist.isNotEmpty(),
                     onClick = { MusicPlayerController.toggle() }
                 ) {
@@ -639,7 +630,7 @@ private fun NowPlayingCard() {
                     onClick = { MusicPlayerController.stop() }
                 ) {
                     Icon(
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(24.dp),
                         painter = painterResource(R.drawable.ic_stop),
                         contentDescription = stringResource(R.string.music_stop)
                     )
@@ -679,6 +670,13 @@ private fun NowPlayingCard() {
                     textAlign = TextAlign.End
                 )
             }
+            if (current != null && durationMs <= 0L) {
+                Text(
+                    text = stringResource(R.string.music_seek_disabled),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -710,6 +708,7 @@ private fun LibrarySection(
             }
             tracks.isEmpty() -> {
                 BackgroundCard(modifier = Modifier.fillMaxSize()) {
+                    var showDetail by remember { mutableStateOf(false) }
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -717,27 +716,33 @@ private fun LibrarySection(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Icon(
-                            modifier = Modifier.size(40.dp),
-                            painter = painterResource(R.drawable.ic_audio_file_filled),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = stringResource(R.string.music_empty_title),
-                            style = MaterialTheme.typography.titleSmall
+                            style = MaterialTheme.typography.titleMedium
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = stringResource(R.string.music_empty_summary),
+                            text = stringResource(R.string.music_empty_short),
                             style = MaterialTheme.typography.bodySmall,
                             textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         FilledTonalButton(onClick = onImport) {
                             Text(text = stringResource(R.string.music_import))
+                        }
+                        TextButton(
+                            onClick = { showDetail = true }
+                        ) {
+                            Text(text = stringResource(R.string.music_detail))
+                        }
+                        if (showDetail) {
+                            SimpleAlertDialog(
+                                title = stringResource(R.string.music_empty_title),
+                                text = stringResource(R.string.music_empty_summary),
+                                confirmText = stringResource(R.string.generic_close),
+                                onDismiss = { showDetail = false }
+                            )
                         }
                     }
                 }
@@ -755,7 +760,7 @@ private fun LibrarySection(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         state = listState,
-                        contentPadding = PaddingValues(vertical = 2.dp)
+                        contentPadding = PaddingValues(vertical = 8.dp)
                     ) {
                         items(items = tracks, key = { it.fileName }) { track ->
                             val isCurrent =
@@ -789,8 +794,8 @@ private fun MusicTrackRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 6.dp, vertical = 1.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(8.dp))
             .background(
                 if (isCurrent) {
                     MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
@@ -799,12 +804,12 @@ private fun MusicTrackRow(
                 }
             )
             .clickable(onClick = onClick)
-            .padding(start = 8.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
+            .padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(20.dp),
             painter = painterResource(
                 if (isCurrent) R.drawable.ic_play_arrow_filled else R.drawable.ic_audio_file_filled
             ),
@@ -827,6 +832,18 @@ private fun MusicTrackRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        if (isCurrent) {
+            CheckChip(
+                selected = true,
+                onClick = onClick,
+                label = {
+                    Text(
+                        text = stringResource(R.string.music_now_playing),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            )
+        }
         Text(
             text = formatMusicDuration(track.durationMs),
             style = MaterialTheme.typography.labelSmall,
@@ -861,7 +878,7 @@ private fun CompactIconAction(
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(20.dp),
             painter = painter,
             contentDescription = contentDescription,
             tint = tint

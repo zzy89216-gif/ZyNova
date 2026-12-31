@@ -16,4 +16,8 @@
     <string name="ai_search_ds_error_detail_unknown">服务端没有返回详细原因</string>
     <string name="ai_search_fallback_notice">⚠️ DeepSeek 搜索没有成功，已退回 DuckDuckGo。原因：%1$s</string>
     <string name="ai_search_ddg_failed">DuckDuckGo 兜底也失败了：%1$s</string>
+    <string name="ai_current_conversation">当前</string>
+    <string name="ai_welcome_short">说一句，它直接动手。</string>
+    <string name="ai_welcome_detail">查看说明</string>
+    <string name="ai_send_disabled_empty">输入内容后可发送。</string>
 </resources>

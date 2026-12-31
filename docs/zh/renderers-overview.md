@@ -21,6 +21,6 @@ PurpleVK（高通 Adreno，Android 11+）；GPU 不匹配时自动回落系统�
   **设置 → 高级设置** 里全部开放，版本配置可单独选渲染器与驱动。
 - **MobileGlues 不适用于 Minecraft 26.3 及之后版本**（启动即崩，上游渲染器缺陷），
   启动器不会在这些版本上选用它；有 Vulkan 时自动回退 Ironized Zink。
-  上游 MobileGlues 2.0.1.1 仍未修复。
+  上游 MobileGlues 2.0.1.1 仍未修复；ZyNova 内置构建已叠加缓冲对齐修复补丁，未经真机验证前拦截保留。
 - 不要同时叠加多个渲染器插件。
 - Ironized Zink 内置，无需渲染器插件；它的 OpenGL 版本与预设互相独立（见 `renderers.md`）。

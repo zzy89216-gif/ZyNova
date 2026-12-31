@@ -31,6 +31,8 @@
 package com.movtery.zalithlauncher.game.download.resources
 
 import com.movtery.zalithlauncher.game.download.assets.platform.Platform
+import com.movtery.zalithlauncher.game.download.assets.platform.bbsmc.BbsmcDownload
+import com.movtery.zalithlauncher.game.download.assets.platform.bbsmc.BbsmcSearcher
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformSearchFilter
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformSearchResult
 import com.movtery.zalithlauncher.game.download.assets.platform.getProjectByVersion
@@ -223,13 +225,52 @@ object CurseForgeProvider : AbstractResourceProvider(
 }
 
 /**
+ * BBSMC 资源来源
+ *
+ * 单独选了才搜，不进聚合搜索（见 SearchPlatform.ALL_PLATFORMS）。
+ * 网盘包只能去网盘下载，下载确认在界面层分流。
+ */
+object BbsmcProvider : AbstractResourceProvider(
+    platform = Platform.BBSMC,
+    displayName = "BBSMC",
+    supportedTypes = setOf(
+        ResourceType.MOD,
+        ResourceType.RESOURCE_PACK,
+        ResourceType.SHADER,
+        ResourceType.MOD_PACK
+    )
+) {
+    override val isAvailable: Boolean = true
+
+    //一键安装只认直链版本。网盘包没有可下载文件，
+    //混进去会拿空链接去下载然后报一个看不懂的错。
+    override suspend fun getVersions(projectId: String, type: ResourceType): List<ResourceVersion> {
+        requireSupported(type)
+        return BbsmcSearcher().getVersions(projectId)
+            .filter { it.download() is BbsmcDownload.Direct }
+            .map { it.toResourceVersion(projectId) }
+    }
+
+    override suspend fun getVersionById(
+        versionId: String,
+        projectId: String,
+        type: ResourceType
+    ): ResourceVersion? {
+        requireSupported(type)
+        val version = BbsmcSearcher().getVersionById(versionId) ?: return null
+        if (version.download() !is BbsmcDownload.Direct) return null
+        return version.toResourceVersion(projectId)
+    }
+}
+
+/**
  * 资源来源注册表
  *
  * 上层通过这里获取统一接口，新增来源时只需在此注册。
  */
 object ResourceProviders {
     /** 全部已注册的来源 */
-    val all: List<ResourceProvider> = listOf(ModrinthProvider, CurseForgeProvider)
+    val all: List<ResourceProvider> = listOf(ModrinthProvider, CurseForgeProvider, BbsmcProvider)
 
     /**
      * 获取指定来源

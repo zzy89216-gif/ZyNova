@@ -92,8 +92,10 @@
     <string name="world_list_title">بارلىق دۇنيالار</string>
     <string name="world_list_all_instances">بارلىق نۇسخىلار</string>
     <string name="world_list_all_versions">بارلىق ئويۇن نەشرىلىرى</string>
-    <string name="world_list_empty">نۆۋەتتىكى ئىزدەش ياكى سۈزگۈچكە ماس كېلىدىغان دۇنيا يوق.</string>
+    <string name="world_list_empty">ھازىرقى ئىزدەش ياكى سۈزگۈچكە ماس كېلىدىغان دۇنيا ياكى مۇلازىمېتىر يوق.</string>
     <string name="world_list_never_played">ئەزەلدىن ئوينىمىغان</string>
+    <string name="world_list_server_label">مۇلازىمېتىر</string>
+    <string name="world_list_join_server">قوشۇلۇش</string>
     <string name="home_feed_title">خاس باش بەت</string>
     <string name="home_feed_empty">ھازىرچە كۆرسىتىدىغان مەزمۇن يوق. كېيىن ئاپتوماتىك يېڭىلىنىدۇ.</string>
     <string name="home_feed_source_minecraft_news">Minecraft خەۋەرلىرى</string>

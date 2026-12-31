@@ -81,13 +81,15 @@ fun IntSliderSettingsCard(
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
     summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
     appendContent: @Composable () -> Unit = {},
-    previewContent: @Composable ColumnScope.() -> Unit = {}
+    previewContent: @Composable ColumnScope.() -> Unit = {},
+    influencedByBackground: Boolean = true
 ) {
     SettingsCard(
         modifier = modifier,
         position = position,
         outerShape = outerShape,
-        innerShape = innerShape
+        innerShape = innerShape,
+        influencedByBackground = influencedByBackground
     ) {
         var showValueEditDialog by remember { mutableStateOf(false) }
 
@@ -159,7 +161,8 @@ fun IntSliderSettingsCard(
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
     summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
     appendContent: @Composable () -> Unit = {},
-    previewContent: @Composable ColumnScope.() -> Unit = {}
+    previewContent: @Composable ColumnScope.() -> Unit = {},
+    influencedByBackground: Boolean = true
 ) {
     IntSliderSettingsCard(
         value = unit.state,
@@ -183,7 +186,8 @@ fun IntSliderSettingsCard(
         titleStyle = titleStyle,
         summaryStyle = summaryStyle,
         appendContent = appendContent,
-        previewContent = previewContent
+        previewContent = previewContent,
+        influencedByBackground = influencedByBackground
     )
 }
 
@@ -206,7 +210,8 @@ fun IntSliderSettingsCard(
     titleStyle: TextStyle = MaterialTheme.typography.titleSmall,
     summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
     appendContent: @Composable () -> Unit = {},
-    previewContent: @Composable ColumnScope.() -> Unit = {}
+    previewContent: @Composable ColumnScope.() -> Unit = {},
+    influencedByBackground: Boolean = true
 ) {
     IntSliderSettingsCard(
         value = unit.state ?: unit.min,
@@ -230,6 +235,7 @@ fun IntSliderSettingsCard(
         titleStyle = titleStyle,
         summaryStyle = summaryStyle,
         appendContent = appendContent,
-        previewContent = previewContent
+        previewContent = previewContent,
+        influencedByBackground = influencedByBackground
     )
 }

@@ -125,12 +125,12 @@ import com.movtery.zalithlauncher.ui.base.ObserveFullScreenSetting
 import com.movtery.zalithlauncher.ui.components.rememberBoxSize
 import com.movtery.zalithlauncher.ui.control.input.HidableInputLayout
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
+import com.movtery.zalithlauncher.ui.control.mouse.TouchCoordinateMapping
 import com.movtery.zalithlauncher.ui.screens.game.elements.OpenFolderLayer
 import com.movtery.zalithlauncher.ui.screens.game.elements.OpenFolderOperation
 import com.movtery.zalithlauncher.ui.theme.ZalithLauncherTheme
 import com.movtery.zalithlauncher.ui.toAndroidString
 import com.movtery.zalithlauncher.utils.device.PhysicalMouseChecker
-import com.movtery.zalithlauncher.utils.getDisplayFriendlyRes
 import com.movtery.zalithlauncher.utils.getParcelableSafely
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
@@ -737,20 +737,24 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
     private fun refreshWindowSize(
         screenSize: IntSize
     ): IntSize {
-        fun getDisplayPixels(pixels: Int): Int {
-            return withHandler {
-                when (type) {
-                    HandlerType.GAME -> getDisplayFriendlyRes(pixels, AllSettings.resolutionRatio.getValue().toFloat() / 100f)
-                    HandlerType.JVM -> getDisplayFriendlyRes(pixels, 0.8f)
-                }
+        //screenSize 必须是视图（手指所在坐标系）尺寸，比例在这里乘一次得到窗口尺寸；
+        //不能把已经乘过比例的 Surface buffer 尺寸传进来再乘第二次（见 surfaceChanged）
+        val scale = withHandler {
+            when (type) {
+                HandlerType.GAME -> AllSettings.resolutionRatio.getValue().toFloat() / 100f
+                HandlerType.JVM -> 0.8f
             }
         }
-
-        val windowWidth = getDisplayPixels(screenSize.width)
-        val windowHeight = getDisplayPixels(screenSize.height)
+        val (windowWidth, windowHeight) = TouchCoordinateMapping.renderSize(
+            viewWidth = screenSize.width,
+            viewHeight = screenSize.height,
+            scale = scale
+        )
         applySizeToSurface?.invoke(windowWidth, windowHeight)
-        ZLBridgeStates.onWindowChange()
+        //先把新窗口尺寸写进 CallbackBridge，再通知界面重算触摸换算；
+        //顺序反了的话，界面可能读到旧尺寸并缓存下来，之后再没有通知纠正，点击就一直偏
         CallbackBridge.sendUpdateWindowSize(windowWidth, windowHeight)
+        ZLBridgeStates.onWindowChange()
         if (SdlBridge.sdlEnabled) {
             SDLActivity.getSDLSurface()?.let { surface ->
                 surface.surfaceChanged()
@@ -912,7 +916,19 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         if (withHandler { mIsSurfaceDestroyed }) return
-        refreshWindowSize(screenSize = IntSize(width, height))
+        //注意：这里的 width/height 是 Surface buffer 尺寸，setFixedSize 之后
+        //它已经是乘过分辨率比例的窗口尺寸，不能当视图尺寸再乘一次比例，
+        //否则改一次分辨率窗口就连环缩小、触摸坐标整体往左上偏（点多人变单人）。
+        //TextureView 的 onSurfaceTextureSizeChanged 给的才是视图尺寸，两边不一样。
+        val (viewWidth, viewHeight) = TouchCoordinateMapping.resolveViewSize(
+            viewWidth = gameSurfaceView?.width ?: 0,
+            viewHeight = gameSurfaceView?.height ?: 0,
+            knownWidth = vmViewModel.screenSize.width,
+            knownHeight = vmViewModel.screenSize.height,
+            surfaceWidth = width,
+            surfaceHeight = height
+        )
+        refreshWindowSize(screenSize = IntSize(viewWidth, viewHeight))
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {

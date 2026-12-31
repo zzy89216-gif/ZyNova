@@ -240,7 +240,7 @@ private class SearchScreenViewModel(
             SearchPlatform.ALL, SearchPlatform.CURSEFORGE -> curseForgeModLoaderFilters.firstOrNull {
                 it.getDisplayName().equals(loaderName, ignoreCase = true)
             }
-            SearchPlatform.MODRINTH -> modrinthModLoaderFilters.firstOrNull {
+            SearchPlatform.MODRINTH, SearchPlatform.BBSMC -> modrinthModLoaderFilters.firstOrNull {
                 it.getDisplayName().equals(loaderName, ignoreCase = true)
             }
         }

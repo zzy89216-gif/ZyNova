@@ -35,4 +35,8 @@
     <string name="music_remote_subtitle">控制启动器里的音乐播放器</string>
     <string name="music_remote_hint">点下面任意一首开始播放。导入与删除请到启动器的「音乐」页。</string>
     <string name="music_remote_unavailable">无法连接播放服务</string>
+    <string name="music_empty_short">从设备里导入音频。</string>
+    <string name="music_detail">查看说明</string>
+    <string name="music_seek_disabled">时长未知，不能拖动进度。</string>
+    <string name="music_controls_disabled">先选一首歌，才能控制播放。</string>
 </resources>

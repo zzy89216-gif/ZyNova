@@ -1333,8 +1333,10 @@ Pasang manual, jika tidak game bisa gagal saat dijalankan.</string>
     <string name="world_list_title">Semua dunia</string>
     <string name="world_list_all_instances">Semua instans</string>
     <string name="world_list_all_versions">Semua versi game</string>
-    <string name="world_list_empty">Tidak ada dunia yang cocok dengan pencarian atau filter saat ini.</string>
+    <string name="world_list_empty">Tidak ada dunia atau server yang cocok dengan pencarian atau filter saat ini.</string>
     <string name="world_list_never_played">Belum pernah dimainkan</string>
+    <string name="world_list_server_label">Server</string>
+    <string name="world_list_join_server">Gabung</string>
     <string name="home_feed_title">Beranda kustom</string>
     <string name="home_feed_empty">Belum ada yang bisa ditampilkan. Nanti akan diperbarui otomatis.</string>
     <string name="home_feed_source_minecraft_news">Berita Minecraft</string>

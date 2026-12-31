@@ -52,8 +52,8 @@ import com.movtery.zalithlauncher.game.renderer.renderers.MobileGLRenderer
  * 不要凭印象改；改完请把对应的官方 tag 一并写进提交说明。
  */
 object RendererVersions {
-    /** MobileGlues：2.0.1-dev（上游 2.8 内置的预发布构建） */
-    const val MOBILE_GLUES = "2.0.1-dev"
+    /** MobileGlues：2.0.1.1 + ZyNova 缓冲对齐修复补丁（上游源码 e341beb 自行构建，见 meta/patches/） */
+    const val MOBILE_GLUES = "2.0.1.1"
 
     /** Ironized Zink：官方 release tag `v1.1.0`（2026-07-15，commit 88f7c202） */
     const val IRONIZED_ZINK = "1.1.0"

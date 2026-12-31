@@ -52,7 +52,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -79,6 +78,7 @@ import com.movtery.zalithlauncher.game.music.MusicPreferences
 import com.movtery.zalithlauncher.game.music.MusicService
 import com.movtery.zalithlauncher.game.music.MusicTrack
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.CheckChip
 import com.movtery.zalithlauncher.utils.file.formatFileSize
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -184,66 +184,70 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxSize()
             .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // ── 顶部：标题 / 说明 / 导入 ─────────────────────────────────
-        BackgroundCard(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        // ── 顶部：标题左、导入右（不套卡片）──────────────────────
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.music_title),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = stringResource(R.string.music_remote_subtitle),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    FilledTonalButton(
-                        enabled = !importing,
-                        onClick = { importer.launch(arrayOf(MusicLibrary.AUDIO_MIME)) }
-                    ) {
-                        if (importing) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Icon(
-                                modifier = Modifier.size(18.dp),
-                                painter = painterResource(R.drawable.ic_add),
-                                contentDescription = null
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(
-                                if (importing) R.string.music_importing else R.string.music_import
-                            )
-                        )
-                    }
-                }
-                message?.let { text ->
                     Text(
-                        text = text,
+                        text = stringResource(R.string.music_title),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = stringResource(R.string.music_remote_subtitle),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
+                FilledTonalButton(
+                    enabled = !importing,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    onClick = { importer.launch(arrayOf(MusicLibrary.AUDIO_MIME)) }
+                ) {
+                    if (importing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Icon(
+                            modifier = Modifier.size(20.dp),
+                            painter = painterResource(R.drawable.ic_add),
+                            contentDescription = null
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(
+                            if (importing) R.string.music_importing else R.string.music_import
+                        ),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+            message?.let { text ->
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
 
@@ -267,17 +271,10 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(24.dp),
+                                .padding(16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Icon(
-                                modifier = Modifier.size(48.dp),
-                                painter = painterResource(R.drawable.ic_audio_file_filled),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
                             Text(
                                 text = stringResource(R.string.music_empty_title),
                                 style = MaterialTheme.typography.titleMedium
@@ -289,7 +286,7 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
                                 textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             FilledTonalButton(
                                 onClick = { importer.launch(arrayOf(MusicLibrary.AUDIO_MIME)) }
                             ) {
@@ -304,7 +301,7 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             state = listState,
-                            contentPadding = PaddingValues(vertical = 4.dp)
+                            contentPadding = PaddingValues(vertical = 8.dp)
                         ) {
                             items(items = tracks, key = { it.fileName }) { track ->
                                 RemoteTrackRow(
@@ -314,11 +311,6 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
                                     onClick = {
                                         sendCommand(MusicService.ACTION_PLAY_FILE, fileName = track.fileName)
                                     }
-                                )
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 12.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                                 )
                             }
                         }
@@ -332,7 +324,7 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
@@ -348,13 +340,13 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
                     )
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = snapshot.title.ifBlank {
                                 stringResource(R.string.music_nothing_playing)
                             },
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -372,34 +364,42 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
                     }
                 }
 
-                Slider(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = sliderValue,
-                    onValueChange = { draggingPosition = it },
-                    onValueChangeFinished = {
-                        draggingPosition?.let { target ->
-                            sendCommand(
-                                MusicService.ACTION_SEEK,
-                                positionMs = target.toLong()
-                            )
-                        }
-                        draggingPosition = null
-                    },
-                    valueRange = 0f..sliderMax,
-                    enabled = snapshot.hasSession && durationMs > 0L
-                )
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = formatMusicPosition(displayedPosition),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Slider(
+                        modifier = Modifier.weight(1f),
+                        value = sliderValue,
+                        onValueChange = { draggingPosition = it },
+                        onValueChangeFinished = {
+                            draggingPosition?.let { target ->
+                                sendCommand(
+                                    MusicService.ACTION_SEEK,
+                                    positionMs = target.toLong()
+                                )
+                            }
+                            draggingPosition = null
+                        },
+                        valueRange = 0f..sliderMax,
+                        enabled = snapshot.hasSession && durationMs > 0L
+                    )
                     Text(
                         text = formatMusicDuration(durationMs),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.End
+                    )
+                }
+                if (!snapshot.hasSession) {
+                    Text(
+                        text = stringResource(R.string.music_controls_disabled),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -415,13 +415,13 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
                         onClick = { sendCommand(MusicService.ACTION_PREVIOUS) }
                     ) {
                         Icon(
-                            modifier = Modifier.size(28.dp),
+                            modifier = Modifier.size(24.dp),
                             painter = painterResource(R.drawable.ic_skip_previous_filled),
                             contentDescription = stringResource(R.string.music_previous)
                         )
                     }
                     FilledIconButton(
-                        modifier = Modifier.size(52.dp),
+                        modifier = Modifier.size(48.dp),
                         enabled = snapshot.hasSession || tracks.isNotEmpty(),
                         onClick = {
                             if (snapshot.hasSession) {
@@ -435,7 +435,7 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
                         }
                     ) {
                         Icon(
-                            modifier = Modifier.size(28.dp),
+                            modifier = Modifier.size(24.dp),
                             painter = painterResource(
                                 if (snapshot.isPlaying) {
                                     R.drawable.ic_pause_filled
@@ -453,7 +453,7 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
                         onClick = { sendCommand(MusicService.ACTION_NEXT) }
                     ) {
                         Icon(
-                            modifier = Modifier.size(28.dp),
+                            modifier = Modifier.size(24.dp),
                             painter = painterResource(R.drawable.ic_skip_next_filled),
                             contentDescription = stringResource(R.string.music_next)
                         )
@@ -463,7 +463,7 @@ fun MusicRemotePanel(modifier: Modifier = Modifier) {
                         onClick = { sendCommand(MusicService.ACTION_STOP) }
                     ) {
                         Icon(
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(24.dp),
                             painter = painterResource(R.drawable.ic_stop),
                             contentDescription = stringResource(R.string.music_stop)
                         )
@@ -495,7 +495,7 @@ private fun RemoteTrackRow(
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -512,7 +512,7 @@ private fun RemoteTrackRow(
         )
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = track.title,
@@ -527,11 +527,22 @@ private fun RemoteTrackRow(
                 maxLines = 1
             )
         }
-        if (isCurrent && isPlaying) {
-            Text(
-                text = stringResource(R.string.music_now_playing),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
+        if (isCurrent) {
+            CheckChip(
+                selected = true,
+                onClick = onClick,
+                label = {
+                    Text(
+                        text = stringResource(
+                            if (isPlaying) {
+                                R.string.music_now_playing
+                            } else {
+                                R.string.music_notification_paused
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
             )
         }
     }

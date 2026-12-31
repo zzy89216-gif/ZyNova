@@ -33,6 +33,10 @@
   <a href="https://zynova-launcher.pages.dev/"><img src="docs/assets/readme/banner-milestones.svg" width="1000" alt="6,000+ estimated total installs; 80% use ZyNova as main launcher"></a>
 </p>
 
+<p align="center"><sub>6,000+ is the maintainer's estimated total installs from distribution/download records across channels, not an exact count; 80% is from a 2026-12-27 survey of 300 users.</sub></p>
+
+> 28.9.2 (versionCode 2892000) is pre-release, pending CI and real-device verification, not yet published; the main download stays the stable 28.9.0 universal APK and switches only after all 28.9.2 Release assets are uploaded and confirmed.
+
 <p align="center">
   <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk"><img src="docs/assets/readme/download.png" width="560" alt="Download the latest stable APK (Android 8.0+)"></a>
 </p>
@@ -51,10 +55,37 @@ Latest stable <b>28.9.0</b> · Android 8.0+ · universal APK (per-ABI packages i
   <a href="https://www.zalithlauncher.cn/">ZalithLauncher2</a>
 </p>
 
-<p align="center">
-  <img src="docs/assets/readme/comparison-zl2.jpg" width="1000" alt="ZyNova vs ZalithLauncher2">
-  <br><sub>Please refer to the actual product.</sub>
-</p>
+<details>
+<summary>Full comparison with ZalithLauncher2 (20 rows, including where upstream leads)</summary>
+
+| Feature | ZyNova | ZalithLauncher2 (upstream) |
+| --- | --- | --- |
+| Positioning | Heavily modified fork with its own name, package, repo and releases; unofficial; GPL-3.0 + additional terms | Upstream original; GPL-3.0 + additional naming terms |
+| AI assistant | 53 tools to check versions, install resources, change settings and analyze crashes; bring your own API key | No built-in AI agent |
+| Mod dependencies | Quick install, favorites quick-download and AI install fetch required dependencies recursively; detail pages install only the selected file, dependencies are manual | Download dialog pre-checks required dependencies and installs them recursively |
+| Resource sources | Modrinth / CurseForge / BBSMC (source labelled; BBSMC cloud-drive packages open the cloud drive to download, then import locally; no recommendation or authorization implied) | Modrinth / CurseForge |
+| Favorites & archives | Resource favorites + quick download; local archives with SHA-256 dedup | Resource favorites + quick download; no local archives |
+| Renderers | 6: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo (experimental) / Krypton Wrapper / MobileGL (experimental) | 7: Krypton Wrapper / GL4ES / Kopper Zink, etc.; renderer plugins supported |
+| Vulkan drivers | Built-in Turnip / PanVK / PurpleVK | Built-in Turnip 24.3.4; others via driver plugins |
+| Multiplayer | Terracotta and Sakura frp (stable); PCL and Redstone (experimental) | Terracotta only |
+| Plugins | Renderer / driver / Native / FFmpeg plugins + general extensions (experimental): currently mainly entry cards and tiers, not truly wired into or replacing the host core; workshop has 0 entries; Starling is not built in | Renderer / driver / Native / FFmpeg plugins; no general extension workshop |
+| Music | General player: MP3 / AAC / FLAC / OGG / Opus / WAV + LRC lyrics; no NBS support | Note Weaver note-block player, NBS only |
+| Home screen & character | Glassmorphism, new/legacy home toggle, FCL animation presets, long-press character settings | Card-style home, draggable menu edge, PetLib rendering |
+| Content management | Mods / resource packs / worlds / shaders / screenshots (legacy backend) | Same categories + unified content-manager backend |
+| Crashes & logs | Heuristic crash-analysis hints + logs | Log parsing highlights + log sharing |
+| First launch & compliance | Splash page, three declarations, age/region check, announcement system (experimental) | Welcome / unpack / agreement; no age check |
+| System adaptation | High-refresh-rate request, per-brand game-space entry | High-refresh-rate request; no game-space entry |
+| In-game menu | FPS + memory shown by default, music controls | FPS on and memory off by default, Note Weaver panel |
+| Data directory | Public `/ZyNova/.Minecraft`, needs all-files access | App external directory by default, game directory optional |
+| Java runtimes | Built-in 8 / 17 / 21 / 25 | Built-in 8 / 17 / 21 / 25, updated since 2.9 |
+| Accounts & keys | Microsoft / offline / third-party + wardrobe; keys encrypted via Android Keystore | Microsoft / offline / third-party + wardrobe; tokens in a Room database |
+| Docs & languages | 85 docs each in Chinese and English, 5 language intro pages, trilingual (zh/en/ja) website | README in Chinese / English / Traditional Chinese, translations via Weblate |
+
+Pick by use: vanilla/modpacks — download the stable universal APK; heavy modding — quick install / favorites download; multiplayer — try Terracotta / Sakura first; tinkering — see the experimental features. Latest stable: 28.9.0.
+
+</details>
+
+<p align="center"><sub>Please refer to the actual product.</sub></p>
 
 <p align="center"><sub>📜 <a href="LICENSE">GPL-3.0 + Section 7 Additional Terms</a> · <a href="TRADEMARK.md">Trademark</a> · Based on <a href="https://github.com/ZalithLauncher/ZalithLauncher2">ZalithLauncher2</a> · <a href="meta/THIRD_PARTY_NOTICES.md">Third-party notices</a></sub></p>
 

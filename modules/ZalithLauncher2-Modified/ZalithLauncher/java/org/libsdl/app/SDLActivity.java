@@ -2149,10 +2149,12 @@ class SDLClipboardHandler implements
 
     public String clipboardGetText() {
         ClipData clip = mClipMgr.getPrimaryClip();
-        if (clip != null) {
+        if (clip != null && clip.getItemCount() > 0) {
             ClipData.Item item = clip.getItemAt(0);
             if (item != null) {
-                CharSequence text = item.getText();
+                // coerceToText 兼容 text/html、Uri 型 ClipData，
+                // 只用 getText() 时这类复制内容粘贴不进来
+                CharSequence text = item.coerceToText(SDL.getContext());
                 if (text != null) {
                     return text.toString();
                 }

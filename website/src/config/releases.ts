@@ -1,6 +1,14 @@
-// 数据来源：GitHub Releases（2026-12-26 更新至 28.9.0（正式版））。改版本时同步更新。
+// 数据来源：GitHub Releases。当前正式版 28.9.0；28.9.2（versionCode 2892000）发版前待 CI 与真机验证，尚未发布。
+// 主下载（LATEST=stable）仍为 28.9.0 通用包；28.9.2 为测试版（预发布），不改 stable、不切换主下载。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.9.2",
+    channel: "pre",
+    date: "发版前",
+    notes: ["发版前（待 CI 与真机验证，尚未发布）：BBSMC 资源来源（标注来源，网盘包跳转网盘下载后本地导入，不代表推荐或授权）、游戏内输入法唤起与粘贴修复、全部世界包含已保存服务器、渲染设置样板页简洁化、对比图改为文档表格。正式版仍为 28.9.0，官网主下载仍是 28.9.0 通用包；本版为测试版（预发布），未真机全量验证，主下载不切换。插件工坊当前 0 条，Starling 不内置。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases",
+  },
   {
     version: "28.9.1",
     channel: "pre",

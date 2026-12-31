@@ -110,6 +110,8 @@ fun PlatformIdentifier(
 fun Platform.getDrawable() = when (this) {
     Platform.CURSEFORGE -> R.drawable.img_platform_curseforge
     Platform.MODRINTH -> R.drawable.img_platform_modrinth
+    //不擅用 BBSMC 品牌图，用通用包裹图标
+    Platform.BBSMC -> R.drawable.ic_package_2_outlined
 }
 
 /**

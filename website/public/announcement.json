@@ -1,14 +1,14 @@
 {
-  "body": "<p>2026 就快走完了。<br>谢谢你这一年打开 ZyNova，陪它一点点长大。</p><p>最后的 1%，留给跨年那一刻。<br>等钟声响起，我们一起把它加载完成。</p><img src=\"https://zynova-launcher.pages.dev/newyear-2027.png\" alt=\"2027 字符画 HAPPY NEW YEAR\"><p>新的一年，也请多多关照。<br>愿你想玩的世界，都能顺利打开。</p>",
+  "body": "<p>2027 已加载完成。</p><p>新的一年第一版，界面更简洁，资源多了一个 BBSMC，游戏里输入法也修好了。</p><img src=\"https://zynova-launcher.pages.dev/newyear-2027.png\" alt=\"2027 字符画 HAPPY NEW YEAR\"><p>愿你想玩的世界，都能顺利打开。</p>",
   "buttonText": "赞助支持",
   "buttonUrl": "https://afdian.com/a/hizzy",
   "enabled": true,
   "endsAt": "",
   "font": null,
-  "id": "newyear-2027-loaded-99-20261230-3",
+  "id": "newyear-2027-loaded-100-20261231-1",
   "maxVersionCode": 0,
-  "minVersionCode": 0,
+  "minVersionCode": 2892000,
   "mode": "once",
   "startsAt": "",
-  "title": "✨ 2027 已加载至 99%"
+  "title": "✨ 2027 已加载完成"
 }

@@ -380,8 +380,10 @@
     <string name="world_list_title">ทุกโลก</string>
     <string name="world_list_all_instances">ทุกอินสแตนซ์</string>
     <string name="world_list_all_versions">ทุกเวอร์ชันของเกม</string>
-    <string name="world_list_empty">ไม่มีโลกที่ตรงกับการค้นหาหรือตัวกรองปัจจุบัน</string>
+    <string name="world_list_empty">ไม่มีโลกหรือเซิร์ฟเวอร์ที่ตรงกับการค้นหาหรือตัวกรองปัจจุบัน</string>
     <string name="world_list_never_played">ยังไม่เคยเล่น</string>
+    <string name="world_list_server_label">เซิร์ฟเวอร์</string>
+    <string name="world_list_join_server">เข้าร่วม</string>
     <string name="home_feed_title">หน้าแรกแบบกำหนดเอง</string>
     <string name="home_feed_empty">ยังไม่มีอะไรจะแสดง ระบบจะรีเฟรชให้อัตโนมัติภายหลัง</string>
     <string name="home_feed_source_minecraft_news">ข่าว Minecraft</string>

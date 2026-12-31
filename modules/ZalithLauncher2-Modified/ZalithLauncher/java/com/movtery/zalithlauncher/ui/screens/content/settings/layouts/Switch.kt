@@ -70,6 +70,7 @@ fun SwitchSettingsCard(
     summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
     trailingIcon: @Composable (RowScope.() -> Unit)? = null,
     columnLayout: @Composable (ColumnScope.() -> Unit)? = null,
+    influencedByBackground: Boolean = true,
 ) {
     SettingsCard(
         modifier = modifier,
@@ -77,7 +78,8 @@ fun SwitchSettingsCard(
         outerShape = outerShape,
         innerShape = innerShape,
         onClick = { onCheckedChange(!checked) },
-        enabled = enabled
+        enabled = enabled,
+        influencedByBackground = influencedByBackground
     ) {
         Column(
             modifier = Modifier
@@ -135,6 +137,7 @@ fun SwitchSettingsCard(
     summaryStyle: TextStyle = MaterialTheme.typography.labelSmall,
     trailingIcon: @Composable (RowScope.() -> Unit)? = null,
     columnLayout: @Composable (ColumnScope.() -> Unit)? = null,
+    influencedByBackground: Boolean = true,
 ) {
     SwitchSettingsCard(
         checked = unit.state,
@@ -154,5 +157,6 @@ fun SwitchSettingsCard(
         summaryStyle = summaryStyle,
         trailingIcon = trailingIcon,
         columnLayout = columnLayout,
+        influencedByBackground = influencedByBackground,
     )
 }

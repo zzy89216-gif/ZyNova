@@ -80,6 +80,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformClasses
+import com.movtery.zalithlauncher.game.download.assets.platform.bbsmc.BbsmcDiskUrl
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformDependencyType
 import com.movtery.zalithlauncher.game.version.mod.ModIdentity
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformProject
@@ -121,6 +122,10 @@ sealed interface DownloadSingleOperation {
         /** 目标游戏实例名称；为空表示安装到当前实例 */
         val targetVersionName: String? = null,
     ) : DownloadSingleOperation
+    /** BBSMC 网盘包：去网盘下载，下载完回来导入 */
+    data class DiskDownload(
+        val links: List<BbsmcDiskUrl>
+    ) : DownloadSingleOperation
     /** 安装 */
     data class Install(
         val classes: PlatformClasses,
@@ -135,7 +140,9 @@ fun DownloadSingleOperation(
     changeOperation: (DownloadSingleOperation) -> Unit,
     doInstall: (PlatformClasses, PlatformVersion, List<Version>) -> Unit,
     onDependencyClicked: (PlatformVersion.PlatformDependency, PlatformClasses) -> Unit = { _, _ -> },
-    doQuickInstall: (PlatformClasses, PlatformVersion, String?) -> Unit = { _, _, _ -> }
+    doQuickInstall: (PlatformClasses, PlatformVersion, String?) -> Unit = { _, _, _ -> },
+    /** 打开外链（网盘包直达网盘用） */
+    openLink: (String) -> Unit = {}
 ) {
     when (operation) {
         DownloadSingleOperation.None -> {}
@@ -182,6 +189,69 @@ fun DownloadSingleOperation(
             LaunchedEffect(Unit) {
                 doQuickInstall(operation.classes, operation.version, operation.targetVersionName)
                 changeOperation(DownloadSingleOperation.None)
+            }
+        }
+        is DownloadSingleOperation.DiskDownload -> {
+            val links = operation.links
+            if (links.size == 1) {
+                //只有一个网盘：确认后直达，不绕原项目页
+                SimpleAlertDialog(
+                    title = stringResource(R.string.download_assets_bbsmc_disk_title),
+                    text = stringResource(R.string.download_assets_bbsmc_disk_text),
+                    onDismiss = { changeOperation(DownloadSingleOperation.None) },
+                    onConfirm = {
+                        changeOperation(DownloadSingleOperation.None)
+                        openLink(links.first().url)
+                    }
+                )
+            } else {
+                //多个网盘：选一个，样式与现有下载确认弹窗一致
+                Dialog(
+                    onDismissRequest = { changeOperation(DownloadSingleOperation.None) },
+                    properties = DialogProperties(usePlatformDefaultWidth = false)
+                ) {
+                    GlassSurface(
+                        modifier = Modifier
+                            .fillMaxWidth(0.5f)
+                            .padding(all = 6.dp)
+                            .wrapContentHeight(),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = cardColor(false),
+                        contentColor = onCardColor(),
+                        shadowElevation = 6.dp
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.download_assets_bbsmc_disk_title),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = stringResource(R.string.download_assets_bbsmc_disk_pick),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            links.forEach { link ->
+                                Button(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onClick = {
+                                        changeOperation(DownloadSingleOperation.None)
+                                        openLink(link.url)
+                                    }
+                                ) {
+                                    MarqueeText(text = link.displayName())
+                                }
+                            }
+                            FilledTonalButton(
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = { changeOperation(DownloadSingleOperation.None) }
+                            ) {
+                                MarqueeText(text = stringResource(R.string.generic_cancel))
+                            }
+                        }
+                    }
+                }
             }
         }
         is DownloadSingleOperation.Install -> {

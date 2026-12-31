@@ -200,12 +200,13 @@ object MobileGluesConfig {
         )
 
         val target = configFile
-        //先写临时文件再改名：中途失败也不会留下半截 JSON 让游戏读到损坏的配置
+        //先写临时文件再改名：中途失败也不会留下半截 JSON 让游戏读到损坏的配置。
+        //不要先删目标再改名（同步上游渲染器配置加固 d2b2eb8 的原子写口径）：
+        //删与改名之间进程被杀会丢掉整份配置；同目录改名本身即原子替换。
         val temp = File(directory, "${target.name}.tmp")
         temp.writeText(GSON.toJson(root), Charsets.UTF_8)
-        target.delete()
         if (!temp.renameTo(target)) {
-            //改名失败时退回直接写，至少保证内容是对的
+            //个别文件系统不允许改名覆盖时退回直接写，至少保证内容是对的
             target.writeText(GSON.toJson(root), Charsets.UTF_8)
             temp.delete()
         }
@@ -254,6 +255,17 @@ object MobileGluesConfig {
         }.getOrNull()
 
         if (parsed == null) {
+            //损坏配置先留一份备份再重建（同步上游 MobileGluesConfigWriter 的
+            //corrupt 备份口径），别把用户原来的文件直接覆盖没了
+            runCatching {
+                var backup = File(file.parentFile, "${file.name}.corrupt")
+                var index = 0
+                while (backup.exists()) {
+                    index++
+                    backup = File(file.parentFile, "${file.name}.corrupt.$index")
+                }
+                file.copyTo(backup)
+            }
             Logger.warning(TAG, "Broken MobileGlues config, rebuilding with defaults: ${file.absolutePath}")
             return null
         }

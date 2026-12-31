@@ -16,4 +16,8 @@
     <string name="ai_search_ds_error_detail_unknown">the server returned no detail</string>
     <string name="ai_search_fallback_notice">⚠️ DeepSeek Search did not succeed; fell back to DuckDuckGo. Reason: %1$s</string>
     <string name="ai_search_ddg_failed">DuckDuckGo fallback also failed: %1$s</string>
+    <string name="ai_current_conversation">Current</string>
+    <string name="ai_welcome_short">Say it, and it gets it done.</string>
+    <string name="ai_welcome_detail">Details</string>
+    <string name="ai_send_disabled_empty">Type something to send.</string>
 </resources>

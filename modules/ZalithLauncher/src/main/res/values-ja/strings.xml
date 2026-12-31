@@ -1329,8 +1329,10 @@
     <string name="world_list_title">すべてのワールド</string>
     <string name="world_list_all_instances">すべてのインスタンス</string>
     <string name="world_list_all_versions">すべてのゲームバージョン</string>
-    <string name="world_list_empty">現在の検索やフィルターに一致するワールドはありません。</string>
+    <string name="world_list_empty">現在の検索やフィルターに一致するワールドやサーバーはありません。</string>
     <string name="world_list_never_played">未プレイ</string>
+    <string name="world_list_server_label">サーバー</string>
+    <string name="world_list_join_server">参加</string>
     <string name="home_feed_title">カスタムホーム</string>
     <string name="home_feed_empty">表示できる内容がありません。後で自動的に更新されます。</string>
     <string name="home_feed_source_minecraft_news">Minecraft ニュース</string>

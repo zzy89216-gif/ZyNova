@@ -90,6 +90,7 @@ import com.movtery.zalithlauncher.bridge.ZLBridgeStates
 import com.movtery.zalithlauncher.game.keycodes.mapToKeycode
 import com.movtery.zalithlauncher.game.launch.MCOptions
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.ui.control.mouse.TouchCoordinateMapping
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -190,12 +191,16 @@ fun BoxScope.MinecraftHotbar(
             var isInitialized by remember { mutableStateOf(false) }
 
             LaunchedEffect(
-                widthPercentage, heightPercentage, screenSize, renderSize
+                widthPercentage, heightPercentage, screenSize
             ) {
-                //自定义大小同样跟着画面拉伸走（100% 比例时系数为 1，行为不变）
-                val viewScale = renderSize.viewScaleTo(screenSize)
-                val width = (screenSize.width * widthPercentage * viewScale).toInt()
-                val height = (screenSize.height * heightPercentage * viewScale).toInt()
+                //自定义百分比本来就是相对屏幕（视图）的，不能再乘渲染拉伸系数：
+                //乘了之后改分辨率判定框就跟着放大/缩小，格子与看到的物品栏对不上
+                val (width, height) = TouchCoordinateMapping.customHotbarSize(
+                    viewWidth = screenSize.width,
+                    viewHeight = screenSize.height,
+                    widthPercentage = widthPercentage,
+                    heightPercentage = heightPercentage
+                )
 
                 with(density) {
                     hotbarSize = DpSize(width.toDp(), height.toDp())

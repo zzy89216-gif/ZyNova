@@ -62,7 +62,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -87,16 +86,15 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import com.movtery.zalithlauncher.ui.components.GlassSurface
+import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.CheckChip
+import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ai.AISettings
@@ -109,8 +107,6 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.ui.components.SmallOutlinedEditField
 import com.movtery.zalithlauncher.ui.components.markdown.ZyMarkdown
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
-import com.movtery.zalithlauncher.ui.theme.backgroundColor
-import com.movtery.zalithlauncher.ui.theme.onBackgroundColor
 import com.movtery.zalithlauncher.viewmodel.AIChatViewModel
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 
@@ -250,31 +246,33 @@ fun AIChatScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+                        .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.ai_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = AIProviderType.DEEPSEEK.displayName + " · " +
+                                AISettings.model.state
+                                    .ifBlank { stringResource(R.string.ai_model_not_selected) },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
                     IconButton(onClick = { drawerOpen = true }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_menu),
                             contentDescription = stringResource(R.string.ai_conversations)
                         )
                     }
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = AIProviderType.DEEPSEEK.displayName,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = AISettings.model.state
-                                .ifBlank { stringResource(R.string.ai_model_not_selected) },
-                            style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
                     IconButton(onClick = { showClearConfirm = true }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_autorenew),
@@ -300,8 +298,8 @@ fun AIChatScreen(
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             state = listState,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             items(visibleMessages, key = { it.id }) { message ->
                                 MessageBubble(message)
@@ -332,10 +330,18 @@ fun AIChatScreen(
                 }
 
                 // ── 输入区 ───────────────────────────────────────────
+                if (input.isBlank() && !busy) {
+                    Text(
+                        modifier = Modifier.padding(start = 16.dp, bottom = 4.dp),
+                        text = stringResource(R.string.ai_send_disabled_empty),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                        .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.Bottom
                 ) {
                     //⚠️ 这里必须用 placeholder 而不是 label：
@@ -346,22 +352,22 @@ fun AIChatScreen(
                         modifier = Modifier.weight(1f),
                         value = input,
                         onValueChange = { input = it },
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(12.dp),
                         placeholder = {
                             Text(
                                 text = stringResource(R.string.ai_input_hint),
-                                style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         },
-                        textStyle = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
+                        textStyle = MaterialTheme.typography.bodyMedium,
                         singleLine = false,
                         //最多长到 5 行，再多就在框里滚动，避免输入框把聊天记录顶没
                         minLines = 1,
                         maxLines = 5,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                         keyboardActions = KeyboardActions(onSend = {
                             if (input.isNotBlank() && !busy) send()
@@ -384,7 +390,11 @@ fun AIChatScreen(
                             Icon(
                                 painter = painterResource(R.drawable.ic_send),
                                 contentDescription = stringResource(R.string.ai_send),
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = if (input.isNotBlank()) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                                }
                             )
                         }
                     }
@@ -430,96 +440,61 @@ fun AIChatScreen(
 
     // ── 配置缺失提示 ──────────────────────────────────────────
     error?.let { text ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissError,
-            title = { Text(stringResource(R.string.ai_error_title)) },
-            text = { Text(text) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.dismissError()
-                    toAIConfig()
-                }) { Text(stringResource(R.string.ai_config_title)) }
+        SimpleAlertDialog(
+            title = stringResource(R.string.ai_error_title),
+            text = text,
+            confirmText = stringResource(R.string.ai_config_title),
+            dismissText = stringResource(R.string.generic_cancel),
+            onConfirm = {
+                viewModel.dismissError()
+                toAIConfig()
             },
-            dismissButton = {
-                TextButton(onClick = viewModel::dismissError) {
-                    Text(stringResource(R.string.generic_cancel))
-                }
-            }
+            onDismiss = viewModel::dismissError
         )
     }
 
     // ── 清空当前对话（二次确认，避免误触丢掉上下文）────────────
     if (showClearConfirm) {
-        AlertDialog(
-            onDismissRequest = { showClearConfirm = false },
-            title = { Text(stringResource(R.string.ai_clear_confirm_title)) },
-            text = { Text(stringResource(R.string.ai_clear_confirm_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showClearConfirm = false
-                    viewModel.clear()
-                }) { Text(stringResource(R.string.ai_clear)) }
+        SimpleAlertDialog(
+            title = stringResource(R.string.ai_clear_confirm_title),
+            text = stringResource(R.string.ai_clear_confirm_message),
+            confirmText = stringResource(R.string.ai_clear),
+            dismissText = stringResource(R.string.generic_cancel),
+            onConfirm = {
+                showClearConfirm = false
+                viewModel.clear()
             },
-            dismissButton = {
-                TextButton(onClick = { showClearConfirm = false }) {
-                    Text(stringResource(R.string.generic_cancel))
-                }
-            }
+            onDismiss = { showClearConfirm = false }
         )
     }
 
     // ── 删除历史对话确认 ──────────────────────────────────────
     deletingId?.let { id ->
-        AlertDialog(
-            onDismissRequest = { deletingId = null },
-            title = { Text(stringResource(R.string.ai_delete_conversation)) },
-            text = { Text(stringResource(R.string.ai_delete_conversation_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    deletingId = null
-                    viewModel.deleteConversation(id)
-                }) {
-                    Text(
-                        text = stringResource(R.string.ai_delete),
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
+        SimpleAlertDialog(
+            title = stringResource(R.string.ai_delete_conversation),
+            text = stringResource(R.string.ai_delete_conversation_message),
+            confirmText = stringResource(R.string.ai_delete),
+            dismissText = stringResource(R.string.generic_cancel),
+            onConfirm = {
+                deletingId = null
+                viewModel.deleteConversation(id)
             },
-            dismissButton = {
-                TextButton(onClick = { deletingId = null }) {
-                    Text(stringResource(R.string.generic_cancel))
-                }
-            }
+            onDismiss = { deletingId = null }
         )
     }
 
     // ── 「操作确认」模式的确认弹窗 ────────────────────────────
     // 只有在用户确实停留在本页面时才弹；否则等他们回来再弹（也可以直接点停止）
+    // 警告原文不删：工具名与详情整段保留在弹窗正文里。
     pendingConfirm?.takeIf { isCurrentScreen }?.let { pending ->
-        AlertDialog(
-            onDismissRequest = { viewModel.resolveConfirm(false) },
-            title = { Text(stringResource(R.string.ai_confirm_title)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.ai_confirm_message, pending.toolName))
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = pending.detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { viewModel.resolveConfirm(true) }) {
-                    Text(stringResource(R.string.ai_confirm_allow))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.resolveConfirm(false) }) {
-                    Text(stringResource(R.string.ai_confirm_deny))
-                }
-            }
+        SimpleAlertDialog(
+            title = stringResource(R.string.ai_confirm_title),
+            text = stringResource(R.string.ai_confirm_message, pending.toolName) +
+                "\n\n" + pending.detail,
+            confirmText = stringResource(R.string.ai_confirm_allow),
+            dismissText = stringResource(R.string.ai_confirm_deny),
+            onConfirm = { viewModel.resolveConfirm(true) },
+            onDismiss = { viewModel.resolveConfirm(false) }
         )
     }
 }
@@ -538,27 +513,23 @@ private fun ConversationSidebar(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlassSurface(
+    BackgroundCard(
         modifier = modifier,
+        influencedByBackground = false,
         shape = RectangleShape,
-        color = backgroundColor(),
-        contentColor = onBackgroundColor(),
-        tonalElevation = 3.dp,
-        shadowElevation = 8.dp,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 6.dp),
+                    .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     modifier = Modifier.weight(1f),
                     text = stringResource(R.string.ai_conversations),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleMedium
                 )
                 IconButton(onClick = onClose) {
                     Icon(
@@ -573,9 +544,9 @@ private fun ConversationSidebar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp)
-                    .clip(MaterialTheme.shapes.large)
+                    .clip(RoundedCornerShape(12.dp))
                     .clickable(onClick = onNew)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -584,7 +555,7 @@ private fun ConversationSidebar(
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.ai_new_conversation),
                     style = MaterialTheme.typography.bodyMedium,
@@ -592,7 +563,7 @@ private fun ConversationSidebar(
                 )
             }
 
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
 
             if (conversations.isEmpty()) {
                 Box(
@@ -640,7 +611,7 @@ private fun ConversationRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
+            .clip(RoundedCornerShape(12.dp))
             .background(background)
             //⚠️ 整行不再挂 clickable：以前它会把垃圾桶的第一次点击吃掉，
             //用户体验成「删除要点两下」。现在只有文字区域可点开对话。
@@ -665,9 +636,21 @@ private fun ConversationRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        if (selected) {
+            CheckChip(
+                selected = true,
+                onClick = onClick,
+                label = {
+                    Text(
+                        text = stringResource(R.string.ai_current_conversation),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            )
+        }
         IconButton(onClick = onDelete) {
             Icon(
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(20.dp),
                 painter = painterResource(R.drawable.ic_delete_outlined),
                 contentDescription = stringResource(R.string.ai_delete_conversation),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -701,9 +684,9 @@ private fun MessageBubble(message: AIMessage) {
                 Box(
                     modifier = Modifier
                         .widthIn(max = bubbleMaxWidth)
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
                     //可长按选字复制：以前整段是纯 Text，选不了也复制不了
                     SelectionContainer {
@@ -726,7 +709,7 @@ private fun MessageBubble(message: AIMessage) {
             }
             message.error?.let {
                 Text(
-                    modifier = Modifier.padding(top = 6.dp),
+                    modifier = Modifier.padding(top = 8.dp),
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error
@@ -734,7 +717,7 @@ private fun MessageBubble(message: AIMessage) {
             }
             if (message.interrupted) {
                 Text(
-                    modifier = Modifier.padding(top = 6.dp),
+                    modifier = Modifier.padding(top = 8.dp),
                     text = stringResource(R.string.ai_stopped),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -788,12 +771,12 @@ private fun ToolCommandRow(result: AIToolResult) {
         ) {
             Text(
                 text = stringResource(R.string.ai_tool_run_command),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = prefixColor
             )
             Text(
                 text = " · ",
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = prefixColor
             )
             Text(
@@ -818,9 +801,9 @@ private fun ToolCommandRow(result: AIToolResult) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp, bottom = 2.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 text = result.content.take(4000),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -835,7 +818,7 @@ private fun humanizeToolName(name: String): String = name.replace('_', ' ')
 @Composable
 private fun ThinkingRow() {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
         Spacer(Modifier.width(8.dp))
         Text(
             stringResource(R.string.ai_thinking),
@@ -851,16 +834,27 @@ private fun EmptyHint(
     hasKey: Boolean,
     onOpenConfig: () -> Unit,
 ) {
+    var showDetail by remember { mutableStateOf(false) }
     Column(
         modifier = modifier.padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = stringResource(R.string.ai_welcome),
+            text = stringResource(R.string.ai_welcome_short),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(12.dp))
+        TextButton(onClick = { showDetail = true }) {
+            Text(stringResource(R.string.ai_welcome_detail))
+        }
+        if (showDetail) {
+            SimpleAlertDialog(
+                title = stringResource(R.string.ai_title),
+                text = stringResource(R.string.ai_welcome),
+                confirmText = stringResource(R.string.generic_close),
+                onDismiss = { showDetail = false }
+            )
+        }
         Text(
             text = stringResource(
                 if (hasKey) R.string.ai_welcome_hint else R.string.ai_welcome_need_key
@@ -886,5 +880,5 @@ private fun maskSecrets(text: String): String =
     if (!SECRET_REGEX.containsMatchIn(text)) text
     else SECRET_REGEX.replace(text) { m ->
         val v = m.value
-        v.take(3) + "••••" + v.takeLast(2) + "（🔒 已隐藏）"
+        v.take(3) + "••••" + v.takeLast(2) + "（已隐藏）"
     }

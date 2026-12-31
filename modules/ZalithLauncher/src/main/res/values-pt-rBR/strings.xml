@@ -1677,8 +1677,10 @@
     <string name="world_list_title">Todos os mundos</string>
     <string name="world_list_all_instances">Todas as instâncias</string>
     <string name="world_list_all_versions">Todas as versões do jogo</string>
-    <string name="world_list_empty">Nenhum mundo corresponde à pesquisa ou aos filtros atuais.</string>
+    <string name="world_list_empty">Nenhum mundo ou servidor corresponde à pesquisa ou aos filtros atuais.</string>
     <string name="world_list_never_played">Nunca jogado</string>
+    <string name="world_list_server_label">Servidor</string>
+    <string name="world_list_join_server">Entrar</string>
     <string name="home_feed_title">Início personalizado</string>
     <string name="home_feed_empty">Nada para mostrar agora. Vai atualizar automaticamente mais tarde.</string>
     <string name="home_feed_source_minecraft_news">Notícias do Minecraft</string>

@@ -110,17 +110,24 @@ object ZLNativeInvoker {
     @Keep
     @JvmStatic
     fun querySystemClipboard() {
-        (GlobalContext as? Activity)?.let { activity ->
-            activity.runOnUiThread {
-                val clipData = (activity.getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager)?.primaryClip ?: run {
-                    ZLBridge.clipboardReceived(null, null)
-                    return@runOnUiThread
-                }
-                val clipItemText = clipData.getItemAt(0).text ?: run {
-                    ZLBridge.clipboardReceived(null, null)
-                    return@runOnUiThread
-                }
-                ZLBridge.clipboardReceived(clipItemText.toString(), "plain")
+        // 无论成功失败都必须回调 clipboardReceived，否则 AWT 侧一直等不到
+        // 结果、粘贴表现为无反应。文本用 coerceToText 取，兼容
+        // text/html、Uri 型 ClipData（getItemAt(0).text 会是 null）。
+        val activity = GlobalContext as? Activity ?: run {
+            ZLBridge.clipboardReceived(null, null)
+            return
+        }
+        activity.runOnUiThread {
+            val text = runCatching {
+                val clipData = (activity.getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager)
+                    ?.primaryClip
+                if (clipData == null || clipData.itemCount == 0) null
+                else clipData.getItemAt(0).coerceToText(activity)?.toString()
+            }.getOrNull()
+            if (text == null) {
+                ZLBridge.clipboardReceived(null, null)
+            } else {
+                ZLBridge.clipboardReceived(text, "plain")
             }
         }
     }
