@@ -108,6 +108,7 @@ import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
+import com.movtery.zalithlauncher.ui.theme.itemColor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -634,9 +635,9 @@ private fun PluginSearchField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor =
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                itemColor(),
             unfocusedContainerColor =
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                itemColor()
         ),
         hidePlaceholderOnFocus = true
     )
