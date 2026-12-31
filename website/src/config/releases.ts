@@ -1,7 +1,14 @@
-// 数据来源：GitHub Releases。当前正式版 28.9.0；28.9.2 为测试版预发布，未真机全量验证。
-// 主下载（LATEST=stable）仍为 28.9.0 通用包；28.9.2 为测试版（预发布），不改 stable、不切换主下载。
+// 数据来源：GitHub Releases。当前正式版 28.9.0；28.9.3 为测试版预发布，未真机全量验证。
+// 主下载（LATEST=stable）仍为 28.9.0 通用包；28.9.3 为测试版（预发布），不改 stable、不切换主下载。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.9.3",
+    channel: "pre",
+    date: "2026-12-31",
+    notes: ["测试版（预发布，未真机全量验证）：修复 BBSMC 网盘包跳转与直链校验、全部世界与最近游玩按最近时间混排含服务器、卡片透明度统一、下载与版本页界面简洁化、新增中性颜色主题预设。正式版仍为 28.9.0，官网主下载仍是 28.9.0 通用包。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.3",
+  },
   {
     version: "28.9.2",
     channel: "pre",
