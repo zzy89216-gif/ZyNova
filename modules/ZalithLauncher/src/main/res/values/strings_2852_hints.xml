@@ -13,11 +13,11 @@
     <string name="hint_control_mouse_capture_sensitivity">Raise if turning is slow, lower if too fast.</string>
 
     <!-- 设置 → 手柄 -->
-    <string name="hint_gamepad_input_mode">How gamepad input reaches the game. Mapped turns buttons and sticks into virtual keyboard and mouse input, which works with any game and can be remapped; SDL Direct passes the gamepad straight to the game, for versions with built-in gamepad support (Minecraft 26.3 and later). Pick Mapped for older versions or custom bindings.</string>
-    <string name="hint_gamepad_deadzone">Stick dead zone size as a percentage (100% by default, 50% to 200%): the higher it is, the further a stick must move before it counts as input. Raise it if the stick drifts while untouched; lower it if movement feels unresponsive.</string>
+    <string name="hint_gamepad_input_mode">Mapped for older versions; SDL passthrough if the game supports gamepads.</string>
+    <string name="hint_gamepad_deadzone">Raise for stick drift, lower if it feels sluggish.</string>
 
-    <string name="hint_gamepad_config_delete">Deletes the gamepad mapping configuration currently in use; this cannot be undone. Use it when you want to clear the bindings and start over.</string>
-    <string name="hint_gamepad_config_create">Creates a new gamepad mapping configuration with its own button bindings, so different games or controllers can each keep their own setup.</string>
+    <string name="hint_gamepad_config_delete">Delete the current config; cannot undo.</string>
+    <string name="hint_gamepad_config_create">Create a separate set of bindings.</string>
 
     <!-- 设置 → 网络与下载 -->
     <string name="hint_network_asset_platform_source">Which source to try first for mods, modpacks, resource packs and shaders. Auto prefers the mirror in mainland China and the official source elsewhere, then falls back to the other one; Official first and Mirror first always try that source first. Switch manually if browsing or downloading is slow or keeps failing.</string>

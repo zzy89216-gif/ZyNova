@@ -13,11 +13,11 @@
     <string name="hint_control_mouse_capture_sensitivity">转视角太慢调高，太快调低。</string>
 
     <!-- 设置 → 手柄 -->
-    <string name="hint_gamepad_input_mode">手柄的按键和摇杆怎么交给游戏：「映射（虚拟按键）」把它们当成虚拟键盘鼠标，任何游戏都能用，还能自己改键；「SDL 直通」把手柄原样交给游戏，适合自带手柄支持的版本（Minecraft 26.3 及以后）。老版本或想自定义按键就选映射。</string>
-    <string name="hint_gamepad_deadzone">摇杆死区的大小，用百分比表示（默认 100%，可调 50%–200%）：数值越大，摇杆要推得更远才算有输入。手柄有点漂移、松手还在动就调大；觉得推杆不跟手就调小。</string>
+    <string name="hint_gamepad_input_mode">老版本选映射；自带手柄支持的版本可选 SDL 直通。</string>
+    <string name="hint_gamepad_deadzone">摇杆漂移调大，不跟手调小。</string>
 
-    <string name="hint_gamepad_config_delete">删除当前正在使用的手柄映射配置，删掉后无法恢复；想清空按键、重新配置时用。</string>
-    <string name="hint_gamepad_config_create">新建一套手柄映射配置，按键绑定互相独立；不同游戏或不同手柄可以各用一套。</string>
+    <string name="hint_gamepad_config_delete">删掉当前配置，不能恢复。</string>
+    <string name="hint_gamepad_config_create">新建一套独立的按键绑定。</string>
 
     <!-- 设置 → 网络与下载 -->
     <string name="hint_network_asset_platform_source">下载模组、整合包、材质包、光影时优先用哪个来源。「自动」在中国大陆优先镜像、其他地区优先官方，失败后再换另一个；「官方优先」「镜像优先」则固定先试那个来源。浏览或下载很慢、老是失败时手动换一个试试。</string>
