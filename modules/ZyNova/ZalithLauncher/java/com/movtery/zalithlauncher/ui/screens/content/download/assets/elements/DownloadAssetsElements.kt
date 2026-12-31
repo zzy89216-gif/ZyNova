@@ -363,10 +363,10 @@ private fun AssetsVersionHeadLayout(
                 )
                 Icon(
                     modifier = Modifier
-                        .size(28.dp)
+                        .size(24.dp)
                         .rotate(rotation),
                     painter = painterResource(R.drawable.ic_arrow_drop_down_rounded),
-                    contentDescription = stringResource(if (expanded) R.string.generic_expand else R.string.generic_collapse)
+                    contentDescription = stringResource(if (expanded) R.string.generic_collapse else R.string.generic_expand)
                 )
             }
         }

@@ -209,7 +209,7 @@ fun ResultListLayout(
                         modifier = Modifier
                             .height(controllerHeight)
                             .align(Alignment.TopEnd)
-                            .padding(top = 12.dp, end = 6.dp)
+                            .padding(top = 12.dp, end = 12.dp)
                             .alpha(animatedAlpha)
                             .graphicsLayer {
                                 scaleX = animatedScale
@@ -218,7 +218,6 @@ fun ResultListLayout(
                             }
                     ) {
                         PageController(
-                            modifier = Modifier.padding(end = 6.dp),
                             page = page,
                             onPreviousPage = {
                                 onPreviousPage(page.pageNumber)
@@ -516,7 +515,7 @@ fun ResultProjectLayout(
         ) {
             AssetsIcon(
                 modifier = Modifier
-                    .clip(shape = RoundedCornerShape(10.dp))
+                    .clip(shape = RoundedCornerShape(12.dp))
                     .align(Alignment.CenterVertically),
                 size = 72.dp,
                 iconUrl = iconUrl
@@ -572,7 +571,7 @@ fun ResultProjectLayout(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    modifier = Modifier.size(14.dp),
+                                    modifier = Modifier.size(16.dp),
                                     painter = painterResource(R.drawable.ic_favorite_outlined),
                                     contentDescription = null
                                 )
@@ -659,7 +658,7 @@ fun ResultProjectLayout(
                     onClick = install
                 ) {
                     Icon(
-                        modifier = Modifier.size(if (compactActions) 20.dp else 26.dp),
+                        modifier = Modifier.size(if (compactActions) 20.dp else 24.dp),
                         painter = painterResource(R.drawable.ic_download_2_filled),
                         contentDescription = stringResource(R.string.download_assets_quick_install)
                     )

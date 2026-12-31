@@ -291,6 +291,8 @@
     <string name="download_assets_filter_category_with_source">%1$s（仅 %2$s）</string>
     <string name="download_assets_filter_modloader">模组加载器</string>
     <string name="download_assets_filter_none">未选择</string>
+    <string name="download_assets_filter_category_unavailable">该来源没有类别筛选</string>
+    <string name="download_assets_filter_default">默认</string>
     <string name="download_assets_filter_sort_by_relevant">相关性</string>
     <string name="download_assets_filter_sort_by_total_downloads">总下载量</string>
     <string name="download_assets_filter_sort_by_popularity">人气</string>
