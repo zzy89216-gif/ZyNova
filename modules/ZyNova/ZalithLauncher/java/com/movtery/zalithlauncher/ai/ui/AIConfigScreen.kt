@@ -51,7 +51,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -81,7 +80,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -100,6 +98,7 @@ import com.movtery.zalithlauncher.ai.AISettings
 import com.movtery.zalithlauncher.ai.model.AIModelInfo
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.CheckChip
 import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
 import com.movtery.zalithlauncher.ui.components.SmallOutlinedEditField
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
@@ -274,7 +273,7 @@ fun AIConfigContent(
                 message?.let {
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error
                     )
                 }
@@ -290,7 +289,7 @@ fun AIConfigContent(
                         placeholder = { Text(stringResource(R.string.ai_config_model_filter)) },
                         singleLine = true,
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
 
                     val shown = remember(models, modelFilter) {
                         if (modelFilter.isBlank()) models
@@ -362,7 +361,7 @@ fun AIConfigContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.ai_web_search_title),
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.titleSmall
                         )
                         Text(
                             text = stringResource(R.string.ai_web_search_desc),
@@ -380,33 +379,34 @@ fun AIConfigContent(
 
                 //搜索引擎：DeepSeek 官方 / DuckDuckGo（#48）
                 Text(
-                    modifier = Modifier.padding(top = 10.dp),
+                    modifier = Modifier.padding(top = 12.dp),
                     text = stringResource(R.string.ai_search_engine_title),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.titleSmall
                 )
                 val engine = AISettings.searchEngine.state
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(
+                Row(
+                    modifier = Modifier.padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CheckChip(
                         selected = engine == com.movtery.zalithlauncher.ai.AISearchEngine.DUCKDUCKGO,
                         onClick = {
                             AISettings.searchEngine.save(com.movtery.zalithlauncher.ai.AISearchEngine.DUCKDUCKGO)
-                        }
+                        },
+                        label = { Text(stringResource(R.string.ai_search_engine_duckduckgo)) }
                     )
-                    Text(stringResource(R.string.ai_search_engine_duckduckgo), style = MaterialTheme.typography.bodyMedium)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(
+                    CheckChip(
                         selected = engine == com.movtery.zalithlauncher.ai.AISearchEngine.DEEPSEEK,
                         onClick = {
                             AISettings.searchEngine.save(com.movtery.zalithlauncher.ai.AISearchEngine.DEEPSEEK)
-                        }
+                        },
+                        label = { Text(stringResource(R.string.ai_search_engine_deepseek)) }
                     )
-                    Text(stringResource(R.string.ai_search_engine_deepseek), style = MaterialTheme.typography.bodyMedium)
                 }
                 if (engine == com.movtery.zalithlauncher.ai.AISearchEngine.DEEPSEEK) {
                     HintText(stringResource(R.string.ai_search_engine_deepseek_price))
                     OutlinedTextField(
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         //Key 加密落盘（M-24）：输入框绑定本地明文 state，保存时加密
                         value = searchApiKey,
                         //输入时就 trim：粘贴带换行/空格的 Key 会让 Authorization 头非法，最终表现为「搜索用不了」
@@ -423,13 +423,13 @@ fun AIConfigContent(
                 //公有目录权限：AI 要读写 Download 之类的目录时必须先开这个
                 val hasAllFiles = android.os.Environment.isExternalStorageManager()
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.ai_public_access_title),
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.titleSmall
                         )
                         Text(
                             text = if (hasAllFiles) {
@@ -504,7 +504,7 @@ fun AIConfigContent(
                 auditMessage?.let {
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error
                     )
                 }
@@ -536,7 +536,7 @@ fun AIConfigContent(
                         } else {
                             auditRecords.joinToString("\n") { it.toText() }
                         },
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.labelSmall
                     )
                 }
             },
@@ -570,7 +570,7 @@ fun AIConfigContent(
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(
                         text = stringResource(R.string.ai_privacy_message),
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.labelSmall
                     )
                 }
             },
@@ -616,37 +616,11 @@ private fun AiChoicePill(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-        },
-        contentColor = if (selected) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        onClick = onClick
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            RadioButton(
-                selected = selected,
-                onClick = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 1
-            )
-        }
-    }
+    CheckChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(text = text, maxLines = 1) }
+    )
 }
 
 /**
@@ -683,9 +657,9 @@ private fun PermissionOption(
         )
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Icon(
                 modifier = Modifier.size(18.dp),
@@ -698,8 +672,7 @@ private fun PermissionOption(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = mode.displayName.toAndroidString(context),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    style = MaterialTheme.typography.titleSmall,
                     color = if (selected) accent else MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -720,28 +693,28 @@ private fun PermissionOption(
 
 @Composable
 private fun ConfigCard(content: @Composable ColumnScope.() -> Unit) {
-    BackgroundCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp), content = content)
+    BackgroundCard(modifier = Modifier.fillMaxWidth(), influencedByBackground = false) {
+        Column(modifier = Modifier.padding(16.dp), content = content)
     }
 }
 
 @Composable
 private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
-        modifier = modifier.padding(top = 2.dp, bottom = 6.dp),
+        modifier = modifier.padding(bottom = 8.dp),
         text = text,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary
+        color = MaterialTheme.colorScheme.onSurface
     )
 }
 
 @Composable
 private fun HintText(text: String) {
     Text(
-        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
+        modifier = Modifier.padding(top = 8.dp),
         text = text,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        lineHeight = MaterialTheme.typography.bodySmall.fontSize * 1.4f
+        lineHeight = MaterialTheme.typography.labelSmall.fontSize * 1.35f
     )
 }
