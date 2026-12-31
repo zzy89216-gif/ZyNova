@@ -341,7 +341,7 @@ fun ControlSettingsScreen(
                         unit = AllSettings.hideMouse,
                         title = stringResource(R.string.settings_control_mouse_hide_title),
                         summary = stringResource(if (AllSettings.mouseControlMode.state == MouseControlMode.CLICK) R.string.settings_control_mouse_hide_summary else R.string.settings_control_mouse_hide_inactive),
-                        enabled = AllSettings.mouseControlMode.state == MouseControlMode.CLICK //仅点击模式下可更改设置,
+                        enabled = AllSettings.mouseControlMode.state == MouseControlMode.CLICK, //仅点击模式下可更改设置
                         influencedByBackground = false
                     )
 
@@ -350,7 +350,7 @@ fun ControlSettingsScreen(
                         position = CardPosition.Middle,
                         title = stringResource(R.string.settings_control_mouse_enable_click_title),
                         summary = stringResource(if (AllSettings.mouseControlMode.state == MouseControlMode.SLIDE) R.string.settings_control_mouse_enable_click_summary else R.string.settings_control_mouse_enable_click_inactive),
-                        enabled = AllSettings.mouseControlMode.state == MouseControlMode.SLIDE //仅滑动模式下可更改设置,
+                        enabled = AllSettings.mouseControlMode.state == MouseControlMode.SLIDE, //仅滑动模式下可更改设置
                         influencedByBackground = false
                     )
 
