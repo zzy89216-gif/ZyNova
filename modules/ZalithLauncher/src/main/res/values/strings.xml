@@ -830,7 +830,7 @@
     <string name="versions_export_pack_version">Modpack Version</string>
     <string name="versions_export_pack_author">Modpack Author</string>
     <string name="versions_export_pack_summary">Modpack Description</string>
-    <string name="versions_export_pack_summary_hint">Describe your modpack or write changelogs (Markdown supported)</string>
+    <string name="versions_export_pack_summary_hint">Description or changelog, Markdown supported.</string>
     <string name="versions_export_pack_jvm_args">Game Arguments</string>
     <string name="versions_export_pack_java_args">Java Virtual Machine Arguments</string>
     <string name="versions_export_pack_website">Modpack Website</string>
@@ -838,6 +838,7 @@
     <string name="versions_export_pack_max_memory">Maximum Allocated Memory</string>
     <string name="versions_export_pack_pack_remote">Download key resources from %s</string>
     <string name="versions_export_pack_also_pack_curseforge">Include CurseForge remote resources in the package</string>
+    <string name="versions_export_pack_curseforge_disabled">Turn on Modrinth remote resources first.</string>
     <string name="versions_export_pack_select_files">Select Files</string>
     <string name="versions_export_pack_select_output">Export As</string>
     <string name="versions_export_pack_selecting_folder">Selecting folder…</string>
@@ -857,8 +858,8 @@
     <string name="versions_export_tip_3">No mods or packs that may not be redistributed unofficially.</string>
     <string name="versions_export_tip_4">No assets that violate the EULA.</string>
     <string name="versions_export_tip_5">Exports to your chosen folder, named after the pack.</string>
-    <string name="versions_export_tip_remote_1">During export, the launcher will attempt to match remote resources on the %s platform and embed links instead of packaging mods, resource packs, and shader packs, which helps reduce the modpack size.</string>
-    <string name="versions_export_tip_remote_2">At the same time, disabled mods will be included as optional components.</string>
+    <string name="versions_export_tip_remote_1">Matches remote resources on %s and embeds links instead of files, so the pack is smaller.</string>
+    <string name="versions_export_tip_remote_2">Disabled mods become optional.</string>
     <string name="manage_only_show_valid">Available</string>
     <string name="manage_delete_all">Delete All</string>
     <string name="manage_delete_all_message">Are you sure you want to delete all selected resource files? This action cannot be undone. Please proceed with caution.</string>

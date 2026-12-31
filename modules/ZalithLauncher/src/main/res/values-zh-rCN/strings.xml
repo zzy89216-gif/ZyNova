@@ -830,7 +830,7 @@
     <string name="versions_export_pack_version">整合包版本</string>
     <string name="versions_export_pack_author">整合包作者</string>
     <string name="versions_export_pack_summary">整合包描述</string>
-    <string name="versions_export_pack_summary_hint">描述您的整合包，或者写写更新日志（支持使用 Markdown）</string>
+    <string name="versions_export_pack_summary_hint">介绍或更新日志，支持 Markdown。</string>
     <string name="versions_export_pack_jvm_args">游戏参数</string>
     <string name="versions_export_pack_java_args">Java 虚拟机参数</string>
     <string name="versions_export_pack_website">整合包官方网站</string>
@@ -838,6 +838,7 @@
     <string name="versions_export_pack_max_memory">最大分配内存</string>
     <string name="versions_export_pack_pack_remote">从 %s 下载关键资源</string>
     <string name="versions_export_pack_also_pack_curseforge">一并打包 CurseForge 的远程资源</string>
+    <string name="versions_export_pack_curseforge_disabled">先开启 Modrinth 远程资源。</string>
     <string name="versions_export_pack_select_files">选择文件</string>
     <string name="versions_export_pack_select_output">导出为</string>
     <string name="versions_export_pack_selecting_folder">正在选择文件夹…</string>
@@ -857,8 +858,8 @@
     <string name="versions_export_tip_3">不要包含不允许非官方传播的模组、资源包。</string>
     <string name="versions_export_tip_4">不要包含违反 EULA 的资源。</string>
     <string name="versions_export_tip_5">导出到所选目录，文件名用整合包名。</string>
-    <string name="versions_export_tip_remote_1">导出过程中，启动器会尝试在 %s 平台上匹配远端资源，嵌入链接以代替打包模组、资源包、光影包，这样可以缩减整合包体积。</string>
-    <string name="versions_export_tip_remote_2">同时，启动器会将被禁用的模组作为可选项</string>
+    <string name="versions_export_tip_remote_1">会在 %s 匹配远端资源并嵌入链接代替打包，体积更小。</string>
+    <string name="versions_export_tip_remote_2">禁用的模组会作为可选项。</string>
     <string name="manage_only_show_valid">可用的</string>
     <string name="manage_delete_all">全部删除</string>
     <string name="manage_delete_all_message">您确定要删除全部选中的资源文件吗？此操作将不可撤销，请谨慎选择。</string>
