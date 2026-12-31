@@ -2200,6 +2200,15 @@ Upstream project: Zalith Launcher 2 (ZalithLauncher2), Copyright (C) MovTery and
     <string name="favorites_install_anyway">Install anyway</string>
     <string name="favorites_install_metadata_incomplete">The file is in place, but its platform metadata is incomplete, so required dependencies could not be checked automatically. Please verify them manually.</string>
     <string name="favorites_install_target_hint">The install button puts files into: %1$s</string>
+    <!-- 收藏页：多选批量安装 / 按当前实例过滤 -->
+    <string name="favorites_select_all">Select all</string>
+    <string name="favorites_selected_count">%1$d selected</string>
+    <string name="favorites_install_selected">Install selected (%1$d)</string>
+    <string name="favorites_batch_installing">Installing the selected ones…</string>
+    <string name="favorites_batch_done">Done: %1$d installed, %2$d failed</string>
+    <string name="favorites_batch_done_skipped">Done: %1$d installed, %2$d skipped (no version for this instance), %3$d failed</string>
+    <string name="favorites_checking_compatibility">Checking favorites against this instance…</string>
+    <string name="favorites_hidden_no_version">%1$d favorites are hidden because they have no version for this instance. Switch instance to see them.</string>
     <!-- 资源下载页：空态与一键下载提示 -->
     <string name="download_assets_empty_versions">No versions match the current filter.</string>
     <string name="download_assets_show_all_versions">Show all versions</string>

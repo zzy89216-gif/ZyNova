@@ -2171,6 +2171,15 @@
     <string name="favorites_install_anyway">仍然安装</string>
     <string name="favorites_install_metadata_incomplete">文件已放入实例，但平台元数据不完整，无法自动核对前置模组，请手动确认。</string>
     <string name="favorites_install_target_hint">「安装」会装进实例：%1$s</string>
+    <!-- 收藏页：多选批量安装 / 按当前实例过滤 -->
+    <string name="favorites_select_all">全选</string>
+    <string name="favorites_selected_count">已选 %1$d 个</string>
+    <string name="favorites_install_selected">安装所选（%1$d）</string>
+    <string name="favorites_batch_installing">正在安装所选…</string>
+    <string name="favorites_batch_done">装完了：成功 %1$d 个，失败 %2$d 个</string>
+    <string name="favorites_batch_done_skipped">装完了：成功 %1$d 个，跳过 %2$d 个（没有当前实例的版本），失败 %3$d 个</string>
+    <string name="favorites_checking_compatibility">正在按当前实例的版本和加载器检查收藏…</string>
+    <string name="favorites_hidden_no_version">已隐藏 %1$d 个没有当前实例版本的收藏，换个实例就能看到。</string>
     <!-- 资源下载页：空态与一键下载提示 -->
     <string name="download_assets_empty_versions">没有符合当前筛选条件的版本。</string>
     <string name="download_assets_show_all_versions">显示全部版本</string>
