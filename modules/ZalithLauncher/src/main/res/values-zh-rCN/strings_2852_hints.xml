@@ -50,9 +50,9 @@
     <string name="hint_game_log_flush_interval">写得勤更实时但费性能，一般保持默认。</string>
 
     <!-- 实例设置（版本配置） -->
-    <string name="hint_version_config_renderer">这个实例用哪个渲染器。默认「跟随全局」使用全局设置；只有这个实例画面异常、或需要和别的实例用不同渲染器时才单独指定，指定后不影响其他实例。</string>
-    <string name="hint_version_config_vulkan_driver">这个实例用哪个 Vulkan 驱动，只对使用 Vulkan 的渲染器有效。默认「跟随全局」使用全局设置；换驱动排查画面问题时，只改这个实例、不影响其他实例。</string>
-    <string name="hint_version_config_control">这个实例用哪套屏幕按键布局。默认「跟随全局」使用全局选择；自己导入或做好的布局想只给这个实例用时，在这里单独选。</string>
-    <string name="hint_versions_config_java_runtime">这个实例用哪个 Java 环境。默认「跟随全局」使用全局设置；某个版本必须用特定 Java 版本时（例如很老的版本要 Java 8）在这里单独指定。</string>
-    <string name="hint_version_config_isolation">打开后这个实例的存档、模组和配置文件放在单独文件夹里，跟其他实例互不影响。默认「跟随全局」（全局默认开启）；只有想让这个实例和其他实例共用数据时才关掉。</string>
+    <string name="hint_version_config_renderer">只对这个实例生效。画面异常时再单独指定。</string>
+    <string name="hint_version_config_vulkan_driver">只对 Vulkan 渲染器生效，只改这个实例。</string>
+    <string name="hint_version_config_control">只给这个实例用的按键布局在这里选。</string>
+    <string name="hint_versions_config_java_runtime">需要特定 Java（如老版本用 Java 8）时单独指定。</string>
+    <string name="hint_version_config_isolation">开启后存档、模组、配置单独存放，互不影响。默认跟随全局。</string>
 </resources>

@@ -129,7 +129,7 @@ fun VersionConfigScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScrollWithBar(state = rememberScrollState())
-                .padding(all = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             isVisible = isVisible
         ) { scope ->
             AnimatedItem(scope) { yOffset ->
@@ -185,7 +185,7 @@ private fun VersionConfigs(
             modifier = Modifier.padding(all = 8.dp),
             text = stringResource(R.string.versions_config_version_settings),
             color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.titleSmall
         )
 
         StatefulDropdownMenuFollowGlobal(
@@ -254,7 +254,7 @@ private fun VersionConfigs(
                         //不能让用户选完再去游戏里撞一次（议题 #106 第 3、4 条）
                         if (RendererCompatibility.isKnownToCrash(item.id, mcVersion)) {
                             Text(
-                                modifier = Modifier.padding(top = 2.dp),
+                                modifier = Modifier.padding(top = 4.dp),
                                 text = stringResource(R.string.renderer_known_crash_hint_short),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.labelSmall
@@ -297,7 +297,11 @@ private fun VersionConfigs(
             defaultId = "",
             enabled = !preferSystemDriver,
             title = stringResource(R.string.versions_config_vulkan_driver),
-            summary = stringResource(R.string.hint_version_config_vulkan_driver),
+            summary = if (preferSystemDriver) {
+                stringResource(R.string.versions_config_vulkan_driver_disabled)
+            } else {
+                stringResource(R.string.hint_version_config_vulkan_driver)
+            },
             getItemText = { it.title },
             getItemId = { it.id },
             getItemSummary = { item ->
@@ -354,7 +358,7 @@ private fun GameConfigs(
             modifier = Modifier.padding(all = 8.dp),
             text = stringResource(R.string.versions_config_game_settings),
             color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.titleSmall
         )
 
         SimpleIDListCard(
@@ -399,7 +403,7 @@ private fun GameConfigs(
                     MemoryPreview(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 2.dp, end = 8.dp),
+                            .padding(start = 4.dp, end = 8.dp),
                         preview = ramAllocation.takeIf { it >= 256 }?.toDouble(),
                         usedText = { usedMemory, totalMemory ->
                             stringResource(R.string.settings_game_java_memory_used_text, usedMemory.toInt(), totalMemory.toInt())
@@ -486,7 +490,7 @@ private fun SupportConfigs(
             modifier = Modifier.padding(all = 8.dp),
             text = stringResource(R.string.versions_config_support_settings),
             color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.titleSmall
         )
 
         val vibrator = remember(context) { context.getSystemService<Vibrator>() }
