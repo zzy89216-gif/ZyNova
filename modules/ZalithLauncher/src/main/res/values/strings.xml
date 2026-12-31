@@ -804,6 +804,7 @@
     <string name="versions_install_loader">Install Loader</string>
     <string name="versions_update_loader">Update Loader</string>
     <string name="versions_update_loader_waiting_for_others">Waiting for other tasks to finish</string>
+    <string name="versions_update_loader_select_first">Select a loader version first.</string>
     <string name="versions_update_loader_diff_message">Are you sure you want to change the current game\'s loader?</string>
     <string name="versions_update_loader_diff_change">Change: %1$s %2$s → %3$s</string>
     <string name="versions_update_loader_diff_remove">Remove: %s</string>

@@ -804,6 +804,7 @@
     <string name="versions_install_loader">安装加载器</string>
     <string name="versions_update_loader">更新加载器</string>
     <string name="versions_update_loader_waiting_for_others">等待其他项完成加载</string>
+    <string name="versions_update_loader_select_first">先选一个加载器版本。</string>
     <string name="versions_update_loader_diff_message">你确定要变更当前游戏的加载器吗？</string>
     <string name="versions_update_loader_diff_change">变更：%1$s %2$s → %3$s</string>
     <string name="versions_update_loader_diff_remove">移除：%s</string>
