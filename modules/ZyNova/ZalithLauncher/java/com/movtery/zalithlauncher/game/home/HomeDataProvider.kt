@@ -71,28 +71,16 @@ data class HomeWorld(
 /**
  * 主页上的一个已保存服务器
  *
- * @param lastPlayedMillis 最近加入时间：优先启动器记录的加入时间，
- * 老服务器没有记录时退化为 `servers.dat` 修改时间（添加/编辑时间），
- * 保证已有服务器也能进「最近游玩」混排，而不是永远排在世界后面被截掉。
+ * @param lastPlayedMillis 最近加入时间（毫秒）：优先取 [ServerLastPlayedStore]
+ * 记录的从启动器加入时间；老服务器没有记录时退化为 `servers.dat` 修改时间
+ * （添加/编辑时间），保证已有服务器也能进主页与「全部世界」的最近游玩混排，
+ * 而不是永远排在世界后面被截掉。
  */
 data class HomeServer(
     val instance: Version,
     val server: ServerData,
     val lastPlayedMillis: Long = 0L
 )
-
-/** 服务器最近加入时间记录：servers.dat 无此字段，存启动器 MMKV，不改游戏数据。 */
-object ServerLastPlayedStore {
-    private const val PREFIX = "server_last_joined_v1:"
-    internal fun key(instanceName: String, address: String): String =
-        PREFIX + instanceName + "\n" + address.trim().lowercase()
-    fun recordJoined(instanceName: String, address: String) {
-        if (address.isBlank()) return
-        runCatching { launcherMMKV().putLong(key(instanceName, address), System.currentTimeMillis()).apply() }
-    }
-    fun lastJoinedMillis(instanceName: String, address: String): Long =
-        runCatching { launcherMMKV().getLong(key(instanceName, address), 0L) }.getOrDefault(0L).coerceAtLeast(0L)
-}
 
 /** 主页「最近游玩」一条：本地世界或已保存服务器，混排共用。 */
 sealed interface HomeRecentEntry {
@@ -125,6 +113,67 @@ internal fun mergeRecentEntries(
             }
         }
         .take(limit.coerceAtLeast(0))
+
+/**
+ * 服务器「最近加入时间」的本地记录
+ *
+ * Minecraft 的 `servers.dat` 只有名称 / 地址 / 图标等字段，没有最后加入时间，
+ * 往里加自定义字段又会改动游戏数据格式（原版与其它启动器读写时可能丢弃或报错），
+ * 所以单独存在启动器自己的 MMKV 里：按「实例名 + 服务器地址」记一个毫秒时间戳。
+ * 同一服务器在多个实例下各记各的（选哪条加入，就只有哪条变新）；
+ * 地址改了视为新服务器，旧记录自然失效，不做清理也不会影响排序。
+ *
+ * 只在用户从启动器点「加入」且启动被接受时写入（见 LaunchGameViewModel.quickPlayServer）；
+ * 进游戏后在多人游戏界面手动加入的，启动器无从得知，不记录。
+ * 读写失败一律按「无记录」处理，绝不因为记时间失败挡住加入或列表加载。
+ */
+object ServerLastPlayedStore {
+    private const val PREFIX = "server_last_joined_v1:"
+
+    /** 记录键：地址去空白并转小写，同一地址不同大小写写法算同一个服务器 */
+    internal fun key(instanceName: String, address: String): String =
+        PREFIX + instanceName + "\n" + address.trim().lowercase()
+
+    /** 记下现在加入了这个服务器 */
+    fun recordJoined(instanceName: String, address: String) {
+        if (address.isBlank()) return
+        runCatching {
+            launcherMMKV()
+                .putLong(key(instanceName, address), System.currentTimeMillis())
+                .apply()
+        }
+    }
+
+    /** 最近加入时间（毫秒），无记录或读取失败为 0 */
+    fun lastJoinedMillis(instanceName: String, address: String): Long =
+        runCatching {
+            launcherMMKV().getLong(key(instanceName, address), 0L)
+        }.getOrDefault(0L).coerceAtLeast(0L)
+}
+
+/**
+ * 「最后游玩」排序比较（世界与服务器混排共用）
+ *
+ * 有时间的按时间排（[ascending] 为 false 时最近的在前，即默认顺序）；
+ * 没时间的（0，世界从未玩过 / 服务器从未从启动器加入）无论升序降序都排在最后，
+ * 它们之间按名称稳定排序；时间相同也按名称，避免列表每次打开顺序乱跳。
+ */
+internal fun compareLastPlayed(
+    leftMillis: Long,
+    leftName: String,
+    rightMillis: Long,
+    rightName: String,
+    ascending: Boolean
+): Int {
+    val leftTimed = leftMillis > 0L
+    val rightTimed = rightMillis > 0L
+    if (leftTimed != rightTimed) return if (leftTimed) -1 else 1
+    if (leftTimed && leftMillis != rightMillis) {
+        val value = leftMillis.compareTo(rightMillis)
+        return if (ascending) value else -value
+    }
+    return leftName.compareTo(rightName, ignoreCase = true)
+}
 
 /**
  * 主页上的一个「游戏实例模块」

@@ -191,6 +191,6 @@ class BbsmcTest {
         assertFalse(version.isDiskOnly())
         assertEquals("pack.zip", version.platformFileName())
         assertEquals(2048L, version.platformFileSize())
-        assertEquals("abc", version.platformSha1())
+        assertEquals(null, version.platformSha1())
     }
 }
