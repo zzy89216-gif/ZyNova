@@ -69,7 +69,7 @@ export const en: Dict = {
     },
     compare: {
       eyebrow: 'Full comparison', title: 'Every gap vs ZalithLauncher2',
-      lead: 'Latest stable is 28.9.0 (the website main download is this universal APK); 28.9.2 is pre-release pending CI and real-device verification, and the main download switches only after all its Release assets are uploaded and confirmed. Plugins are entry-card level, the workshop lists 0, and Starling is not built in.',
+      lead: 'Latest stable is 28.9.0 (the website main download is this universal APK); 28.9.2 is a pre-release beta, not fully verified on real devices, and the main download does not switch. Plugins are entry-card level, the workshop lists 0, and Starling is not built in.',
       cols: ['ZyNova', 'ZalithLauncher2 (upstream)'],
       rows: [
         ['Positioning', 'Deeply modified fork with its own name, package, repository and releases; unofficial. GPL-3.0 + additional terms', 'The upstream original. GPL-3.0 + additional naming terms'],
@@ -213,7 +213,7 @@ export const en: Dict = {
   },
   download: {
     latest: { eyebrow: 'Latest stable', lead: 'Minecraft: Java Edition is required. After installation, follow the prompts for region check, storage permission, the three notices and age selection.', note: "Download only from this repository's Releases; installers from other sources are not ZyNova.", github: 'GitHub Releases' },
-    pre: { title: 'Pre-release / beta', text: '{v} ({d}) is not yet published, pending CI and real-device verification; stable remains 28.9.0 and most users should download stable. The site main download stays the 28.9.0 universal APK and switches only after all 28.9.2 Release assets are uploaded and confirmed; per-ABI packages are only in Release assets.', none: 'No confirmed beta at the moment.', cta: 'View this beta Release' },
+    pre: { title: 'Beta', text: '{v} ({d}) is a pre-release beta, not fully verified on real devices; stable remains 28.9.0 and most users should download stable. The site main download stays the 28.9.0 universal APK and does not switch; per-ABI packages are only in Release assets.', none: 'No confirmed beta at the moment.', cta: 'View this beta Release' },
     single: { title: 'The website links only the universal package', text: 'The website and intro pages link only the universal APK so nobody picks the wrong architecture; per-ABI packages (arm64-v8a / armeabi-v7a / x86 / x86_64) with identical features are in the Release assets.' },
     launch: { title: 'First launch', text: 'Install the APK (Android 8.0+), then follow the on-screen prompts: region check, storage permission, three notices and age selection.' },
     verify: { title: 'Verify the package', intro: 'Release APKs are signed by the same certificate; verify the certificate SHA-256 with the commands below (use the second line without the SDK):', label: 'Certificate fingerprint:', note: 'If the fingerprint does not match, do not install; go back to', releasesLink: 'Releases' },
