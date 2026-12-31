@@ -71,32 +71,16 @@ data class HomeWorld(
 /**
  * 主页上的一个已保存服务器
  *
- * @param lastPlayedMillis 最近加入时间：优先启动器记录的加入时间，
- * 老服务器没有记录时退化为 `servers.dat` 修改时间（添加/编辑时间），
- * 保证已有服务器也能进「最近游玩」混排，而不是永远排在世界后面被截掉。
- * @param lastPlayedMillis 最近一次从启动器加入该服务器的时间（毫秒）；
- * `servers.dat` 本身不记录这个时间，取自 [ServerLastPlayedStore] 的本地记录，
- * 从未从启动器加入过（或记录已清）时为 0。「全部世界」默认按这个值与
- * 本地世界的最后游玩时间混排，无时间的排在最后。
+ * @param lastPlayedMillis 最近加入时间（毫秒）：优先取 [ServerLastPlayedStore]
+ * 记录的从启动器加入时间；老服务器没有记录时退化为 `servers.dat` 修改时间
+ * （添加/编辑时间），保证已有服务器也能进主页与「全部世界」的最近游玩混排，
+ * 而不是永远排在世界后面被截掉。
  */
 data class HomeServer(
     val instance: Version,
     val server: ServerData,
     val lastPlayedMillis: Long = 0L
 )
-
-/** 服务器最近加入时间记录：servers.dat 无此字段，存启动器 MMKV，不改游戏数据。 */
-object ServerLastPlayedStore {
-    private const val PREFIX = "server_last_joined_v1:"
-    internal fun key(instanceName: String, address: String): String =
-        PREFIX + instanceName + "\n" + address.trim().lowercase()
-    fun recordJoined(instanceName: String, address: String) {
-        if (address.isBlank()) return
-        runCatching { launcherMMKV().putLong(key(instanceName, address), System.currentTimeMillis()).apply() }
-    }
-    fun lastJoinedMillis(instanceName: String, address: String): Long =
-        runCatching { launcherMMKV().getLong(key(instanceName, address), 0L) }.getOrDefault(0L).coerceAtLeast(0L)
-}
 
 /** 主页「最近游玩」一条：本地世界或已保存服务器，混排共用。 */
 sealed interface HomeRecentEntry {
@@ -427,12 +411,6 @@ object HomeDataProvider {
                     ServerLastPlayedStore.lastJoinedMillis(instance.getVersionName(), server.originIp)
                         .takeIf { it > 0L }
                         ?: runCatching { dataFile.lastModified() }.getOrDefault(0L)
-                    instance = instance,
-                    server = server,
-                    lastPlayedMillis = ServerLastPlayedStore.lastJoinedMillis(
-                        instanceName = instance.getVersionName(),
-                        address = server.originIp
-                    )
                 )
             }
         }.getOrElse { e ->
