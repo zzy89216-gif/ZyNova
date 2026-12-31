@@ -620,6 +620,19 @@ private fun customDark(
     )
 }
 
+//中性预设：和自定义配色一样用 materialkolor 按种子色生成整套配色，
+//Neutral 风格表面接近中性灰、只带一点种子色倾向，深浅色文字对比由色调阶梯保证。
+private val graphiteLight = customLight(Color(0xFF3B4046), PaletteStyle.Monochrome)
+private val graphiteDark = customDark(Color(0xFF3B4046), PaletteStyle.Monochrome)
+private val mistGrayLight = customLight(Color(0xFF66727C), PaletteStyle.Neutral)
+private val mistGrayDark = customDark(Color(0xFF66727C), PaletteStyle.Neutral)
+private val deepSeaLight = customLight(Color(0xFF17536E), PaletteStyle.Neutral)
+private val deepSeaDark = customDark(Color(0xFF17536E), PaletteStyle.Neutral)
+private val pineGreenLight = customLight(Color(0xFF2E5A44), PaletteStyle.Neutral)
+private val pineGreenDark = customDark(Color(0xFF2E5A44), PaletteStyle.Neutral)
+private val warmSandLight = customLight(Color(0xFF8C6D45), PaletteStyle.Neutral)
+private val warmSandDark = customDark(Color(0xFF8C6D45), PaletteStyle.Neutral)
+
 @Composable
 fun ZalithLauncherTheme(
     darkTheme: Boolean = isLauncherInDarkTheme(),
@@ -650,6 +663,11 @@ fun ZalithLauncherTheme(
                 ColorThemeType.VERDANTFIELD -> verdantFieldDark
                 ColorThemeType.URBAN_ASH -> urbanAshDark
                 ColorThemeType.VERDANT_DAWN -> verdantDawnDark
+                ColorThemeType.GRAPHITE -> graphiteDark
+                ColorThemeType.MIST_GRAY -> mistGrayDark
+                ColorThemeType.DEEP_SEA -> deepSeaDark
+                ColorThemeType.PINE_GREEN -> pineGreenDark
+                ColorThemeType.WARM_SAND -> warmSandDark
                 ColorThemeType.CUSTOM -> customDark(
                     color = customColor,
                     style = customPaletteStyle
@@ -665,6 +683,11 @@ fun ZalithLauncherTheme(
                 ColorThemeType.VERDANTFIELD -> verdantFieldLight
                 ColorThemeType.URBAN_ASH -> urbanAshLight
                 ColorThemeType.VERDANT_DAWN -> verdantDawnLight
+                ColorThemeType.GRAPHITE -> graphiteLight
+                ColorThemeType.MIST_GRAY -> mistGrayLight
+                ColorThemeType.DEEP_SEA -> deepSeaLight
+                ColorThemeType.PINE_GREEN -> pineGreenLight
+                ColorThemeType.WARM_SAND -> warmSandLight
                 ColorThemeType.CUSTOM -> customLight(
                     color = customColor,
                     style = customPaletteStyle
