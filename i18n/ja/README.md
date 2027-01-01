@@ -68,7 +68,7 @@ Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 
 ## Contributors
 
 <a href="https://github.com/zzy89216-gif/ZyNova/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova&max=50&columns=10" alt="ZyNova contributors" />
+  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova&max=1000&columns=10" alt="ZyNova contributors" />
 </a>
 
 ## ⭐ スター履歴
