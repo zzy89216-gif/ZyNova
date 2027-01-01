@@ -69,6 +69,7 @@ import com.movtery.zalithlauncher.context.COPY_LABEL_LINK
 import com.movtery.zalithlauncher.game.download.InstallJournal
 import com.movtery.zalithlauncher.game.download.InstallRecoveryResult
 import com.movtery.zalithlauncher.coroutine.Task
+import com.movtery.zalithlauncher.discord.DiscordPresence
 import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.filemanager.FileManagerLauncher
 import com.movtery.zalithlauncher.filemanager.events.FileManagerEvent
@@ -853,6 +854,8 @@ class MainActivity : BaseAppCompatActivity() {
     }
 
     override fun onDestroy() {
+        //关应用清 Discord 状态；旋转等重建不清（onResume 会重新挂发呆状态）
+        if (isFinishing) DiscordPresence.stop()
         //注销自己注册的插件代办处理器，防单例捕获已销毁 Activity
         PluginManager.clearActionHandler(pluginActionHandler)
         fmEventRegistrar?.stop()
@@ -1278,6 +1281,9 @@ class MainActivity : BaseAppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        //Discord 状态（实验性）：主界面/其他界面显示「正在 ZyNova Launcher 发呆」，
+        //失败/没装 Discord 安静跳过，绝不影响启动器
+        DiscordPresence.startIdle(this)
         ControlManager.checkDefaultAndRefresh(this@MainActivity)
         //回到前台：已启用但后台被杀断开的插件立即重连，不等退避计时
         PluginManager.onHostForeground(this@MainActivity)
