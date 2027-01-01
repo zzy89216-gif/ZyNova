@@ -280,6 +280,8 @@
     </application>
     <queries>
         <package android:name="net.kdt.pojavlaunch.ffmpeg"/>
+        <!-- Discord 游戏状态：检测 Discord 是否已安装 -->
+        <package android:name="com.discord"/>
         <intent>
             <action android:name="android.intent.action.MAIN" />
         </intent>

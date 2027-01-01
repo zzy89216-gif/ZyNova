@@ -41,3 +41,6 @@ local.properties
 website/node_modules/
 website/dist/
 website/dist-mirror/
+
+# Discord Social SDK 本体禁止再分发，绝不提交
+modules/ZalithLauncher/libs/discord_partner_sdk.aar

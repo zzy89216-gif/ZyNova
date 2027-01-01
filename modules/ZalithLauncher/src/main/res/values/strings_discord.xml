@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_discord_presence_title">Discord Rich Presence (Experimental)</string>
+    <string name="settings_discord_presence_summary">Show “Playing ZyNova Launcher” with the Minecraft version and elapsed time on Discord while playing. Requires the Discord app installed and signed in; skipped automatically otherwise.</string>
+    <string name="settings_discord_presence_server_title">Show server address in presence</string>
+    <string name="settings_discord_presence_server_summary">Off by default. When on, the server address configured for the current version is shown in your Discord presence.</string>
+</resources>

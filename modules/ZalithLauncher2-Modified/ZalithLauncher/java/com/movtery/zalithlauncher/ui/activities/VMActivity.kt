@@ -97,6 +97,7 @@ import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.bridge.ZLBridge
 import com.movtery.zalithlauncher.bridge.ZLBridgeStates
 import com.movtery.zalithlauncher.coroutine.DataBridge
+import com.movtery.zalithlauncher.discord.DiscordPresence
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.input.AWTCharSender
 import com.movtery.zalithlauncher.game.input.CharacterSenderStrategy
@@ -540,6 +541,18 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
             return
         }
 
+        //Discord 游戏状态（实验性）：失败/没装 Discord 都安静跳过，不影响启动
+        if (intent.getBooleanExtra(INTENT_RUN_GAME, false)) {
+            val config = runCatching {
+                intent.extras?.getParcelableSafely(INTENT_GAME_CONFIG, LaunchConfig::class.java)
+            }.getOrNull()
+            DiscordPresence.start(
+                context = this,
+                minecraftVersion = config?.version?.getMinecraftVersionOrNull(),
+                serverIp = config?.version?.getServerIp()
+            )
+        }
+
         //设置画面渲染输出回调
         CallbackBridge.setGraphicOutputListener {
             withHandler { onGraphicOutput() }
@@ -766,6 +779,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
     }
 
     override fun onDestroy() {
+        DiscordPresence.stop()
         //先停心跳再清标记：否则 Handler 可能在清掉之后又写回来，留下僵尸标记
         gameSessionHandler.removeCallbacks(gameSessionHeartbeat)
         clearGameSession(this)

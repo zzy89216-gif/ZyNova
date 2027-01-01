@@ -44,6 +44,29 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+
+      # Discord Social SDK（实验性游戏状态）：SDK 本体不进仓库，
+      # 官方构建从私有地址注入。未配置 secret 时跳过，功能自动关闭。
+      - name: Fetch Discord Social SDK (optional)
+        env:
+          DISCORD_SDK_URL: ${{ secrets.DISCORD_SDK_URL }}
+          DISCORD_SDK_SHA256: ${{ secrets.DISCORD_SDK_SHA256 }}
+        run: |
+          if [ -z "$DISCORD_SDK_URL" ]; then
+            echo "DISCORD_SDK_URL not configured; Discord presence disabled in this build"
+            exit 0
+          fi
+          curl -fsSL "$DISCORD_SDK_URL" -o /tmp/discord-sdk.zip
+          if [ -n "$DISCORD_SDK_SHA256" ]; then
+            echo "$DISCORD_SDK_SHA256  /tmp/discord-sdk.zip" | sha256sum -c -
+          fi
+          mkdir -p /tmp/discord-sdk
+          unzip -o -q /tmp/discord-sdk.zip -d /tmp/discord-sdk
+          AAR=$(find /tmp/discord-sdk -name discord_partner_sdk.aar | head -1)
+          test -n "$AAR"
+          cp "$AAR" modules/ZalithLauncher/libs/discord_partner_sdk.aar
+          echo "Discord SDK injected"
+
       # 单测先于编译：modules/ZyNova 与 modules/ZalithLauncher2-Modified 的 ZalithLauncher-test 里是纯 JVM 单测（无 Android Runtime 依赖），
       # 编译不过或断言失败就没必要再花十几分钟打包。
       # 模块有 universal 产品风味，单测任务按变体拆（testUniversalDebugUnitTest / testUniversalReleaseUnitTest），
