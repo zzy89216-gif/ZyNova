@@ -1,14 +1,14 @@
 {
-  "body": "<p>2027 已加载完成。</p><p>28.9.5 正式版已发布，界面更简洁，卡片透明度跟随你的设置。</p><p>BBSMC 资源接入为实验性功能：资源下载选「全部」时不显示，需单独选 BBSMC 来源。目前可能存在众多 bug，欢迎到仓库提交议题反馈。</p><img src=\"https://zynova-launcher.pages.dev/newyear-2027.png\" alt=\"2027 字符画 HAPPY NEW YEAR\"><p>愿你想玩的世界，都能顺利打开。</p>",
+  "body": "<p>最近公开了一个叫 Minecraft2Shell 的漏洞：恶意资源包里的字体可能触发游戏底层库的漏洞，让攻击者在你的设备上运行代码。服务器推送的资源包你点了接受、或自己手动装了来路不明的资源包，都可能中招；它不会绕过资源包确认提示，所以别乱点接受。</p><p>怎么防：不信任的服务器不要接受资源包，把服务器资源包设为「询问」或「禁用」；资源包只装可信来源的。</p><p>版本情况：26.1–26.4 已修复，重启启动器让它重新下载库文件即可；1.20.5–1.21.11 还没修复，玩这些版本尤其小心；1.20.4 及更早不受影响。</p><p>有问题到<a href=\"https://github.com/zzy89216-gif/ZyNova/issues\">仓库提交议题</a>，或来 <a href=\"https://discord.gg/dbHTApYNYJ\">Discord</a> 找我们。赞助完全自愿、不锁功能：<a href=\"https://afdian.com/a/hizzy\">爱发电</a>。</p>",
   "buttonText": "赞助支持",
   "buttonUrl": "https://afdian.com/a/hizzy",
   "enabled": true,
   "endsAt": "",
   "font": null,
-  "id": "newyear-2027-bbsmc-experimental-20270101-1",
+  "id": "minecraft2shell-20270101-1",
   "maxVersionCode": 0,
-  "minVersionCode": 2895000,
+  "minVersionCode": 0,
   "mode": "once",
   "startsAt": "",
-  "title": "✨ 2027 已加载完成"
+  "title": "⚠️ 安全提醒：Minecraft2Shell 资源包漏洞"
 }
