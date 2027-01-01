@@ -1,3 +1,6 @@
+# 全仓：所有 PR 必须经维护者 zhou 本人批准，成员不能自合
+* @zzy89216-gif
+
 # 插件工坊索引：上架 / 更新 / 下架 PR 必须经维护者评审
 /plugins/ @zzy89216-gif
 # 校验逻辑本身（审查 H-2）：改 workflow/脚本/CODEOWNERS/模板必须经
