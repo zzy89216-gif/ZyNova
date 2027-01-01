@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases。当前正式版 28.9.5，主下载（LATEST=stable）为 28.9.5 通用包；28.9.7 为测试版。
+// 数据来源：GitHub Releases。当前正式版 28.9.5，主下载（LATEST=stable）为 28.9.5 通用包；28.9.8 为测试版。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.9.8",
+    channel: "pre",
+    date: "2027-01-01",
+    notes: ["测试版（预发布，未真机验证）：修复主界面发呆状态不显示——发呆改用 Playing 类型、文案放详情行，退出游戏回发呆不再被清除；状态卡大图资产名 logo 需维护者在 Discord 后台 Art Assets 上传后显示。正式版仍为 28.9.5，官网主下载仍是 28.9.5 通用包。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.8",
+  },
   {
     version: "28.9.7",
     channel: "pre",

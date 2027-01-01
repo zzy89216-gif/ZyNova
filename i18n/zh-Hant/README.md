@@ -25,7 +25,7 @@
 
 <p align="center"><sub>預計累計裝機量 6,000+ 為維護者根據各渠道分發、下載等記錄估算，非精確統計；80% 為 2026-12-27 對 300 名用戶的調查。</sub></p>
 
-> 28.9.5（versionCode 2895000）為正式版，主下載為 28.9.5 通用包。28.9.7 為測試版（預發布，Discord 狀態崩潰修復與發呆/正在玩兩檔，未真機驗證），只在 Release 資產。
+> 28.9.5（versionCode 2895000）為正式版，主下載為 28.9.5 通用包。28.9.8 為測試版（預發布，Discord 發呆狀態改 Playing 類型顯示，未真機驗證），只在 Release 資產。
 
 > 📌 **Latest stable: 28.9.5** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.5/ZyNova-28.9.5.apk)
 
