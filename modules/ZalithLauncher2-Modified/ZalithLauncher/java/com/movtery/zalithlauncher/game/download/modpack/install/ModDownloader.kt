@@ -49,15 +49,20 @@ import com.movtery.zalithlauncher.utils.network.isInterruptedIOException
 import io.ktor.server.plugins.NotFoundException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeout
 import java.io.FileNotFoundException
 import java.util.concurrent.atomic.AtomicInteger
 
 private const val TAG = "ModDownloader"
+
+/** 单个模组链接解析超时：接口连不上时不能无限挂住下载界面 */
+private const val RESOLVE_TIMEOUT_MS = 30_000L
 
 /**
  * 整合包模组下载器
@@ -72,7 +77,7 @@ class ModDownloader(
 
         val resolvedFailures = AtomicInteger(0)
         val missingMods = AtomicInteger(0)
-        val tasks = prepareAll(resolvedFailures, missingMods)
+        val tasks = prepareAll(task, resolvedFailures, missingMods)
 
         try {
             task.runBatchDownloads(
@@ -112,14 +117,30 @@ class ModDownloader(
     }
 
     /** 并发解析全部模组的下载信息，解析失败的记入失败计数 */
-    private suspend fun prepareAll(resolvedFailures: AtomicInteger, missingMods: AtomicInteger): List<DownloadTask> =
+    private suspend fun prepareAll(
+        task: Task,
+        resolvedFailures: AtomicInteger,
+        missingMods: AtomicInteger
+    ): List<DownloadTask> =
         coroutineScope {
             val semaphore = Semaphore(maxDownloadThreads)
+            val resolvedCount = AtomicInteger(0)
+            if (mods.isNotEmpty()) {
+                task.updateMessage(
+                    androidText(R.string.download_modpack_install_get_mod_url, 0, mods.size)
+                )
+            }
             mods.map { mod ->
                 async(Dispatchers.IO) {
                     semaphore.withPermit {
                         try {
-                            prepare(mod)
+                            //单个模组解析超时只记该模组失败，不拖死整体，
+                            //避免接口连不上时界面无限卡在下载页
+                            withTimeout(RESOLVE_TIMEOUT_MS) { prepare(mod) }
+                        } catch (e: TimeoutCancellationException) {
+                            Logger.error(TAG, "Timed out resolving mod links: ${mod.outputFile?.name}", e)
+                            resolvedFailures.incrementAndGet()
+                            null
                         } catch (_: CancellationException) {
                             throw CancellationException("mod link resolving cancelled")
                         } catch (_: FileNotFoundException) {
@@ -135,6 +156,14 @@ class ModDownloader(
                             Logger.error(TAG, "Failed to resolve mod links: ${mod.outputFile?.name}", e)
                             resolvedFailures.incrementAndGet()
                             null
+                        } finally {
+                            val done = resolvedCount.incrementAndGet()
+                            task.updateMessage(
+                                androidText(
+                                    R.string.download_modpack_install_get_mod_url,
+                                    done, mods.size
+                                )
+                            )
                         }
                     }
                 }
