@@ -103,6 +103,7 @@ Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [Terracotta multiplayer (P2P)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/terracotta.md) |
 | [PCL multiplayer (experimental)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/pcl.md) |
 | [Hongshi multiplayer (experimental)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/hongshi.md) |
+| [Discord Rich Presence (experimental)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/discord-presence.md) |
 
 ### Downloads and network
 
