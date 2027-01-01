@@ -4452,3 +4452,5 @@ font 字段 + font-family 引用段，单独用时把 body 换成一段
 - Starling Rust 版示范插件：`examples/starling-rust-plugin/` 用插件接口注册 starling 引擎（下载页入口）、数据独立 ZyNova/Starling/、账号只用 logged_in 布尔不读密钥、许可证声明免费无广告；仓库不含 Starling 本体、CI 构建时下载校验后内嵌进插件包，本体不恢复内置，未真机验证。随 28.8.4 测试版发布（示范工程随仓库分发）。
 
 - 发版清单：版本更新同步 GitHub 个人主页（Profile README 版本、项目状态与下载入口），英文为主、中文只留格言。
+
+> 更新提醒：本仓库更新（发版、版本或项目状态变化）时，记得同步更新 zhou 的 GitHub 个人主页（`zzy89216-gif/zzy89216-gif` Profile README）。
