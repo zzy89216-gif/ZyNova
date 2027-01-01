@@ -73,6 +73,13 @@ Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 �
 
 ## Contributors
 
+- [@zzy89216-gif](https://github.com/zzy89216-gif): 유지보수자.
+- [@chalkyduke-dot](https://github.com/chalkyduke-dot): LWJGL 3.4.1 네이티브 라이브러리 업데이트(main에 병합됨).
+- [@Zynova-Dev](https://github.com/Zynova-Dev): 과거 개발 커밋.
+- [@MuseAiBot](https://github.com/MuseAiBot): AI 에이전트 커밋 명의(유지보수자 지시·검증 후 병합).
+
+이 목록에는 병합 기록이 있는 사람만 올립니다(병합된 PR, 공개된 플러그인, 번역·문서 병합). 실기기 버그 제보와 테스트版 검증은 릴리스 노트에서 감사하고, 후원은 별도로 감사하며 칭호와 바꾸지 않습니다.
+
 <a href="https://github.com/zzy89216-gif/ZyNova/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova" alt="ZyNova contributors" />
 </a>
