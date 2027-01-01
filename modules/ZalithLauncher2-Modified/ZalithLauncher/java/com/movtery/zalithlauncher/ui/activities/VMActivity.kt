@@ -779,7 +779,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
     }
 
     override fun onDestroy() {
-        DiscordPresence.stop()
+        //退出游戏回发呆状态（不要 stop 清状态：onDestroy 在 MainActivity.onResume
+        //之后执行，清掉会把刚要挂的发呆状态一起抹掉；关应用由 MainActivity 清）
+        DiscordPresence.backToIdle()
         //先停心跳再清标记：否则 Handler 可能在清掉之后又写回来，留下僵尸标记
         gameSessionHandler.removeCallbacks(gameSessionHeartbeat)
         clearGameSession(this)

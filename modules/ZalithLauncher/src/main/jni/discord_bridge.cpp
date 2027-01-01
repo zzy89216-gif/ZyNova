@@ -38,6 +38,7 @@ std::string ToString(JNIEnv* env, jstring value) {
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_movtery_zalithlauncher_discord_DiscordPresence_nativeStart(
         JNIEnv* env, jclass /*clazz*/, jlong applicationId, jint activityType,
+        jint statusDisplayType,
         jstring name, jstring details, jstring state,
         jlong startEpochMillis,
         jstring button1Label, jstring button1Url,
@@ -50,7 +51,13 @@ Java_com_movtery_zalithlauncher_discord_DiscordPresence_nativeStart(
         }
 
         discordpp::Activity activity;
+        // 类型只用 Playing：SDK 头文件明说只有 Playing 真正相关，
+        // CustomStatus(4) 是用户自定义状态、经 RPC 发不渲染（28.9.7 真机实测）。
         activity.SetType(static_cast<discordpp::ActivityTypes>(activityType));
+        if (statusDisplayType >= 0) {
+            activity.SetStatusDisplayType(
+                static_cast<discordpp::StatusDisplayTypes>(statusDisplayType));
+        }
         activity.SetName(ToString(env, name));
         activity.SetDetails(ToString(env, details));
         const std::string stateText = ToString(env, state);
@@ -65,6 +72,9 @@ Java_com_movtery_zalithlauncher_discord_DiscordPresence_nativeStart(
         }
 
         discordpp::ActivityAssets assets;
+        // 大图资产名固定 logo：须维护者在 Discord 开发者后台
+        // ZyNova Launcher 应用 -> Rich Presence -> Art Assets 上传
+        // 1024x1024 图标并命名 logo，未上传时状态卡大图为空（文字不受影响）。
         assets.SetLargeImage(std::string("logo"));
         assets.SetLargeText(std::string("ZyNova Launcher"));
         activity.SetAssets(assets);
