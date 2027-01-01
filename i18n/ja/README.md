@@ -67,15 +67,8 @@ Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 
 
 ## Contributors
 
-- [@zzy89216-gif](https://github.com/zzy89216-gif)：メンテナー。
-- [@chalkyduke-dot](https://github.com/chalkyduke-dot)：LWJGL 3.4.1 ネイティブライブラリ更新（main にマージ済み）。
-- [@Zynova-Dev](https://github.com/Zynova-Dev)：過去の開発コミット。
-- [@MuseAiBot](https://github.com/MuseAiBot)：AI エージェントのコミット名義（メンテナーの指示・確認後にマージ）。
-
-この一覧にはマージ記録のある人のみを載せます（マージ済み PR、公開プラグイン、翻訳・ドキュメントのマージ）。実機での不具合報告やテスト版の検証はリリースノートで感謝し、スポンサーは別途感謝します（称号とは交換しません）。
-
 <a href="https://github.com/zzy89216-gif/ZyNova/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova" alt="ZyNova contributors" />
+  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova&max=50&columns=10" alt="ZyNova contributors" />
 </a>
 
 ## ⭐ スター履歴

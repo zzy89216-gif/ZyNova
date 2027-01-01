@@ -75,15 +75,8 @@ Android 8.0 以上；下載 APK 後直接安裝，首次啟動依畫面提示操
 
 ## Contributors
 
-- [@zzy89216-gif](https://github.com/zzy89216-gif)：維護者。
-- [@chalkyduke-dot](https://github.com/chalkyduke-dot)：LWJGL 3.4.1 原生庫更新（提交已合併進主線）。
-- [@Zynova-Dev](https://github.com/Zynova-Dev)：歷史開發提交。
-- [@MuseAiBot](https://github.com/MuseAiBot)：AI 智能體提交身分（維護者指揮、驗收後合併）。
-
-貢獻者名單只記有合併記錄的人（PR 合併、插件上架、翻譯或文件合併）；真機定位問題、測測試版的進更新日誌特別感謝；贊助單獨感謝，不換名號。
-
 <a href="https://github.com/zzy89216-gif/ZyNova/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova" alt="ZyNova contributors" />
+  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova&max=50&columns=10" alt="ZyNova contributors" />
 </a>
 
 ## ⭐ 星標歷史

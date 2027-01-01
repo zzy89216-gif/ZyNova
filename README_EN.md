@@ -91,15 +91,8 @@ Pick by use: vanilla/modpacks — download the stable universal APK; heavy moddi
 
 ## Contributors
 
-- [@zzy89216-gif](https://github.com/zzy89216-gif): maintainer.
-- [@chalkyduke-dot](https://github.com/chalkyduke-dot): LWJGL 3.4.1 native library update (commits merged into main).
-- [@Zynova-Dev](https://github.com/Zynova-Dev): historical development commits.
-- [@MuseAiBot](https://github.com/MuseAiBot): AI agent commit identity (directed and verified by the maintainer before merging).
-
-This list only includes people with merged records (merged PRs, published plugins, merged translations or docs). Bug reports from real devices and beta testing are thanked in release notes; sponsorship is thanked separately and does not buy a title.
-
 <a href="https://github.com/zzy89216-gif/ZyNova/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova" alt="ZyNova contributors" />
+  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova&max=50&columns=10" alt="ZyNova contributors" />
 </a>
 
 ## ⭐ Star History
