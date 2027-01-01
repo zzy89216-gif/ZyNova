@@ -2,6 +2,13 @@
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {
+    version: "未发布",
+    channel: "pre",
+    date: "2027-01-01",
+    notes: ["未发布（已合并 main、未发版、未真机验证，正式版仍为 28.9.9）：修复导入整合包卡在下载界面——模组链接解析逐个加 30 秒超时，单个失败不再拖死整体导入，解析阶段显示已解析/总数进度。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/pull/161",
+  },
+  {
     version: "28.9.9",
     channel: "stable",
     date: "2027-01-01",
