@@ -22,6 +22,7 @@ jobs:
       OAUTH_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
       DISCORD_SDK_URL: ${{ secrets.DISCORD_SDK_URL }}
       DISCORD_SDK_SHA256: ${{ secrets.DISCORD_SDK_SHA256 }}
+      PRIVATE_ASSETS_DEPLOY_KEY: ${{ secrets.PRIVATE_ASSETS_DEPLOY_KEY }}
       CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
 
   Upload-to-Release:

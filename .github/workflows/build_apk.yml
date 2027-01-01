@@ -51,12 +51,29 @@ jobs:
         env:
           DISCORD_SDK_URL: ${{ secrets.DISCORD_SDK_URL }}
           DISCORD_SDK_SHA256: ${{ secrets.DISCORD_SDK_SHA256 }}
+          PRIVATE_ASSETS_DEPLOY_KEY: ${{ secrets.PRIVATE_ASSETS_DEPLOY_KEY }}
         run: |
-          if [ -z "$DISCORD_SDK_URL" ]; then
-            echo "DISCORD_SDK_URL not configured; Discord presence disabled in this build"
+          # 首选私有资产仓库（只读部署密钥拉取，SDK 本体不进公开仓库）；
+          # 私有仓里还没有 zip 时退回 DISCORD_SDK_URL；都没有则跳过，功能自动关闭。
+          if [ -n "$PRIVATE_ASSETS_DEPLOY_KEY" ]; then
+            mkdir -p ~/.ssh
+            printf '%s\n' "$PRIVATE_ASSETS_DEPLOY_KEY" > ~/.ssh/private_assets
+            chmod 600 ~/.ssh/private_assets
+            if GIT_SSH_COMMAND="ssh -i ~/.ssh/private_assets -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+                git clone --depth 1 git@github.com:zzy89216-gif/zynova-private-assets.git /tmp/private-assets 2>/dev/null; then
+              SDK_ZIP=$(ls /tmp/private-assets/discord-sdk.zip /tmp/private-assets/DiscordSocialSdk*.zip 2>/dev/null | head -1)
+              if [ -n "$SDK_ZIP" ]; then cp "$SDK_ZIP" /tmp/discord-sdk.zip; fi
+            fi
+            rm -f ~/.ssh/private_assets
+          fi
+          if [ ! -f /tmp/discord-sdk.zip ] && [ -n "$DISCORD_SDK_URL" ]; then
+            curl -fsSL "$DISCORD_SDK_URL" -o /tmp/discord-sdk.zip
+          fi
+          if [ ! -f /tmp/discord-sdk.zip ]; then
+            echo "Discord SDK not supplied; Discord presence disabled in this build"
             exit 0
           fi
-          curl -fsSL "$DISCORD_SDK_URL" -o /tmp/discord-sdk.zip
+          sha256sum /tmp/discord-sdk.zip
           if [ -n "$DISCORD_SDK_SHA256" ]; then
             echo "$DISCORD_SDK_SHA256  /tmp/discord-sdk.zip" | sha256sum -c -
           fi
