@@ -37,7 +37,7 @@ std::string ToString(JNIEnv* env, jstring value) {
 
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_movtery_zalithlauncher_discord_DiscordPresence_nativeStart(
-        JNIEnv* env, jclass /*clazz*/, jlong applicationId,
+        JNIEnv* env, jclass /*clazz*/, jlong applicationId, jint activityType,
         jstring name, jstring details, jstring state,
         jlong startEpochMillis,
         jstring button1Label, jstring button1Url,
@@ -50,7 +50,7 @@ Java_com_movtery_zalithlauncher_discord_DiscordPresence_nativeStart(
         }
 
         discordpp::Activity activity;
-        activity.SetType(discordpp::ActivityTypes::Playing);
+        activity.SetType(static_cast<discordpp::ActivityTypes>(activityType));
         activity.SetName(ToString(env, name));
         activity.SetDetails(ToString(env, details));
         const std::string stateText = ToString(env, state);
@@ -58,9 +58,11 @@ Java_com_movtery_zalithlauncher_discord_DiscordPresence_nativeStart(
             activity.SetState(stateText);
         }
 
-        discordpp::ActivityTimestamps timestamps;
-        timestamps.SetStart(static_cast<uint64_t>(startEpochMillis));
-        activity.SetTimestamps(timestamps);
+        if (startEpochMillis > 0) {
+            discordpp::ActivityTimestamps timestamps;
+            timestamps.SetStart(static_cast<uint64_t>(startEpochMillis));
+            activity.SetTimestamps(timestamps);
+        }
 
         discordpp::ActivityAssets assets;
         assets.SetLargeImage(std::string("logo"));

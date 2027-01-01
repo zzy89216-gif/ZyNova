@@ -546,8 +546,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
             val config = runCatching {
                 intent.extras?.getParcelableSafely(INTENT_GAME_CONFIG, LaunchConfig::class.java)
             }.getOrNull()
-            DiscordPresence.start(
-                context = this,
+            DiscordPresence.startGame(
+                activity = this,
                 minecraftVersion = config?.version?.getMinecraftVersionOrNull(),
                 serverIp = config?.version?.getServerIp()
             )
