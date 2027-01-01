@@ -16,6 +16,15 @@
  * NullPointerException（getPackageManager on null）直接拖崩启动器，
  * 且异步异常不在调用方 try/catch 范围内。所以这里反射调用初始化、
  * 全程主线程执行、任何失败安静跳过。
+ *
+ * ⚠️ 状态类型铁律（28.9.7 真机发呆状态不显示根因）：两档都必须用
+ * ActivityTypes::Playing（0）。SDK 头文件 discordpp.h 明说
+ * 「For the SDK, the only activity type that is really relevant is
+ * Playing. The others are provided for completeness.」，
+ * CustomStatus（4）是用户自己的自定义状态，应用经 RPC 发 type=4
+ * Discord 客户端不渲染（28.9.7 真机实测主界面无状态卡片）。
+ * 发呆文案放 details，并用 StatusDisplayType=Details 让状态行
+ * 直接显示发呆文案。
  */
 package com.movtery.zalithlauncher.discord
 
@@ -26,6 +35,7 @@ import android.os.Looper
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.utils.logging.Logger
+import java.lang.ref.WeakReference
 
 object DiscordPresence {
     private const val TAG = "DiscordPresence"
@@ -37,9 +47,12 @@ object DiscordPresence {
     private const val WEBSITE_URL = "https://zzy89216-gif.github.io/ZyNova/"
     private const val GITHUB_URL = "https://github.com/zzy89216-gif/ZyNova"
 
-    // discordpp::ActivityTypes：Playing=0，CustomStatus=4
+    // discordpp::ActivityTypes：只用 Playing=0（CustomStatus=4 经 RPC 不渲染，见文件头铁律）
     private const val TYPE_PLAYING = 0
-    private const val TYPE_CUSTOM_STATUS = 4
+
+    // discordpp::StatusDisplayTypes：Name=0，State=1，Details=2；-1 表示不设置（默认 Name）
+    private const val STATUS_DISPLAY_DEFAULT = -1
+    private const val STATUS_DISPLAY_DETAILS = 2
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -55,6 +68,15 @@ object DiscordPresence {
     @Volatile
     private var inGame = false
 
+    /**
+     * 最近一次挂发呆状态的 Activity（主界面）弱引用。
+     * 退出游戏时 VMActivity.onDestroy 在 MainActivity.onResume 之后才执行，
+     * 那时 onResume 的 startIdle 已因 inGame=true 跳过，必须靠这个引用补挂，
+     * 否则发呆状态会被随后的清理一起抹掉（28.9.7 真机问题之一）。
+     */
+    @Volatile
+    private var lastIdleActivity: WeakReference<Activity>? = null
+
     /** 本构建是否带 Discord SDK（官方构建带，自行编译默认不带） */
     val sdkAvailable: Boolean get() = BuildConfig.DISCORD_SDK_AVAILABLE
 
@@ -63,13 +85,15 @@ object DiscordPresence {
      * 游戏进行中不覆盖游戏状态。失败安静跳过，绝不影响启动器。
      */
     fun startIdle(activity: Activity) {
+        lastIdleActivity = WeakReference(activity)
         if (inGame) return
         update(
             activity = activity,
-            activityType = TYPE_CUSTOM_STATUS,
+            activityType = TYPE_PLAYING,
             details = "正在 ZyNova Launcher 发呆",
-            state = "正在 ZyNova Launcher 发呆",
-            startEpochMillis = 0L
+            state = null,
+            startEpochMillis = 0L,
+            statusDisplayType = STATUS_DISPLAY_DETAILS
         )
     }
 
@@ -96,14 +120,24 @@ object DiscordPresence {
             activityType = TYPE_PLAYING,
             details = details,
             state = state,
-            startEpochMillis = System.currentTimeMillis()
+            startEpochMillis = System.currentTimeMillis(),
+            statusDisplayType = STATUS_DISPLAY_DEFAULT
         )
     }
 
-    /** 游戏退出回主界面：回发呆状态。 */
-    fun backToIdle(activity: Activity) {
+    /**
+     * 游戏退出（VMActivity.onDestroy）时调用：回发呆状态，不要直接清状态。
+     * onDestroy 在 MainActivity.onResume 之后执行，靠 lastIdleActivity 补挂；
+     * 主界面已不存在（直接关应用等）才清状态。失败安静跳过。
+     */
+    fun backToIdle() {
         inGame = false
-        startIdle(activity)
+        val activity = lastIdleActivity?.get()
+        if (activity == null || activity.isFinishing || activity.isDestroyed) {
+            stop()
+        } else {
+            startIdle(activity)
+        }
     }
 
     /** 关应用时调用，清掉状态。失败安静忽略。 */
@@ -125,7 +159,8 @@ object DiscordPresence {
         activityType: Int,
         details: String,
         state: String?,
-        startEpochMillis: Long
+        startEpochMillis: Long,
+        statusDisplayType: Int
     ) {
         runOnMain {
             runCatching {
@@ -150,6 +185,7 @@ object DiscordPresence {
                 running = nativeStart(
                     APPLICATION_ID,
                     activityType,
+                    statusDisplayType,
                     "ZyNova Launcher",
                     details,
                     state,
@@ -212,6 +248,7 @@ object DiscordPresence {
     private external fun nativeStart(
         applicationId: Long,
         activityType: Int,
+        statusDisplayType: Int,
         name: String,
         details: String,
         state: String?,
