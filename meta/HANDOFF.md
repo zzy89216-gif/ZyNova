@@ -4480,3 +4480,4 @@ font 字段 + font-family 引用段，单独用时把 body 换成一段
 - **账号与密钥**：Application ID 是公开编号，写在 `DiscordPresence.kt`；Client Secret / Bot Token / Public Key 本功能都用不到，绝不写进仓库或聊天。免认证 Rich Presence 不拿用户令牌、不绑账号。
 - **状态**：注入管道与校验已于 2027-01-01 真构建验证（日志 `Discord SDK injected`、校验 OK）；真机状态显示未验，发版前必须真机验。
 
+- 2027-01-01 贡献者名单已按合并记录刷新（README 五语具名名单：维护者、chalkyduke-dot、Zynova-Dev、MuseAiBot；web-flow 为 GitHub 网页合并身份不列；只记有合并记录者，赞助单独感谢不换名号）。
