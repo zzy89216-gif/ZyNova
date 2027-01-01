@@ -72,10 +72,10 @@ Java_com_movtery_zalithlauncher_discord_DiscordPresence_nativeStart(
         }
 
         discordpp::ActivityAssets assets;
-        // 大图资产名固定 logo：须维护者在 Discord 开发者后台
-        // ZyNova Launcher 应用 -> Rich Presence -> Art Assets 上传
-        // 1024x1024 图标并命名 logo，未上传时状态卡大图为空（文字不受影响）。
-        assets.SetLargeImage(std::string("logo"));
+        // 大图直接传官网图标 https URL（外部图片），不依赖 Discord 后台
+        // Art Assets 上传 logo 资产：28.9.8 真机后台已传仍不显示，
+        // 改 URL 后所有用户开箱即有图标。
+        assets.SetLargeImage(std::string("https://zzy89216-gif.github.io/ZyNova/icon.png"));
         assets.SetLargeText(std::string("ZyNova Launcher"));
         activity.SetAssets(assets);
 

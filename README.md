@@ -35,16 +35,16 @@
 
 <p align="center"><sub>预计累计装机量 6,000+ 为维护者根据各渠道分发、下载等记录估算，非精确统计；80% 为 2026-12-27 对 300 名用户的调查。</sub></p>
 
-> 28.9.5（versionCode 2895000）为正式版，主下载为 28.9.5 通用包。28.9.8 为测试版（预发布，Discord 发呆状态改 Playing 类型显示，未真机验证），只在 Release 资产。
+> 28.9.9（versionCode 2899000）为正式版，主下载为 28.9.9 通用包。Discord 游戏状态（实验性）已转正：主界面发呆、游戏内正在玩，退出游戏回发呆，图标开箱即有。
 
 > 只受理最新正式版/测试版的 Bug 反馈；旧版本问题请自行升级验证，不升级的一律直接 Close，不提供任何技术支持。
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.5/ZyNova-28.9.5.apk"><img src="docs/assets/readme/download.png" width="560" alt="下载最新正式版 APK（Android 8.0+）"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk"><img src="docs/assets/readme/download.png" width="560" alt="下载最新正式版 APK（Android 8.0+）"></a>
 </p>
 
 <p align="center"><sub>
-最新正式版 <b>28.9.5</b> · Android 8.0+ · 通用 APK（分架构包见 Release 资产） · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
+最新正式版 <b>28.9.9</b> · Android 8.0+ · 通用 APK（分架构包见 Release 资产） · <a href="https://github.com/zzy89216-gif/ZyNova/releases">所有版本</a>
 </sub></p>
 
 <p align="center">
@@ -83,7 +83,7 @@
 | 账号与密钥 | 微软 / 离线 / 第三方 + 衣橱；密钥经 Android Keystore 加密 | 微软 / 离线 / 第三方 + 衣橱；令牌存 Room 数据库 |
 | 文档与语言 | 中英文档各 86 篇、5 个语言介绍页，官网中英日三语 | README 中文 / 英文 / 繁体中文，翻译经 Weblate |
 
-按用途选：只玩原版 / 整合包下载正式版通用包；爱装模组用快捷安装 / 收藏下载；想联机先试陶瓦 / 樱花；爱折腾再看实验性功能。最新正式版：28.9.5。
+按用途选：只玩原版 / 整合包下载正式版通用包；爱装模组用快捷安装 / 收藏下载；想联机先试陶瓦 / 樱花；爱折腾再看实验性功能。最新正式版：28.9.9。
 
 </details>
 

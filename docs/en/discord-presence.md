@@ -19,7 +19,8 @@ ZyNova is a Minecraft: Java Edition launcher for Android. On the main and other 
 - Application name: ZyNova Launcher
 - Description: ZyNova is a Minecraft: Java Edition launcher for Android. While playing with ZyNova, Discord presence shows “Playing ZyNova Launcher” with the Minecraft version and elapsed time, with buttons to the website and GitHub. Experimental; requires the Discord app installed and signed in. Server address is hidden by default and only shown if the user opts in.
 - Tags: `minecraft`, `launcher`, `android`, `java`, `zynova`
-- Large image asset key: `logo` (the maintainer must upload a 1024x1024 icon named `logo` under Rich Presence → Art Assets in the Discord developer portal for the ZyNova Launcher app; until then the card image is empty while text still shows, and propagation may take a while)
+- Large image: the website icon image URL (https://zzy89216-gif.github.io/ZyNova/icon.png) is passed directly; no portal Art Assets upload needed, the icon shows out of the box
+- Buttons: not seeing buttons on your own profile is a Discord rule; other people viewing your status see the Website and GitHub buttons and can tap them
 
 ## Building from source
 

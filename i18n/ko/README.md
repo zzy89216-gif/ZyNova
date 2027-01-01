@@ -25,15 +25,15 @@
 
 <p align="center"><sub>예상 누적 설치 6,000+는 각 채널 배포·다운로드 기록에 기반한 유지관리자 추정이며 정확한 통계가 아닙니다; 80%는 2026-12-27 사용자 300명 조사입니다.</sub></p>
 
-> 28.9.5(versionCode 2895000)은 정식판입니다. 메인 다운로드는 28.9.5 범용 APK입니다. 28.9.8은 베타(프리릴리스, Discord 대기 상태를 Playing 타입으로 바꿔 표시, 실기기 미검증)로 Release 자산에만 있습니다.
+> 28.9.9(versionCode 2899000)은 정식판입니다. 메인 다운로드는 28.9.9 범용 APK입니다. Discord 게임 상태(실험적)가 정식판에 포함됐습니다: 홈 화면 대기, 게임 중 플레이 표시, 종료 후 대기로 복귀, 아이콘 기본 표시.
 
-> 📌 **Latest stable: 28.9.5** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.5/ZyNova-28.9.5.apk)
+> 📌 **Latest stable: 28.9.9** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk)
 
 Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스에서 독립적으로 개발·배포하며 공식 빌드가 아닙니다.
 
 ## 다운로드
 
-- **Latest stable 28.9.5 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.5/ZyNova-28.9.5.apk>
+- **Latest stable 28.9.9 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk>
 
 Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 따르세요.
 
@@ -63,7 +63,7 @@ Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 �
 | 계정과 키 | Microsoft / 오프라인 / 서드파티 + 옷장; 키는 Android Keystore로 암호화 | Microsoft / 오프라인 / 서드파티 + 옷장; 토큰은 Room DB |
 | 문서와 언어 | 중·영 문서 각 85편, 언어 소개 5페이지, 공식 사이트 중·영·일 | README 중문 / 영문 / 번체중문, 번역은 Weblate |
 
-용도별 선택: 바닐라/모드팩은 정식 범용 APK; 모드를 많이 설치하면 빠른 설치/즐겨찾기 다운로드; 멀티는 테라코타/사쿠라부터; 이것저것 만져보려면 실험 기능 참고. 최신 정식 버전: 28.9.5.
+용도별 선택: 바닐라/모드팩은 정식 범용 APK; 모드를 많이 설치하면 빠른 설치/즐겨찾기 다운로드; 멀티는 테라코타/사쿠라부터; 이것저것 만져보려면 실험 기능 참고. 최신 정식 버전: 28.9.9.
 
 </details>
 
