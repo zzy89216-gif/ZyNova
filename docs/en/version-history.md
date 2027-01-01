@@ -16,7 +16,7 @@ release branch, so any historical version can be reviewed as complete source cod
   release branch; stage names such as `28.1.0 LTS` belong to their version branch.
 
 Current stable is **28.9.5** (2027-01-01); the website and README main download is the 28.9.5 universal APK. 28.9.1–28.9.4 are betas.
-## All historical versions (93 + 28.8.1 unreleased)
+## All historical versions (97 + 28.8.1 unreleased)
 
 | Version | Type | Date | Commit | Branch | Release |
 |---|---|---|---|---|---|
