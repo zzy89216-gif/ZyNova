@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases。当前正式版 28.9.5，主下载（LATEST=stable）为 28.9.5 通用包。
+// 数据来源：GitHub Releases。当前正式版 28.9.5，主下载（LATEST=stable）为 28.9.5 通用包；28.9.6 为测试版。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.9.6",
+    channel: "pre",
+    date: "2027-01-01",
+    notes: ["测试版（预发布，未真机验证）：新增 Discord 游戏状态（实验性）——玩游戏时 Discord 显示 Playing ZyNova Launcher、Minecraft 版本与时长，按钮跳官网与 GitHub，服务器地址默认不显示；手机需装 Discord 并登录。应用内公告换 Minecraft2Shell 资源包漏洞安全提醒。正式版仍为 28.9.5，官网主下载仍是 28.9.5 通用包。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.6",
+  },
   {
     version: "28.9.5",
     channel: "stable",

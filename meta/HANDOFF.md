@@ -4455,7 +4455,7 @@ font 字段 + font-family 引用段，单独用时把 body 换成一段
 
 > 更新提醒：本仓库更新（发版、版本或项目状态变化）时，记得同步更新 zhou 的 GitHub 个人主页（`zzy89216-gif/zzy89216-gif` Profile README）。
 
-- Discord 游戏状态（实验性，2027-01-01 接入）：官方 Social SDK 免认证 Rich Presence，显示 Playing ZyNova Launcher + Minecraft 版本 + 时长，按钮只跳官网与 GitHub，服务器地址默认不显示；未真机验证。SDK 私有仓注入全套见下节。
+- Discord 游戏状态（实验性，2027-01-01 接入）：官方 Social SDK 免认证 Rich Presence，显示 Playing ZyNova Launcher + Minecraft 版本 + 时长，按钮只跳官网与 GitHub，服务器地址默认不显示；随 28.9.6 测试版发布，未真机验证，等维护者真机测试后转正式版。SDK 私有仓注入全套见下节。
 
 ### Discord Social SDK 私有仓注入（实验性游戏状态，2027-01-01 落地）
 
@@ -4467,6 +4467,7 @@ font 字段 + font-family 引用段，单独用时把 body 换成一段
 - **头文件路径（2027-01-01 真踩过）**：aar 的 prefab 头文件在 `prefab/modules/discord_partner_sdk/include/discordpp.h`，include 目录直接导出，所以桥代码写 `#include <discordpp.h>`，**不是** `<discord_partner_sdk/discordpp.h>`——写错会在原生编译报 `fatal error: 'discord_partner_sdk/discordpp.h' file not found`，两仓同因。`DISCORDPP_IMPLEMENTATION` 必须在 include 前定义且全工程只定义一次。
 - **异常开关（2027-01-01 真踩过）**：ndk-build 默认 `-fno-exceptions`，桥代码用了 try/catch，Android.mk 的 `zynova_discord` 模块必须带 `LOCAL_CPPFLAGS += -std=c++17 -fexceptions`（Rust 仓在 `scripts/patch_upstream.py` 注入的 Android.mk 段里），少了报 `cannot use 'try' with exceptions disabled`。
 - **没 SDK 时**：私有仓没有 zip、secret 没配、或本地构建，都自动跳过注入，`DISCORD_SDK_AVAILABLE=false`，游戏状态功能自动关闭，构建照常出包。不要为了本地能编就把 aar 提交进仓库。
+- **全架构直接带（维护者 2027-01-01 定）**：SDK 全部 ABI（arm64-v8a / armeabi-v7a / x86 / x86_64）直接怼进包，不要为了省体积裁任何架构；分架构包带对应架构、通用包带全部（splits 配置含四架构 + universal，无 abiFilters 过滤；2027-01-01 真构建原生桥四架构均编译通过）。包体积实测：全部 APK 产物合计比无 SDK 时大约 31MB，Rust arm64 包大约 4MB。
 - **包体积影响**：aar 含 4 个 ABI 的 `libdiscord_partner_sdk.so`（arm64 约 8.4MB、v7a 约 5.4MB、x86 约 9.5MB、x86_64 约 9.0MB，未压缩），通用包预计增大约 30MB 量级、分架构包每包约 5–9MB 量级（APK 内压缩后更小，实测以构建产物为准）。发版前评估通用包体积，必要时考虑只给分架构包带 SDK。
 - **SDK 更新换新版步骤**：① 维护者登录 Discord 开发者后台 → ZyNova Launcher 应用 → 左侧「游戏」→ Social SDK「下载」，下最新版 C++ 大包（约 750MB，没有单独安卓包；首次需先填「快速开始」表单才解锁下载）；② 解压后取 `discord_social_sdk/lib/release/discord_partner_sdk.aar`（约 29MB），**千万别拿 `lib/debug/` 里的同名文件（约 280MB，调试版不能用）**；③ 把 aar 单独打成 `discord-sdk.zip`（zip 根目录就是 aar 本身），覆盖私有仓根目录同名文件；④ 算新 zip 的 SHA256，更新两仓 `DISCORD_SDK_SHA256` secret（GitHub 仓库 Settings → Secrets and variables → Actions，或用 API 加密写入）；⑤ 手动触发两仓构建验证：日志出现 `Discord SDK injected` 且校验 `OK`、原生桥编译过、产物包体积符合预期；⑥ 真机装 Discord 并登录，启动游戏看状态显示、退出清除。换版只动私有仓和 secret，不动公开仓代码（除非 SDK API 变了要改桥）。
 - **常见故障排查**：
