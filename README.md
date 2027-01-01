@@ -100,8 +100,12 @@
 ## ⭐ 星标历史
 
 <p align="center">
-  <a href="https://www.star-history.com/#zzy89216-gif/ZyNova&Date">
-    <img src="https://api.star-history.com/svg?repos=zzy89216-gif/ZyNova&type=Date" width="720" alt="ZyNova Star History" />
+  <a href="https://www.star-history.com/?repos=zzy89216-gif%2FZyNova&type=date&legend=top-left">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=zzy89216-gif/ZyNova&type=date&theme=dark&legend=top-left" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=zzy89216-gif/ZyNova&type=date&legend=top-left" />
+      <img src="https://api.star-history.com/chart?repos=zzy89216-gif/ZyNova&type=date&legend=top-left" width="720" alt="ZyNova Star History" />
+    </picture>
   </a>
 </p>
 
