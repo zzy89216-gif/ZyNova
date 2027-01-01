@@ -45,7 +45,7 @@ export const ja: Dict = {
       eyebrow: 'Android · Minecraft: Java Edition',
       h1a: 'Minecraft Javaを', h1b: 'Androidで実行',
       lead: 'バージョンやモッドパックのダウンロード、レンダラーの選択、4種類のマルチプレイ。AIアシスタントには53のツールがあり、API Key は各自でご用意ください。',
-      ctaDownload: '{v} APKをダウンロード', ctaAll: 'すべてのバージョン', ctaFeatures: 'Star をお願いします ⭐',
+      ctaDownload: '{v} APKをダウンロード', ctaAll: 'すべてのバージョン', ctaFeatures: 'Star をお願いします',
       meta: 'Android 8.0+ · 汎用APK · GPL-3.0 + 追加条項 · 非公式プロジェクト',
       altHome: 'ZyNova ホーム画面のスクリーンショット：最近プレイしたワールド、Minecraft ニュース、ゲーム起動ボタン',
       altAi: 'Fabric と Fabric API をインストール中のAIアシスタント',

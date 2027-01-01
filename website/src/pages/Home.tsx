@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { LINKS, downloadUrl } from '../config/links'
 import { LATEST } from '../config/releases'
-import { Chips, ExtLink, SectionHead, docPath } from '../components/ui'
+import { Chips, DownloadButton, ExtLink, SectionHead, docPath } from '../components/ui'
 import { asset, useI18n } from '../i18n'
 
 /* Home, clean rewrite. First screen: what it is, screenshot proof,
@@ -33,9 +33,9 @@ export default function Home() {
           <h1>{h.hero.h1a}<br />{h.hero.h1b}</h1>
           <p className="lead">{h.hero.lead}</p>
           <div className="cta">
-            <a className="btn primary big" href={downloadUrl(LATEST.version)}>
+            <DownloadButton>
               {h.hero.ctaDownload.replace('{v}', LATEST.version)}
-            </a>
+            </DownloadButton>
             <ExtLink href={LINKS.repo} className="btn big">GitHub ↗</ExtLink>
             <ExtLink href={LINKS.repo} className="btn big">{h.hero.ctaFeatures}</ExtLink>
           </div>
@@ -73,9 +73,9 @@ export default function Home() {
         </div>
         <div className="promo-foot">
           <p>{h.promo.foot}</p>
-          <a className="btn primary big" href={downloadUrl(LATEST.version)}>
+          <DownloadButton>
             {h.hero.ctaDownload.replace('{v}', LATEST.version)}
-          </a>
+          </DownloadButton>
         </div>
       </section>
 
@@ -209,9 +209,9 @@ export default function Home() {
           <div className="ver">{LATEST.version}</div>
           <p className="desc">{h.release.notesHint || LATEST.notes[0]}</p>
           <div className="cta">
-            <a className="btn primary big" href={downloadUrl(LATEST.version)}>
+            <DownloadButton>
               {h.release.ctaDownload}
-            </a>
+            </DownloadButton>
             <Link className="btn big" to="/changelog">{h.release.ctaChangelog}</Link>
             <ExtLink href={LINKS.discord} className="btn big">Discord</ExtLink>
             <ExtLink href={LINKS.repo} className="btn big">GitHub ↗</ExtLink>
