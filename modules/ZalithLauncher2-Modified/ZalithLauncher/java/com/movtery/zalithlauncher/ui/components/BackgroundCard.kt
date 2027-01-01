@@ -216,7 +216,7 @@ fun GlassSurface(
         Box(
             modifier = Modifier
                 .clip(shape)
-                .backgroundGlass(blur, color, influencedByBackground),
+                .backgroundGlass(blur, color, true),
             content = { content() }
         )
     }
@@ -251,7 +251,7 @@ fun GlassSurface(
         Box(
             modifier = Modifier
                 .clip(shape)
-                .backgroundGlass(blur, color, influencedByBackground),
+                .backgroundGlass(blur, color, true),
             content = { content() }
         )
     }
@@ -283,7 +283,7 @@ fun CardTitleLayout(
             contentColor = contentColor,
         ) {
             Column(
-                modifier = Modifier.backgroundGlass(blur, color, influencedByBackground),
+                modifier = Modifier.backgroundGlass(blur, color, true),
                 content = content
             )
         }
