@@ -4455,4 +4455,26 @@ font 字段 + font-family 引用段，单独用时把 body 换成一段
 
 > 更新提醒：本仓库更新（发版、版本或项目状态变化）时，记得同步更新 zhou 的 GitHub 个人主页（`zzy89216-gif/zzy89216-gif` Profile README）。
 
-- Discord 游戏状态（实验性，2027-01-01 接入）：官方 Social SDK 免认证 Rich Presence，Application ID 公开编号写在 `DiscordPresence.kt`；SDK 本体不进仓库，CI secret `DISCORD_SDK_URL`/`DISCORD_SDK_SHA256` 注入，未注入功能自动关闭；服务器地址默认不显示；未真机验证。
+- Discord 游戏状态（实验性，2027-01-01 接入）：官方 Social SDK 免认证 Rich Presence，显示 Playing ZyNova Launcher + Minecraft 版本 + 时长，按钮只跳官网与 GitHub，服务器地址默认不显示；未真机验证。SDK 私有仓注入全套见下节。
+
+### Discord Social SDK 私有仓注入（实验性游戏状态，2027-01-01 落地）
+
+> ⚠️ 这一套很容易出问题，改之前先读完本节。核心红线：**SDK 本体禁止进任何公开仓库**（Discord Social SDK Terms 禁止再分发 SDK 二进制；只能随应用成品分发）。源码里只有集成代码（原生桥、Kotlin 开关、CI 注入脚本），没有 SDK 文件。
+
+- **SDK 放哪**：私有仓库 `zzy89216-gif/zynova-private-assets`（private，别人看不到）根目录的 `discord-sdk.zip`，zip 里只放一个文件 `discord_partner_sdk.aar`（release 版）。当前版本 Social SDK 1.11.25943（2026-12-17 发布），aar 约 29MB。
+- **构建怎么拿到**：CI 的 `Fetch Discord Social SDK (optional)` 步骤用只读 deploy key 拉私有仓。两仓（ZyNova、zynova-Rust）Actions secret 名：`PRIVATE_ASSETS_DEPLOY_KEY`（只读部署私钥，公钥在私有仓 Deploy keys）、`DISCORD_SDK_SHA256`（zip 的 SHA256 校验值，构建时 `sha256sum -c` 钉死，值只存 secret、不写进文件/日志）；`DISCORD_SDK_URL` 是旧的无认证地址兜底，现行不用、保持为空。secret 值绝不写进仓库、文档或聊天。
+- **注入后放哪**：CI 解压 zip，把 `discord_partner_sdk.aar` 复制到 `modules/ZalithLauncher/libs/`（Rust 仓是 vendored 的 `upstream/zynova/modules/ZalithLauncher/libs/`，由 `scripts/patch_upstream.py` 注入桥代码，**不要直接改 vendored 目录、不要推回原版**）。`build.gradle.kts` 检测到该 aar 才置 `DISCORD_SDK_AVAILABLE=true` 并编译原生桥 `discord_bridge.cpp`（Android.mk 里 `import-module,prefab/discord_partner_sdk`）。
+- **头文件路径（2027-01-01 真踩过）**：aar 的 prefab 头文件在 `prefab/modules/discord_partner_sdk/include/discordpp.h`，include 目录直接导出，所以桥代码写 `#include <discordpp.h>`，**不是** `<discord_partner_sdk/discordpp.h>`——写错会在原生编译报 `fatal error: 'discord_partner_sdk/discordpp.h' file not found`，两仓同因。`DISCORDPP_IMPLEMENTATION` 必须在 include 前定义且全工程只定义一次。
+- **没 SDK 时**：私有仓没有 zip、secret 没配、或本地构建，都自动跳过注入，`DISCORD_SDK_AVAILABLE=false`，游戏状态功能自动关闭，构建照常出包。不要为了本地能编就把 aar 提交进仓库。
+- **包体积影响**：aar 含 4 个 ABI 的 `libdiscord_partner_sdk.so`（arm64 约 8.4MB、v7a 约 5.4MB、x86 约 9.5MB、x86_64 约 9.0MB，未压缩），通用包预计增大约 30MB 量级、分架构包每包约 5–9MB 量级（APK 内压缩后更小，实测以构建产物为准）。发版前评估通用包体积，必要时考虑只给分架构包带 SDK。
+- **SDK 更新换新版步骤**：① 维护者登录 Discord 开发者后台 → ZyNova Launcher 应用 → 左侧「游戏」→ Social SDK「下载」，下最新版 C++ 大包（约 750MB，没有单独安卓包；首次需先填「快速开始」表单才解锁下载）；② 解压后取 `discord_social_sdk/lib/release/discord_partner_sdk.aar`（约 29MB），**千万别拿 `lib/debug/` 里的同名文件（约 280MB，调试版不能用）**；③ 把 aar 单独打成 `discord-sdk.zip`（zip 根目录就是 aar 本身），覆盖私有仓根目录同名文件；④ 算新 zip 的 SHA256，更新两仓 `DISCORD_SDK_SHA256` secret（GitHub 仓库 Settings → Secrets and variables → Actions，或用 API 加密写入）；⑤ 手动触发两仓构建验证：日志出现 `Discord SDK injected` 且校验 `OK`、原生桥编译过、产物包体积符合预期；⑥ 真机装 Discord 并登录，启动游戏看状态显示、退出清除。换版只动私有仓和 secret，不动公开仓代码（除非 SDK API 变了要改桥）。
+- **常见故障排查**：
+  - 日志 `Discord SDK not supplied`：私有仓没有 zip，或 `PRIVATE_ASSETS_DEPLOY_KEY` 没配/被删，或 deploy key 被私有仓移除。查 secret 是否存在、私有仓根目录文件名是否为 `discord-sdk.zip`。
+  - `sha256sum` 校验失败：zip 换过但 secret 没同步更新，或上传的 zip 与算校验的不是同一个文件。重算 SHA256 并更新两仓 secret。
+  - `discordpp.h file not found`：头文件路径写错，见上（`<discordpp.h>`）。
+  - 原生桥 API 编译错误：SDK 大版本升级改了 API，对照新版 aar 里 `discordpp.h` 的签名改桥代码，两仓桥（原版 `modules/ZalithLauncher/src/main/jni/discord_bridge.cpp`、Rust `android/discord/discord_bridge.cpp`）要同步改。
+  - 状态不显示但构建正常：先确认包是带 SDK 的官方构建（`DISCORD_SDK_AVAILABLE=true`），手机装了 Discord 并已登录，设置里「Discord 游戏状态（实验性）」开关开着；大图资产名 `logo` 需在 Discord 后台 Rich Presence Art Assets 上传，未上传不阻塞文字状态。
+  - 时间戳单位：官方文档秒/毫秒说法冲突，桥代码暂按毫秒传，真机计时不对改秒。
+- **账号与密钥**：Application ID 是公开编号，写在 `DiscordPresence.kt`；Client Secret / Bot Token / Public Key 本功能都用不到，绝不写进仓库或聊天。免认证 Rich Presence 不拿用户令牌、不绑账号。
+- **状态**：注入管道与校验已于 2027-01-01 真构建验证（日志 `Discord SDK injected`、校验 OK）；真机状态显示未验，发版前必须真机验。
+

@@ -191,4 +191,4 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 - 发版清单：版本更新同步 GitHub 个人主页（Profile README 版本、项目状态与下载入口），全中文定版。
 
-- Discord 游戏状态（实验性，2027-01-01 接入）：官方 Social SDK 免认证 Rich Presence，Application ID 公开编号写在 `DiscordPresence.kt`；SDK 本体不进仓库，CI secret `DISCORD_SDK_URL`/`DISCORD_SDK_SHA256` 注入，未注入功能自动关闭；服务器地址默认不显示；未真机验证。
+- Discord 游戏状态（实验性，2027-01-01 接入）：官方 Social SDK 免认证 Rich Presence，服务器地址默认不显示，未真机验证。**SDK 本体禁止进公开仓**，放私有仓 `zzy89216-gif/zynova-private-assets` 根目录 `discord-sdk.zip`（内含 release 版 `discord_partner_sdk.aar`，约 29MB，当前 1.11.25943）；CI 用只读 deploy key 拉取，两仓 secret：`PRIVATE_ASSETS_DEPLOY_KEY`、`DISCORD_SDK_SHA256`（校验钉死，值不进文件/日志），`DISCORD_SDK_URL` 旧兜底保持为空。没 SDK 时功能自动关闭、构建照常。桥头文件写 `#include <discordpp.h>`（写成 `<discord_partner_sdk/discordpp.h>` 会编译失败，2027-01-01 真踩过）。换新版：后台下 C++ 大包（约 750MB）取 `lib/release/` 的 aar（**debug 版约 280MB 不能用**），打 zip 覆盖私有仓、重算 SHA256 更新两仓 secret、触发构建看日志 `Discord SDK injected`。包体积：通用包预计增大约 30MB 量级、分架构包约 5–9MB。完整步骤与故障排查见 HANDOFF.md「Discord Social SDK 私有仓注入」节。
