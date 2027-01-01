@@ -55,7 +55,7 @@ export const en: Dict = {
       title: 'Made for people who just want to play',
       lead: 'No tinkering. Open, pick a version, tap launch — Minecraft Java, right on your Android.',
       panels: [
-        { k: 'ZYNOVA', t: 'Open it. Play.', d: 'A big character model, account and version cards, and a round launch button. Long-press the version area to switch versions.', src: 'shots/home.jpg', cap: 'Stable 28.9.0 home screen' },
+        { k: 'ZYNOVA', t: 'Open it. Play.', d: 'A big character model, account and version cards, and a round launch button. Long-press the version area to switch versions.', src: 'shots/home.jpg', cap: 'Stable 28.9.5 home screen' },
         { k: 'DOWNLOAD', t: 'Get what you want to play', d: 'Versions, modpacks and mods in one place; quick install fetches required dependencies for you.', src: 'shots/download.jpg', cap: 'Download and manage game versions' },
         { k: 'AI ASSISTANT', t: 'Say it. AI installs it.', d: '53 tools to look up versions, install resources and analyse crashes. Bring your own API Key; no AI, no cost.', src: 'shots/ai-install.jpg', cap: 'AI assistant installing Fabric and Fabric API' },
         { k: 'MULTIPLAYER', t: 'Play together', d: 'Four ways to play multiplayer, including Terracotta and Sakura frp; PCL and Redstone are experimental — back up your worlds first.', src: 'shots/multiplayer.jpg', cap: 'Multiplayer screen' },
@@ -69,7 +69,7 @@ export const en: Dict = {
     },
     compare: {
       eyebrow: 'Full comparison', title: 'Every gap vs ZalithLauncher2',
-      lead: 'Latest stable is 28.9.0 (the website main download is this universal APK); 28.9.4 is a pre-release beta, not fully verified on real devices, and the main download does not switch. Plugins are entry-card level, the workshop lists 0, and Starling is not built in.',
+      lead: 'Latest stable is 28.9.5 (the website main download is this universal APK). Plugins are entry-card level, the workshop lists 0, and Starling is not built in.',
       cols: ['ZyNova', 'ZalithLauncher2 (upstream)'],
       rows: [
         ['Positioning', 'Deeply modified fork with its own name, package, repository and releases; unofficial. GPL-3.0 + additional terms', 'The upstream original. GPL-3.0 + additional naming terms'],
@@ -130,7 +130,7 @@ export const en: Dict = {
         { t: 'Content & multiplayer', d: 'Favorites and local archives, music player, recently played worlds and custom cards; Terracotta / PCL / Hongshi / Sakura multiplayer.', chips: ['Terracotta', 'PCL experimental', 'Hongshi experimental', 'Sakura'] },
         { t: 'Data & network', d: 'Game data lives in the public directory, logs in /ZyNova/logs; mirrors are used on demand, missing files fall back to official sources.' },
         { t: 'Resources & crash analysis', d: 'Modrinth / CurseForge search and install; built-in crash analyzer and log viewer to locate mod, Java, renderer and memory issues.' },
-        { t: 'Home screen & player model', d: 'Stable 28.9.0 home screen: large player model fully shown on the right, account and version cards, round launch button on the version card, long-press the version area to pick a version; animation presets and sounds, long-press the model for settings.' },
+        { t: 'Home screen & player model', d: 'Stable 28.9.5 home screen: large player model fully shown on the right, account and version cards, round launch button on the version card, long-press the version area to pick a version; animation presets and sounds, long-press the model for settings.' },
         { t: 'Plugins (experimental)', d: 'Separate-process extensions that can customize the home screen; enabling needs warning + lock-screen verification. The workshop currently lists 0 plugins.', chips: ['Experimental', 'In stable'] },
       ] as { t: string; d: string; chips?: string[] }[],
     },
@@ -165,7 +165,7 @@ export const en: Dict = {
       notesHint: 'Release notes are published on GitHub (in Chinese).',
     },
     v2: {
-      proof: ['Completely free · No ads', 'Stable 28.9.0', 'Android 8.0+', 'Universal APK'],
+      proof: ['Completely free · No ads', 'Stable 28.9.5', 'Android 8.0+', 'Universal APK'],
       shotCap: 'Real in-app UI (stable 28.9.0 home screen: large player model with account/version cards, round launch button, long-press the version area to pick a version).',
       pathsEyebrow: 'Pick by use case', pathsTitle: 'How do you want to play?',
       paths: [
@@ -213,7 +213,7 @@ export const en: Dict = {
   },
   download: {
     latest: { eyebrow: 'Latest stable', lead: 'Minecraft: Java Edition is required. After installation, follow the prompts for region check, storage permission, the three notices and age selection.', note: "Download only from this repository's Releases; installers from other sources are not ZyNova.", github: 'GitHub Releases' },
-    pre: { title: 'Beta', text: '{v} ({d}) is a pre-release beta, not fully verified on real devices; stable remains 28.9.0 and most users should download stable. The site main download stays the 28.9.0 universal APK and does not switch; per-ABI packages are only in Release assets.', none: 'No confirmed beta at the moment.', cta: 'View this beta Release' },
+    pre: { title: 'Beta', text: '{v} ({d}) is a pre-release beta, not fully verified on real devices; stable is 28.9.5. The site main download is the 28.9.5 universal APK; per-ABI packages are only in Release assets.', none: 'No confirmed beta at the moment.', cta: 'View this beta Release' },
     single: { title: 'The website links only the universal package', text: 'The website and intro pages link only the universal APK so nobody picks the wrong architecture; per-ABI packages (arm64-v8a / armeabi-v7a / x86 / x86_64) with identical features are in the Release assets.' },
     launch: { title: 'First launch', text: 'Install the APK (Android 8.0+), then follow the on-screen prompts: region check, storage permission, three notices and age selection.' },
     verify: { title: 'Verify the package', intro: 'Release APKs are signed by the same certificate; verify the certificate SHA-256 with the commands below (use the second line without the SDK):', label: 'Certificate fingerprint:', note: 'If the fingerprint does not match, do not install; go back to', releasesLink: 'Releases' },

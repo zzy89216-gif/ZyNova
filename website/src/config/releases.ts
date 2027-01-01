@@ -1,7 +1,13 @@
-// 数据来源：GitHub Releases。当前正式版 28.9.0；28.9.4 为测试版预发布，未真机全量验证。
-// 主下载（LATEST=stable）仍为 28.9.0 通用包；28.9.4 为测试版（预发布），不改 stable、不切换主下载。
+// 数据来源：GitHub Releases。当前正式版 28.9.5，主下载（LATEST=stable）为 28.9.5 通用包。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.9.5",
+    channel: "stable",
+    date: "2027-01-01",
+    notes: ["正式版：28.9.1–28.9.4 测试版内容转正。界面回退定版：按钮摆放与选项呈现恢复之前、只保留改短的说明文字；卡片不透明度恢复跟随背景不透明度设置；卡片间距收紧。", "自上一正式版 28.9.0 以来：AI 思考过程默认收起、公告点空白关闭、最近游玩与全部世界含服务器混排、BBSMC 资源接入、收藏多选安装、游戏内输入法与触摸偏移修复、MobileGlues 2.0.1.1 叠加缓冲对齐修复、上游服务器 ping 重做、新增颜色主题预设。", "升级影响：设置、账号、版本与渲染器配置保留，覆盖安装。官网主下载切换为 28.9.5 通用包，分架构包在 Release 资产。插件入口卡片级、工坊 0 条，Starling 不内置。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.5",
+  },
   {
     version: "28.9.4",
     channel: "pre",
