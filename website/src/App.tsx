@@ -1,9 +1,9 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { LINKS, downloadUrl } from './config/links'
+import { LINKS } from './config/links'
 import { LATEST } from './config/releases'
 import { langUrl, useI18n, type Lang } from './i18n'
-import { Logo } from './components/ui'
+import { DownloadButton, Logo } from './components/ui'
 import Home from './pages/Home'
 import Product from './pages/Product'
 import Download from './pages/Download'
@@ -91,9 +91,9 @@ export default function App() {
           </nav>
           <div className="header-side">
             {langs}
-            <a className="btn small primary nav-dl" href={downloadUrl(LATEST.version)}>
+            <DownloadButton className="btn small nav-dl">
               {t.ui.downloadApk}
-            </a>
+            </DownloadButton>
             <button type="button" ref={burgerRef} className="burger"
               aria-expanded={open} aria-controls="drawer" aria-label={t.nav.menu}
               onClick={() => setOpen(true)}>
@@ -116,9 +116,9 @@ export default function App() {
               <NavLink key={p} to={p} end={p === '/'} className={({ isActive }) =>
                 `navlink${isActive ? ' active' : ''}`}>{l}</NavLink>
             ))}
-            <a className="btn primary" href={downloadUrl(LATEST.version)}>
+            <DownloadButton className="btn primary">
               {t.ui.downloadApk} {LATEST.version}
-            </a>
+            </DownloadButton>
             {langs}
           </div>
         </>

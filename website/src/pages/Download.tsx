@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { LINKS, downloadUrl } from '../config/links'
+import { LINKS } from '../config/links'
 import { FINGERPRINT, LATEST, RELEASES } from '../config/releases'
-import { CopyButton, Disclaimer, ExtLink, PageHead, SectionHead } from '../components/ui'
+import { CopyButton, Disclaimer, DownloadButton, ExtLink, PageHead, SectionHead } from '../components/ui'
 import { useI18n } from '../i18n'
 
 /* Download, clean rewrite. One primary download (universal APK of
@@ -37,9 +37,9 @@ export default function Download() {
                 {t.home.v2.proof.map(x => <li key={x}>{x}</li>)}
               </ul>
               <div className="cta">
-                <a className="btn primary big" href={downloadUrl(LATEST.version)}>
+                <DownloadButton>
                   {t.ui.downloadApk}
-                </a>
+                </DownloadButton>
                 <ExtLink href={LINKS.releases} className="btn big">{d.latest.github}</ExtLink>
               </div>
             </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { LINKS } from '../config/links'
+import { LINKS, downloadUrl } from '../config/links'
+import { LATEST } from '../config/releases'
 import { asset, useI18n } from '../i18n'
 
 /* Shared primitives, clean rewrite. No reveal-on-scroll: content is
@@ -18,6 +19,13 @@ export function Logo() {
 export function ExtLink({ href, children, className = 'btn' }:
   { href: string; children: ReactNode; className?: string }) {
   return <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+}
+
+/* The one download action, reused by header, drawer, home and
+   download page so every surface links the same stable APK. */
+export function DownloadButton({ className = 'btn primary big', children }:
+  { className?: string; children: ReactNode }) {
+  return <a className={className} href={downloadUrl(LATEST.version)}>{children}</a>
 }
 
 export function PageHead({ eyebrow, title, lead }:
