@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases。当前正式版 28.9.5，主下载（LATEST=stable）为 28.9.5 通用包；28.9.6 为测试版。
+// 数据来源：GitHub Releases。当前正式版 28.9.5，主下载（LATEST=stable）为 28.9.5 通用包；28.9.7 为测试版。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.9.7",
+    channel: "pre",
+    date: "2027-01-01",
+    notes: ["测试版（预发布，未真机验证）：修复 28.9.6 Discord 状态未初始化崩溃；状态分两档——主界面/其他界面显示「正在 ZyNova Launcher 发呆」，玩游戏显示 Playing ZyNova Launcher、Minecraft 版本与时长，退出回发呆、关应用清除。正式版仍为 28.9.5，官网主下载仍是 28.9.5 通用包。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.7",
+  },
   {
     version: "28.9.6",
     channel: "pre",

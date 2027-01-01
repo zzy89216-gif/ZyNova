@@ -15,7 +15,7 @@ release branch, so any historical version can be reviewed as complete source cod
 - 28.3.1 was an abandoned development branch that never carried a version number, so it has no
   release branch; stage names such as `28.1.0 LTS` belong to their version branch.
 
-Current stable is **28.9.5** (2027-01-01); the website and README main download is the 28.9.5 universal APK. 28.9.6 is a beta (experimental Discord presence).
+Current stable is **28.9.5** (2027-01-01); the website and README main download is the 28.9.5 universal APK. 28.9.7 is a beta (Discord presence crash fix, idle/playing states).
 ## All historical versions (97 + 28.8.1 unreleased)
 
 | Version | Type | Date | Commit | Branch | Release |
@@ -119,3 +119,4 @@ Current stable is **28.9.5** (2027-01-01); the website and README main download 
 | 28.9.4 | Beta | 2027-01-01 | `bd0825a` | [release/v28.9.4](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.4) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.4) |
 | 28.9.5 | Stable | 2027-01-01 | `bae75db` | [release/v28.9.5](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.5) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.5) |
 | 28.9.6 | Beta | 2027-01-01 | `78b701e` | [release/v28.9.6](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.6) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.6) |
+| 28.9.7 | Beta | 2027-01-01 | `141de07` | [release/v28.9.7](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.7) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.7) |

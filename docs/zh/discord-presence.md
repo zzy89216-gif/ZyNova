@@ -1,6 +1,6 @@
 # Discord 游戏状态（实验性）
 
-ZyNova 是安卓 Minecraft Java 启动器。用 ZyNova 玩游戏时，可以在 Discord 资料上显示 **「正在玩 ZyNova Launcher」**，并带上当前 Minecraft 版本与游玩时长；状态里有两个按钮，分别跳到[官网](https://zzy89216-gif.github.io/ZyNova/)与 [GitHub 仓库](https://github.com/zzy89216-gif/ZyNova)，没有其他跳转。
+ZyNova 是安卓 Minecraft Java 启动器。在主界面/其他界面时显示 **「正在 ZyNova Launcher 发呆」**；用 ZyNova 玩游戏时切 **「正在玩 ZyNova Launcher」**，并带上当前 Minecraft 版本与游玩时长，退出游戏回发呆、关应用清除；状态里有两个按钮，分别跳到[官网](https://zzy89216-gif.github.io/ZyNova/)与 [GitHub 仓库](https://github.com/zzy89216-gif/ZyNova)，没有其他跳转。
 
 ## 怎么开
 
