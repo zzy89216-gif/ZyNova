@@ -162,9 +162,6 @@ android {
     externalNativeBuild {
         ndkBuild {
             path = file("src/main/jni/Android.mk")
-            if (discordSdkAvailable) {
-                arguments("DISCORD_SDK=1")
-            }
         }
     }
 

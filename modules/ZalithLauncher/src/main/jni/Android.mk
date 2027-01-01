@@ -116,7 +116,7 @@ $(info $(shell (rm $(HERE_PATH)/../jniLibs/*/libawt_headless.so)))
 
 # Discord 游戏状态原生桥（实验性）：仅官方构建注入 SDK 时编译。
 # SDK AAR 由 CI 放入 libs/（见 build.gradle.kts），不进仓库。
-ifeq ($(DISCORD_SDK),1)
+ifneq ($(wildcard $(HERE_PATH)/../../../libs/discord_partner_sdk.aar),)
 $(call import-module,prefab/discord_partner_sdk)
 LOCAL_PATH := $(HERE_PATH)
 include $(CLEAR_VARS)
