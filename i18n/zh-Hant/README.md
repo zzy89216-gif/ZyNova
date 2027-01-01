@@ -35,7 +35,7 @@ Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原�
 
 ## 下載
 
-- **Latest stable 28.9.0 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.5/ZyNova-28.9.5.apk>
+- **Latest stable 28.9.5 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.5/ZyNova-28.9.5.apk>
 
 Android 8.0 以上；下載 APK 後直接安裝，首次啟動依畫面提示操作。
 
