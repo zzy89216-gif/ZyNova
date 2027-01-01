@@ -181,7 +181,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
   云端编译与单测已绿（本机无 Java，只靠云端）。
 - 23 语言介绍页已补实验性插件条目（2026-12-24，翻译未逐字校对）。
 
-*最后更新：2027-01-01（最新正式版 28.9.5、最近测试版 28.8.8 内容已转正、28.8.1 未发布；插件 API v2 随正式版、启动区移植 ZL2 界面、圣诞帽与 Starling 内置移除，文档中英各 85 篇；插件实验性、协议未冻结；真机未验项见正文）。*
+*最后更新：2027-01-01（最新正式版 28.9.5、最近测试版 28.9.4 内容已转正、28.8.1 未发布；插件 API v2 随正式版、启动区移植 ZL2 界面、圣诞帽与 Starling 内置移除，文档中英各 85 篇；插件实验性、协议未冻结；真机未验项见正文）。*
 - 插件仓库命名规范（2026-12-24）：只能 `zynova-(作者名)-(名称)` 全小写 a-z/0-9/连字符，作者段=GitHub 用户名小写且与 downloadUrl owner 一致，名称段英文 kebab-case，official 作者段保留维护者，显示名可中文；CI 已校验打回并说明改名。28.7.11 工坊清空 0 条后无历史例外，所有条目一律按规范校验。
 
 - 渲染器更新（28.7.11 后续）：删除自动渲染器，旧 auto 配置全局与版本级迁移 MobileGlues；内置 6 渲染器（MobileGlues/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper 0.4.5/MobileGL 实验性，后三者仅 arm64）+ 3 Vulkan 驱动（Turnip 24.3.4/PanVK r11 Mali Android 12+/PurpleVK T-31v2 Adreno Android 11+）；渲染设置页删高级参数折叠与详细入口，参数在设置 → 高级设置全部开放，版本级可选渲染器与驱动。启动解析已改版本+设备能力双门控回退（见上④）。未真机验证：Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动、26.4.1 点启动全链路。
