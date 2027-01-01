@@ -12,7 +12,7 @@ export const RELEASES: Release[] = [
     version: "28.9.9",
     channel: "stable",
     date: "2027-01-01",
-    notes: ["正式版：Discord 游戏状态（实验性）转正——主界面显示「正在 ZyNova Launcher 发呆」，玩游戏显示「正在玩 ZyNova Launcher」、Minecraft 版本与时长，按钮跳官网与 GitHub（自己资料页看不到按钮是 Discord 规则，别人看能看到），服务器地址默认不显示；手机需装 Discord 并登录，没装自动跳过。", "修复退出游戏回主界面发呆状态不显示（状态只归主进程管，游戏进程退出不清状态）；状态卡图标改官网图标图片地址，不依赖后台上传。应用内公告为 Minecraft2Shell 资源包漏洞安全提醒。", "升级影响：设置、账号、版本与渲染器配置保留，覆盖安装。官网主下载切换为 28.9.9 通用包，分架构包在 Release 资产。"],
+    notes: ["正式版：Discord 游戏状态（实验性）转正——主界面显示「正在 ZyNova Launcher 发呆」，玩游戏显示「正在玩 ZyNova Launcher」、Minecraft 版本与时长，按钮跳官网与 GitHub（自己资料页看不到按钮是 Discord 规则，别人看能看到），服务器地址默认不显示；手机需装 Discord 并登录，没装自动跳过。", "修复退出游戏回主界面发呆状态不显示（状态只归主进程管，游戏进程退出不清状态）；状态卡图标改官网图标图片地址，不依赖后台上传。应用内公告现为欢迎使用 ZyNova Launcher（赞助支持按钮保留）。", "升级影响：设置、账号、版本与渲染器配置保留，覆盖安装。官网主下载切换为 28.9.9 通用包，分架构包在 Release 资产。"],
     url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.9",
   },
   {

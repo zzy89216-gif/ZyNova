@@ -134,7 +134,7 @@
   公告通知（`announcement.json`，always/once、点空白退出、特殊字体与受限 HTML）。
 - 工坊多镜像源链（pages.dev/GitHub Pages/jsDelivr 单文件/raw/API 兜底）+ 本地缓存，
   投稿仍一插件一 JSON；投稿硬规矩与仓库命名规范写进插件开发文档，CI 校验。
-- 版本分支：99 条 `release/v版本号`（2.5–28.9.5，含 28.8.1 仅分支未发布）永不删，规则见 AGENTS 第四节第 4.5 步，
+- 版本分支：102 条 `release/v版本号`（2.5–28.9.9，含 28.8.1 仅分支未发布）永不删，规则见 AGENTS 第四节第 4.5 步，
   清单见 `docs/zh/version-history.md`。
 - 未验证：Python Chaquopy 真机集成、皮肤自转与手势冲突、`game_exited` 跨进程送达。
 
