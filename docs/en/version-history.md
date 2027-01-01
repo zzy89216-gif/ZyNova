@@ -118,4 +118,4 @@ Current stable is **28.9.5** (2027-01-01); the website and README main download 
 | 28.9.3 | Beta | 2026-12-31 | `5a43886` | [release/v28.9.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.3) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.3) |
 | 28.9.4 | Beta | 2027-01-01 | `bd0825a` | [release/v28.9.4](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.4) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.4) |
 | 28.9.5 | Stable | 2027-01-01 | `bae75db` | [release/v28.9.5](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.5) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.5) |
-| 28.9.6 | Beta | 2027-01-01 | `待填` | [release/v28.9.6](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.6) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.6) |
+| 28.9.6 | Beta | 2027-01-01 | `78b701e` | [release/v28.9.6](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.6) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.6) |
