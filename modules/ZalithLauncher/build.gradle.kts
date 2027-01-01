@@ -150,6 +150,15 @@ android {
 
     ndkVersion = "25.2.9519653"
 
+    //Discord Social SDK（实验性游戏状态）：SDK 本体受 Discord 条款约束、
+    //不进仓库。官方构建由 CI 注入 libs/discord_partner_sdk.aar；
+    //没有这个文件时功能自动关闭，构建照常（DISCORD_SDK_AVAILABLE=false）。
+    val discordSdkAar = file("libs/discord_partner_sdk.aar")
+    val discordSdkAvailable = discordSdkAar.isFile
+    defaultConfig {
+        buildConfigField("boolean", "DISCORD_SDK_AVAILABLE", discordSdkAvailable.toString())
+    }
+
     externalNativeBuild {
         ndkBuild {
             path = file("src/main/jni/Android.mk")

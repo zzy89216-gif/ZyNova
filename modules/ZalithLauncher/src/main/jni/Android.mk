@@ -113,3 +113,17 @@ include $(BUILD_SHARED_LIBRARY)
 # delete fake libs after linked
 $(info $(shell (rm $(HERE_PATH)/../jniLibs/*/libawt_headless.so)))
 
+
+# Discord 游戏状态原生桥（实验性）：仅官方构建注入 SDK 时编译。
+# SDK AAR 由 CI 放入 libs/（见 build.gradle.kts），不进仓库。
+ifneq ($(wildcard $(HERE_PATH)/../../../libs/discord_partner_sdk.aar),)
+$(call import-module,prefab/discord_partner_sdk)
+LOCAL_PATH := $(HERE_PATH)
+include $(CLEAR_VARS)
+LOCAL_MODULE := zynova_discord
+LOCAL_SRC_FILES := discord_bridge.cpp
+LOCAL_LDLIBS := -llog
+LOCAL_SHARED_LIBRARIES := discord_partner_sdk
+LOCAL_CPPFLAGS += -std=c++17
+include $(BUILD_SHARED_LIBRARY)
+endif

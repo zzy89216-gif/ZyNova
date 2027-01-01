@@ -296,6 +296,31 @@ fun LauncherSettingsScreen(
                 }
             }
 
+            //Discord 游戏状态（实验性）
+            AnimatedItem(scope) { yOffset ->
+                SettingsCardColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
+                ) {
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Top,
+                        unit = AllSettings.discordPresenceEnabled,
+                        title = stringResource(R.string.settings_discord_presence_title),
+                        summary = stringResource(R.string.settings_discord_presence_summary),
+                    )
+
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Bottom,
+                        unit = AllSettings.discordPresenceShowServer,
+                        title = stringResource(R.string.settings_discord_presence_server_title),
+                        summary = stringResource(R.string.settings_discord_presence_server_summary),
+                    )
+                }
+            }
+
             //启动器背景设置板块
             LocalBackgroundViewModel.current?.let { backgroundViewModel ->
                 AnimatedItem(scope) { yOffset ->

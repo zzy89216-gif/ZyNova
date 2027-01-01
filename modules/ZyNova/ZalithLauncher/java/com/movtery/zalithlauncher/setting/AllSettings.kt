@@ -1118,6 +1118,15 @@ object AllSettings : SettingsRegistry() {
     /**
      * 在游戏菜单悬浮窗上显示帧率
      */
+    /**
+     * Discord 游戏状态（实验性）：玩游戏时在 Discord 显示
+     * 「Playing ZyNova Launcher」。默认开，可关；没装 Discord 自动跳过。
+     */
+    val discordPresenceEnabled = boolSetting("discordPresenceEnabled", true)
+
+    /** Discord 状态里是否显示服务器地址。默认关，保护隐私。 */
+    val discordPresenceShowServer = boolSetting("discordPresenceShowServer", false)
+
     val showFPS = boolSetting("showFPS", true)
 
     /**

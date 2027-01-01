@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_discord_presence_title">Discord 游戏状态（实验性）</string>
+    <string name="settings_discord_presence_summary">玩游戏时在 Discord 显示「正在玩 ZyNova Launcher」与 Minecraft 版本、时长。需手机装有 Discord 并登录；没装自动跳过。</string>
+    <string name="settings_discord_presence_server_title">在状态中显示服务器地址</string>
+    <string name="settings_discord_presence_server_summary">默认关。打开后，当前版本配置的服务器地址会显示在 Discord 状态里。</string>
+</resources>

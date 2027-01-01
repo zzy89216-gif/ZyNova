@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_discord_presence_title">Discord ゲームステータス（実験的）</string>
+    <string name="settings_discord_presence_summary">プレイ中に Discord へ「ZyNova Launcher をプレイ中」と Minecraft のバージョン・経過時間を表示します。Discord アプリのインストールとログインが必要です。未インストール時は自動でスキップします。</string>
+    <string name="settings_discord_presence_server_title">ステータスにサーバーアドレスを表示</string>
+    <string name="settings_discord_presence_server_summary">既定はオフ。オンにすると、現在のバージョンに設定されたサーバーアドレスが Discord ステータスに表示されます。</string>
+</resources>

@@ -64,3 +64,6 @@
 
 # SoraEditor language-textmate
 -keep class org.jcodings.** { *; }
+
+# Discord 游戏状态 JNI 桥
+-keep class com.movtery.zalithlauncher.discord.** { *; }
