@@ -11,7 +11,7 @@
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;overflow-x:clip;scrollbar-gutter:stable}
+html{scroll-behavior:smooth;overflow-x:clip;scrollbar-gutter:stable;scroll-padding-top:84px}
 body{overflow-x:clip}
 #root{min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
@@ -291,10 +291,11 @@ details.toc li.sub button{padding-left:26px;font-size:15px}
 .promo-d{position:relative;color:rgba(255,255,255,.82);font-size:16px;max-width:30em;margin:0 auto}
 .promo-shot{position:relative;margin:32px 0 0;overflow:hidden;border-radius:18px}
 .promo-shot img{display:block;width:100%;height:auto;aspect-ratio:2000/905;object-fit:contain;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:#000}
-.promo-shot figcaption{position:absolute;left:0;right:0;bottom:0;margin:0;padding:26px 16px 12px;color:rgba(255,255,255,.85);font-size:13px;background:rgba(0,0,0,.72)}
+.promo-shot figcaption{margin:0;padding:12px 16px 4px;color:var(--muted);font-size:13px;text-align:center}
 .promo-foot{text-align:center;padding:36px 0 8px}
 .promo-foot p{color:var(--ink2);margin:0 0 18px;font-size:16px}
 @media (max-width:760px){
+  .header{position:static}
   .promo{padding-top:44px}
   .promo-grid{grid-template-columns:minmax(0,1fr)}
   .promo-panel{padding:32px 22px 22px;border-radius:24px}
