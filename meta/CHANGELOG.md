@@ -5,6 +5,12 @@
 
 ## [未发布]
 
+## [28.9.7] - 2027-01-01（测试版）
+
+- 修复 28.9.6 Discord 状态崩溃：SDK 创建 Client 前补初始化（setEngineActivity 传 Activity），此前内部 Context 为空、连接时空指针拖崩启动器；现全程主线程、失败安静跳过，Discord 异常不再影响启动器。
+- Discord 状态分两档：主界面/其他界面显示「正在 ZyNova Launcher 发呆」，启动游戏切「Playing ZyNova Launcher」+ Minecraft 版本 + 时长，退出游戏回发呆，关应用清除；按钮仍只跳官网与 GitHub，服务器地址默认不显示。
+- 升级影响：设置、账号、版本与渲染器配置保留，覆盖安装。正式版仍为 28.9.5，官网主下载仍是 28.9.5 通用包，本测试版只在 Release 资产。未真机验证，等维护者真机测试。
+
 ## [28.9.6] - 2027-01-01（测试版）
 
 - Discord 游戏状态（实验性）：官方 Social SDK 安卓免认证 Rich Presence，玩游戏时 Discord 显示「Playing ZyNova Launcher」+ Minecraft 版本 + 时长，按钮跳官网与 GitHub；服务器地址默认不显示，设置里可关。手机需装 Discord 并登录，没装自动跳过不影响启动。SDK 全部架构（arm64-v8a / armeabi-v7a / x86 / x86_64）直接带进包，分架构包带对应架构、通用包带全部；包体积相应增大。未真机验证，等维护者真机测试。

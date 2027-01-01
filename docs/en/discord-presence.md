@@ -1,6 +1,6 @@
 # Discord Rich Presence (Experimental)
 
-ZyNova is a Minecraft: Java Edition launcher for Android. While playing with ZyNova, your Discord profile can show **“Playing ZyNova Launcher”** with the current Minecraft version and elapsed time. The presence has two buttons linking to the [website](https://zzy89216-gif.github.io/ZyNova/) and the [GitHub repository](https://github.com/zzy89216-gif/ZyNova), and no other links.
+ZyNova is a Minecraft: Java Edition launcher for Android. On the main and other screens it shows **“正在 ZyNova Launcher 发呆”** (idling in ZyNova Launcher); while playing it switches to **“Playing ZyNova Launcher”** with the current Minecraft version and elapsed time, back to idle after exiting the game, and cleared when the app closes. The presence has two buttons linking to the [website](https://zzy89216-gif.github.io/ZyNova/) and the [GitHub repository](https://github.com/zzy89216-gif/ZyNova), and no other links.
 
 ## How to enable
 
