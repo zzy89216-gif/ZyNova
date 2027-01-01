@@ -15,7 +15,7 @@ release branch, so any historical version can be reviewed as complete source cod
 - 28.3.1 was an abandoned development branch that never carried a version number, so it has no
   release branch; stage names such as `28.1.0 LTS` belong to their version branch.
 
-Current stable is **28.9.9** (2027-01-01); the website and README main download is the 28.9.9 universal APK (Discord Rich Presence in stable).
+Current stable is **28.9.9** (2027-01-01); the website and README main download is the 28.9.9 universal APK (Discord Rich Presence in stable). Unreleased (merged to main, not released, not verified on a real device): fixed modpack import getting stuck on the download screen — each mod link resolution now times out after 30 seconds, a single failure no longer blocks the whole import, and resolution progress (resolved/total) is shown (PR #161).
 ## All historical versions (101 + 28.8.1 unreleased)
 
 | Version | Type | Date | Commit | Branch | Release |
