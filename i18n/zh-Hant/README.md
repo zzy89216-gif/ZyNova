@@ -76,7 +76,7 @@ Android 8.0 以上；下載 APK 後直接安裝，首次啟動依畫面提示操
 ## Contributors
 
 <a href="https://github.com/zzy89216-gif/ZyNova/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova&max=50&columns=10" alt="ZyNova contributors" />
+  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova&max=1000&columns=10" alt="ZyNova contributors" />
 </a>
 
 ## ⭐ 星標歷史
