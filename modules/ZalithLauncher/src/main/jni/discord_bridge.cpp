@@ -18,7 +18,7 @@
 #include <string>
 
 #define DISCORDPP_IMPLEMENTATION
-#include <discord_partner_sdk/discordpp.h>
+#include <discordpp.h>
 
 namespace {
 constexpr const char* kTag = "ZyNovaDiscord";
