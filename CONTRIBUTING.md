@@ -27,3 +27,12 @@
 By contributing, you agree that your contribution is licensed under
 GPL-3.0 with the Additional Terms under Section 7 (see `LICENSE`),
 and that you have the right to grant that license.
+
+## PR 规矩
+
+1. PR 模板填全：改了什么、为什么改、怎么验证、影响哪块，没填不审。
+2. 用 AI 明说：标题末尾加模型名，描述写清 AI 参与范围和真机验证情况，没真机就写没真机；没用 AI 也要声明。
+3. 一个 PR 只干一件事，超过 200 行先拆，拆不了先开议题跟维护者说。
+4. 碰账号令牌、AI 密钥、插件签名、下载校验的，严格审查，维护者没看懂不合。
+5. 作者讲不清自己代码的，直接关，不替他逐行擦屁股。
+6. 证据造假、隐瞒 AI 使用的，关 PR 拉黑。测试结果、截图、日志不许造假。
