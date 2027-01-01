@@ -1,13 +1,13 @@
 {
-  "body": "<p>2027 已加载完成。</p><p>新的一年第一版，界面更简洁，资源多了一个 BBSMC，游戏里输入法也修好了。</p><img src=\"https://zynova-launcher.pages.dev/newyear-2027.png\" alt=\"2027 字符画 HAPPY NEW YEAR\"><p>愿你想玩的世界，都能顺利打开。</p>",
+  "body": "<p>2027 已加载完成。</p><p>28.9.5 正式版已发布，界面更简洁，卡片透明度跟随你的设置。</p><p>BBSMC 资源接入为实验性功能：资源下载选「全部」时不显示，需单独选 BBSMC 来源。目前可能存在众多 bug，欢迎到仓库提交议题反馈。</p><img src=\"https://zynova-launcher.pages.dev/newyear-2027.png\" alt=\"2027 字符画 HAPPY NEW YEAR\"><p>愿你想玩的世界，都能顺利打开。</p>",
   "buttonText": "赞助支持",
   "buttonUrl": "https://afdian.com/a/hizzy",
   "enabled": true,
   "endsAt": "",
   "font": null,
-  "id": "newyear-2027-loaded-100-20261231-1",
+  "id": "newyear-2027-bbsmc-experimental-20270101-1",
   "maxVersionCode": 0,
-  "minVersionCode": 2892000,
+  "minVersionCode": 2895000,
   "mode": "once",
   "startsAt": "",
   "title": "✨ 2027 已加载完成"
