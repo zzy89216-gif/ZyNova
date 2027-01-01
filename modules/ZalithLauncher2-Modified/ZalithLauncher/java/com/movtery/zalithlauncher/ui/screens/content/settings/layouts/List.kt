@@ -74,7 +74,6 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.unit.EnumSettingUnit
 import com.movtery.zalithlauncher.setting.unit.StringListSettingUnit
 import com.movtery.zalithlauncher.setting.unit.StringSettingUnit
-import com.movtery.zalithlauncher.ui.components.CheckChip
 import com.movtery.zalithlauncher.ui.components.IDItem
 import com.movtery.zalithlauncher.ui.components.SimpleListItem
 import com.movtery.zalithlauncher.ui.components.TitleAndSummary
@@ -251,16 +250,10 @@ fun <E> ListSettingsCard(
         innerShape = innerShape,
         summary = summary,
         middleLayout = {
-            CheckChip(
-                selected = true,
-                enabled = enabled,
-                onClick = { expanded = !expanded },
-                label = {
-                    Text(
-                        text = getItemText(selectedItem),
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
+            Text(
+                modifier = Modifier.alpha(0.7f),
+                text = stringResource(R.string.settings_element_selected, getItemText(selectedItem)),
+                style = MaterialTheme.typography.labelSmall
             )
         },
         trailingIcon = trailingIcon,

@@ -516,7 +516,6 @@ private fun ConversationSidebar(
 ) {
     BackgroundCard(
         modifier = modifier,
-        influencedByBackground = false,
         shape = RectangleShape,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {

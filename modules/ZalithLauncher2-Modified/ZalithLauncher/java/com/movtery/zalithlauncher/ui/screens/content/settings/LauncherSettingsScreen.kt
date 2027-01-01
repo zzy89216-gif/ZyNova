@@ -224,7 +224,6 @@ fun LauncherSettingsScreen(
                         onRadioClick = { enum ->
                             if (enum == ColorThemeType.CUSTOM) customColorOperation = CustomColorOperation.Dialog
                         },
-                        influencedByBackground = false
                     )
 
                     ListSettingsCard(
@@ -234,7 +233,6 @@ fun LauncherSettingsScreen(
                         items = DarkMode.entries,
                         title = stringResource(R.string.settings_launcher_dark_mode_title),
                         getItemText = { stringResource(it.textRes) },
-                        influencedByBackground = false
                     )
 
                     ListSettingsCard(
@@ -248,7 +246,6 @@ fun LauncherSettingsScreen(
                         onValueChange = {
                             applyLanguage(it)
                         },
-                        influencedByBackground = false
                     )
 
                     SwitchSettingsCard(
@@ -257,7 +254,6 @@ fun LauncherSettingsScreen(
                         unit = AllSettings.launcherFestivalEffects,
                         title = stringResource(R.string.settings_launcher_festivals_effects_title),
                         summary = stringResource(R.string.settings_launcher_festivals_effects_summary),
-                        influencedByBackground = false
                     )
 
                     SwitchSettingsCard(
@@ -266,7 +262,6 @@ fun LauncherSettingsScreen(
                         unit = AllSettings.launcherHighRefreshRate,
                         title = stringResource(R.string.settings_launcher_high_refresh_rate_title),
                         summary = stringResource(R.string.settings_launcher_high_refresh_rate_summary),
-                        influencedByBackground = false
                     )
 
                     SwitchSettingsCard(
@@ -275,7 +270,6 @@ fun LauncherSettingsScreen(
                         unit = AllSettings.launcherFullScreen,
                         title = stringResource(R.string.settings_launcher_full_screen_title),
                         summary = stringResource(R.string.settings_launcher_full_screen_summary),
-                        influencedByBackground = false
                     )
 
                     SettingsCard(
@@ -298,7 +292,6 @@ fun LauncherSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
                 }
             }
@@ -314,7 +307,6 @@ fun LauncherSettingsScreen(
                         SettingsCard(
                             modifier = Modifier.fillMaxWidth(),
                             position = CardPosition.Top,
-                            influencedByBackground = false
                         ) {
                             CustomBackground(
                                 modifier = Modifier.fillMaxWidth(),
@@ -333,7 +325,6 @@ fun LauncherSettingsScreen(
                             suffix = "%",
                             enabled = backgroundViewModel.isValid,
                             fineTuningControl = true,
-                            influencedByBackground = false
                         )
 
                         IntSliderSettingsCard(
@@ -346,7 +337,6 @@ fun LauncherSettingsScreen(
                             suffix = "%",
                             enabled = backgroundViewModel.isValid && backgroundViewModel.isVideo,
                             fineTuningControl = true,
-                            influencedByBackground = false
                         )
 
                         IntSliderSettingsCard(
@@ -359,7 +349,6 @@ fun LauncherSettingsScreen(
                             suffix = "Dp",
                             enabled = backgroundViewModel.isValid,
                             fineTuningControl = true,
-                            influencedByBackground = false
                         )
 
                         //玻璃强度：27.10.2 起玻璃不再是一个开关，而是全局统一的单色材质
@@ -372,7 +361,6 @@ fun LauncherSettingsScreen(
                             valueRange = AllSettings.codexGlassStrength.floatRange,
                             suffix = "%",
                             fineTuningControl = true,
-                            influencedByBackground = false
                         )
 
                         IntSliderSettingsCard(
@@ -384,7 +372,6 @@ fun LauncherSettingsScreen(
                             valueRange = AllSettings.launcherCornerRadius.floatRange,
                             suffix = "Dp",
                             fineTuningControl = true,
-                            influencedByBackground = false
                         )
 
                         //议题 #33：首页按钮材质（默认 / 透明 / 液态玻璃）
@@ -398,7 +385,6 @@ fun LauncherSettingsScreen(
                             getRadioText = { stringResource(it.textRes) },
                             getRadioEnable = { true },
                             maxItemsInEachRow = 3,
-                            influencedByBackground = false
                         )
 
 
@@ -420,7 +406,6 @@ fun LauncherSettingsScreen(
                         title = stringResource(R.string.settings_launcher_title_title),
                         summary = stringResource(R.string.settings_launcher_title_summary),
                         label = stringResource(R.string.settings_launcher_title_label),
-                        influencedByBackground = false
                     )
                 }
             }
@@ -437,7 +422,6 @@ fun LauncherSettingsScreen(
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Single,
-                        influencedByBackground = false
                     ) {
                         Column(
                             modifier = Modifier
@@ -520,7 +504,6 @@ fun LauncherSettingsScreen(
                                 summary = stringResource(R.string.settings_launcher_home_card_size_summary),
                                 valueRange = AllSettings.homeCardSize.floatRange,
                                 suffix = "%",
-                                influencedByBackground = false
                             )
                         }
                     }
@@ -542,7 +525,6 @@ fun LauncherSettingsScreen(
                             unit = AllSettings.homeFeedEnabled,
                             title = stringResource(R.string.home_feed_settings_title),
                             summary = stringResource(R.string.home_feed_settings_summary),
-                            influencedByBackground = false
                         )
 
                         SettingsCard(
@@ -557,7 +539,6 @@ fun LauncherSettingsScreen(
                                     contentDescription = null
                                 )
                             },
-                            influencedByBackground = false
                         )
                     }
                 }
@@ -576,7 +557,6 @@ fun LauncherSettingsScreen(
                         unit = AllSettings.launcherReduceMotion,
                         title = stringResource(R.string.settings_launcher_reduce_motion_title),
                         summary = stringResource(R.string.settings_launcher_reduce_motion_summary),
-                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -587,7 +567,6 @@ fun LauncherSettingsScreen(
                         summary = stringResource(R.string.settings_launcher_animate_speed_summary),
                         valueRange = AllSettings.launcherAnimateSpeed.floatRange,
                         suffix = "x",
-                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -598,7 +577,6 @@ fun LauncherSettingsScreen(
                         summary = stringResource(R.string.settings_launcher_animate_extent_summary),
                         valueRange = AllSettings.launcherAnimateExtent.floatRange,
                         suffix = "x",
-                        influencedByBackground = false
                     )
 
                     EnumSettingsCard(
@@ -612,7 +590,6 @@ fun LauncherSettingsScreen(
                         getRadioText = { enum ->
                             stringResource(enum.textRes)
                         },
-                        influencedByBackground = false
                     )
                 }
             }

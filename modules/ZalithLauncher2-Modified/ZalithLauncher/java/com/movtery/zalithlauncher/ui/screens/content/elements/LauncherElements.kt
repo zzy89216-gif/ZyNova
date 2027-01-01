@@ -67,9 +67,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -760,10 +762,8 @@ private fun effectiveBlurRadius(requested: Int): Int {
  * 卡片 / 面板的玻璃材质（沿用旧函数名，内部已换成 Codex 单色玻璃）
  *
  * 不再做逐元素模糊：调用点都已经在 `Surface` / `Card`（或显式 `clip(shape)`）内部，
- * 所以这里只叠加一层均匀的低透明度单色，滚动时零额外开销。
- * 以前是竖直渐变 + 1px 亮边：卡片上半截和下半截深浅不一样，卡片套卡片
- * 时渐变和亮边还会叠两层，看起来像透明度不一致。改成平色后整张卡
- * 一个深浅，嵌套也只是同色叠加。深色主题用白色系、浅色主题用黑色系。
+ * 所以这里只叠加「竖直低透明度渐变 + 1px 亮边」，滚动时零额外开销。
+ * 深色主题用白色系、浅色主题用黑色系，保证任何壁纸下都是单色、低信息密度。
  *
  * @param blur 已废弃：卡片不再独立模糊，参数仅为兼容旧调用点保留
  * @param color 已废弃：底色由调用方的 `Surface` / `Card` 提供
@@ -783,9 +783,15 @@ fun Modifier.backgroundGlass(
 
     val dark = isLauncherInDarkTheme()
     val base = if (dark) Color.White else Color.Black
+    val edge = base.copy(alpha = if (dark) 0.10f else 0.08f)
 
     return this.drawBehind {
-        drawRect(color = base.copy(alpha = strength))
+        drawRect(
+            brush = Brush.verticalGradient(
+                listOf(base.copy(alpha = strength), base.copy(alpha = strength * 0.45f))
+            )
+        )
+        drawRect(color = edge, style = Stroke(width = 1.dp.toPx()))
     }
 }
 

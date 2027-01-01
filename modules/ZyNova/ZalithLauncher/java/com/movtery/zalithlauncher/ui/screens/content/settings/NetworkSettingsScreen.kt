@@ -129,7 +129,6 @@ fun NetworkSettingsScreen(
                         title = stringResource(R.string.settings_launcher_mirror_game_source_title),
                         summary = stringResource(R.string.settings_network_sources_summary),
                         getItemText = { stringResource(it.textRes) },
-                        influencedByBackground = false
                     )
 
                     ListSettingsCard(
@@ -140,7 +139,6 @@ fun NetworkSettingsScreen(
                         title = stringResource(R.string.settings_launcher_mirror_asset_platform_source_title),
                         summary = stringResource(R.string.hint_network_asset_platform_source),
                         getItemText = { stringResource(it.textRes) },
-                        influencedByBackground = false
                     )
                 }
             }
@@ -159,7 +157,6 @@ fun NetworkSettingsScreen(
                         title = stringResource(R.string.settings_network_connections_title),
                         summary = stringResource(R.string.settings_network_connections_summary),
                         valueRange = AllSettings.downloadConnections.floatRange,
-                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -170,7 +167,6 @@ fun NetworkSettingsScreen(
                         summary = stringResource(R.string.settings_network_connect_timeout_summary),
                         valueRange = AllSettings.downloadConnectTimeout.floatRange,
                         suffix = "s",
-                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -181,7 +177,6 @@ fun NetworkSettingsScreen(
                         summary = stringResource(R.string.settings_network_read_timeout_summary),
                         valueRange = AllSettings.downloadReadTimeout.floatRange,
                         suffix = "s",
-                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -191,7 +186,6 @@ fun NetworkSettingsScreen(
                         title = stringResource(R.string.settings_network_retry_title),
                         summary = stringResource(R.string.settings_network_retry_summary),
                         valueRange = AllSettings.downloadRetryCount.floatRange,
-                        influencedByBackground = false
                     )
                 }
             }
@@ -275,7 +269,6 @@ fun NetworkSettingsScreen(
                                 Text(text = stringResource(R.string.settings_network_cache_clear))
                             }
                         },
-                        influencedByBackground = false
                     )
 
                     SettingsCard(
@@ -293,7 +286,6 @@ fun NetworkSettingsScreen(
                                 Text(text = stringResource(R.string.settings_network_tasks_cancel_all))
                             }
                         },
-                        influencedByBackground = false
                     )
 
                     if (confirmClear) {
@@ -355,7 +347,6 @@ private fun UrlOverrideCard(
     SettingsCard(
         modifier = Modifier.fillMaxWidth(),
         position = position,
-        influencedByBackground = false
     ) {
         Column(
             modifier = Modifier

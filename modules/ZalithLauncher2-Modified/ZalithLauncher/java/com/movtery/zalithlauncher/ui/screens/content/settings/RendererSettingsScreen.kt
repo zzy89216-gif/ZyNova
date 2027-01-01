@@ -158,7 +158,6 @@ fun RendererSettingsScreen(
                         items = Renderers.getRenderersForSelection(),
                         title = stringResource(R.string.settings_renderer_global_renderer_title),
                         summary = stringResource(R.string.hint_renderer_global_renderer),
-                        influencedByBackground = false,
                         getItemText = {
                             if (it.getUniqueIdentifier() == AllSettings.renderer.defaultValue)
                                 it.getRendererName() + stringResource(R.string.settings_element_default_suffix)
@@ -221,7 +220,6 @@ fun RendererSettingsScreen(
                             else R.string.hint_renderer_vulkan_driver_inactive
                         ),
                         enabled = usesVulkan,
-                        influencedByBackground = false,
                         getItemText = {
                             if (it.id == AllSettings.vulkanDriver.defaultValue)
                                 it.name + stringResource(R.string.settings_element_default_suffix)
@@ -266,7 +264,6 @@ fun RendererSettingsScreen(
                             else R.string.hint_renderer_system_vulkan_driver_inactive
                         ),
                         enabled = isIronizedZink,
-                        influencedByBackground = false,
                         onCheckedChange = { checked ->
                             if (checked && isAdrenoGPU()) adrenoGPUAlert = true
                         }
@@ -311,7 +308,6 @@ fun RendererSettingsScreen(
                         valueRange = AllSettings.resolutionRatio.floatRange,
                         suffix = "%",
                         fineTuningControl = true,
-                        influencedByBackground = false
                     )
 
                     SwitchSettingsCard(
@@ -319,7 +315,6 @@ fun RendererSettingsScreen(
                         position = CardPosition.Middle,
                         unit = AllSettings.gameFullScreen,
                         title = stringResource(R.string.settings_renderer_full_screen_title),
-                        influencedByBackground = false
                     )
 
                     SwitchSettingsCard(
@@ -328,7 +323,6 @@ fun RendererSettingsScreen(
                         unit = AllSettings.useSurfaceView,
                         title = stringResource(R.string.settings_renderer_surface_title),
                         summary = stringResource(R.string.hint_renderer_surface),
-                        influencedByBackground = false
                     )
 
                     SwitchSettingsCard(
@@ -337,7 +331,6 @@ fun RendererSettingsScreen(
                         unit = AllSettings.sustainedPerformance,
                         title = stringResource(R.string.settings_renderer_sustained_performance_title),
                         summary = stringResource(R.string.hint_renderer_sustained_performance),
-                        influencedByBackground = false
                     )
 
                     //垂直同步只对 Ironized Zink 有意义，非 Zink 时不显示
@@ -348,7 +341,6 @@ fun RendererSettingsScreen(
                             unit = AllSettings.vsyncInZink,
                             title = stringResource(R.string.settings_renderer_vsync_in_zink_title),
                             summary = stringResource(R.string.hint_renderer_vsync_zink),
-                            influencedByBackground = false
                         )
                     }
 
@@ -359,7 +351,6 @@ fun RendererSettingsScreen(
                         unit = AllSettings.dumpShaders,
                         title = stringResource(R.string.settings_renderer_shader_dump_title),
                         summary = stringResource(R.string.hint_renderer_shader_dump),
-                        influencedByBackground = false
                     )
                 }
             }
@@ -386,7 +377,6 @@ private fun RendererStatusCard(
     SettingsCard(
         modifier = modifier,
         position = position,
-        influencedByBackground = false,
     ) {
         Column(
             modifier = Modifier

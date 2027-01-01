@@ -25,7 +25,7 @@
 
 <p align="center"><sub>預計累計裝機量 6,000+ 為維護者根據各渠道分發、下載等記錄估算，非精確統計；80% 為 2026-12-27 對 300 名用戶的調查。</sub></p>
 
-> 28.9.3（versionCode 2893000）發版前待 CI 與真機驗證，尚未發佈；主下載仍為正式版 28.9.0 通用包，28.9.3 Release 資產全部上傳確認後再切換。
+> 28.9.4（versionCode 2894000）發版前待 CI 與真機驗證，尚未發佈；主下載仍為正式版 28.9.0 通用包，28.9.4 Release 資產全部上傳確認後再切換。
 
 > 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 

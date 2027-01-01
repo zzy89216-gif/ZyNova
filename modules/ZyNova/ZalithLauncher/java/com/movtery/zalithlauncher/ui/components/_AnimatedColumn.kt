@@ -67,7 +67,7 @@ fun AnimatedColumn(
     isVisible: Boolean,
     baseDelay: Int = 0,
     delayIncrement: Int = DEFAULT_DELAY_INCREMENT,
-    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(12.dp),
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(8.dp),
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     content: @Composable AnimatedColumnScope.(ColumnScope) -> Unit
 ) {
@@ -144,7 +144,7 @@ fun AnimatedLazyColumn(
     isVisible: Boolean,
     baseDelay: Int = 0,
     delayIncrement: Int = DEFAULT_DELAY_INCREMENT,
-    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(12.dp),
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(8.dp),
     contentPadding: PaddingValues = PaddingValues(0.dp),
     content: AnimatedLazyListScope.(LazyListScope) -> Unit
 ) {

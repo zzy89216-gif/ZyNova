@@ -1,7 +1,14 @@
-// 数据来源：GitHub Releases。当前正式版 28.9.0；28.9.3 为测试版预发布，未真机全量验证。
-// 主下载（LATEST=stable）仍为 28.9.0 通用包；28.9.3 为测试版（预发布），不改 stable、不切换主下载。
+// 数据来源：GitHub Releases。当前正式版 28.9.0；28.9.4 为测试版预发布，未真机全量验证。
+// 主下载（LATEST=stable）仍为 28.9.0 通用包；28.9.4 为测试版（预发布），不改 stable、不切换主下载。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "28.9.4",
+    channel: "pre",
+    date: "2027-01-01",
+    notes: ["测试版（预发布，未真机全量验证）：界面回退定版，按钮摆放与选项呈现恢复之前、只保留改短的说明文字；卡片不透明度恢复跟随背景不透明度设置（去掉 94% 强制下限）；卡片组间距收紧。正式版仍为 28.9.0，官网主下载仍是 28.9.0 通用包。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.4",
+  },
   {
     version: "28.9.3",
     channel: "pre",
