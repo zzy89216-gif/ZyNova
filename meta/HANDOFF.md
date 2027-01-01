@@ -4454,3 +4454,5 @@ font 字段 + font-family 引用段，单独用时把 body 换成一段
 - 发版清单：版本更新同步 GitHub 个人主页（Profile README 版本、项目状态与下载入口），全中文定版。
 
 > 更新提醒：本仓库更新（发版、版本或项目状态变化）时，记得同步更新 zhou 的 GitHub 个人主页（`zzy89216-gif/zzy89216-gif` Profile README）。
+
+- Discord 游戏状态（实验性，2027-01-01 接入）：官方 Social SDK 免认证 Rich Presence，Application ID 公开编号写在 `DiscordPresence.kt`；SDK 本体不进仓库，CI secret `DISCORD_SDK_URL`/`DISCORD_SDK_SHA256` 注入，未注入功能自动关闭；服务器地址默认不显示；未真机验证。

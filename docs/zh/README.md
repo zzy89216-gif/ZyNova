@@ -103,6 +103,7 @@ English: [docs/en/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [陶瓦联机（P2P）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/terracotta.md) |
 | [PCL 联机（实验性）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/pcl.md) |
 | [红石联机（实验性）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/hongshi.md) |
+| [Discord 游戏状态（实验性）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/discord-presence.md) |
 
 ### 下载与网络
 

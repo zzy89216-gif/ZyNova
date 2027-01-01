@@ -190,3 +190,5 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - Starling Rust 版示范插件：`examples/starling-rust-plugin/` 用插件接口注册 starling 引擎（下载页入口）、数据独立 ZyNova/Starling/、账号只用 logged_in 布尔不读密钥、许可证声明免费无广告；仓库不含 Starling 本体、CI 构建时下载校验后内嵌进插件包，本体不恢复内置，未真机验证。随 28.8.4 测试版发布（示范工程随仓库分发）。
 
 - 发版清单：版本更新同步 GitHub 个人主页（Profile README 版本、项目状态与下载入口），全中文定版。
+
+- Discord 游戏状态（实验性，2027-01-01 接入）：官方 Social SDK 免认证 Rich Presence，Application ID 公开编号写在 `DiscordPresence.kt`；SDK 本体不进仓库，CI secret `DISCORD_SDK_URL`/`DISCORD_SDK_SHA256` 注入，未注入功能自动关闭；服务器地址默认不显示；未真机验证。
