@@ -37,6 +37,6 @@
 - **Install history is kept**: when an install finishes, one record is stored (kind, start / end time, duration,
   result — success / failed / cancelled, with the reason on failure), up to 20 records. After a launcher restart
   the AI can still answer "what was the last install".
-- **BBSMC source (pending real-device verification)**: resource search can filter by BBSMC and labels items "Source: BBSMC". Direct-link packages download in-app; packages labelled as cloud-drive open the cloud drive to download, then you import the file locally — the cloud drive is not bypassed. Source labelling implies no recommendation or authorization.
+- **BBSMC source (experimental)**: BBSMC results do not appear when resource downloads are set to "All"; select BBSMC as the source to search it, and items are labelled "Source: BBSMC". Direct-link packages download in-app; packages labelled as cloud-drive open the cloud drive to download, then you import the file locally — the cloud drive is not bypassed. Source labelling implies no recommendation or authorization. BBSMC support is currently experimental and may have many bugs; please report them as issues in the repository.
 - When every download source fails, the app lists what went wrong for each source and suggests checking the network or
   switching the mirror on/off.
