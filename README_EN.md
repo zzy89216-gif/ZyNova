@@ -63,7 +63,7 @@ Latest stable <b>28.9.5</b> · Android 8.0+ · universal APK (per-ABI packages i
 | Positioning | Heavily modified fork with its own name, package, repo and releases; unofficial; GPL-3.0 + additional terms | Upstream original; GPL-3.0 + additional naming terms |
 | AI assistant | 53 tools to check versions, install resources, change settings and analyze crashes; bring your own API key | No built-in AI agent |
 | Mod dependencies | Quick install, favorites quick-download and AI install fetch required dependencies recursively; detail pages install only the selected file, dependencies are manual | Download dialog pre-checks required dependencies and installs them recursively |
-| Resource sources | Modrinth / CurseForge / BBSMC (source labelled; BBSMC cloud-drive packages open the cloud drive to download, then import locally; no recommendation or authorization implied) | Modrinth / CurseForge |
+| Resource sources | Modrinth / CurseForge / BBSMC experimental (hidden under All; select BBSMC as the source; source labelled; BBSMC cloud-drive packages open the cloud drive to download, then import locally; no recommendation or authorization implied) | Modrinth / CurseForge |
 | Favorites & archives | Resource favorites + quick download; local archives with SHA-256 dedup | Resource favorites + quick download; no local archives |
 | Renderers | 6: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo (experimental) / Krypton Wrapper / MobileGL (experimental) | 7: Krypton Wrapper / GL4ES / Kopper Zink, etc.; renderer plugins supported |
 | Vulkan drivers | Built-in Turnip / PanVK / PurpleVK | Built-in Turnip 24.3.4; others via driver plugins |

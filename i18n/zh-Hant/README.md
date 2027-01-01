@@ -47,7 +47,7 @@ Android 8.0 以上；下載 APK 後直接安裝，首次啟動依畫面提示操
 | 定位 | 基於上游深度修改，獨立名稱、包名、倉庫與發佈，非官方；GPL-3.0 + 附加條款 | 上游原版；GPL-3.0 + 附加命名條款 |
 | AI 助手 | 53 個工具，可查版本、裝資源、改設定、分析崩潰；自備 API Key | 無內建 AI Agent |
 | 裝模組前置 | 快捷安裝、收藏快捷下載、AI 安裝自動遞迴必需前置；詳情頁只裝所選，前置手動裝 | 下載彈窗必裝前置預設勾選，隨資源遞迴安裝 |
-| 資源來源 | Modrinth / CurseForge / BBSMC（標註來源；BBSMC 網盤包跳轉網盤下載後本地匯入，不代表推薦或授權） | Modrinth / CurseForge |
+| 資源來源 | Modrinth / CurseForge / BBSMC 實驗性（選全部不顯示、需單獨選 BBSMC 來源；標註來源；BBSMC 網盤包跳轉網盤下載後本地匯入，不代表推薦或授權） | Modrinth / CurseForge |
 | 收藏與歸檔 | 資源收藏 + 快捷下載；本地歸檔、SHA-256 去重 | 資源收藏 + 快捷下載；無本地歸檔 |
 | 渲染器 | 6 個：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo（實驗）/ Krypton Wrapper / MobileGL（實驗） | 7 個：Krypton Wrapper / GL4ES / Kopper Zink 等，可裝渲染器插件 |
 | Vulkan 驅動 | 內建 Turnip / PanVK / PurpleVK | 內建 Turnip 24.3.4；其餘經驅動插件接入 |

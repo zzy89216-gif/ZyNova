@@ -39,7 +39,7 @@ Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 
 | 位置付け | 上流を大幅に改変し、名称・パッケージ・リポジトリ・配布は独立、非公式；GPL-3.0 + 追加条項 | 上流オリジナル；GPL-3.0 + 追加命名条項 |
 | AI アシスタント | 53 ツールでバージョン確認、リソース導入、設定変更、クラッシュ解析；API Key は自前 | 内蔵 AI Agent なし |
 | MOD 前提 | クイックインストール、お気に入り高速ダウンロード、AI 導入は必須前提を再帰取得；詳細ページは選択分のみ、前提は手動 | ダウンロード画面で必須前提が初期チェックされ再帰導入 |
-| リソース来源 | Modrinth / CurseForge / BBSMC（来源表示；BBSMC のクラウドドライブ包はクラウドドライブへ移動してダウンロード後にローカル導入、推薦や許諾を意味しません） | Modrinth / CurseForge |
+| リソース来源 | Modrinth / CurseForge / BBSMC 実験的（すべてでは非表示、BBSMC をソースに選ぶ必要あり；来源表示；BBSMC のクラウドドライブ包はクラウドドライブへ移動してダウンロード後にローカル導入、推薦や許諾を意味しません） | Modrinth / CurseForge |
 | お気に入りとアーカイブ | リソースお気に入り + 高速ダウンロード；ローカルアーカイブ、SHA-256 重複排除 | リソースお気に入り + 高速ダウンロード；ローカルアーカイブなし |
 | レンダラー | 6 種：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo（実験）/ Krypton Wrapper / MobileGL（実験） | 7 種：Krypton Wrapper / GL4ES / Kopper Zink など、レンダラープラグイン可 |
 | Vulkan ドライバ | Turnip / PanVK / PurpleVK 内蔵 | Turnip 24.3.4 内蔵；他はドライバプラグイン経由 |
