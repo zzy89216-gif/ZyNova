@@ -1,6 +1,6 @@
 # ZyNova 交接简要（Handoff Brief）
 
-> 2026-12-26 当前状态：最新正式版 28.9.0（2026-12-26，自 28.8.0 以来测试版内容转正，版本行真机确认修复）。插件 API v2 已随 28.9.0 正式版发布：Java/Kotlin/C/C++/Python/Rust，页面底部入口卡片/引擎入口/下载镜像/启动参数钩子，八级分权，密钥不经协议提供；领域扩展目前为入口卡片、不接入宿主对应系统。代码 PluginExtensions.kt + 协议 v2，文档 plugin-development 中英。
+> 2027-01-01 当前状态：最新正式版 28.9.5（2027-01-01，28.9.1–28.9.4 测试版内容转正；界面回退定版、卡片不透明度跟随设置、卡片间距收紧；正式包未真机全量验证，28.9.4 同代码维护者真机确认舒服）。GitHub 下载量截至 2027-01-01 为 1,168 次（徽章约 1.2k，不含其他渠道）；预计累计装机量 6,000+ 为估算。以下为历史记录。插件 API v2 已随 28.9.0 正式版发布：Java/Kotlin/C/C++/Python/Rust，页面底部入口卡片/引擎入口/下载镜像/启动参数钩子，八级分权，密钥不经协议提供；领域扩展目前为入口卡片、不接入宿主对应系统。代码 PluginExtensions.kt + 协议 v2，文档 plugin-development 中英。
 
 - **日语站翻译修正（2026-12-27，分支 `fix/ja-translation-20261227`，未发版）**：按日本用户反馈修正 `website/src/i18n/ja.ts` 与 `i18n/ja/README.md` 七处日语表述（独自開発／開発・維持／Terracotta（テラコッタ）／ゲームスペースへのショートカット／注意事項の確認／公開されているプラグインはまだ0件／Issueを作成して報告する・公式の配布元）。推送与线上生效以实际部署为准。
 - **装机量庆祝公告（2026-12-26，分支 `feat/celebrate-6000-20261226`，未发版）**：维护者公布累计装机量突破 6,000；README 中英、23 个语言介绍页最顶部（语言行之上）🎉 加粗庆祝句加金色徽章（GitHub 过滤金色文字）、官网中英日三语顶部静态横幅、应用内远程公告庆祝版（id `celebrate-6000-2026-12-26-1`，once）同步庆祝。推送与线上生效状态以实际部署为准，未确认前不要宣称已上线。
@@ -36,7 +36,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - 条款版本 `CURRENT_LEGAL_VERSION=GPL-3.0-AT-2026-12-22`：老用户升级重新走初始三页，年龄验证不重走；
   新用户三页 + 年龄验证；已确认用户不弹窗。
 - 全架构发版共 6 个资产：通用包 `ZyNova-<版本>.apk`（官网与介绍页只链通用包）+ arm64-v8a/armeabi-v7a/x86/x86_64 分架构包（只在 Release 资产）+ `mapping.universal.zip`；正式版不勾预发布，预发行版保留不删。
-- 版本分支：测试版与正式版每版一条 `release/v版本号` 分支、永不删（合并 main 后也不删），共 93 条（2.5–28.9.0，含 28.8.1 仅分支未发布），清单见 `docs/zh/version-history.md`；以后发版固定建版本分支（AGENTS 第四节第 4.5 步）。
+- 版本分支：测试版与正式版每版一条 `release/v版本号` 分支、永不删（合并 main 后也不删），共 99 条（2.5–28.9.5，含 28.8.1 仅分支未发布），清单见 `docs/zh/version-history.md`；以后发版固定建版本分支（AGENTS 第四节第 4.5 步）。
 
 - **上游 ZL2 同步（2026-12-25，随 28.7.11 测试版）**：Vulkan 检测按 Minecraft 版本分档（26.2/26.3/26.4+，
   `VulkanRequirements.forMcVersion`，检测缓存带 `VULKAN_REQUIREMENTS_VERSION` 与档案键）；
@@ -181,7 +181,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
   云端编译与单测已绿（本机无 Java，只靠云端）。
 - 23 语言介绍页已补实验性插件条目（2026-12-24，翻译未逐字校对）。
 
-*最后更新：2026-12-26（最新正式版 28.9.0、最近测试版 28.8.8 内容已转正、28.8.1 未发布；插件 API v2 随正式版、启动区移植 ZL2 界面、圣诞帽与 Starling 内置移除，文档中英各 85 篇；插件实验性、协议未冻结；真机未验项见正文）。*
+*最后更新：2027-01-01（最新正式版 28.9.5、最近测试版 28.8.8 内容已转正、28.8.1 未发布；插件 API v2 随正式版、启动区移植 ZL2 界面、圣诞帽与 Starling 内置移除，文档中英各 85 篇；插件实验性、协议未冻结；真机未验项见正文）。*
 - 插件仓库命名规范（2026-12-24）：只能 `zynova-(作者名)-(名称)` 全小写 a-z/0-9/连字符，作者段=GitHub 用户名小写且与 downloadUrl owner 一致，名称段英文 kebab-case，official 作者段保留维护者，显示名可中文；CI 已校验打回并说明改名。28.7.11 工坊清空 0 条后无历史例外，所有条目一律按规范校验。
 
 - 渲染器更新（28.7.11 后续）：删除自动渲染器，旧 auto 配置全局与版本级迁移 MobileGlues；内置 6 渲染器（MobileGlues/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper 0.4.5/MobileGL 实验性，后三者仅 arm64）+ 3 Vulkan 驱动（Turnip 24.3.4/PanVK r11 Mali Android 12+/PurpleVK T-31v2 Adreno Android 11+）；渲染设置页删高级参数折叠与详细入口，参数在设置 → 高级设置全部开放，版本级可选渲染器与驱动。启动解析已改版本+设备能力双门控回退（见上④）。未真机验证：Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动、26.4.1 点启动全链路。
@@ -190,4 +190,4 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 - Starling Rust 版示范插件：`examples/starling-rust-plugin/` 用插件接口注册 starling 引擎（下载页入口）、数据独立 ZyNova/Starling/、账号只用 logged_in 布尔不读密钥、许可证声明免费无广告；仓库不含 Starling 本体、CI 构建时下载校验后内嵌进插件包，本体不恢复内置，未真机验证。随 28.8.4 测试版发布（示范工程随仓库分发）。
 
-- 发版清单：版本更新同步 GitHub 个人主页（Profile README 版本、项目状态与下载入口），英文为主、中文只留格言。
+- 发版清单：版本更新同步 GitHub 个人主页（Profile README 版本、项目状态与下载入口），全中文定版。
