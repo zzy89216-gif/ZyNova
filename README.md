@@ -93,6 +93,13 @@
 
 ## 贡献者
 
+- [@zzy89216-gif](https://github.com/zzy89216-gif)：维护者。
+- [@chalkyduke-dot](https://github.com/chalkyduke-dot)：LWJGL 3.4.1 原生库更新（提交已合并进主线）。
+- [@Zynova-Dev](https://github.com/Zynova-Dev)：历史开发提交。
+- [@MuseAiBot](https://github.com/MuseAiBot)：AI 智能体提交身份（维护者指挥、验收后合并）。
+
+贡献者名单只记有合并记录的人（PR 合并、插件上架、翻译或文档合并）；真机定位问题、测测试版的进更新日志特别感谢；赞助单独感谢，不换名号。
+
 <a href="https://github.com/zzy89216-gif/ZyNova/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova" alt="ZyNova 贡献者" />
 </a>
