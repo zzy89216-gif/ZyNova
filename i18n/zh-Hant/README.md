@@ -25,9 +25,9 @@
 
 <p align="center"><sub>預計累計裝機量 6,000+ 為維護者根據各渠道分發、下載等記錄估算，非精確統計；80% 為 2026-12-27 對 300 名用戶的調查。</sub></p>
 
-> 28.9.5（versionCode 2895000）為正式版，主下載為 28.9.5 通用包。28.9.8 為測試版（預發布，Discord 發呆狀態改 Playing 類型顯示，未真機驗證），只在 Release 資產。
+> 28.9.9（versionCode 2899000）為正式版，主下載為 28.9.9 通用包。Discord 遊戲狀態（實驗性）已轉正：主界面發呆、遊戲內正在玩，退出遊戲回發呆，圖示開箱即有。
 
-> 📌 **Latest stable: 28.9.5** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.5/ZyNova-28.9.5.apk)
+> 📌 **Latest stable: 28.9.9** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk)
 
 Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原始碼獨立開發與發佈，不是官方版本。
 
@@ -35,7 +35,7 @@ Android 上的 **Minecraft: Java Edition** 啟動器，以 ZalithLauncher2 原�
 
 ## 下載
 
-- **Latest stable 28.9.5 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.5/ZyNova-28.9.5.apk>
+- **Latest stable 28.9.9 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk>
 
 Android 8.0 以上；下載 APK 後直接安裝，首次啟動依畫面提示操作。
 
@@ -65,7 +65,7 @@ Android 8.0 以上；下載 APK 後直接安裝，首次啟動依畫面提示操
 | 帳號與密鑰 | 微軟 / 離線 / 第三方 + 衣櫥；密鑰經 Android Keystore 加密 | 微軟 / 離線 / 第三方 + 衣櫥；令牌存 Room 資料庫 |
 | 文件與語言 | 中英文件各 86 篇、5 個語言介紹頁，官網中英日三語 | README 中文 / 英文 / 繁體中文，翻譯經 Weblate |
 
-按用途選：只玩原版 / 整合包下載正式版通用包；愛裝模組用快捷安裝 / 收藏下載；想聯機先試陶瓦 / 櫻花；愛折騰再看實驗性功能。最新正式版：28.9.5。
+按用途選：只玩原版 / 整合包下載正式版通用包；愛裝模組用快捷安裝 / 收藏下載；想聯機先試陶瓦 / 櫻花；愛折騰再看實驗性功能。最新正式版：28.9.9。
 
 </details>
 

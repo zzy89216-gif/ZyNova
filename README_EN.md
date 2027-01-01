@@ -35,14 +35,14 @@
 
 <p align="center"><sub>6,000+ is the maintainer's estimated total installs from distribution/download records across channels, not an exact count; 80% is from a 2026-12-27 survey of 300 users.</sub></p>
 
-> 28.9.5 (versionCode 2895000) is the stable release; the main download is the 28.9.5 universal APK. 28.9.8 is a beta (prerelease, Discord idle presence now uses the Playing type so it renders, not device-verified), available only in the Release assets.
+> 28.9.9 (versionCode 2899000) is the stable release; the main download is the 28.9.9 universal APK. Discord Rich Presence (experimental) is now in stable: idle on the home screen, playing in game, back to idle after exiting, icon included out of the box.
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.5/ZyNova-28.9.5.apk"><img src="docs/assets/readme/download.png" width="560" alt="Download the latest stable APK (Android 8.0+)"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk"><img src="docs/assets/readme/download.png" width="560" alt="Download the latest stable APK (Android 8.0+)"></a>
 </p>
 
 <p align="center"><sub>
-Latest stable <b>28.9.5</b> · Android 8.0+ · universal APK (per-ABI packages in the Release assets) · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
+Latest stable <b>28.9.9</b> · Android 8.0+ · universal APK (per-ABI packages in the Release assets) · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
 </sub></p>
 
 <p align="center">
@@ -81,7 +81,7 @@ Latest stable <b>28.9.5</b> · Android 8.0+ · universal APK (per-ABI packages i
 | Accounts & keys | Microsoft / offline / third-party + wardrobe; keys encrypted via Android Keystore | Microsoft / offline / third-party + wardrobe; tokens in a Room database |
 | Docs & languages | 85 docs each in Chinese and English, 5 language intro pages, trilingual (zh/en/ja) website | README in Chinese / English / Traditional Chinese, translations via Weblate |
 
-Pick by use: vanilla/modpacks — download the stable universal APK; heavy modding — quick install / favorites download; multiplayer — try Terracotta / Sakura first; tinkering — see the experimental features. Latest stable: 28.9.5.
+Pick by use: vanilla/modpacks — download the stable universal APK; heavy modding — quick install / favorites download; multiplayer — try Terracotta / Sakura first; tinkering — see the experimental features. Latest stable: 28.9.9.
 
 </details>
 

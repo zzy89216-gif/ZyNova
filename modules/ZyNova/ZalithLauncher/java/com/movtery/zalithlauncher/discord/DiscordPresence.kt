@@ -25,6 +25,16 @@
  * Discord 客户端不渲染（28.9.7 真机实测主界面无状态卡片）。
  * 发呆文案放 details，并用 StatusDisplayType=Details 让状态行
  * 直接显示发呆文案。
+ *
+ * ⚠️ 跨进程铁律（28.9.8 真机退出游戏回发呆不显示根因）：游戏跑在
+ * :game 独立进程，DiscordPresence 单例与 inGame 标记每进程各一份、
+ * 互不可见。状态只归主进程管：主进程 onResume 无条件补挂发呆；
+ * 游戏进程退出（VMActivity.onDestroy）绝不能 stop()/清状态——它在
+ * MainActivity.onResume 之后执行，清掉会抹掉主进程刚挂的发呆状态，
+ * 且游戏进程里 lastIdleActivity 恒为 null、补挂必然落到清状态分支。
+ * 游戏进程只负责 startGame 切「正在玩」，退出什么都不做。
+ * 图标大图直接传官网图标 https URL，不依赖后台 Art Assets 资产。
+ * 按钮自己资料页看不到是 Discord 规则，别人看能看到并可点，代码不改。
  */
 package com.movtery.zalithlauncher.discord
 
@@ -35,7 +45,6 @@ import android.os.Looper
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.utils.logging.Logger
-import java.lang.ref.WeakReference
 
 object DiscordPresence {
     private const val TAG = "DiscordPresence"
@@ -65,28 +74,18 @@ object DiscordPresence {
     @Volatile
     private var running = false
 
-    @Volatile
-    private var inGame = false
-
-    /**
-     * 最近一次挂发呆状态的 Activity（主界面）弱引用。
-     * 退出游戏时 VMActivity.onDestroy 在 MainActivity.onResume 之后才执行，
-     * 那时 onResume 的 startIdle 已因 inGame=true 跳过，必须靠这个引用补挂，
-     * 否则发呆状态会被随后的清理一起抹掉（28.9.7 真机问题之一）。
-     */
-    @Volatile
-    private var lastIdleActivity: WeakReference<Activity>? = null
 
     /** 本构建是否带 Discord SDK（官方构建带，自行编译默认不带） */
     val sdkAvailable: Boolean get() = BuildConfig.DISCORD_SDK_AVAILABLE
 
     /**
      * 主界面/其他界面：显示「正在 ZyNova Launcher 发呆」。
-     * 游戏进行中不覆盖游戏状态。失败安静跳过，绝不影响启动器。
+     * 只在主进程执行、无条件补挂（跨进程铁律见文件头）：退出游戏时
+     * MainActivity.onResume 先挂发呆，游戏进程随后退出不许清状态。
+     * 失败安静跳过，绝不影响启动器。
      */
     fun startIdle(activity: Activity) {
-        lastIdleActivity = WeakReference(activity)
-        if (inGame) return
+        if (!isMainProcess(activity)) return
         update(
             activity = activity,
             activityType = TYPE_PLAYING,
@@ -103,7 +102,6 @@ object DiscordPresence {
      * @param serverIp 仅当用户单独打开「显示服务器地址」时才带上，默认不显示
      */
     fun startGame(activity: Activity, minecraftVersion: String?, serverIp: String?) {
-        inGame = true
         val details = minecraftVersion
             ?.takeIf { it.isNotBlank() }
             ?.let { "Minecraft $it" }
@@ -126,23 +124,18 @@ object DiscordPresence {
     }
 
     /**
-     * 游戏退出（VMActivity.onDestroy）时调用：回发呆状态，不要直接清状态。
-     * onDestroy 在 MainActivity.onResume 之后执行，靠 lastIdleActivity 补挂；
-     * 主界面已不存在（直接关应用等）才清状态。失败安静跳过。
+     * 游戏退出（VMActivity.onDestroy，:game 进程）时调用：什么都不做。
+     * 跨进程铁律（见文件头）：状态只归主进程管，主进程 onResume 已无条件
+     * 补挂发呆；游戏进程清状态会把发呆状态抹掉（28.9.8 真机根因）。
+     * 保留此入口供 VMActivity 调用，勿改回 stop()/补挂逻辑。
      */
     fun backToIdle() {
-        inGame = false
-        val activity = lastIdleActivity?.get()
-        if (activity == null || activity.isFinishing || activity.isDestroyed) {
-            stop()
-        } else {
-            startIdle(activity)
-        }
+        Logger.info(TAG, "Discord presence backToIdle ignored in game process; main process owns idle state")
     }
 
-    /** 关应用时调用，清掉状态。失败安静忽略。 */
+    /** 关应用时调用（主进程），清掉状态。子进程调用直接忽略。失败安静忽略。 */
     fun stop() {
-        inGame = false
+        if (currentProcessName()?.contains(':') == true) return
         runOnMain {
             runCatching {
                 if (!running) return@runCatching
@@ -218,6 +211,18 @@ object DiscordPresence {
         }.onFailure {
             Logger.warning(TAG, "Discord SDK init failed, presence skipped", it)
         }.getOrDefault(false)
+    }
+
+    /** 当前进程名，取不到返回 null（失败安静跳过判断）。 */
+    private fun currentProcessName(): String? = runCatching {
+        val clazz = Class.forName("android.app.ActivityThread")
+        clazz.getMethod("currentProcessName").invoke(null) as? String
+    }.getOrNull()
+
+    /** 是否主进程：进程名等于包名（:game 等子进程带冒号后缀）。 */
+    private fun isMainProcess(activity: Activity): Boolean {
+        val name = currentProcessName() ?: return true
+        return name == activity.packageName
     }
 
     private fun runOnMain(block: () -> Unit) {
