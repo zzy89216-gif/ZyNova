@@ -94,7 +94,7 @@
 ## 贡献者
 
 <a href="https://github.com/zzy89216-gif/ZyNova/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova&max=50&columns=10" alt="ZyNova 贡献者" />
+  <img src="https://contrib.rocks/image?repo=zzy89216-gif/ZyNova&max=1000&columns=10" alt="ZyNova 贡献者" />
 </a>
 
 ## ⭐ 星标历史
