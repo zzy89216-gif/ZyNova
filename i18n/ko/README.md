@@ -25,7 +25,7 @@
 
 <p align="center"><sub>예상 누적 설치 6,000+는 각 채널 배포·다운로드 기록에 기반한 유지관리자 추정이며 정확한 통계가 아닙니다; 80%는 2026-12-27 사용자 300명 조사입니다.</sub></p>
 
-> 28.9.5(versionCode 2895000)은 정식판입니다. 메인 다운로드는 28.9.5 범용 APK입니다. 28.9.7은 베타(프리릴리스, Discord 상태 크래시 수정 및 대기/플레이 중 두 상태, 실기기 미검증)로 Release 자산에만 있습니다.
+> 28.9.5(versionCode 2895000)은 정식판입니다. 메인 다운로드는 28.9.5 범용 APK입니다. 28.9.8은 베타(프리릴리스, Discord 대기 상태를 Playing 타입으로 바꿔 표시, 실기기 미검증)로 Release 자산에만 있습니다.
 
 > 📌 **Latest stable: 28.9.5** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.5/ZyNova-28.9.5.apk)
 

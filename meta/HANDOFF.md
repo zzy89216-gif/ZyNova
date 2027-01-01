@@ -4455,7 +4455,7 @@ font 字段 + font-family 引用段，单独用时把 body 换成一段
 
 > 更新提醒：本仓库更新（发版、版本或项目状态变化）时，记得同步更新 zhou 的 GitHub 个人主页（`zzy89216-gif/zzy89216-gif` Profile README）。
 
-- Discord 游戏状态（实验性，2027-01-01 接入）：官方 Social SDK 免认证 Rich Presence，显示 Playing ZyNova Launcher + Minecraft 版本 + 时长，按钮只跳官网与 GitHub，服务器地址默认不显示；28.9.6 真机崩溃（SDK 未调 setEngineActivity 初始化、Context 为空异步 NPE）已修，随 28.9.7 测试版发布，未真机验证，等维护者真机测试后转正式版。状态两档：主界面/其他界面「正在 ZyNova Launcher 发呆」（CustomStatus），游戏 Playing + 版本时长，退出回发呆、关应用清除。⚠️ 初始化铁律：创建 Client 前必须反射调 DiscordSocialSdkInit.setEngineActivity(activity) 且主线程执行，异步异常 try/catch 兜不住。SDK 私有仓注入全套见下节。
+- Discord 游戏状态（实验性，2027-01-01 接入）：官方 Social SDK 免认证 Rich Presence，显示 Playing ZyNova Launcher + Minecraft 版本 + 时长，按钮只跳官网与 GitHub，服务器地址默认不显示；28.9.6 真机崩溃（SDK 未调 setEngineActivity 初始化、Context 为空异步 NPE）已修，28.9.7 真机游戏内 Playing 正常、主界面发呆没显示且状态卡无大图，已修随 28.9.8 测试版发布，未真机验证，等维护者真机测试后转正式版。状态两档：主界面/其他界面「正在 ZyNova Launcher 发呆」，游戏 Playing + 版本时长，退出回发呆、关应用清除。⚠️ 初始化铁律：创建 Client 前必须反射调 DiscordSocialSdkInit.setEngineActivity(activity) 且主线程执行，异步异常 try/catch 兜不住。⚠️ 状态类型铁律（28.9.7 发呆不显示根因）：两档都必须用 ActivityTypes::Playing，SDK 头文件明说只有 Playing 真正相关，CustomStatus(4) 是用户自定义状态、应用经 RPC 发不渲染；发呆文案放 details + StatusDisplayType=Details。退出游戏 VMActivity.onDestroy 必须调 backToIdle() 不能 stop()（onDestroy 在 MainActivity.onResume 之后，清状态会抹掉发呆）。大图代码传资产名 logo 正确，无图是后台 Art Assets 未上传命名 logo 的 1024x1024 图标，维护者后台上传后生效（可能延迟）。SDK 私有仓注入全套见下节。
 
 ### Discord Social SDK 私有仓注入（实验性游戏状态，2027-01-01 落地）
 

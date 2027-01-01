@@ -19,7 +19,7 @@ ZyNova 是安卓 Minecraft Java 启动器。在主界面/其他界面时显示 *
 - 应用名：ZyNova Launcher
 - 描述：ZyNova 是安卓 Minecraft Java 启动器。用 ZyNova 玩游戏时，Discord 状态显示「正在玩 ZyNova Launcher」与 Minecraft 版本、游玩时长，按钮可跳官网与 GitHub。本功能为实验性，需手机装有 Discord 并登录；服务器地址默认不显示，用户单独打开才显示。
 - 标签：`minecraft`、`launcher`、`android`、`java`、`zynova`
-- 大图资产名：`logo`
+- 大图资产名：`logo`（维护者需在 Discord 开发者后台 ZyNova Launcher 应用 → Rich Presence → Art Assets 上传 1024x1024 图标并命名 `logo`，未上传时状态卡大图为空、文字状态不受影响，上传后生效可能有延迟）
 
 ## 自行编译说明
 
