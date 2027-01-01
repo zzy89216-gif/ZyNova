@@ -55,39 +55,32 @@ fun onBackgroundColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
  * [androidx.compose.material3.Card]
  * [com.movtery.zalithlauncher.ui.components.BackgroundCard]
  * [androidx.compose.ui.window.Dialog]
- * @param influencedByBackground 保留给旧调用点，不再区分不透明度：
- * 以前传 false 的卡片全不透明、传 true 的跟着背景不透明度走（默认 80%），
- * 同一页深浅不一、背景透字。现在所有卡片统一走主题表面色 +
- * 同一不透明度下限（见 `CARD_MIN_ALPHA`），深色用 surfaceBright
- * 本身的亮度，不再被背景压暗。
+ * @param influencedByBackground 是否受背景内容影响，更改自身不透明度
  */
 @Composable
 fun cardColor(
-    @Suppress("UNUSED_PARAMETER") influencedByBackground: Boolean = true
+    influencedByBackground: Boolean = true
 ): Color = influencedByBackgroundColor(
-    color = MaterialTheme.colorScheme.surfaceBright
+    color = MaterialTheme.colorScheme.surfaceBright,
+    enabled = influencedByBackground
 )
 @Composable
 fun onCardColor(): Color = MaterialTheme.colorScheme.onSurface
 /**
- * 卡片顶部 Title 的背景颜色。
- *
- * 以前是 surface 的 50% 透明，直接用的地方（菜单 / 键盘 / 游戏菜单
- * 标签栏）背景直接透进来，标题发糊；经 CardTitleLayout 的又被
- * 不透明度覆盖成另一个值。现在统一走主题表面色 + 与卡片相同的不透明度。
+ * 卡片顶部Title的背景颜色，半透明的surface
  */
 @Composable
-fun cardTitleColor(): Color = influencedByBackgroundColor(
-    color = MaterialTheme.colorScheme.surfaceContainerHigh
-)
+fun cardTitleColor(
+    alpha: Float = 0.5f
+): Color = MaterialTheme.colorScheme.surface.copy(alpha = alpha)
 
 /**
  * 卡片上的Item的背景颜色
- * @param influencedByBackground 保留给旧调用点，不再区分不透明度，同 [cardColor]
+ * @param influencedByBackground 是否受背景内容影响，更改自身不透明度
  */
 @Composable
 fun itemColor(
-    @Suppress("UNUSED_PARAMETER") influencedByBackground: Boolean = true,
+    influencedByBackground: Boolean = true,
     isDark: Boolean = isLauncherInDarkTheme()
 ): Color {
     return influencedByBackgroundColor(
@@ -95,7 +88,8 @@ fun itemColor(
             MaterialTheme.colorScheme.surfaceVariant
         } else {
             MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
-        }
+        },
+        enabled = influencedByBackground
     )
 }
 @Composable

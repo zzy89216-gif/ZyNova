@@ -694,7 +694,7 @@ private fun PermissionOption(
 
 @Composable
 private fun ConfigCard(content: @Composable ColumnScope.() -> Unit) {
-    BackgroundCard(modifier = Modifier.fillMaxWidth(), influencedByBackground = false) {
+    BackgroundCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), content = content)
     }
 }

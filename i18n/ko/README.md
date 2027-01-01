@@ -25,7 +25,7 @@
 
 <p align="center"><sub>예상 누적 설치 6,000+는 각 채널 배포·다운로드 기록에 기반한 유지관리자 추정이며 정확한 통계가 아닙니다; 80%는 2026-12-27 사용자 300명 조사입니다.</sub></p>
 
-> 28.9.3(versionCode 2893000)은 출시 전으로 CI와 실기기 검증 대기 중이며 아직 공개되지 않았습니다. 메인 다운로드는 계속 정식판 28.9.0 범용 APK이며, 28.9.3 Release 자산이 모두 업로드 확인된 뒤 전환합니다.
+> 28.9.4(versionCode 2894000)은 출시 전으로 CI와 실기기 검증 대기 중이며 아직 공개되지 않았습니다. 메인 다운로드는 계속 정식판 28.9.0 범용 APK이며, 28.9.4 Release 자산이 모두 업로드 확인된 뒤 전환합니다.
 
 > 📌 **Latest stable: 28.9.0** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk)
 

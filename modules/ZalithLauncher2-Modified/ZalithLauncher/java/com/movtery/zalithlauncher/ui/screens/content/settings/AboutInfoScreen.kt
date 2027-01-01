@@ -510,7 +510,6 @@ private fun ChunkLayout(
     SettingsCard(
         modifier = modifier,
         position = CardPosition.Single,
-        influencedByBackground = false
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             CardTitleLayout {

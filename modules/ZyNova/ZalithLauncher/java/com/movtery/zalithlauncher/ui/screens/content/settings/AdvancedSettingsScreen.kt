@@ -122,7 +122,6 @@ fun AdvancedSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -136,7 +135,6 @@ fun AdvancedSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -150,7 +148,6 @@ fun AdvancedSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -164,7 +161,6 @@ fun AdvancedSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -178,7 +174,6 @@ fun AdvancedSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -192,7 +187,6 @@ fun AdvancedSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
                 }
             }
@@ -215,7 +209,6 @@ fun AdvancedSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
 
                     SettingsCard(
@@ -230,7 +223,6 @@ fun AdvancedSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
 
                     SettingsCard(
@@ -245,7 +237,6 @@ fun AdvancedSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
 
                     //「按键布局（控制管理）」已按维护者要求独立成左侧栏入口（见 SettingsScreen 的 TabMenu），
@@ -264,7 +255,6 @@ fun AdvancedSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
                 }
             }
@@ -283,7 +273,6 @@ fun AdvancedSettingsScreen(
                         summary = stringResource(R.string.settings_launcher_log_retention_days_summary),
                         valueRange = AllSettings.launcherLogRetentionDays.floatRange,
                         suffix = stringResource(R.string.unit_day),
-                        influencedByBackground = false
                     )
 
                     SettingsCard(
@@ -313,7 +302,6 @@ fun AdvancedSettingsScreen(
                                 )
                             )
                         },
-                        influencedByBackground = false
                     )
                 }
             }
@@ -333,7 +321,6 @@ fun AdvancedSettingsScreen(
                         unit = AllSettings.modApiLockEnabled,
                         title = stringResource(R.string.settings_mod_api_lock_title),
                         summary = stringResource(R.string.settings_mod_api_lock_summary),
-                        influencedByBackground = false
                     )
                 }
             }

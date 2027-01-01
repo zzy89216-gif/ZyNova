@@ -209,7 +209,6 @@ BaseScreen(
                         unit = AllSettings.gamepadControl,
                         title = stringResource(R.string.settings_gamepad_title),
                         summary = stringResource(R.string.settings_gamepad_summary),
-                        influencedByBackground = false
                     )
 
                     ListSettingsCard(
@@ -230,7 +229,6 @@ BaseScreen(
                             )
                         },
                         enabled = AllSettings.gamepadControl.state,
-                        influencedByBackground = false
                     )
                 }
             }
@@ -258,7 +256,6 @@ BaseScreen(
                                 )
                             }
                         },
-                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -271,7 +268,6 @@ BaseScreen(
                         suffix = "%",
                         enabled = remapEnabled,
                         fineTuningControl = true,
-                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -284,7 +280,6 @@ BaseScreen(
                         suffix = "%",
                         enabled = remapEnabled,
                         fineTuningControl = true,
-                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -297,7 +292,6 @@ BaseScreen(
                         suffix = "%",
                         enabled = remapEnabled,
                         fineTuningControl = true,
-                        influencedByBackground = false
                     )
 
                     ListSettingsCard(
@@ -318,7 +312,6 @@ BaseScreen(
                             )
                         },
                         enabled = remapEnabled,
-                        influencedByBackground = false
                     )
                 }
             }
@@ -351,7 +344,6 @@ BaseScreen(
                                 viewModel.reloadAllMappings()
                                 refreshed = refreshed.not()
                             },
-                            influencedByBackground = false
                         )
                     }
 
@@ -365,7 +357,6 @@ BaseScreen(
                             onClick = {
                                 createConfigOperation = CreateNewConfigOperation.Delete
                             },
-                            influencedByBackground = false
                         )
                     }
 
@@ -378,7 +369,6 @@ BaseScreen(
                         onClick = {
                             createConfigOperation = CreateNewConfigOperation.Create
                         },
-                        influencedByBackground = false
                     )
                 }
             }
@@ -432,7 +422,6 @@ BaseScreen(
                         onClick = {
                             bindKeyOperation = BindKeyOperation.OnBind(item)
                         },
-                        influencedByBackground = false
                     ) {
                         Row(
                             modifier = Modifier

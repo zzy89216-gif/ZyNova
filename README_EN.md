@@ -35,7 +35,7 @@
 
 <p align="center"><sub>6,000+ is the maintainer's estimated total installs from distribution/download records across channels, not an exact count; 80% is from a 2026-12-27 survey of 300 users.</sub></p>
 
-> 28.9.2 (versionCode 2892000) is pre-release, pending CI and real-device verification, not yet published; the main download stays the stable 28.9.0 universal APK and switches only after all 28.9.2 Release assets are uploaded and confirmed.
+> 28.9.4 (versionCode 2894000) is a pre-release beta, not fully verified on real devices; the main download stays the stable 28.9.0 universal APK.
 
 <p align="center">
   <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.0/ZyNova-28.9.0.apk"><img src="docs/assets/readme/download.png" width="560" alt="Download the latest stable APK (Android 8.0+)"></a>

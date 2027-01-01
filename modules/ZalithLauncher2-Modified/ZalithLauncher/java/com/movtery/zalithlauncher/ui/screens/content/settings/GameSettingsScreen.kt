@@ -131,7 +131,6 @@ fun GameSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
 
                     SettingsCard(
@@ -146,7 +145,6 @@ fun GameSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
 
                     SettingsCard(
@@ -161,7 +159,6 @@ fun GameSettingsScreen(
                                 contentDescription = null
                             )
                         },
-                        influencedByBackground = false
                     )
                 }
             }
@@ -178,7 +175,6 @@ fun GameSettingsScreen(
                         unit = AllSettings.versionIsolation,
                         title = stringResource(R.string.settings_game_version_isolation_title),
                         summary = stringResource(R.string.hint_game_version_isolation),
-                        influencedByBackground = false
                     )
 
                     SwitchSettingsCard(
@@ -187,7 +183,6 @@ fun GameSettingsScreen(
                         unit = AllSettings.skipGameIntegrityCheck,
                         title = stringResource(R.string.settings_game_skip_game_integrity_check_title),
                         summary = stringResource(R.string.hint_game_skip_integrity_check),
-                        influencedByBackground = false
                     )
 
                     TextInputSettingsCard(
@@ -196,7 +191,6 @@ fun GameSettingsScreen(
                         unit = AllSettings.versionCustomInfo,
                         title = stringResource(R.string.settings_game_version_custom_info_title),
                         summary = stringResource(R.string.settings_game_version_custom_info_summary),
-                        influencedByBackground = false
                     )
                 }
             }
@@ -219,7 +213,6 @@ fun GameSettingsScreen(
                             summary = stringResource(R.string.hint_game_java_runtime),
                             getItemText = { it.name },
                             getItemId = { it.name },
-                            influencedByBackground = false
                         )
                     }
 
@@ -229,7 +222,6 @@ fun GameSettingsScreen(
                         unit = AllSettings.autoPickJavaRuntime,
                         title = stringResource(R.string.settings_game_auto_pick_java_runtime_title),
                         summary = stringResource(R.string.settings_game_auto_pick_java_runtime_summary),
-                        influencedByBackground = false
                     )
 
                     val nativePlugins = remember {
@@ -281,7 +273,6 @@ fun GameSettingsScreen(
                             trailingIcon = {
                                 DLNativeLibsButton()
                             },
-                            influencedByBackground = false
                         )
                     } else {
                         SettingsCard(
@@ -293,7 +284,6 @@ fun GameSettingsScreen(
                             trailingIcon = {
                                 DLNativeLibsButton()
                             },
-                            influencedByBackground = false
                         )
                     }
 
@@ -320,7 +310,6 @@ fun GameSettingsScreen(
                                 }
                             )
                         },
-                        influencedByBackground = false
                     )
 
                     TextInputSettingsCard(
@@ -329,7 +318,6 @@ fun GameSettingsScreen(
                         unit = AllSettings.jvmArgs,
                         title = stringResource(R.string.settings_game_jvm_args_title),
                         summary = stringResource(R.string.hint_game_jvm_args),
-                        influencedByBackground = false
                     )
                 }
             }
@@ -346,7 +334,6 @@ fun GameSettingsScreen(
                         unit = AllSettings.showLogAutomatic,
                         title = stringResource(R.string.settings_game_show_log_automatic_title),
                         summary = stringResource(R.string.hint_game_show_log_automatic),
-                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -358,7 +345,6 @@ fun GameSettingsScreen(
                         valueRange = AllSettings.logTextSize.floatRange,
                         suffix = "Sp",
                         fineTuningControl = true,
-                        influencedByBackground = false
                     )
 
                     IntSliderSettingsCard(
@@ -370,7 +356,6 @@ fun GameSettingsScreen(
                         valueRange = AllSettings.logBufferFlushInterval.floatRange,
                         suffix = "ms",
                         fineTuningControl = true,
-                        influencedByBackground = false
                     )
                 }
             }
