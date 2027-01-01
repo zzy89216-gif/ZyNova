@@ -124,6 +124,6 @@ LOCAL_MODULE := zynova_discord
 LOCAL_SRC_FILES := discord_bridge.cpp
 LOCAL_LDLIBS := -llog
 LOCAL_SHARED_LIBRARIES := discord_partner_sdk
-LOCAL_CPPFLAGS += -std=c++17
+LOCAL_CPPFLAGS += -std=c++17 -fexceptions
 include $(BUILD_SHARED_LIBRARY)
 endif
