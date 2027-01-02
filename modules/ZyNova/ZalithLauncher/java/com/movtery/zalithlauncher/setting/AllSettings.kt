@@ -1098,6 +1098,13 @@ object AllSettings : SettingsRegistry() {
      */
     val controlLayout = stringSetting("controlLayout", "")
 
+    /**
+     * 内置按键布局预设的播种版本号（0 = 从未播种）。
+     * 老用户升级时靠它只补一次 4 个预设；播种后用户删掉的预设不再塞回。
+     */
+    val builtinControlPresetsSeededVersion =
+        intSetting("builtinControlPresetsSeededVersion", 0, 0..100)
+
     //Other
     /**
      * 当前选择的账号
