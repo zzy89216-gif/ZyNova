@@ -1,6 +1,8 @@
 /* ZyNova original JNI bridge to SpeexDSP preprocessor AGC
  * (Xiph.Org, BSD-3-Clause). Interface-compatible with the public
- * de.maxhenkel.speex4j native method signatures. */
+ * de.maxhenkel.speex4j native method signatures.
+ * License: GPL-3.0 with Additional Terms under GPLv3 Section 7
+ * (see repository LICENSE and NOTICE). */
 #include <jni.h>
 #include <stdlib.h>
 #include "speex/speex_preprocess.h"

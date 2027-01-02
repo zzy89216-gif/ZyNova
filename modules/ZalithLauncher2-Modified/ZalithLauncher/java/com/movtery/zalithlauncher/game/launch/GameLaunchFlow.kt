@@ -335,27 +335,28 @@ class GameLaunchFlow(scope: CoroutineScope) {
             val modJar = entries.zip(modFiles)
                 .firstOrNull { (entry, _) -> VoiceChatAndroidCompat.isVoiceChatMod(entry) }
                 ?.second
-            val installResult = modJar?.let { jar ->
-                runCatching {
-                    VoiceChatAndroidCompat.installAndroidNatives(
-                        modJar = jar,
-                        nativeLibDir = java.io.File(context.applicationInfo.nativeLibraryDir)
-                    )
-                }.getOrElse { th ->
+            // 顺序在 prepareWithNativeInstall 内保证：先落 use_natives=false
+            // 再换库，成功才改 true，换库失败不残留上次的 true。
+            val outcome = VoiceChatAndroidCompat.prepareWithNativeInstall(
+                gameDir = version.getGameDir(),
+                detection = detection,
+                onInstallFailure = { th ->
                     com.movtery.zalithlauncher.utils.logging.Logger.warning(
                         TAG, "Failed to install Simple Voice Chat Android natives, " +
                                 "falling back to pure Java Opus", th
                     )
-                    null
+                }
+            ) {
+                modJar?.let { jar ->
+                    VoiceChatAndroidCompat.installAndroidNatives(
+                        modJar = jar,
+                        nativeLibDir = java.io.File(context.applicationInfo.nativeLibraryDir)
+                    )
                 }
             }
-            val useNatives =
-                installResult == VoiceChatAndroidCompat.NativeInstallResult.INSTALLED
-            val result = VoiceChatAndroidCompat.prepareClientConfig(
-                gameDir = version.getGameDir(),
-                detection = detection,
-                useNatives = useNatives
-            )
+            val installResult = outcome.installResult
+            val useNatives = outcome.useNatives
+            val result = outcome.configResult
             com.movtery.zalithlauncher.utils.logging.Logger.info(
                 TAG,
                 "Simple Voice Chat Android compat: natives=$installResult, " +

@@ -51,6 +51,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 | **PurpleVK**（Vulkan 驱动） | 底层 Mesa 以 MIT 为主，上游仓库未声明许可证 | 未修改；仅 arm64-v8a，高通 Adreno，Android 11+；保留上游署名与 Mesa 声明 |
 | **frpc**（樱花穿透客户端） | Apache-2.0 | 樱花定制构建，未修改；不内置任何账号或密钥 |
 | **Terracotta**（陶瓦联机） | **AGPL-3.0** ⚠️ | 见下一节，义务最重 |
+| **Simple Voice Chat 安卓原生库**（实验性，ZyNova 自编） | libopus / RNNoise / SpeexDSP = BSD-3-Clause；LAME = LGPL-2.0-or-later；minimp3 = CC0-1.0；JNI 桥为 ZyNova 原创 GPL-3.0 + 第七条 | SVC 本体无许可证文件、保留所有权利，ZyNova 未复制其代码与原生库、仅接口兼容；逐库清单与原文在 `modules/ZyNovaSimpleVoiceChat/` |
 | **HMCL** | GPL-3.0 | 随附 6 个源码文件，版权头原样保留；见第三方声明 1.3 |
 | **PojavLauncher** | 见第三方声明 1.4 | 启动后端源自 PojavLauncher 一脉，文件版权头原样保留 |
 | **PCL / PCL-CE / PCL-FE** | 参考与协议互通 | 参考 PCL2 实现、与 PCL-CE 节点及 PCL-FE 房间码格式互通；见第三方声明 1.5 |

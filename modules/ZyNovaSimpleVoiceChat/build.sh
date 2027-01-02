@@ -8,7 +8,7 @@ NDK="${ANDROID_NDK_HOME:?set ANDROID_NDK_HOME to an Android NDK r25 install}"
 TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 CC="$TC/aarch64-linux-android21-clang"
 JNI="$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include"
-OUT="../../ZalithLauncher/src/main/jniLibs/arm64-v8a"
+OUT="../ZalithLauncher/src/main/jniLibs/arm64-v8a"
 BASE="$(pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT

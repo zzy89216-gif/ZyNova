@@ -8,6 +8,9 @@ back to the int8 path when the float arrays are absent
 copies cuts librnnoise4j.so from ~5.4 MB to ~1.2 MB with the
 upstream-designed quantised model. conv1 / dense_out / vad_dense
 only exist as float and are kept.
+
+ZyNova original code. License: GPL-3.0 with Additional Terms
+under GPLv3 Section 7 (see repository LICENSE and NOTICE).
 """
 import re
 import sys

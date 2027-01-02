@@ -49,7 +49,8 @@ import java.util.zip.ZipOutputStream
  *   BSD 许可证，JNI 桥为 ZyNova 原创，只对齐公开 native 方法签名）：
  *   启动前把 APK 里的 arm64 库换进模组 jar 的
  *   `natives/linux-aarch64/`（原 jar 备份为 `.zynova-original`），
- *   成功则 `use_natives=true`，降噪 / 自动增益可用，MP3 录音仍未实现。
+ *   成功则 `use_natives=true`（降噪 / 自动增益 / MP3 录音，
+ *   均未真机全面验证）。
  * - 换库失败或非 arm64 时回退 `use_natives=false` 纯 Java Opus，
  *   代价是降噪、自动增益和语音录音不可用，但不崩。
  * - 麦克风采集 / 扬声器播放靠第三方 Android Audio Shim（Modrinth，MIT，
@@ -131,6 +132,13 @@ object VoiceChatAndroidCompat {
     data class RewriteResult(
         val content: String,
         val changed: Boolean
+    )
+
+    /** [prepareWithNativeInstall] 的结果：换库结果、最终开关与配置落盘结果。 */
+    data class NativePrepareOutcome(
+        val installResult: NativeInstallResult?,
+        val useNatives: Boolean,
+        val configResult: PrepareResult
     )
 
     // 官方文件名形如 voicechat-fabric-1.21.1-2.6.16.jar /
@@ -342,6 +350,48 @@ object VoiceChatAndroidCompat {
             throw e
         }
         return NativeInstallResult.INSTALLED
+    }
+
+    /**
+     * 启动前准备的完整顺序（回退不卡 true）：
+     *
+     * 1. 先把 `use_natives` 落成 `false`——上次成功留下的 `true`
+     *    不能在本次换库失败时残留，否则模组会去加载桌面库崩溃；
+     * 2. 再换库（[install] 返回 null 表示没有可换的 jar）；
+     * 3. 只有换库成功（[NativeInstallResult.INSTALLED]）才改回
+     *    `true`；换库抛错、缺库、jar 无条目都保持 `false`，
+     *    回退纯 Java Opus。改 `true` 时落盘失败也会先尽力
+     *    落回 `false` 再抛错，调用方记日志照常启动。
+     *
+     * 降噪 / 自动增益 / 回退效果均未真机全面验证，属实验性。
+     */
+    @Throws(IOException::class)
+    fun prepareWithNativeInstall(
+        gameDir: File,
+        detection: Detection,
+        onInstallFailure: (Throwable) -> Unit = {},
+        install: () -> NativeInstallResult?
+    ): NativePrepareOutcome {
+        if (!detection.hasVoiceChat) {
+            return NativePrepareOutcome(null, false, PrepareResult.NOT_PRESENT)
+        }
+        var configResult = prepareClientConfig(gameDir, detection, useNatives = false)
+        val installResult = try {
+            install()
+        } catch (th: Exception) {
+            onInstallFailure(th)
+            null
+        }
+        val useNatives = installResult == NativeInstallResult.INSTALLED
+        if (useNatives) {
+            try {
+                configResult = prepareClientConfig(gameDir, detection, useNatives = true)
+            } catch (e: IOException) {
+                runCatching { prepareClientConfig(gameDir, detection, useNatives = false) }
+                throw e
+            }
+        }
+        return NativePrepareOutcome(installResult, useNatives, configResult)
     }
 
     /** 先写同目录临时文件再改名，避免写一半进程被杀留下残缺配置。 */

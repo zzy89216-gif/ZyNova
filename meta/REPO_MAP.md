@@ -44,6 +44,7 @@
 | `modules/LayerController/` | 图层 / 视图控制组件 |
 | `modules/LWJGL/` | LWJGL 相关补丁与多版本模块 |
 | `modules/Terracotta/` | 陶瓦联机（AGPL-3.0，原样分发） |
+| `modules/ZyNovaSimpleVoiceChat/` | Simple Voice Chat 安卓原生库一家（实验性）：原创 JNI 桥源码、重编脚本与逐库许可证原文；非 Gradle 子项目，编出的四个 `.so` 在 `modules/ZalithLauncher/src/main/jniLibs/arm64-v8a/` 打包，启动器侧兼容逻辑在 `modules/ZyNova/` 覆盖层 |
 
 ## 文档 `docs/`
 

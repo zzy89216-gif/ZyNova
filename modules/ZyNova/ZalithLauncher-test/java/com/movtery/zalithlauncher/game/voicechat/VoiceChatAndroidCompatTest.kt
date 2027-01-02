@@ -24,6 +24,7 @@ import junit.framework.TestCase.assertFalse
 import junit.framework.TestCase.assertTrue
 import org.junit.After
 import org.junit.Test
+import java.io.IOException
 import java.io.File
 import java.nio.file.Files
 import java.util.zip.ZipEntry
@@ -332,5 +333,71 @@ class VoiceChatAndroidCompatTest {
             useNatives = true
         )
         assertTrue(file.readText().contains("use_natives=true"))
+    }
+
+    // ---------- 换库失败回退：use_natives 不卡 true ----------
+
+    private fun gameDirWithUseNatives(value: Boolean): File {
+        val gameDir = tempGameDir()
+        val file = configFile(gameDir)
+        file.parentFile!!.mkdirs()
+        file.writeText("config_version=1\nvoice_chat_volume=0.5\nuse_natives=$value\n")
+        return gameDir
+    }
+
+    private val present = VoiceChatAndroidCompat.Detection(hasVoiceChat = true, hasAudioShim = true)
+
+    @Test
+    fun installFailureFallsBackToFalseEvenWhenConfigWasTrue() {
+        val gameDir = gameDirWithUseNatives(true)
+        var failureLogged = false
+        val outcome = VoiceChatAndroidCompat.prepareWithNativeInstall(
+            gameDir, present, onInstallFailure = { failureLogged = true }
+        ) { throw IOException("simulated jar rewrite failure") }
+        assertTrue(failureLogged)
+        assertEquals(null, outcome.installResult)
+        assertFalse(outcome.useNatives)
+        val content = configFile(gameDir).readText()
+        assertTrue(content.contains("use_natives=false"))
+        assertFalse(content.contains("use_natives=true"))
+        assertTrue(content.contains("voice_chat_volume=0.5"))
+    }
+
+    @Test
+    fun missingLibsAndMissingEntriesFallBackToFalse() {
+        listOf(
+            VoiceChatAndroidCompat.NativeInstallResult.LIBS_MISSING,
+            VoiceChatAndroidCompat.NativeInstallResult.JAR_ENTRIES_MISSING,
+            null
+        ).forEach { result ->
+            val gameDir = gameDirWithUseNatives(true)
+            val outcome = VoiceChatAndroidCompat.prepareWithNativeInstall(gameDir, present) { result }
+            assertEquals(result, outcome.installResult)
+            assertFalse(outcome.useNatives)
+            assertTrue(configFile(gameDir).readText().contains("use_natives=false"))
+            assertFalse(configFile(gameDir).readText().contains("use_natives=true"))
+        }
+    }
+
+    @Test
+    fun successfulInstallEnablesUseNatives() {
+        val gameDir = gameDirWithUseNatives(false)
+        val outcome = VoiceChatAndroidCompat.prepareWithNativeInstall(gameDir, present) {
+            VoiceChatAndroidCompat.NativeInstallResult.INSTALLED
+        }
+        assertTrue(outcome.useNatives)
+        assertTrue(configFile(gameDir).readText().contains("use_natives=true"))
+    }
+
+    @Test
+    fun fallbackCreatesMinimalConfigWithFalseWhenMissing() {
+        val gameDir = tempGameDir()
+        val outcome = VoiceChatAndroidCompat.prepareWithNativeInstall(gameDir, present) {
+            throw IOException("simulated failure")
+        }
+        assertFalse(outcome.useNatives)
+        val content = configFile(gameDir).readText()
+        assertTrue(content.contains("config_version=1"))
+        assertTrue(content.contains("use_natives=false"))
     }
 }
