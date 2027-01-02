@@ -2,6 +2,13 @@
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {
+    version: "28.9.11",
+    channel: "pre",
+    date: "2027-01-02",
+    notes: ["测试版（预发布，未真机验证）：修复 BBSMC 资源全部下不了——一键安装只选有直链的版本、没有直链提示去网盘，下载新增大小与 ZIP/JAR 头校验，验证码拦截页不再当真文件装上。", "修复免责声明滑到底勾选后下一步仍灰色、缓慢滑动抽搐，改真全屏且只看一次；新增几个小彩蛋；仓库结构说明优化、议题标签全中文带表情。Simple Voice Chat 原生库单独成家 modules/ZyNovaSimpleVoiceChat，许可证逐库标清。", "正式版仍为 28.9.9，官网主下载仍是 28.9.9 通用包，本测试版只在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.11",
+  },
+  {
     version: "28.9.10",
     channel: "pre",
     date: "2027-01-02",
