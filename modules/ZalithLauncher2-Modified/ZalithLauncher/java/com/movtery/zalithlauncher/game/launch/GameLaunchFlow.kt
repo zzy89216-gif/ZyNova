@@ -221,7 +221,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
                 icon = R.drawable.ic_rocket_launch_filled,
                 title = androidText(R.string.main_launch_game)
             ) { task ->
-                checkEnableTouchProxy(version)
+                checkEnableTouchProxy(context, version)
 
                 runGame(context, version, account)
                 exitActivity()
@@ -292,7 +292,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
      * 顺带做 Simple Voice Chat 安卓适配的配置准备（共用同一次模组扫描，
      * 不为语音模组再把 mods 文件夹解析第二遍）。
      */
-    private suspend fun checkEnableTouchProxy(version: Version) {
+    private suspend fun checkEnableTouchProxy(context: Context, version: Version) {
         val modsDir = VersionFolders.MOD.getDir(version.getGameDir())
         val reader = AllModReader(modsDir)
         val mods = reader.readAllLocals()
@@ -303,37 +303,63 @@ class GameLaunchFlow(scope: CoroutineScope) {
             }
         }
         prepareVoiceChatAndroidCompat(
+            context = context,
             version = version,
             entries = mods.map {
                 VoiceChatAndroidCompat.ModEntry(fileName = it.file.name, modId = it.id)
-            }
+            },
+            modFiles = mods.map { it.file }
         )
     }
 
     /**
      * Simple Voice Chat 安卓适配（实验性，未真机完整验证）：
-     * 实例里有该模组时，启动前把客户端配置的 `use_natives` 设为 false，
-     * 避免它加载桌面原生库在安卓上报错 / 崩溃（代价是降噪、自动增益、
-     * 语音录音不可用）。麦克风 / 扬声器靠用户自装第三方 Android Audio
-     * Shim，缺 Shim 时的引导弹窗在启动前检查（LauncherElements）里。
-     * 麦克风运行时权限已由 VMActivity 进入游戏前申请，这里不重复处理。
+     * 实例里有该模组时，启动前把 ZyNova 自编安卓原生库换进模组 jar
+     * （原 jar 备份），成功则 `use_natives=true`；换库失败 / 非 arm64
+     * 回退 `use_natives=false` 纯 Java Opus，不加载桌面库不崩。
+     * 麦克风 / 扬声器靠用户自装第三方 Android Audio Shim，缺 Shim 时
+     * 的引导弹窗在启动前检查（LauncherElements）里。麦克风运行时权限
+     * 已由 VMActivity 进入游戏前申请，这里不重复处理。
      *
-     * 配置准备失败只记日志、照常启动，绝不拦住用户进游戏。
+     * 准备失败只记日志、照常启动，绝不拦住用户进游戏。
      */
     private fun prepareVoiceChatAndroidCompat(
+        context: Context,
         version: Version,
-        entries: List<VoiceChatAndroidCompat.ModEntry>
+        entries: List<VoiceChatAndroidCompat.ModEntry>,
+        modFiles: List<java.io.File>
     ) {
         runCatching {
             val detection = VoiceChatAndroidCompat.detect(entries)
             if (!detection.hasVoiceChat) return
+            val modJar = entries.zip(modFiles)
+                .firstOrNull { (entry, _) -> VoiceChatAndroidCompat.isVoiceChatMod(entry) }
+                ?.second
+            val installResult = modJar?.let { jar ->
+                runCatching {
+                    VoiceChatAndroidCompat.installAndroidNatives(
+                        modJar = jar,
+                        nativeLibDir = java.io.File(context.applicationInfo.nativeLibraryDir)
+                    )
+                }.getOrElse { th ->
+                    com.movtery.zalithlauncher.utils.logging.Logger.warning(
+                        TAG, "Failed to install Simple Voice Chat Android natives, " +
+                                "falling back to pure Java Opus", th
+                    )
+                    null
+                }
+            }
+            val useNatives =
+                installResult == VoiceChatAndroidCompat.NativeInstallResult.INSTALLED
             val result = VoiceChatAndroidCompat.prepareClientConfig(
                 gameDir = version.getGameDir(),
-                detection = detection
+                detection = detection,
+                useNatives = useNatives
             )
             com.movtery.zalithlauncher.utils.logging.Logger.info(
                 TAG,
-                "Simple Voice Chat Android compat: config=$result, " +
+                "Simple Voice Chat Android compat: natives=$installResult, " +
+                        "useNatives=$useNatives, config=$result, " +
                         "audioShim=${detection.hasAudioShim} (experimental)"
             )
         }.onFailure { th ->
@@ -343,3 +369,4 @@ class GameLaunchFlow(scope: CoroutineScope) {
         }
     }
 }
+

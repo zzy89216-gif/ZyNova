@@ -4492,3 +4492,6 @@ font 字段 + font-family 引用段，单独用时把 body 换成一段
 - **状态**：注入管道与校验已于 2027-01-01 真构建验证（日志 `Discord SDK injected`、校验 OK）；真机状态显示未验，发版前必须真机验。
 
 - 2027-01-01 贡献者具名名单已删除（不能实时同步，维护者定）：README 五语只保留 contrib.rocks 自动头像图（URL 带 max=50&columns=10 强制刷新缓存），新贡献者靠自动图显示，不要再加具名文字名单。
+
+
+- Simple Voice Chat 安卓原生库第一批（2027-01-02，未发版未真机）：自编 arm64 libopus/RNNoise/SpeexDSP + 原创 JNI 桥，启动前换进模组 jar 并备份原包，成功 use_natives=true、失败回退 false；MP3 录音占位未实现。源码与重编脚本在 modules/ZyNova/voicechat-natives/。
