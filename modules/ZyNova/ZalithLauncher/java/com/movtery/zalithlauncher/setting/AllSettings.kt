@@ -1286,4 +1286,20 @@ object AllSettings : SettingsRegistry() {
      * 搜索光影的初始搜索平台
      */
     val searchShadersPlatform = enumSetting("searchShadersPlatform", SearchPlatform.ALL)
+
+    // ── 低配一键模式 ─────────────────────────────────────────────
+    /**
+     * 低配一键模式开关（设置 → 游戏设置）。
+     *
+     * 开 / 关都必须走 [LowSpecMode.setEnabled]：开启先快照原设置再套
+     * 轻量预设，关闭按快照恢复（开启期间用户改过的项不覆盖）。
+     * 不要直接 save 这个值，否则快照与实际设置会脱节。
+     */
+    val lowSpecMode = boolSetting("lowSpecMode", false)
+
+    /**
+     * 低配模式开启前的原设置快照（[LowSpecMode.Snapshot] 单行编码）。
+     * 未开启时为空字符串。
+     */
+    val lowSpecSnapshot = stringSetting("lowSpecSnapshot", "")
 }

@@ -64,6 +64,7 @@ import com.movtery.zalithlauncher.game.plugin.natives.NativePluginManager
 import com.movtery.zalithlauncher.path.URL_CLOUD_NATIVE_LIB_PLUGINS
 import com.movtery.zalithlauncher.path.URL_GITHUB_NATIVE_LIB_PLUGINS
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.setting.LowSpecMode
 import com.movtery.zalithlauncher.setting.unit.floatRange
 import com.movtery.zalithlauncher.setting.unit.min
 import com.movtery.zalithlauncher.ui.base.BaseScreen
@@ -104,6 +105,24 @@ fun GameSettingsScreen(
                 .padding(all = 12.dp),
             isVisible = isVisible
         ) { scope ->
+            //低配一键模式：一个开关套轻量预设，关闭恢复原设置（见 LowSpecMode）
+            AnimatedItem(scope) { yOffset ->
+                SettingsCardColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
+                ) {
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Single,
+                        checked = AllSettings.lowSpecMode.state,
+                        onCheckedChange = { LowSpecMode.setEnabled(it) },
+                        title = stringResource(R.string.settings_low_spec_title),
+                        summary = stringResource(R.string.settings_low_spec_summary),
+                    )
+                }
+            }
+
             //议题 #41：原来独占左侧栏的 Java / 控制 / 手柄入口收敛到「游戏设置」这里，
             //页面本身不删，只是不再和七个主分类抢位置
             AnimatedItem(scope) { yOffset ->

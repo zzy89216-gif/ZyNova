@@ -130,3 +130,18 @@ version. The play button joins through the existing quick-play path.
   ping results arrive.
 - Recently-joined only records servers joined from the launcher; joining
   manually inside the game is not visible to the launcher.
+
+## Low-spec one-tap mode (not in a release yet)
+
+> This feature is merged into the development mainline but has **not shipped in a stable release yet**; not seeing it in the stable build is expected.
+
+Settings → Game settings → "Low-spec one-tap mode" lightens the load on weaker phones with one switch:
+
+- **When on**: launcher animations and festival effects off, background blur cleared,
+  game resolution lowered to 50%, global renderer switched to GL4ES, and Java memory
+  capped at 2048MB (kept lower if already lower). The picture gets softer and animations
+  disappear, but it runs smoother and uses less power.
+- **When off**: your previous settings are restored without destroying your configuration;
+  anything you changed while it was on (for example raising resolution back to 75%)
+  is kept, not overwritten.
+- Global settings only: per-instance renderer / memory / resolution are not affected.
