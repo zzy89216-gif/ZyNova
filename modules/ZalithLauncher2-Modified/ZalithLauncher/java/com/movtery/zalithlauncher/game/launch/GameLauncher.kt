@@ -64,6 +64,9 @@ import com.movtery.zalithlauncher.game.path.GamePathManager
 import com.movtery.zalithlauncher.game.plugin.Plugin
 import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
 import com.movtery.zalithlauncher.game.plugin.renderer.RendererPluginManager
+import com.movtery.zalithlauncher.game.crash.CrashContextStore
+import com.movtery.zalithlauncher.game.crash.CrashLaunchContext
+import com.movtery.zalithlauncher.game.crash.RendererRetryStore
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.support.touch_controller.ControllerProxy
 import com.movtery.zalithlauncher.game.version.installed.Version
@@ -152,8 +155,52 @@ class GameLauncher(
 
         //重读后无条件重新解析一次渲染器：上面那份快照可能已经把旧渲染器设进了
         //[Renderers]，只判断 `isCurrentRendererValid()` 会直接沿用旧值。
-        val currentRenderer = Renderers.setCurrentRenderer(version.getRenderer())
+        //崩溃兜底的一次性覆盖优先于用户设置，但同样过版本 + 设备双门控，
+        //且只生效这一次、绝不写回设置（见 RendererRetryStore）。
+        val retryOverride = runCatching {
+            RendererRetryStore.consumePending(activity, version.getVersionName())
+        }.onFailure {
+            Logger.warning(TAG, "Failed to consume renderer retry override", it)
+        }.getOrNull()
+        val rendererId = if (retryOverride != null) {
+            Logger.info(
+                TAG,
+                "Crash fallback: using renderer $retryOverride for this launch only " +
+                        "(instance ${version.getVersionName()}); user setting unchanged"
+            )
+            Renderers.resolveIdentifier(retryOverride, version.getMinecraftVersionOrNull())
+        } else {
+            version.getRenderer()
+        }
+        val currentRenderer = Renderers.setCurrentRenderer(rendererId)
         version.setRendererInfo(currentRenderer.getRendererName(), currentRenderer is Plugin)
+
+        //摘一份无敏感字段的崩溃上下文（不带账号）：崩溃页换渲染器重试 /
+        //一键诊断包要用；拿不到的字段留空，界面明说未获取到。
+        runCatching {
+            CrashContextStore.record(
+                CrashLaunchContext(
+                    instanceName = version.getVersionName(),
+                    minecraftVersion = version.getMinecraftVersionOrNull(),
+                    loaderInfo = version.getVersionInfo()?.loaderInfo?.let { info ->
+                        "${info.loader.displayName} ${info.version}".trim()
+                    },
+                    rendererId = runCatching {
+                        currentRenderer.getUniqueIdentifier()
+                    }.getOrNull(),
+                    rendererName = runCatching {
+                        currentRenderer.getRendererName()
+                    }.getOrNull(),
+                    ramAllocationMb = runCatching {
+                        version.getRamAllocation(activity)
+                    }.getOrDefault(0),
+                    gameDirPath = runCatching {
+                        version.getGameDir().absolutePath
+                    }.getOrNull(),
+                    startedAtMillis = System.currentTimeMillis(),
+                )
+            )
+        }.onFailure { Logger.warning(TAG, "Failed to record crash context", it) }
 
         val manifest = GSON.fromJson(
             File(version.getVersionPath(), "${version.getVersionName()}.json").readText(),
@@ -400,6 +447,7 @@ class GameLauncher(
         javaArguments: String,
         javaRuntime: String,
     ) {
+        CrashContextStore.updateJavaRuntime(javaRuntime)
         var mcInfo = version.getVersionName()
         version.getVersionInfo()?.let { info -> mcInfo = info.getInfoString() }
         val renderer = Renderers.getCurrentRenderer()
