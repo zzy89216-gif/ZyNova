@@ -30,6 +30,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import android.content.Intent
+import android.net.Uri
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
@@ -37,6 +40,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,12 +62,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +87,7 @@ import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.theme.feativals.FestivalTitleText
 import com.movtery.zalithlauncher.utils.festival.LocalFestivals
+import kotlin.random.Random
 
 /**
  * 顶部栏：标题在左，入口图标在右（ZL2 式单行布局，无居中胶囊容器）。
@@ -160,19 +169,44 @@ fun LauncherTopBar(
                         val style = MaterialTheme.typography.titleMedium
 
                         if (parent == null) {
-                            if (festivals.isEmpty()) {
-                                Text(
-                                    text = AllSettings.launcherDisplayTitle,
-                                    style = style,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            } else {
-                                FestivalTitleText(
-                                    festivals = festivals,
-                                    style = style,
-                                    maxLines = 1
-                                )
+                            //小彩蛋：连点标题，次数随机（1–5 下），到数直接打开链接，不弹确认。
+                            val context = LocalContext.current
+                            var eggClicks by remember { mutableIntStateOf(0) }
+                            var eggTarget by remember { mutableIntStateOf(Random.nextInt(1, 6)) }
+                            Box(
+                                modifier = Modifier.clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) {
+                                    eggClicks++
+                                    if (eggClicks >= eggTarget) {
+                                        eggClicks = 0
+                                        eggTarget = Random.nextInt(1, 6)
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(
+                                                    Intent.ACTION_VIEW,
+                                                    Uri.parse("https://b23.tv/2oxw9Rp")
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
+                            ) {
+                                if (festivals.isEmpty()) {
+                                    Text(
+                                        text = AllSettings.launcherDisplayTitle,
+                                        style = style,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                } else {
+                                    FestivalTitleText(
+                                        festivals = festivals,
+                                        style = style,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         } else {
                             AndroidStringText(
