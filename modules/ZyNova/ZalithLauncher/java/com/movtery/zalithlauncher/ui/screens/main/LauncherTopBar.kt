@@ -32,6 +32,7 @@ package com.movtery.zalithlauncher.ui.screens.main
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -39,7 +40,9 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -100,6 +103,7 @@ import kotlin.random.Random
  * 顶栏下方还会挂一条 [MusicMiniPlayer]，只在**不是音乐页**且**有当前曲目**时出现，
  * 单独占一行，不挤占上面这条 64dp 顶栏。
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LauncherTopBar(
     mainScreenKey: TitledNavKey?,
@@ -125,6 +129,7 @@ fun LauncherTopBar(
     showMusicMiniPlayer: Boolean = true,
 ) {
     val festivals = LocalFestivals.current
+    val topBarContext = LocalContext.current
 
     val inMultiplayerScreen = mainScreenKey is NormalNavKey.Multiplayer
     val inDownloadScreen = mainScreenKey is NestedNavKey.Download
@@ -174,9 +179,19 @@ fun LauncherTopBar(
                             var eggClicks by remember { mutableIntStateOf(0) }
                             var eggTarget by remember { mutableIntStateOf(Random.nextInt(1, 6)) }
                             Box(
-                                modifier = Modifier.clickable(
+                                modifier = Modifier.combinedClickable(
                                     interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
+                                    indication = null,
+                                    onLongClick = {
+                                        val lines = listOf(
+                                            "别戳了，标题也是有尊严的",
+                                            "你发现了什么？什么都没有🌚",
+                                            "再戳下去要收费了",
+                                            "懂的都懂",
+                                            "这都被你发现了"
+                                        )
+                                        Toast.makeText(context, lines.random(), Toast.LENGTH_SHORT).show()
+                                    }
                                 ) {
                                     eggClicks++
                                     if (eggClicks >= eggTarget) {
@@ -246,7 +261,10 @@ fun LauncherTopBar(
                         selected = inAIChatScreen,
                         painter = painterResource(R.drawable.ic_ai_filled),
                         label = stringResource(R.string.ai_title),
-                        onClick = { if (!inAIChatScreen) toAIChat() }
+                        onClick = { if (!inAIChatScreen) toAIChat() },
+                        onLongClick = {
+                            Toast.makeText(topBarContext, "别戳了，AI 正在想了", Toast.LENGTH_SHORT).show()
+                        }
                     )
                     TopBarItem(
                         selected = inMultiplayerScreen,
@@ -276,7 +294,10 @@ fun LauncherTopBar(
                         selected = inSettingsScreen,
                         painter = painterResource(R.drawable.ic_settings_filled),
                         label = stringResource(R.string.generic_setting),
-                        onClick = { if (!inSettingsScreen) toSettingsScreen() }
+                        onClick = { if (!inSettingsScreen) toSettingsScreen() },
+                        onLongClick = {
+                            Toast.makeText(topBarContext, "设置里没有彩蛋，真的🌚", Toast.LENGTH_SHORT).show()
+                        }
                     )
 
                     // 任务小圆环：有任务且面板收起时出现
@@ -310,12 +331,14 @@ fun LauncherTopBar(
 /**
  * 入口行里的单个入口：未选中只显示图标，选中时展开文字。
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TopBarItem(
     selected: Boolean,
     painter: Painter,
     label: String,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val horizontalPadding by animateDpAsState(
         targetValue = if (selected) 12.dp else 8.dp,
@@ -329,7 +352,7 @@ private fun TopBarItem(
                 if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                 else Color.Transparent
             )
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = horizontalPadding, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
