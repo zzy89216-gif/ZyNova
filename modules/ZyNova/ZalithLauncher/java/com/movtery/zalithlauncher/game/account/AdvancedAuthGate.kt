@@ -34,8 +34,10 @@ package com.movtery.zalithlauncher.game.account
  * 正版登录优先：添加账号的默认动作与高级入口门控（纯逻辑，供单测）。
  *
  * - 默认动作永远是 Microsoft 正版登录；
- * - 高级入口每次都必须先完整阅读免责声明：滑到底部并勾选同意，
- *   「下一步」才可用；同意状态不保存、不记住，下次重新走。
+ * - 高级入口首次必须先完整阅读免责声明：滑到底部并勾选同意，
+ *   「下一步」才可用；同意一次后落盘记住，之后直接进选择页；
+ * - 已有离线 / 第三方账号、但还没同意过的用户，更新后进账号页
+ *   强制看一次（同意前每次进账号页都会弹，同意后不再弹）。
  */
 object AdvancedAuthGate {
 
@@ -48,13 +50,34 @@ object AdvancedAuthGate {
 
         /** 先展示免责声明，确认后才显示选择页 */
         SHOW_DISCLAIMER,
+
+        /** 已同意过免责声明：直接显示选择页 */
+        SHOW_SELECTION,
     }
 
     /** 普通点击添加账号：直接正版登录。 */
     fun onAddAccountClick(): EntryAction = EntryAction.MICROSOFT_LOGIN
 
-    /** 高级入口：先免责声明，不直接显示选择页。 */
-    fun onAdvancedEntry(): EntryAction = EntryAction.SHOW_DISCLAIMER
+    /** 高级入口：没同意过先免责声明，同意过直接进选择页（只看一次）。 */
+    fun onAdvancedEntry(disclaimerAccepted: Boolean): EntryAction =
+        if (disclaimerAccepted) EntryAction.SHOW_SELECTION else EntryAction.SHOW_DISCLAIMER
+
+    /**
+     * 已有离线 / 第三方账号的用户更新后是否强制看一次免责声明：
+     * 有这类账号且还没同意过才强制；同意过、或只有正版账号都不弹。
+     */
+    fun needsForcedDisclaimer(disclaimerAccepted: Boolean, hasAdvancedAccount: Boolean): Boolean =
+        !disclaimerAccepted && hasAdvancedAccount
+
+    /**
+     * 账号是否离线 / 第三方（纯逻辑，按落盘字段判）：
+     * 离线账号类型为 Local；第三方账号带 otherBaseUrl 且不是正版。
+     */
+    fun isAdvancedAccount(accountType: String?, otherBaseUrl: String?): Boolean {
+        if (accountType == "Local") return true
+        if (accountType == "Microsoft") return false
+        return !otherBaseUrl.isNullOrBlank() && otherBaseUrl != "0"
+    }
 
     /** 免责声明「下一步」是否可用：必须滑到底且已勾选同意，缺一不可。 */
     fun canProceed(scrolledToBottom: Boolean, agreed: Boolean): Boolean =
@@ -63,10 +86,7 @@ object AdvancedAuthGate {
     /** 勾选框是否可勾：没滑到底不允许勾选（与首次启动条款一致）。 */
     fun canAgree(scrolledToBottom: Boolean): Boolean = scrolledToBottom
 
-    /**
-     * 每次打开免责声明的初始状态：未滑到底、未勾选。
-     * 不读取任何已保存的同意记录。
-     */
+    /** 每次打开免责声明的初始状态：未滑到底、未勾选。 */
     data class DisclaimerState(
         val scrolledToBottom: Boolean = false,
         val agreed: Boolean = false,

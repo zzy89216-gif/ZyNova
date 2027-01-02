@@ -5,6 +5,8 @@
 
 ## [未发布]
 
+- 修复免责声明滑到底勾选后「下一步」仍灰色点不过去、缓慢滑动抽搐，并改真全屏：门控此前把滑到底状态经副作用二次同步进另一份状态，真机同步丢失时已滑到底且已勾选按钮仍灰，同步写状态还让缓慢滑动反复重组整页。现滑到底在滚动流里锁存（滑到过末尾即算数）、勾选单独一份、按钮直接由两者算出，滚动位置不进组合、滚动过程零重组；声明页改真全屏沉浸（隐藏状态栏与导航栏、铺满含刘海区，边缘滑动临时唤出）。免责声明改为只看一次：同意落盘记住，之后高级入口直接进选择页；已有离线 / 第三方账号且还没同意过的用户，更新后进账号页强制看一次，同意后不再弹。声明文案中英日同步改「只确认一次」口径。未发版、未真机验证，正式版仍为 28.9.9。
+
 - Simple Voice Chat 安卓原生库单独成家（实验性）：原生库一家从 `modules/ZyNova/voicechat-natives/` 迁到 `modules/ZyNovaSimpleVoiceChat/`（JNI 桥源码、`build.sh` 重编脚本、`strip_float_weights.py` 与 `licenses/` 五份许可证原文随迁，`build.sh` 输出路径同步改）；四个 `.so` 仍在 `modules/ZalithLauncher/src/main/jniLibs/arm64-v8a/` 打包位、启动器侧兼容逻辑仍在 `modules/ZyNova/` 原创覆盖层，功能与产物不变。新目录 README 逐库标清许可证：libopus / RNNoise / SpeexDSP 为 BSD-3-Clause、LAME 为 LGPL-2.0-or-later（附源码获取与重链接说明）、minimp3 为 CC0-1.0、ZyNova 原创 JNI 桥为 GPL-3.0 + 第七条附加条款；Simple Voice Chat 本体无许可证文件、保留所有权利，ZyNova 未复制其代码与原生库、仅做 native 方法签名接口兼容。第三方声明双份（`meta/THIRD_PARTY_NOTICES.md` 与 APK 内副本）及用户文档中英许可/使用页同步补语音四库条目；换 jar 失败回退加固（先落 `use_natives=false` 再换库、成功才改 true，失败不残留 true）并加单测。未发版、未真机验证，正式版仍为 28.9.9。
 
 ## [28.9.10] - 2027-01-02（测试版）

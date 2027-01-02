@@ -130,6 +130,7 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.OtherLoginOperatio
 import com.movtery.zalithlauncher.ui.screens.content.elements.OtherServerLoginDialog
 import com.movtery.zalithlauncher.ui.screens.content.elements.ServerOperation
 import com.movtery.zalithlauncher.game.account.isMicrosoftAccount
+import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.utils.animation.swapAnimateDpAsState
 import com.movtery.zalithlauncher.utils.copyText
 import com.movtery.zalithlauncher.utils.string.getMessageOrToString
@@ -267,6 +268,9 @@ private fun AccountManageContent(
                 .weight(3f),
             currentAccount = profileUiState.currentAccount,
             isOffline = profileUiState.isOffline,
+            hasAdvancedAccount = profileUiState.accounts.any {
+                AdvancedAuthGate.isAdvancedAccount(it.accountType, it.otherBaseUrl)
+            },
             actions = actions
         )
 
@@ -304,6 +308,7 @@ private fun ActionsLayout(
     modifier: Modifier = Modifier,
     currentAccount: Account?,
     isOffline: Boolean,
+    hasAdvancedAccount: Boolean,
     actions: AccountActions
 ) {
     val xOffset by swapAnimateDpAsState(
@@ -375,24 +380,52 @@ private fun ActionsLayout(
             }
         }
 
-        //添加账号：正版登录优先
+        //添加账号：正版登录优先；免责声明只看一次，同意后直接进选择页
         var showAdvancedDisclaimer by remember { mutableStateOf(false) }
+        //本次免责声明是不是高级入口触发的（同意后进选择页）；
+        //已有离线/第三方账号更新后强制看一次是自动弹的，同意后只关闭
+        var disclaimerForSelection by remember { mutableStateOf(false) }
+        LaunchedEffect(hasAdvancedAccount) {
+            if (AdvancedAuthGate.needsForcedDisclaimer(
+                    disclaimerAccepted = AllSettings.advancedAuthDisclaimerAccepted.getValue(),
+                    hasAdvancedAccount = hasAdvancedAccount
+                )
+            ) {
+                disclaimerForSelection = false
+                showAdvancedDisclaimer = true
+            }
+        }
         AddAccountButton(
             modifier = Modifier.fillMaxWidth(),
             onClick = { openAddAccountEntry(actions) },
-            onAdvancedEntry = { showAdvancedDisclaimer = true }
+            onAdvancedEntry = {
+                when (AdvancedAuthGate.onAdvancedEntry(
+                    AllSettings.advancedAuthDisclaimerAccepted.getValue()
+                )) {
+                    AdvancedAuthGate.EntryAction.SHOW_SELECTION -> actions.onIntent(
+                        AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login)
+                    )
+                    else -> {
+                        disclaimerForSelection = true
+                        showAdvancedDisclaimer = true
+                    }
+                }
+            }
         )
         if (showAdvancedDisclaimer) {
             AdvancedAuthDisclaimerDialog(
                 onCancel = {
                     showAdvancedDisclaimer = false
-                    openAddAccountEntry(actions)
+                    if (disclaimerForSelection) openAddAccountEntry(actions)
                 },
                 onProceed = {
+                    AllSettings.advancedAuthDisclaimerAccepted.save(true)
                     showAdvancedDisclaimer = false
-                    actions.onIntent(
-                        AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login)
-                    )
+                    if (disclaimerForSelection) {
+                        actions.onIntent(
+                            AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login)
+                        )
+                    }
                 }
             )
         }
