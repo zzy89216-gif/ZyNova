@@ -90,7 +90,7 @@ fun downloadSingleForVersions(
         submitError(
             ErrorViewModel.ThrowableMessage(
                 title = androidText(R.string.download_assets_install_failed),
-                message = androidText(R.string.download_assets_bbsmc_disk_text)
+                message = androidText(R.string.download_assets_no_downloadable_file)
             )
         )
         return
@@ -241,8 +241,8 @@ fun mapExceptionToMessage(e: Throwable): AndroidStringText {
 
     return when {
         //Fabric API 手动下载黑名单
-        e is ResourceMatchException.DiskOnly ->
-            androidText(R.string.download_assets_bbsmc_disk_text)
+        e is ResourceMatchException.NoDownloadableFile ->
+            androidText(R.string.download_assets_no_downloadable_file)
 
         e is ResourceMatchException.Blacklisted ->
             androidText(R.string.download_assets_install_fabric_api_blacklisted)

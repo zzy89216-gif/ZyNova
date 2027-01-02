@@ -51,7 +51,7 @@ class DownloadRequest(
     val expectedSize: Long = -1L,
     /**
      * 严格大小校验：实际下载字节数必须与 [expectedSize] 一致。
-     * 资源下载（整合包/模组/光影）开启——BBSMC 直链曾返回 55B 验证码拦截页，
+     * 资源下载（整合包/模组/光影）开启——直链曾返回 55B 验证码拦截页，
      * 不校验就会把拦截页当真文件装上。游戏库等大小可能过时的场景不开。
      */
     val strictSizeCheck: Boolean = false,

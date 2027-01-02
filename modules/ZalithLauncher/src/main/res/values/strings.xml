@@ -295,13 +295,8 @@
     <string name="download_assets_platform_all">All</string>
     <string name="download_assets_platform_curseforge">CurseForge</string>
     <string name="download_assets_platform_modrinth">Modrinth</string>
-    <string name="download_assets_platform_bbsmc">BBSMC</string>
-    <string name="download_assets_bbsmc_source">Source: BBSMC</string>
-    <string name="download_assets_bbsmc_disk_badge">Cloud drive</string>
-    <string name="download_assets_bbsmc_disk_title">Download from cloud drive</string>
-    <string name="download_assets_bbsmc_disk_text">The launcher cannot download this resource. Go to its detail page and tap the address beside it to download it there, then import it here.</string>
-    <string name="download_assets_bbsmc_disk_pick">The launcher cannot download this resource. Go to its detail page and tap the address beside it to download it there, or pick an address below, then import it here.</string>
-    <string name="download_modpack_disk_only_hint">The launcher cannot download this modpack. Go to its detail page and tap the address beside it to download it there, then import it here.</string>
+    <string name="download_assets_no_downloadable_file">This resource has no directly downloadable file, so the launcher cannot install it.</string>
+    <string name="download_modpack_no_downloadable_file">This modpack has no directly downloadable file, so the launcher cannot install it.</string>
     <string name="download_assets_filter_search_name">Search Name</string>
     <string name="download_assets_filter_search_platform">Target Platform</string>
     <string name="download_assets_filter_game_version">Game Version</string>

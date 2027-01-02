@@ -78,20 +78,17 @@ fun SearchModScreen(
             when (platform) {
                 Platform.CURSEFORGE -> CurseForgeModCategory.entries
                 Platform.MODRINTH -> ModrinthModCategory.entries
-                //BBSMC 类别与 Modrinth 对不上，不给类别筛选
-                Platform.BBSMC -> emptyList()
             }
         },
         enableModLoader = true,
         getModloaders = { platform ->
             when (platform) {
                 Platform.CURSEFORGE -> curseForgeModLoaderFilters
-                Platform.MODRINTH, Platform.BBSMC -> modrinthModLoaderFilters
+                Platform.MODRINTH -> modrinthModLoaderFilters
             }
         },
         mapCategories = { platform, string ->
             when (platform) {
-                Platform.BBSMC -> null
 
                 Platform.MODRINTH -> {
                     ModrinthModCategory.entries.find { it.facetValue() == string }

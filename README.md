@@ -36,7 +36,7 @@
 <p align="center"><sub>预计累计装机量 6,000+ 为维护者根据各渠道分发、下载等记录估算，非精确统计；80% 为 2026-12-27 对 300 名用户的调查。</sub></p>
 
 > 28.9.9（versionCode 2899000）为正式版，主下载为 28.9.9 通用包。Discord 游戏状态（实验性）已转正：主界面发呆、游戏内正在玩，退出游戏回发呆，图标开箱即有。
-> 最新测试版 28.9.12（2027-01-02，预发布，未真机验证）只在 [Release 资产](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.12)，主下载仍为正式版 28.9.9 通用包。
+> 最新测试版 28.9.13（2027-01-02，预发布，未真机验证）只在 [Release 资产](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.13)，主下载仍为正式版 28.9.9 通用包。
 
 > 只受理最新正式版/测试版的 Bug 反馈；旧版本问题请自行升级验证，不升级的一律直接 Close，不提供任何技术支持。
 
@@ -66,7 +66,7 @@
 | 定位 | 基于上游深度修改，独立名称、包名、仓库与发布，非官方；GPL-3.0 + 附加条款 | 上游原版；GPL-3.0 + 附加命名条款 |
 | AI 助手 | 53 个工具，可查版本、装资源、改配置、分析崩溃；自备 API Key | 无内置 AI Agent |
 | 装模组前置 | 快捷安装、收藏快捷下载、AI 安装自动递归必需前置；详情页只装所选，前置手动装 | 下载弹窗必装前置默认勾选，随资源递归安装 |
-| 资源来源 | Modrinth / CurseForge / BBSMC 实验性（选全部不显示、需单独选 BBSMC 来源；标注来源；BBSMC 网盘包跳转网盘下载后本地导入，不代表推荐或授权） | Modrinth / CurseForge |
+| 资源来源 | Modrinth / CurseForge | Modrinth / CurseForge |
 | 收藏与归档 | 资源收藏 + 快捷下载；本地归档、SHA-256 去重 | 资源收藏 + 快捷下载；无本地归档 |
 | 渲染器 | 6 个：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo（实验）/ Krypton Wrapper / MobileGL（实验） | 7 个：Krypton Wrapper / GL4ES / Kopper Zink 等，可装渲染器插件 |
 | Vulkan 驱动 | 内置 Turnip / PanVK / PurpleVK | 内置 Turnip 24.3.4；其余经驱动插件接入 |

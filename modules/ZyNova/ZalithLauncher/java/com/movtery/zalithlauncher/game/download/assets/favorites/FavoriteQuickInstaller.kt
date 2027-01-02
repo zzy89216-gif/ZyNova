@@ -220,7 +220,7 @@ object FavoriteQuickInstaller {
             is ResourceMatchException.QueryFailed ->
                 FavoriteInstallOutcome.Failed(this)
             is ResourceMatchException.InstanceInfoUnavailable,
-            is ResourceMatchException.DiskOnly,
+            is ResourceMatchException.NoDownloadableFile,
             is ResourceMatchException.Blacklisted ->
                 FavoriteInstallOutcome.Failed(this)
         }

@@ -93,7 +93,6 @@ import com.movtery.zalithlauncher.game.download.assets.platform.PlatformClasses
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformDisplayLabel
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformProject
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformVersion
-import com.movtery.zalithlauncher.game.download.assets.platform.bbsmc.BbsmcVersion
 import com.movtery.zalithlauncher.game.download.resources.ResourceInstallManager
 import com.movtery.zalithlauncher.game.download.resources.ResourceInstallState
 import com.movtery.zalithlauncher.game.download.assets.utils.ModTranslations
@@ -482,21 +481,6 @@ private fun AssetsVersionListItem(
             }
         }
 
-        //BBSMC 网盘包标记：点进去是去网盘，不是直接装
-        if ((version as? BbsmcVersion)?.isDiskOnly() == true) {
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-            ) {
-                Text(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                    text = stringResource(R.string.download_assets_bbsmc_disk_badge),
-                    style = MaterialTheme.typography.labelSmall
-                )
-            }
-        }
-
         //安装状态标记
         if (installState == ResourceInstallState.INSTALLED) {
             Surface(
@@ -547,7 +531,6 @@ fun ProjectUrlsContent(
             painter = when (platform) {
                 Platform.CURSEFORGE -> painterResource(R.drawable.img_platform_curseforge)
                 Platform.MODRINTH -> painterResource(R.drawable.img_platform_modrinth)
-                Platform.BBSMC -> painterResource(R.drawable.ic_package_2_outlined)
             },
             text = stringResource(R.string.download_assets_project_link)
         )

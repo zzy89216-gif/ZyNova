@@ -36,7 +36,7 @@
 <p align="center"><sub>6,000+ is the maintainer's estimated total installs from distribution/download records across channels, not an exact count; 80% is from a 2026-12-27 survey of 300 users.</sub></p>
 
 > 28.9.9 (versionCode 2899000) is the stable release; the main download is the 28.9.9 universal APK. Discord Rich Presence (experimental) is now in stable: idle on the home screen, playing in game, back to idle after exiting, icon included out of the box.
-> Latest test build 28.9.12 (2027-01-02, prerelease, not verified on a real device) is only in the [Release assets](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.12); the main download remains the 28.9.9 stable universal APK.
+> Latest test build 28.9.13 (2027-01-02, prerelease, not verified on a real device) is only in the [Release assets](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.13); the main download remains the 28.9.9 stable universal APK.
 
 <p align="center">
   <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk"><img src="docs/assets/readme/download.png" width="560" alt="Download the latest stable APK (Android 8.0+)"></a>
@@ -64,7 +64,7 @@ Latest stable <b>28.9.9</b> · Android 8.0+ · universal APK (per-ABI packages i
 | Positioning | Heavily modified fork with its own name, package, repo and releases; unofficial; GPL-3.0 + additional terms | Upstream original; GPL-3.0 + additional naming terms |
 | AI assistant | 53 tools to check versions, install resources, change settings and analyze crashes; bring your own API key | No built-in AI agent |
 | Mod dependencies | Quick install, favorites quick-download and AI install fetch required dependencies recursively; detail pages install only the selected file, dependencies are manual | Download dialog pre-checks required dependencies and installs them recursively |
-| Resource sources | Modrinth / CurseForge / BBSMC experimental (hidden under All; select BBSMC as the source; source labelled; BBSMC cloud-drive packages open the cloud drive to download, then import locally; no recommendation or authorization implied) | Modrinth / CurseForge |
+| Resource sources | Modrinth / CurseForge | Modrinth / CurseForge |
 | Favorites & archives | Resource favorites + quick download; local archives with SHA-256 dedup | Resource favorites + quick download; no local archives |
 | Renderers | 6: MobileGlues / Ironized Zink / GL4ES / LTW-Turbo (experimental) / Krypton Wrapper / MobileGL (experimental) | 7: Krypton Wrapper / GL4ES / Kopper Zink, etc.; renderer plugins supported |
 | Vulkan drivers | Built-in Turnip / PanVK / PurpleVK | Built-in Turnip 24.3.4; others via driver plugins |

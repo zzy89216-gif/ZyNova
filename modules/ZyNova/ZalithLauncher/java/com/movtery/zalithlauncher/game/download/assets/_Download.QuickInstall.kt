@@ -128,7 +128,7 @@ fun quickInstallAsset(
                     submitError(
                         ErrorViewModel.ThrowableMessage(
                             title = androidText(R.string.download_assets_install_failed),
-                            message = androidText(R.string.download_assets_bbsmc_disk_text)
+                            message = androidText(R.string.download_assets_no_downloadable_file)
                         )
                     )
                     return@runTask
@@ -303,8 +303,8 @@ private fun Throwable.toInstallMessage(instance: Version): AndroidStringText {
         is ResourceMatchException.NoCompatibleVersion ->
             androidText(R.string.download_assets_install_no_compatible_version, target)
 
-        is ResourceMatchException.DiskOnly ->
-            androidText(R.string.download_assets_bbsmc_disk_text)
+        is ResourceMatchException.NoDownloadableFile ->
+            androidText(R.string.download_assets_no_downloadable_file)
 
         is ResourceMatchException.Blacklisted ->
             androidText(R.string.download_assets_install_fabric_api_blacklisted)

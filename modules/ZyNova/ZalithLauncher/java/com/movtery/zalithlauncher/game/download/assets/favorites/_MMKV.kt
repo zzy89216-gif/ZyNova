@@ -46,10 +46,6 @@ fun favoritesModrinth(): MMKV = MMKV.mmkvWithID("FavoriteModrinthProject")
  * CurseForge 收藏项目缓存 MMKV，项目ID对应项目数据
  */
 fun favoritesCurseForge(): MMKV = MMKV.mmkvWithID("FavoriteCurseForgeProject")
-/**
- * BBSMC 收藏项目缓存 MMKV，项目ID对应项目数据
- */
-fun favoritesBbsmc(): MMKV = MMKV.mmkvWithID("FavoriteBbsmcProject")
 
 /**
  * 按平台获取收藏项目缓存 MMKV
@@ -57,5 +53,4 @@ fun favoritesBbsmc(): MMKV = MMKV.mmkvWithID("FavoriteBbsmcProject")
 fun favoritesMMKV(platform: Platform): MMKV = when (platform) {
     Platform.MODRINTH -> favoritesModrinth()
     Platform.CURSEFORGE -> favoritesCurseForge()
-    Platform.BBSMC -> favoritesBbsmc()
 }

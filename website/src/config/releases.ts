@@ -2,6 +2,13 @@
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {
+    version: "28.9.13",
+    channel: "pre",
+    date: "2027-01-02",
+    notes: ["测试版（预发布，未真机验证）：彻底移除 BBSMC 下载，资源来源只剩 Modrinth 与 CurseForge；此前选过 BBSMC 的设置自动回退默认，本地导入不受影响。", "小彩蛋按语言分流：中文跳哔哩哔哩，其他语言跳 YouTube 官方 MV。", "正式版仍为 28.9.9，官网主下载仍是 28.9.9 通用包，本测试版只在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.13",
+  },
+  {
     version: "28.9.12",
     channel: "pre",
     date: "2027-01-02",

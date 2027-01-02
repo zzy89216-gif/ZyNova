@@ -707,14 +707,6 @@ private fun ProjectInfo(
                                         textAlign = TextAlign.Center
                                     )
                                 }
-                                //BBSMC 来源标注：一行说清来源，原页链接在下方相关链接里
-                                if (platform == Platform.BBSMC) {
-                                    Text(
-                                        text = stringResource(R.string.download_assets_bbsmc_source),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
                             }
                         }
                     }

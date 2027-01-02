@@ -296,13 +296,8 @@
     <string name="download_assets_platform_all">所有</string>
     <string name="download_assets_platform_curseforge">CurseForge</string>
     <string name="download_assets_platform_modrinth">Modrinth</string>
-    <string name="download_assets_platform_bbsmc">BBSMC</string>
-    <string name="download_assets_bbsmc_source">来源：BBSMC</string>
-    <string name="download_assets_bbsmc_disk_badge">网盘</string>
-    <string name="download_assets_bbsmc_disk_title">去网盘下载</string>
-    <string name="download_assets_bbsmc_disk_text">启动器下载不了这个资源。请前往详情页，点旁边的地址跳转进去下载，下载完回来导入。</string>
-    <string name="download_assets_bbsmc_disk_pick">启动器下载不了这个资源。请前往详情页，点旁边的地址跳转进去下载；下面选一个地址也可以，下载完回来导入。</string>
-    <string name="download_modpack_disk_only_hint">启动器下载不了这个整合包。请前往详情页，点旁边的地址跳转进去下载，下载完回来导入。</string>
+    <string name="download_assets_no_downloadable_file">这个资源没有可直接下载的文件，启动器无法安装它。</string>
+    <string name="download_modpack_no_downloadable_file">这个整合包没有可直接下载的文件，启动器无法安装它。</string>
     <string name="download_assets_filter_search_name">搜索名称</string>
     <string name="download_assets_filter_search_platform">目标平台</string>
     <string name="download_assets_filter_game_version">游戏版本</string>
