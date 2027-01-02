@@ -5,6 +5,8 @@
 
 ## [未发布]
 
+- Simple Voice Chat 安卓原生库单独成家（实验性）：原生库一家从 `modules/ZyNova/voicechat-natives/` 迁到 `modules/ZyNovaSimpleVoiceChat/`（JNI 桥源码、`build.sh` 重编脚本、`strip_float_weights.py` 与 `licenses/` 五份许可证原文随迁，`build.sh` 输出路径同步改）；四个 `.so` 仍在 `modules/ZalithLauncher/src/main/jniLibs/arm64-v8a/` 打包位、启动器侧兼容逻辑仍在 `modules/ZyNova/` 原创覆盖层，功能与产物不变。新目录 README 逐库标清许可证：libopus / RNNoise / SpeexDSP 为 BSD-3-Clause、LAME 为 LGPL-2.0-or-later（附源码获取与重链接说明）、minimp3 为 CC0-1.0、ZyNova 原创 JNI 桥为 GPL-3.0 + 第七条附加条款；Simple Voice Chat 本体无许可证文件、保留所有权利，ZyNova 未复制其代码与原生库、仅做 native 方法签名接口兼容。第三方声明双份（`meta/THIRD_PARTY_NOTICES.md` 与 APK 内副本）及用户文档中英许可/使用页同步补语音四库条目；换 jar 失败回退加固（先落 `use_natives=false` 再换库、成功才改 true，失败不残留 true）并加单测。未发版、未真机验证，正式版仍为 28.9.9。
+
 ## [28.9.10] - 2027-01-02（测试版）
 
 - Simple Voice Chat 安卓原生库第二批（实验性）：MP3 录音库不再占位，用 LAME 3.100 上游源码（LGPL-2.0-or-later，许可证与源码获取/重链接说明在 `modules/ZyNova/voicechat-natives/`）自编编码、minimp3（CC0）解码，arm64 `liblame4j.so` 约 268 KB；RNNoise 剥离冗余 float 权重走 int8 量化路径，`librnnoise4j.so` 约 5.4 MB → 1.4 MB。`build.sh` 全量重编四库验证通过（含此前 `$OLDPWD` 与输出路径 bug 修复），本地编解码往返测试通过。未真机验证；正式版仍为 28.9.9，官网主下载仍为 28.9.9 通用包，本测试版只在 Release 资产。

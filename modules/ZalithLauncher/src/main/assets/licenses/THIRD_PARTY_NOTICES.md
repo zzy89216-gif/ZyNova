@@ -15,6 +15,7 @@
   主 Mesa / Gallium 代码为 **MIT**，GLX 客户端代码为 **SGI Free Software License B**，
   GL / GLX 头文件为 **Khronos**
 - **内网穿透客户端**：frp / frpc（樱花定制构建）= **Apache-2.0**
+- **Simple Voice Chat 安卓原生库（ZyNova 自编，实验性）**：libopus / RNNoise / SpeexDSP = **BSD-3-Clause**、LAME = **LGPL-2.0-or-later**、minimp3 = **CC0-1.0**，JNI 桥为 ZyNova 原创（GPL-3.0 + 第七条附加条款）；Simple Voice Chat 本体无许可证文件、保留所有权利，ZyNova 未复制其代码与原生库、仅接口兼容（见 4.1 节）
 - **陶瓦联机 Terracotta（含 `libterracotta.so`）= AGPL-3.0** ⚠️
   AGPL-3.0 比 GPL-3.0 更严格：**重新分发时（含修改版）需要按 AGPL-3.0 §13 提供完整对应源码**，
   即使只通过网络提供服务也一样。完整文本见 `modules/Terracotta/src/main/res/raw/terracotta_license.txt`，
@@ -296,6 +297,39 @@ Kopper 窗口系统层包装成一个渲染器；上游许可证全文与署名�
 
 > 该原生库内部若还包含上游自己在发布时声明的组网等第三方代码，
 > 其署名与许可以 Terracotta 上游发布内容为准；本项目未删除、未替换任何上游声明。
+
+### 4.1 Simple Voice Chat 安卓原生库（ZyNova 自编，实验性）
+
+Simple Voice Chat 官方不支持安卓，其本体与 opus4j / rnnoise4j /
+speex4j / lame4j 包装库**无许可证文件、保留所有权利**。ZyNova
+**没有复制**它的代码，也**没有分发或改编**它的原生库；APK 里的
+四个安卓 arm64 库由上游开源源码加 ZyNova 原创 JNI 桥自编，
+JNI 桥仅对齐公开的 native 方法签名做接口兼容。模组本体由用户
+自行从官方渠道获取，ZyNova 不内置、不代发。
+
+| 产物 | 上游与版本 | 许可证 | 原文位置 |
+|---|---|---|---|
+| `libopus4j.so` | libopus 1.5.2（Xiph.Org） | BSD-3-Clause | `modules/ZyNovaSimpleVoiceChat/licenses/opus-COPYING.txt` |
+| `librnnoise4j.so` | RNNoise 0.2，模型 0b50c45（Xiph.Org） | BSD-3-Clause | `modules/ZyNovaSimpleVoiceChat/licenses/rnnoise-COPYING.txt` |
+| `libspeex4j.so` | SpeexDSP 1.2.1（Xiph.Org） | BSD-3-Clause | `modules/ZyNovaSimpleVoiceChat/licenses/speexdsp-COPYING.txt` |
+| `liblame4j.so` 编码部分 | LAME 3.100 的 libmp3lame | LGPL-2.0-or-later | `modules/ZyNovaSimpleVoiceChat/licenses/lame-COPYING.txt` |
+| `liblame4j.so` 解码部分 | minimp3 | CC0-1.0 | `modules/ZyNovaSimpleVoiceChat/licenses/minimp3-LICENSE.txt` |
+| JNI 桥与重编脚本 | ZyNova 原创（`modules/ZyNovaSimpleVoiceChat/jni/`、`build.sh`） | GPL-3.0 + 第七条附加条款 | 仓库根 `LICENSE` |
+
+链接方式：上游代码静态编进各自的 `.so`（libopus 静态库、
+RNNoise / SpeexDSP / LAME 源码、minimp3 单头文件），产物只动态
+依赖安卓系统库 `libc.so` / `libm.so` / `libdl.so`，四库互不依赖；
+义务逐库不同——BSD 三库保留声明与原文、CC0 无署名义务但保留
+来源记录、LAME 按 LGPL 单独履行原文/对应源码/可重新链接替换
+（见新目录 README 的 LAME 节），不统一处理。ABI：ELF64 AArch64、
+API 21（NDK r25c），仅 arm64；16 KB 页设备未验证。
+
+四个库放在 `modules/ZalithLauncher/src/main/jniLibs/arm64-v8a/`
+随 APK 打包（仅 arm64），启动前换进用户自备的模组 jar，
+失败回退纯 Java Opus。LAME 源码未作修改，对应源码与重链接
+说明见 `modules/ZyNovaSimpleVoiceChat/README.md`；重编脚本
+`build.sh` 钉住各上游源码的下载地址与 SHA-256。RNNoise 仅
+剥离冗余 float 权重、走上游 int8 量化路径。真机通话尚未验证。
 
 ---
 

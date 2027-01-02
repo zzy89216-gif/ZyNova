@@ -53,6 +53,7 @@ The 6 built-in renderers and 3 Vulkan drivers, plus the multiplayer components �
 | **PurpleVK** (Vulkan driver) | Underlying Mesa mostly MIT; upstream repository declares no licence | Unmodified; arm64-v8a only, Qualcomm Adreno, Android 11+; upstream credits and Mesa notices preserved |
 | **frpc** (SakuraFrp client) | Apache-2.0 | SakuraFrp build, unmodified; bundles no accounts or keys |
 | **Terracotta** (multiplayer) | **AGPL-3.0** ⚠️ | See the next section — the strictest licence here |
+| **Simple Voice Chat Android natives** (experimental, built by ZyNova) | libopus / RNNoise / SpeexDSP = BSD-3-Clause; LAME = LGPL-2.0-or-later; minimp3 = CC0-1.0; JNI bridge is original ZyNova code under GPL-3.0 + Section 7 terms | Simple Voice Chat itself has no licence file (all rights reserved); ZyNova copies none of its code or native libraries and is only interface-compatible; per-library list and texts in `modules/ZyNovaSimpleVoiceChat/` |
 | **HMCL** | GPL-3.0 | Six bundled source files, copyright headers kept; see notice §1.3 |
 | **PojavLauncher** | See notice §1.4 | Launch backend from the PojavLauncher lineage, file headers kept |
 | **PCL / PCL-CE / PCL-FE** | Reference & protocol interop | PCL2 implementation referenced; interop with PCL-CE nodes and PCL-FE room-code format; see notice §1.5 |

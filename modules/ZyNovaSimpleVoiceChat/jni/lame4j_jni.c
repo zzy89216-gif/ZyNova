@@ -2,7 +2,9 @@
  * Encoder: LAME 3.100 (LGPL-2.0-or-later, see licenses/lame-COPYING.txt).
  * Decoder: minimp3 (CC0-1.0, see licenses/minimp3-LICENSE.txt).
  * Interface-compatible with the public de.maxhenkel.lame4j native
- * method signatures. No code from henkelmax's wrapper is used. */
+ * method signatures. No code from henkelmax's wrapper is used.
+ * License: GPL-3.0 with Additional Terms under GPLv3 Section 7
+ * (see repository LICENSE and NOTICE). */
 #include <jni.h>
 #include <stdlib.h>
 #include <string.h>
