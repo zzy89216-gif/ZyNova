@@ -5,7 +5,7 @@
 <p align="center"><sub>🌐 <a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <b>日本語</b> · <a href="../ko/README.md">한국어</a> · <a href="../zh-Hant/README.md">繁體中文</a></sub></p>
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/stargazers"><img src="https://img.shields.io/github/stars/zzy89216-gif/ZyNova?style=for-the-badge&logo=github&label=STARS&color=e3b341" alt="Stars"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova"><img src="https://img.shields.io/github/stars/zzy89216-gif/ZyNova?style=for-the-badge&logo=github&label=STARS&color=e3b341" alt="Stars"></a>
   <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest"><img src="https://img.shields.io/github/v/release/zzy89216-gif/ZyNova?style=for-the-badge&logo=github&label=RELEASE&color=0969da" alt="Latest release"></a>
   <a href="https://github.com/zzy89216-gif/ZyNova/actions/workflows/build_apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/zzy89216-gif/ZyNova/build_apk.yml?branch=main&style=for-the-badge&logo=github&label=BUILD" alt="Build status"></a>
 </p>
@@ -56,7 +56,7 @@ Android 向けの **Minecraft: Java Edition** ランチャー。ZalithLauncher2 
 | データディレクトリ | 公開ディレクトリ `/ZyNova/.Minecraft`、全ファイルアクセス権限が必要 | 既定はアプリ外部ディレクトリ、ゲームディレクトリ選択可 |
 | Java ランタイム | 8 / 17 / 21 / 25 内蔵 | 8 / 17 / 21 / 25 内蔵、2.9 から更新 |
 | アカウントと鍵 | Microsoft / オフライン / サードパーティ + ワードローブ；鍵は Android Keystore で暗号化 | Microsoft / オフライン / サードパーティ + ワードローブ；トークンは Room DB |
-| ドキュメントと言語 | 中英ドキュメント各 86 篇、言語紹介 5 ページ、公式サイト中英日 | README 中文 / 英文 / 繁体中文、翻訳は Weblate |
+| ドキュメントと言語 | 中英ドキュメント各 87 篇、言語紹介 5 ページ、公式サイト中英日 | README 中文 / 英文 / 繁体中文、翻訳は Weblate |
 
 用途で選ぶ：バニラ / MOD パックは安定版ユニバーサル APK；MOD を多く入れるならクイックインストール / お気に入りダウンロード；マルチはまず陶瓦 / 桜；いじりたい人は実験的機能へ。最新安定版：28.9.9。
 
