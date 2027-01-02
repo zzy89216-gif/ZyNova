@@ -47,6 +47,12 @@ class AdvancedAuthGateTest {
     }
 
     @Test
+    fun advancedEntryHoldThresholdIs500Millis() {
+        //0.5 秒，不是 5 秒
+        assertEquals(500L, AdvancedAuthGate.ADVANCED_ENTRY_HOLD_MILLIS)
+    }
+
+    @Test
     fun advancedEntryShowsDisclaimerFirst() {
         assertEquals(
             AdvancedAuthGate.EntryAction.SHOW_DISCLAIMER,

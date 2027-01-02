@@ -94,6 +94,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.utils.network.isInsecureHttpUrl
 import com.movtery.zalithlauncher.context.COPY_LABEL_ACCOUNT_UUID
 import com.movtery.zalithlauncher.game.account.Account
+import com.movtery.zalithlauncher.game.account.AdvancedAuthGate
 import com.movtery.zalithlauncher.game.account.AccountsManager
 import com.movtery.zalithlauncher.game.account.auth_server.data.AuthServer
 import com.movtery.zalithlauncher.game.account.isAuthServerAccount
@@ -421,7 +422,7 @@ private fun AddAccountButton(
     val baseViewConfiguration = LocalViewConfiguration.current
     val viewConfiguration = remember(baseViewConfiguration) {
         object : ViewConfiguration by baseViewConfiguration {
-            override val longPressTimeoutMillis: Long = 500L
+            override val longPressTimeoutMillis: Long = AdvancedAuthGate.ADVANCED_ENTRY_HOLD_MILLIS
         }
     }
     CompositionLocalProvider(LocalViewConfiguration provides viewConfiguration) {

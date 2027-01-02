@@ -39,6 +39,9 @@ package com.movtery.zalithlauncher.game.account
  */
 object AdvancedAuthGate {
 
+    /** 高级入口的按住门槛：500 毫秒（0.5 秒）。 */
+    const val ADVANCED_ENTRY_HOLD_MILLIS: Long = 500L
+
     enum class EntryAction {
         /** 直接进入 Microsoft 正版登录 */
         MICROSOFT_LOGIN,
