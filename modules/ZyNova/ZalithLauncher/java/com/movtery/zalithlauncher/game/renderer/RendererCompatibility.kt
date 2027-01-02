@@ -64,6 +64,13 @@ object RendererCompatibility {
         val rendererIdentifier: String,
         val minBrokenMCVersion: String,
         val reasonRes: Int,
+        /**
+         * 同一个渲染器以插件形式安装时的识别词（渲染器 id / 显示名，小写匹配）。
+         * 插件渲染器的唯一标识符是包名，与内置标识符不同（议题 #167：
+         * 用户选的是插件版 MobileGlues，只认内置标识符的名单拦不住它，
+         * 26.3 照样除零崩溃）。为空表示只认内置标识符。
+         */
+        val pluginNameKeywords: List<String> = emptyList(),
     )
 
     private val KNOWN_CRASHES = listOf(
@@ -76,6 +83,8 @@ object RendererCompatibility {
             rendererIdentifier = MOBILE_GLUES_UNIQUE_IDENTIFIER,
             minBrokenMCVersion = "26.3",
             reasonRes = R.string.renderer_known_crash_mobileglues_263,
+            //插件版 MobileGlues（FCL 渲染器插件等）id/显示名都含 mobileglues
+            pluginNameKeywords = listOf("mobileglues"),
         ),
     )
 
@@ -86,13 +95,24 @@ object RendererCompatibility {
      * @param mcVersion 实例的 Minecraft 版本；为空（版本信息缺失）时一律返回 `null`，
      *                  不做任何猜测——缺少版本号不代表这个组合有问题
      */
-    fun findKnownCrash(rendererIdentifier: String?, mcVersion: String?): KnownCrash? {
+    fun findKnownCrash(
+        rendererIdentifier: String?,
+        mcVersion: String?,
+        rendererName: String? = null,
+        rendererId: String? = null,
+    ): KnownCrash? {
         val normalized = normalizeMcVersion(mcVersion) ?: return null
-        if (rendererIdentifier.isNullOrBlank()) return null
+        if (rendererIdentifier.isNullOrBlank() &&
+            rendererName.isNullOrBlank() && rendererId.isNullOrBlank()
+        ) return null
         return KNOWN_CRASHES.firstOrNull { rule ->
             //标识符比较把常量放左边：插件渲染器返回 null 标识符时也不能空指针
-            rule.rendererIdentifier.equals(rendererIdentifier) &&
-                    !normalized.isLowerVer(rule.minBrokenMCVersion)
+            val matches = rule.rendererIdentifier.equals(rendererIdentifier) ||
+                    rule.pluginNameKeywords.any { keyword ->
+                        rendererName?.contains(keyword, ignoreCase = true) == true ||
+                                rendererId?.contains(keyword, ignoreCase = true) == true
+                    }
+            matches && !normalized.isLowerVer(rule.minBrokenMCVersion)
         }
     }
 
@@ -120,8 +140,13 @@ object RendererCompatibility {
     /**
      * 某个渲染器在该版本上「是否已知会崩」的简写，供渲染器列表展示用。
      */
-    fun isKnownToCrash(rendererIdentifier: String?, mcVersion: String?): Boolean =
-        findKnownCrash(rendererIdentifier, mcVersion) != null
+    fun isKnownToCrash(
+        rendererIdentifier: String?,
+        mcVersion: String?,
+        rendererName: String? = null,
+        rendererId: String? = null,
+    ): Boolean =
+        findKnownCrash(rendererIdentifier, mcVersion, rendererName, rendererId) != null
 
     /**
      * 已知会崩时推荐的替代渲染器；没有推荐时返回 `null`（交给回退顺序挑）。

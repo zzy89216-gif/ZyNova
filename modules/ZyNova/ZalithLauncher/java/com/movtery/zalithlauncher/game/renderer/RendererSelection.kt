@@ -55,6 +55,9 @@ object RendererSelection {
         val requiresVulkan: Boolean = false,
         val minGlEsVersionCode: Int = 0,
         val isExperimental: Boolean = false,
+        /** 显示名与渲染器 id：插件版渲染器靠它们识别已知必崩名单（议题 #167） */
+        val name: String? = null,
+        val rendererId: String? = null,
     )
 
     /**
@@ -68,7 +71,9 @@ object RendererSelection {
         if (min != null && normalized.isLowerVer(min)) return false
         val max = candidate.maxMCVersion?.takeIf { it.isNotBlank() }
         if (max != null && normalized.isBiggerVer(max)) return false
-        return !RendererCompatibility.isKnownToCrash(candidate.identifier, normalized)
+        return !RendererCompatibility.isKnownToCrash(
+            candidate.identifier, normalized, candidate.name, candidate.rendererId
+        )
     }
 
     /**
@@ -137,7 +142,9 @@ object RendererSelection {
 
         //第 4 层：实验性兜底（条件见上方文档）
         val preferredDefinitelyBroken = preferredIsMigratedDefault || preferred == null ||
-                RendererCompatibility.isKnownToCrash(preferred.identifier, mcVersion) ||
+                RendererCompatibility.isKnownToCrash(
+                    preferred.identifier, mcVersion, preferred.name, preferred.rendererId
+                ) ||
                 !isDeviceCompatible(preferred, capabilities)
         if (preferredDefinitelyBroken) {
             compatible.firstOrNull { it.isExperimental }?.let { return it.identifier }
