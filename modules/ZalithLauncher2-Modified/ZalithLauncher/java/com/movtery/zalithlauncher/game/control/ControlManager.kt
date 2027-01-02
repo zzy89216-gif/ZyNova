@@ -89,18 +89,41 @@ object ControlManager {
     private fun getNewRandomFile() = File(PathManager.DIR_CONTROL_LAYOUTS, "${newRandomFileName()}.json")
 
     /**
-     * 检查当前是否不存在控制布局，不存在则解压一份默认控制布局
+     * 播种内置按键布局预设后刷新列表。
+     *
+     * 新用户（布局目录为空）只得到 4 个内置预设、默认选中生存均衡，
+     * 旧的内置默认布局已不再随包提供；老用户已有布局（旧默认、自定义、
+     * 导入）一个不删不覆盖、当前选中不切走，只补缺失的预设。
+     * 播种只做一次，之后用户删掉的预设不会被塞回。规则见
+     * [BuiltinControlPresets.plan]。
+     *
      * @param context 访问assets的上下文
      */
     fun checkDefaultAndRefresh(context: Context) {
         scope.launch(Dispatchers.IO) {
-            val files = (PathManager.DIR_CONTROL_LAYOUTS.listFiles() ?: emptyArray())
+            val existingFileNames = (PathManager.DIR_CONTROL_LAYOUTS.listFiles() ?: emptyArray())
                 .filter { file ->
                     file.isFile && file.exists() && file.extension.equals("json", true)
                 }
-            if (files.isEmpty()) {
-                unpackDefaultControl(context)
+                .map { it.name }
+                .toSet()
+            val plan = BuiltinControlPresets.plan(
+                existingFileNames = existingFileNames,
+                seededVersion = AllSettings.builtinControlPresetsSeededVersion.getValue(),
+                selectedFileName = AllSettings.controlLayout.getValue()
+            )
+            if (plan.toCopy.isNotEmpty()) {
+                unpackBuiltinPresets(context, plan.toCopy)
             }
+            // 全部预设文件都在了才记播种完成；拷贝失败下次启动再补
+            val allSeeded = BuiltinControlPresets.presets.all { preset ->
+                File(PathManager.DIR_CONTROL_LAYOUTS, preset.fileName).exists()
+            }
+            if (allSeeded) {
+                AllSettings.builtinControlPresetsSeededVersion
+                    .save(BuiltinControlPresets.SEED_VERSION)
+            }
+            plan.selectFileName?.let { AllSettings.controlLayout.save(it) }
             refresh()
         }
     }
@@ -154,28 +177,42 @@ object ControlManager {
     private fun checkSettings() {
         val setting = AllSettings.controlLayout.getValue()
 
-        val layout = _dataList.value.find { it.file.name == setting && it.isSupport }
-            ?: dataList.value.firstOrNull { it.isSupport }
-                ?.also { AllSettings.controlLayout.save(it.file.name) }
+        // 选中有效就保持（老用户的旧默认/自定义布局不被切走）；
+        // 选中失效时优先生存均衡预设，再退到第一个可用布局
+        val chosenFileName = BuiltinControlPresets.chooseSelected(
+            selectedFileName = setting,
+            supportedFileNamesInOrder = _dataList.value
+                .filter { it.isSupport }
+                .map { it.file.name }
+        )
+        val layout = chosenFileName?.let { fileName ->
+            _dataList.value.find { it.file.name == fileName && it.isSupport }
+        }
 
         if (layout == null) {
             AllSettings.controlLayout.reset()
+        } else if (layout.file.name != setting) {
+            AllSettings.controlLayout.save(layout.file.name)
         }
 
         _selectedLayout.update { layout }
     }
 
     /**
-     * 解压默认控制布局
+     * 把内置预设从 assets 拷贝到布局目录。overwrite=false：
+     * 同名文件已存在（包括用户改过的预设）一律不覆盖。
      */
-    private suspend fun unpackDefaultControl(
-        context: Context
+    private suspend fun unpackBuiltinPresets(
+        context: Context,
+        presets: List<BuiltinControlPresets.Preset>
     ) = withContext(Dispatchers.IO) {
-        try {
-            val file = getNewRandomFile()
-            context.copyAssetFile(fileName = "default_layout.json", output = file, overwrite = false)
-        } catch (e: Exception) {
-            Logger.warning(TAG, "Failed to unpack default control layout", e)
+        presets.forEach { preset ->
+            try {
+                val file = File(PathManager.DIR_CONTROL_LAYOUTS, preset.fileName)
+                context.copyAssetFile(fileName = preset.assetPath, output = file, overwrite = false)
+            } catch (e: Exception) {
+                Logger.warning(TAG, "Failed to unpack builtin control preset ${preset.fileName}", e)
+            }
         }
     }
 

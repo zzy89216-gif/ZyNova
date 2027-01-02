@@ -816,8 +816,13 @@ object SettingDescriptions {
         ),
         "controlLayout" to SettingDescription(
             summary = "全局默认控制布局文件名",
-            hint = "文件不存在会自动回退到可用布局；实例可单独指定",
-            legal = "布局文件名（含 .json，如 default_layout.json）；空 = 使用默认布局",
+            hint = "文件不存在会自动回退到生存均衡预设或可用布局；实例可单独指定",
+            legal = "布局文件名（含 .json，如 zynova_survival_balanced.json）；空 = 使用默认布局",
+        ),
+        "builtinControlPresetsSeededVersion" to SettingDescription(
+            summary = "内置按键布局预设播种版本号",
+            hint = "启动器自动维护；老用户靠它只补一次内置预设，一般不用管",
+            legal = "整数版本号；0 = 从未播种",
         ),
         "currentAccount" to SettingDescription(
             summary = "当前选中的账号（账号唯一 UUID）",
