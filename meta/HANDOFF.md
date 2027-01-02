@@ -117,6 +117,12 @@
 
 ## 二、当前版本与进度
 
+### 未发布（Simple Voice Chat 安卓适配，实验性）
+
+- 背景：Simple Voice Chat 官方不支持安卓，桌面 Linux 原生库在安卓上报 `libm.so.6`；其本体与 opus4j / rnnoise4j / speex4j 无许可证文件（保留所有权利），ZyNova 不能分发或改编其原生库。客户端配置 `use_natives=false` 时走纯 Java Opus、关降噪 / 自动增益 / 录音，避免原生库崩溃。麦克风 / 扬声器靠第三方 Android Audio Shim（Modrinth，MIT，仅 arm64，AAudio 麦克风 + OpenSL ES 扬声器，用户把 jar 放进 mods 并在 SVC 设置里选麦克风源），ZyNova 不把第三方 jar 塞进仓库 / APK 分发。
+- 落点：纯逻辑 `modules/ZyNova/.../game/voicechat/VoiceChatAndroidCompat.kt`（检测按模组 ID + 官方文件名、附属模组与已禁用文件不误判；配置改写保留其它键与注释、已是 false 不动文件、文件不存在创建只含 `config_version=1` + `use_natives=false` 的最小配置）+ 单测 `VoiceChatAndroidCompatTest`；`LauncherElements` 启动前只扫 mods 文件名、缺 Shim 弹中英日引导（去 Modrinth 或仍然启动，点弹窗外不误触）；`GameLaunchFlow` 共用 TouchController 的模组扫描按 ID 做配置准备，失败只记日志照常启动；麦克风权限沿用 `VMActivity` 进入游戏前的既有申请。用户文档中英 `docs/zh|en/usage.md` 语音节同步，官网不加未发版宣传。
+- 未真机验证：SVC 在 ZyNova 里实际加载、最小配置被模组补全、Shim 麦克风 / 扬声器与选麦克风源后的通话效果、arm64 以外设备的表现。未发版，正式版仍为 28.9.9。
+
 **当前版本：28.8.0**（`launcher_version_code=2880000`，**正式版**，`prerelease=false`）；上一正式版 **28.7.5**（`287500`），28.7.12/28.7.11 为测试版保留不删
 
 ### 28.7.11 测试版（预发布，开场页/新版启动卡片/工坊清理/上游同步）

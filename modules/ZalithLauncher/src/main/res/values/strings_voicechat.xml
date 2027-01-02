@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voicechat_shim_missing_title">Simple Voice Chat needs an Android audio shim (experimental)</string>
+    <string name="voicechat_shim_missing_message">This instance has Simple Voice Chat, but no Android Audio Shim was found in its mods folder.\n\nSimple Voice Chat does not officially support Android: its desktop native libraries cannot load here. Before launch, ZyNova automatically sets use_natives=false in config/voicechat/voicechat-client.properties, so the mod uses the pure-Java Opus codec instead of crashing. Noise suppression, automatic gain control and voice recording stay unavailable.\n\nFor microphone and speaker support, install the third-party Android Audio Shim (arm64 only) into this instance\'s mods folder, then select the new microphone source in the Simple Voice Chat settings in game:\nhttps://modrinth.com/mod/android-audio-shim\n\nZyNova does not bundle the shim or the Simple Voice Chat native libraries. This adaptation is experimental and has not been fully verified on a real device yet. You can also launch anyway; voice chat may stay silent without the shim.</string>
+    <string name="voicechat_shim_open_modrinth">Open Modrinth</string>
+    <string name="voicechat_launch_anyway">Launch anyway</string>
+</resources>

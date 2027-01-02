@@ -175,6 +175,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 ## 待验证事项
 
+- Simple Voice Chat 安卓适配（实验性，未发版）：启动前检测 mods 有 voicechat 时自动把客户端配置 `use_natives` 设 `false`（纯 Java Opus，降噪 / 自动增益 / 录音不可用），缺第三方 Android Audio Shim（Modrinth，MIT，仅 arm64，用户自装进 mods 并在游戏内选麦克风源）时弹引导；ZyNova 不分发 SVC 原生库（无许可证、保留所有权利）也不内置 Shim。逻辑在 `game/voicechat/VoiceChatAndroidCompat.kt`（纯逻辑带单测），引导在 `LauncherElements` 启动前检查，配置准备在 `GameLaunchFlow` 共用模组扫描，麦克风权限沿用 `VMActivity` 既有申请。未真机验证：SVC 实际加载、Shim 麦克风 / 扬声器、选源后通话、最小配置被模组补全。
 - 插件示例真机已验证（发现/批准/卡片/主题/事件）；28.7.9 APK 已产出可下（编译修复 `f78b71a` 后构建全绿、Release 重建打包成功），待真机复验全链路/重连/实时同步/卸载/工坊下载校验安装。已知尾巴：`game_exited` 疑似空发、工坊下载取消不能真中断。28.7.5 真机验收维护者已确认没问题，销账。
 - 联机 PCL / 红石双端真机互通未验证；四种联机文档已齐全（陶瓦/PCL/红石/樱花，中英成对；文档中英各 86 篇）。
 - 28.7.10 已发布、全量待真机：工坊源链各源/缓存明示、JSON 六预设与

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voicechat_shim_missing_title">Simple Voice Chat には Android 用オーディオ Shim が必要です（実験的）</string>
+    <string name="voicechat_shim_missing_message">このインスタンスには Simple Voice Chat が入っていますが、mods フォルダに Android Audio Shim が見つかりませんでした。\n\nSimple Voice Chat は公式には Android に対応しておらず、同梱のデスクトップ用ネイティブライブラリは Android では読み込めません。ZyNova は起動前に config/voicechat/voicechat-client.properties の use_natives を自動で false に設定し、純 Java の Opus コーデックを使うようにします。そのためネイティブライブラリによるクラッシュは避けられますが、ノイズ抑制・自動ゲイン・音声録音は使えません。\n\nマイクとスピーカーを使うには、サードパーティ製 Android Audio Shim（arm64 のみ）をこのインスタンスの mods フォルダに入れ、ゲーム内の Simple Voice Chat 設定で新しいマイク入力を選んでください：\nhttps://modrinth.com/mod/android-audio-shim\n\nZyNova はこの Shim も Simple Voice Chat のネイティブライブラリも同梱・配布しません。この対応は実験的で、実機での完全な検証はまだ終わっていません。そのまま起動することもできますが、Shim がないとボイスチャットは無音になる場合があります。</string>
+    <string name="voicechat_shim_open_modrinth">Modrinth を開く</string>
+    <string name="voicechat_launch_anyway">そのまま起動</string>
+</resources>
