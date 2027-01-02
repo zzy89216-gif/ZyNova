@@ -214,7 +214,7 @@ private class ServerListViewModel(
     var sortMode by mutableStateOf(ServerSortMode.DEFAULT)
         private set
 
-    fun setSortMode(mode: ServerSortMode) {
+    fun changeSortMode(mode: ServerSortMode) {
         sortMode = mode
         filterServers()
     }
@@ -630,7 +630,7 @@ fun ServerListScreen(
                                 viewModel.dataOperation = ServerDataOperation.AddServer
                             },
                             sortMode = viewModel.sortMode,
-                            onSortModeChange = { viewModel.setSortMode(it) },
+                            onSortModeChange = { viewModel.changeSortMode(it) },
                             refreshServers = {
                                 //服务器雷达：整排批量 ping，不重读列表
                                 viewModel.refreshAllServers()
