@@ -262,5 +262,22 @@ class RendererSelectionTest {
                 otherPlugin.identifier, "26.3", otherPlugin.name, otherPlugin.rendererId
             )
         )
+        //名字里粘着 mobileglues 的别的插件不误拦，只认独立词
+        assertFalse(
+            RendererCompatibility.isKnownToCrash(
+                "com.example.fix", "26.3", "MobileGluesFix", "mobilegluesfix"
+            )
+        )
+        assertFalse(
+            RendererCompatibility.isKnownToCrash(
+                "com.example.not", "26.3", "NotMobileGlues", "notmobileglues"
+            )
+        )
+        //带版本号的插件版 MobileGlues 仍拦住
+        assertTrue(
+            RendererCompatibility.isKnownToCrash(
+                "com.example.mg", "26.3", "MobileGlues 2.0.1", "mobileglues-plugin"
+            )
+        )
     }
 }

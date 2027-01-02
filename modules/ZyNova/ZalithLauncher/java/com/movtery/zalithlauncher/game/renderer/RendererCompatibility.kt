@@ -83,10 +83,15 @@ object RendererCompatibility {
             rendererIdentifier = MOBILE_GLUES_UNIQUE_IDENTIFIER,
             minBrokenMCVersion = "26.3",
             reasonRes = R.string.renderer_known_crash_mobileglues_263,
-            //插件版 MobileGlues（FCL 渲染器插件等）id/显示名都含 mobileglues
+            //插件版 MobileGlues（FCL 渲染器插件等）id/显示名以独立词出现 mobileglues
             pluginNameKeywords = listOf("mobileglues"),
         ),
     )
+
+    /** 名字/id 里关键词以独立词出现才算命中（分隔符为非字母数字）。 */
+    private fun matchesPluginKeyword(value: String?, keyword: String): Boolean =
+        value?.split(Regex("[^A-Za-z0-9]+"))
+            ?.any { it.equals(keyword, ignoreCase = true) } == true
 
     /**
      * 查出该渲染器在指定 Minecraft 版本上是否有已知的「启动即崩溃」问题。
@@ -109,8 +114,9 @@ object RendererCompatibility {
             //标识符比较把常量放左边：插件渲染器返回 null 标识符时也不能空指针
             val matches = rule.rendererIdentifier.equals(rendererIdentifier) ||
                     rule.pluginNameKeywords.any { keyword ->
-                        rendererName?.contains(keyword, ignoreCase = true) == true ||
-                                rendererId?.contains(keyword, ignoreCase = true) == true
+                        //只认独立词：MobileGluesFix、NotMobileGlues 这类别的插件不误拦
+                        matchesPluginKeyword(rendererName, keyword) ||
+                                matchesPluginKeyword(rendererId, keyword)
                     }
             matches && !normalized.isLowerVer(rule.minBrokenMCVersion)
         }
