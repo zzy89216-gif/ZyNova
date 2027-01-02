@@ -57,6 +57,7 @@ import com.movtery.zalithlauncher.game.version.download.MinecraftDownloader
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionFolders
 import com.movtery.zalithlauncher.game.version.mod.AllModReader
+import com.movtery.zalithlauncher.game.voicechat.VoiceChatAndroidCompat
 import com.movtery.zalithlauncher.ui.activities.runGame
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.utils.network.isNetworkAvailable
@@ -287,16 +288,58 @@ class GameLaunchFlow(scope: CoroutineScope) {
     }
 
     /**
-     * 检查是否安装了 TouchController，安装后开启控制代理
+     * 检查是否安装了 TouchController，安装后开启控制代理；
+     * 顺带做 Simple Voice Chat 安卓适配的配置准备（共用同一次模组扫描，
+     * 不为语音模组再把 mods 文件夹解析第二遍）。
      */
     private suspend fun checkEnableTouchProxy(version: Version) {
         val modsDir = VersionFolders.MOD.getDir(version.getGameDir())
         val reader = AllModReader(modsDir)
-        for (mod in reader.readAllLocals()) {
+        val mods = reader.readAllLocals()
+        for (mod in mods) {
             if (mod.id == "touchcontroller") {
                 version.enableTouchProxy = true
                 break
             }
+        }
+        prepareVoiceChatAndroidCompat(
+            version = version,
+            entries = mods.map {
+                VoiceChatAndroidCompat.ModEntry(fileName = it.file.name, modId = it.id)
+            }
+        )
+    }
+
+    /**
+     * Simple Voice Chat 安卓适配（实验性，未真机完整验证）：
+     * 实例里有该模组时，启动前把客户端配置的 `use_natives` 设为 false，
+     * 避免它加载桌面原生库在安卓上报错 / 崩溃（代价是降噪、自动增益、
+     * 语音录音不可用）。麦克风 / 扬声器靠用户自装第三方 Android Audio
+     * Shim，缺 Shim 时的引导弹窗在启动前检查（LauncherElements）里。
+     * 麦克风运行时权限已由 VMActivity 进入游戏前申请，这里不重复处理。
+     *
+     * 配置准备失败只记日志、照常启动，绝不拦住用户进游戏。
+     */
+    private fun prepareVoiceChatAndroidCompat(
+        version: Version,
+        entries: List<VoiceChatAndroidCompat.ModEntry>
+    ) {
+        runCatching {
+            val detection = VoiceChatAndroidCompat.detect(entries)
+            if (!detection.hasVoiceChat) return
+            val result = VoiceChatAndroidCompat.prepareClientConfig(
+                gameDir = version.getGameDir(),
+                detection = detection
+            )
+            com.movtery.zalithlauncher.utils.logging.Logger.info(
+                TAG,
+                "Simple Voice Chat Android compat: config=$result, " +
+                        "audioShim=${detection.hasAudioShim} (experimental)"
+            )
+        }.onFailure { th ->
+            com.movtery.zalithlauncher.utils.logging.Logger.warning(
+                TAG, "Failed to prepare Simple Voice Chat Android config", th
+            )
         }
     }
 }
