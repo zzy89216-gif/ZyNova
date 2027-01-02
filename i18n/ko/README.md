@@ -25,16 +25,15 @@
 
 <p align="center"><sub>예상 누적 설치 6,000+는 각 채널 배포·다운로드 기록에 기반한 유지관리자 추정이며 정확한 통계가 아닙니다; 80%는 2026-12-27 사용자 300명 조사입니다.</sub></p>
 
-> 28.9.9(versionCode 2899000)은 정식판입니다. 메인 다운로드는 28.9.9 범용 APK입니다. Discord 게임 상태(실험적)가 정식판에 포함됐습니다: 홈 화면 대기, 게임 중 플레이 표시, 종료 후 대기로 복귀, 아이콘 기본 표시.
-> 최신 테스트판 28.9.14(2027-01-02, 프리릴리스, 실기기 미검증)은 [Release 자산](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.14)에만 있으며, 메인 다운로드는 정식판 28.9.9 범용 APK 그대로입니다.
+> v2-0102(versionCode 2905000)은 정식판입니다. 메인 다운로드는 v2-0102 범용 APK입니다. 28.9.10–28.9.14 테스트판 내용이 정식판에 포함됐습니다: 조작 레이아웃 프리셋 9종과 커진 조이스틱(대형 모드팩/모드 탐색/레드스톤 공학/대시 탐색/풀 키 등), 충돌 시 렌더러 교체, 모드팩 진단, 원탭 진단 번들, 저사양 모드, 서버 레이더, 쉬운 오류 설명, 정품 로그인 우선, 면책 조항 한 번만 표시, 입력 수정, Simple Voice Chat 휴대폰 지원(실험적), BBSMC 다운로드 제거. 버전 이름은 날짜식으로 변경(v2-0102가 처음, 1월 2일). 구버전에서는 앱 내 업데이트가 표시되지 않을 수 있으니 수동으로 다운로드해 덮어 설치하세요.
 
-> 📌 **Latest stable: 28.9.9** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk)
+> 📌 **Latest stable: v2-0102** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v2-0102/ZyNova-v2-0102.apk)
 
 Android용 **Minecraft: Java Edition** 런처입니다. ZalithLauncher2 소스에서 독립적으로 개발·배포하며 공식 빌드가 아닙니다.
 
 ## 다운로드
 
-- **Latest stable 28.9.9 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk>
+- **Latest stable v2-0102 universal APK (Android 8.0+)**: <https://github.com/zzy89216-gif/ZyNova/releases/download/v2-0102/ZyNova-v2-0102.apk>
 
 Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 따르세요.
 
@@ -64,7 +63,7 @@ Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 �
 | 계정과 키 | Microsoft / 오프라인 / 서드파티 + 옷장; 키는 Android Keystore로 암호화 | Microsoft / 오프라인 / 서드파티 + 옷장; 토큰은 Room DB |
 | 문서와 언어 | 중·영 문서 각 87편, 언어 소개 5페이지, 공식 사이트 중·영·일 | README 중문 / 영문 / 번체중문, 번역은 Weblate |
 
-용도별 선택: 바닐라/모드팩은 정식 범용 APK; 모드를 많이 설치하면 빠른 설치/즐겨찾기 다운로드; 멀티는 테라코타/사쿠라부터; 이것저것 만져보려면 실험 기능 참고. 최신 정식 버전: 28.9.9.
+용도별 선택: 바닐라/모드팩은 정식 범용 APK; 모드를 많이 설치하면 빠른 설치/즐겨찾기 다운로드; 멀티는 테라코타/사쿠라부터; 이것저것 만져보려면 실험 기능 참고. 최신 정식 버전: v2-0102.
 
 </details>
 

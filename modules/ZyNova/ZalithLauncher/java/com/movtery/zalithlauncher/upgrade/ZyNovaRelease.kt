@@ -55,7 +55,7 @@ fun ZyNovaRelease.Asset.abiOrNull(): String? =
  * 作为唯一的版本信息来源，不再依赖任何外部版本信息文件、
  * Base64 内容接口以及网盘分发链路。
  *
- * @param tagName 发布标签，例如 v26.1.0
+ * @param tagName 发布标签，例如 v2-0102（日期式命名，旧版如 v28.9.14）
  * @param name 发布标题
  * @param body 发布说明（Markdown），即该版本的更新日志
  * @param publishedAt 发布时间（ISO-8601）
@@ -96,7 +96,7 @@ data class ZyNovaRelease(
         val size: Long = 0L
     )
 
-    /** 归一化后的版本号（去掉前缀 v / V），例如 26.1.0 */
+    /** 归一化后的版本号（去掉前缀 v / V），例如 2-0102（旧版如 28.9.14） */
     val version: String
         get() = tagName.trim().removePrefix("v").removePrefix("V").trim()
 
@@ -121,7 +121,13 @@ data class ZyNovaRelease(
 
     companion object {
         /**
-         * 比较两个启动器版本号（形如 26.1.0）
+         * 比较两个启动器版本号。
+         *
+         * 命名规则（维护者 2027-01-02 定，正式版与测试版都适用）：
+         * 超大型更新加 v 后面的数字（如 v2 → v3），平时更新直接用日期
+         * （如 1 月 2 日 → v2-0102），同一天多次更新再加 -1、-2
+         * （如 v2-0102-1）。v2-0102 是新命名的第一版，排在所有旧
+         * x.y.z 版本（如 28.9.14）之后；旧版之间仍按数字段比较。
          *
          * @return 若 [a] 比 [b] 新则返回正数，更旧返回负数，相同返回 0
          */
@@ -136,12 +142,33 @@ data class ZyNovaRelease(
         }
 
         /**
-         * 将版本号字符串拆分为可比较的数字段，最多比较 4 段
+         * 将版本号拆成可比较的数字段（Long，避免大数字溢出）：
+         * - 日期式新命名（v2-0102 / 2-0102 / v2-0102-1）：首段加
+         *   [DATE_SCHEME_OFFSET]，保证排在所有旧 x.y.z 版本之后，
+         *   其后依次比 v 后数字、日期、同日序号；
+         * - 旧 x.y.z 命名：按数字段原样比较。
          */
-        private fun String.toVersionParts(): List<Int> {
-            val numbers = split('.', '-', '+', '_')
-                .mapNotNull { it.trim().toIntOrNull() }
-            return List(4) { index -> numbers.getOrElse(index) { 0 } }
+        private fun String.toVersionParts(): List<Long> {
+            val normalized = trim().removePrefix("v").removePrefix("V").trim()
+            val dateStyle = DATE_STYLE_REGEX.matchEntire(normalized)
+            if (dateStyle != null) {
+                val (generation, date, sameDay) = dateStyle.destructured
+                return listOf(
+                    DATE_SCHEME_OFFSET + (generation.toLongOrNull() ?: 0L),
+                    date.toLongOrNull() ?: 0L,
+                    sameDay.toLongOrNull() ?: 0L,
+                    0L
+                )
+            }
+            val numbers = normalized.split('.', '-', '+', '_')
+                .mapNotNull { it.trim().toLongOrNull() }
+            return List(4) { index -> numbers.getOrElse(index) { 0L } }
         }
+
+        /** 日期式命名（如 2-0102、2-0102-1）的识别规则 */
+        private val DATE_STYLE_REGEX = Regex("""(\d+)-(\d{4})(?:-(\d+))?""")
+
+        /** 日期式命名整体排在旧 x.y.z 命名之后的偏移量 */
+        private const val DATE_SCHEME_OFFSET = 1_000_000L
     }
 }

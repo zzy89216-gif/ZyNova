@@ -35,15 +35,14 @@
 
 <p align="center"><sub>6,000+ is the maintainer's estimated total installs from distribution/download records across channels, not an exact count; 80% is from a 2026-12-27 survey of 300 users.</sub></p>
 
-> 28.9.9 (versionCode 2899000) is the stable release; the main download is the 28.9.9 universal APK. Discord Rich Presence (experimental) is now in stable: idle on the home screen, playing in game, back to idle after exiting, icon included out of the box.
-> Latest test build 28.9.14 (2027-01-02, prerelease, not verified on a real device) is only in the [Release assets](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.14); the main download remains the 28.9.9 stable universal APK.
+> v2-0102 (versionCode 2905000) is the stable release; the main download is the v2-0102 universal APK. The 28.9.10–28.9.14 test builds roll into stable: 9 built-in control layout presets with enlarged joysticks (Large Modpack / Mod Explore / Redstone Engineering / Sprint Explore / Full Keys and more), crash fallback renderer, modpack doctor, one-tap diagnostic bundle, low-spec mode, server radar, plain-language errors, official-account login first, disclaimer shown once, IME fix, Simple Voice Chat on phone (experimental), BBSMC downloads removed. Version naming switches to a date style (v2-0102 is the first, Jan 2); older builds may not prompt for this update in-app — download and install over the old one manually.
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk"><img src="docs/assets/readme/download.png" width="560" alt="Download the latest stable APK (Android 8.0+)"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v2-0102/ZyNova-v2-0102.apk"><img src="docs/assets/readme/download.png" width="560" alt="Download the latest stable APK (Android 8.0+)"></a>
 </p>
 
 <p align="center"><sub>
-Latest stable <b>28.9.9</b> · Android 8.0+ · universal APK (per-ABI packages in the Release assets) · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
+Latest stable <b>v2-0102</b> · Android 8.0+ · universal APK (per-ABI packages in the Release assets) · <a href="https://github.com/zzy89216-gif/ZyNova/releases">All releases</a>
 </sub></p>
 
 <p align="center">
@@ -82,7 +81,7 @@ Latest stable <b>28.9.9</b> · Android 8.0+ · universal APK (per-ABI packages i
 | Accounts & keys | Microsoft / offline / third-party + wardrobe; keys encrypted via Android Keystore | Microsoft / offline / third-party + wardrobe; tokens in a Room database |
 | Docs & languages | 87 docs each in Chinese and English, 5 language intro pages, trilingual (zh/en/ja) website | README in Chinese / English / Traditional Chinese, translations via Weblate |
 
-Pick by use: vanilla/modpacks — download the stable universal APK; heavy modding — quick install / favorites download; multiplayer — try Terracotta / Sakura first; tinkering — see the experimental features. Latest stable: 28.9.9.
+Pick by use: vanilla/modpacks — download the stable universal APK; heavy modding — quick install / favorites download; multiplayer — try Terracotta / Sakura first; tinkering — see the experimental features. Latest stable: v2-0102.
 
 </details>
 

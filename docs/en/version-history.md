@@ -5,7 +5,8 @@ release branch, so any historical version can be reviewed as complete source cod
 
 ## Rules (maintainer decision, 2026-12-24)
 
-- **Every beta and stable release gets a branch** named `release/v<version>` (e.g. `release/v28.7.5`);
+- **Version naming (maintainer decision, 2027-01-02, applies to stable and test builds, replacing the old x.y.z naming)**: date-style names, `v2-0102` is the first (Jan 2). Huge updates bump the number after v (v2 → v3); regular updates use the date (Jan 2 → `v2-0102`); multiple releases on the same day append `-1`, `-2`, and so on (e.g. `v2-0102-1`). Old version numbers in the history below are historical facts and keep their names.
+- **Every beta and stable release gets a branch** named `release/v<version>` (e.g. `release/v2-0102`, older ones like `release/v28.7.5`);
 - Release branches are **never deleted**, including after merging back into `main`;
 - Each future release creates its branch from the release commit and pushes it, then the branch
   stays frozen; bug fixes bump the version and get a new branch;
@@ -15,8 +16,8 @@ release branch, so any historical version can be reviewed as complete source cod
 - 28.3.1 was an abandoned development branch that never carried a version number, so it has no
   release branch; stage names such as `28.1.0 LTS` belong to their version branch.
 
-Current stable is **28.9.9** (2027-01-01); the website and README main download is the 28.9.9 universal APK (Discord Rich Presence in stable). Latest test build **28.9.14** (2027-01-02, prerelease, not verified on a real device): 4 built-in phone control layout presets (Survival Balanced / PvP Quick / Building / Left-Handed, author zzy); fresh installs no longer get the old default layout and start on Survival Balanced, existing users keep their layouts and gain the presets; the workshop still has 0 listings.
-## All historical versions (107 + 28.8.1 unreleased)
+Current stable is **v2-0102** (2027-01-02, first date-style version); the website and README main download is the v2-0102 universal APK: the 28.9.10–28.9.14 test builds roll into stable (seven new features, official-account login first, disclaimer shown once, IME fix, Simple Voice Chat on phone as experimental, BBSMC downloads removed, language-split easter egg, Chinese issue labels, structure cleanup, workshop index fix), control presets grow to 9 with enlarged joysticks and denser preset cards; the workshop still has 0 listings. Previous stable was 28.9.9; the latest test build 28.9.14 is now in stable.
+## All historical versions (108 + 28.8.1 unreleased)
 
 | Version | Type | Date | Commit | Branch | Release |
 |---|---|---|---|---|---|
@@ -127,3 +128,4 @@ Current stable is **28.9.9** (2027-01-01); the website and README main download 
 | 28.9.12 | Test | 2027-01-02 | `5340344` | [release/v28.9.12](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.12) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.12) |
 | 28.9.13 | Test | 2027-01-02 | `43163e0` | [release/v28.9.13](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.13) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.13) |
 | 28.9.14 | Test | 2027-01-02 | `4255dcf` | [release/v28.9.14](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.14) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.14) |
+| v2-0102 | Stable | 2027-01-02 | `7241e34` | [release/v2-0102](https://github.com/zzy89216-gif/ZyNova/tree/release/v2-0102) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v2-0102) |

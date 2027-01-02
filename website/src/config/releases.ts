@@ -1,6 +1,13 @@
-// 数据来源：GitHub Releases。当前正式版 28.9.9，主下载（LATEST=stable）为 28.9.9 通用包。
+// 数据来源：GitHub Releases。当前正式版 v2-0102，主下载（LATEST=stable）为 v2-0102 通用包。版本号日期式命名（v2-0102 为首个）。
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
+  {
+    version: "v2-0102",
+    channel: "stable",
+    date: "2027-01-02",
+    notes: ["正式版：28.9.10–28.9.14 测试版内容累计转正。按键布局预设扩到 9 种（生存均衡/PVP 快捷/建筑建造/左手模式/大型整合包/模组探索/红石工程/疾跑探索/全键位，创作者 zzy），所有预设摇杆加大，预设选项卡片缩小密度提高；老用户只补新预设、删掉不塞回、未改旧预设自动刷新大摇杆。", "七个新功能：崩溃换渲染器、整合包医生、一键诊断包、低配一键模式、服务器雷达、报错说人话、三个官方示范插件源码模板（未上架，工坊仍为 0 条）。正版登录优先、免责声明只看一次、输入法修复、Simple Voice Chat 手机适配（实验性，真机语音通话未全验）、彻底移除 BBSMC 下载、小彩蛋语言分流、标签全中文带表情。", "版本号改日期式命名（v2-0102 为首个，1 月 2 日；今后正式版测试版都用）。旧版本应用内更新检查可能不弹本版，请手动下载通用包覆盖安装，设置账号版本配置保留。官网主下载切换为 v2-0102 通用包，分架构包在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v2-0102",
+  },
   {
     version: "28.9.14",
     channel: "pre",

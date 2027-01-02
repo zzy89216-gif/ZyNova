@@ -27,4 +27,8 @@ export const LINKS = {
   // 镜像由仓库 Variables 注入（见 .github/workflows/website.yml），未配置时为 null
   mirrorSite: (import.meta.env.VITE_MIRROR_SITE || null) as string | null,
 }
-export const downloadUrl = (version: string) => `${REPO}/releases/download/v${version}/ZyNova-${version}.apk`
+// 版本名日期式命名自带 v 前缀（如 v2-0102），tag 与版本名同形，不要拼成 vv2-0102
+export const downloadUrl = (version: string) => {
+  const tag = version.startsWith('v') ? version : `v${version}`
+  return `${REPO}/releases/download/${tag}/ZyNova-${version}.apk`
+}
