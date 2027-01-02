@@ -15,8 +15,8 @@ release branch, so any historical version can be reviewed as complete source cod
 - 28.3.1 was an abandoned development branch that never carried a version number, so it has no
   release branch; stage names such as `28.1.0 LTS` belong to their version branch.
 
-Current stable is **28.9.9** (2027-01-01); the website and README main download is the 28.9.9 universal APK (Discord Rich Presence in stable). Latest test build **28.9.13** (2027-01-02, prerelease, not verified on a real device): BBSMC downloads removed entirely, leaving Modrinth and CurseForge as resource sources; old BBSMC settings fall back to the default and local imports are unaffected; the easter egg opens Bilibili for Chinese and YouTube for other languages; the workshop still has 0 listings.
-## All historical versions (105 + 28.8.1 unreleased)
+Current stable is **28.9.9** (2027-01-01); the website and README main download is the 28.9.9 universal APK (Discord Rich Presence in stable). Latest test build **28.9.14** (2027-01-02, prerelease, not verified on a real device): 4 built-in phone control layout presets (Survival Balanced / PvP Quick / Building / Left-Handed, author zzy); fresh installs no longer get the old default layout and start on Survival Balanced, existing users keep their layouts and gain the presets; the workshop still has 0 listings.
+## All historical versions (107 + 28.8.1 unreleased)
 
 | Version | Type | Date | Commit | Branch | Release |
 |---|---|---|---|---|---|

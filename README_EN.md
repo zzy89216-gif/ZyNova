@@ -36,7 +36,7 @@
 <p align="center"><sub>6,000+ is the maintainer's estimated total installs from distribution/download records across channels, not an exact count; 80% is from a 2026-12-27 survey of 300 users.</sub></p>
 
 > 28.9.9 (versionCode 2899000) is the stable release; the main download is the 28.9.9 universal APK. Discord Rich Presence (experimental) is now in stable: idle on the home screen, playing in game, back to idle after exiting, icon included out of the box.
-> Latest test build 28.9.13 (2027-01-02, prerelease, not verified on a real device) is only in the [Release assets](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.13); the main download remains the 28.9.9 stable universal APK.
+> Latest test build 28.9.14 (2027-01-02, prerelease, not verified on a real device) is only in the [Release assets](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.14); the main download remains the 28.9.9 stable universal APK.
 
 <p align="center">
   <a href="https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk"><img src="docs/assets/readme/download.png" width="560" alt="Download the latest stable APK (Android 8.0+)"></a>

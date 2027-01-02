@@ -2,6 +2,13 @@
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {
+    version: "28.9.14",
+    channel: "pre",
+    date: "2027-01-02",
+    notes: ["测试版（预发布，未真机验证）：内置 4 个手机按键布局预设——生存均衡（新用户默认选中）、PVP 快捷、建筑建造、左手模式，创作者 zzy，按手机横屏拇指区排布，在设置 → 按键布局里直接选。", "新用户移除旧默认布局；老用户已有的旧默认和自定义布局全部保留、不删不覆盖、当前选中不切走，4 个预设补进列表自己选。", "正式版仍为 28.9.9，官网主下载仍是 28.9.9 通用包，本测试版只在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.14",
+  },
+  {
     version: "28.9.13",
     channel: "pre",
     date: "2027-01-02",
