@@ -218,4 +218,49 @@ class RendererSelectionTest {
             RendererCompatibility.isKnownToCrash(MOBILE_GLUES_UNIQUE_IDENTIFIER, null)
         )
     }
+
+    @Test
+    fun pluginMobileGluesIsKnownToCrashOn263() {
+        //议题 #167：插件版 MobileGlues 唯一标识符是包名，只认内置标识符拦不住，
+        //26.3 照样除零崩溃；靠显示名/id 识别后必须拦住并回退
+        val pluginMobileGlues = RendererSelection.Candidate(
+            identifier = "com.example.mobileglues.plugin",
+            name = "MobileGlues",
+            rendererId = "mobileglues",
+        )
+        assertTrue(
+            RendererCompatibility.isKnownToCrash(
+                pluginMobileGlues.identifier, "26.3",
+                pluginMobileGlues.name, pluginMobileGlues.rendererId
+            )
+        )
+        assertFalse(
+            RendererCompatibility.isKnownToCrash(
+                pluginMobileGlues.identifier, "1.21.4",
+                pluginMobileGlues.name, pluginMobileGlues.rendererId
+            )
+        )
+        val caps = DeviceCapabilities(
+            glEsVersionCode = (3 shl 16) or 2,
+            supportsVulkan = true,
+        )
+        assertEquals(
+            "ironized",
+            pick(
+                pluginMobileGlues.identifier, "26.3", caps,
+                candidates = listOf(pluginMobileGlues, ironized)
+            )
+        )
+        //名字不沾边的插件渲染器不受影响
+        val otherPlugin = RendererSelection.Candidate(
+            identifier = "com.example.other",
+            name = "OtherRenderer",
+            rendererId = "other",
+        )
+        assertFalse(
+            RendererCompatibility.isKnownToCrash(
+                otherPlugin.identifier, "26.3", otherPlugin.name, otherPlugin.rendererId
+            )
+        )
+    }
 }
