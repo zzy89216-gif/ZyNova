@@ -38,8 +38,8 @@
                 }
             ]
         },
-        "versionCode": 1,
-        "versionName": "1.0"
+        "versionCode": 2,
+        "versionName": "1.1"
     },
     "layers": [
         {
@@ -556,10 +556,10 @@
                 {
                     "uuid": "b581292c47294e099d",
                     "position": {
-                        "x": 775,
-                        "y": 7953
+                        "x": 420,
+                        "y": 8350
                     },
-                    "sizePercentage": 2550,
+                    "sizePercentage": 3300,
                     "lockEvents": [
                         {
                             "type": "key",

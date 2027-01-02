@@ -55,6 +55,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -498,14 +499,14 @@ private fun ControlLayoutList(
                             state = scrollState.scrollIndicatorState!!,
                             orientation = Orientation.Vertical,
                         ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     state = scrollState,
                 ) {
                     items(dataList) { data ->
                         ControlLayoutItem(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 6.dp),
+                                .padding(vertical = 3.dp),
                             data = data,
                             locale = locale,
                             selected = data.file.name == AllSettings.controlLayout.state,
@@ -609,10 +610,11 @@ private fun ControlLayoutItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape = MaterialTheme.shapes.medium)
-                .padding(all = 8.dp),
+                .padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             RadioButton(
+                modifier = Modifier.size(36.dp),
                 selected = selected,
                 enabled = data.isSupport,
                 onClick = {
@@ -659,6 +661,7 @@ private fun ControlLayoutItem(
             }
             //复制
             IconButton(
+                modifier = Modifier.size(36.dp),
                 onClick = onCopy
             ) {
                 Icon(
@@ -668,6 +671,7 @@ private fun ControlLayoutItem(
             }
             //删除
             IconButton(
+                modifier = Modifier.size(36.dp),
                 onClick = onDelete
             ) {
                 Icon(
@@ -725,7 +729,7 @@ private fun ControlLayoutInfo(
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
-                contentPadding = PaddingValues(all = 12.dp)
+                contentPadding = PaddingValues(all = 10.dp)
             ) {
                 item {
                     val name = info.name.translate(locale)
@@ -882,7 +886,7 @@ private fun ControlInfoItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape = MaterialTheme.shapes.medium)
-                .padding(all = 12.dp),
+                .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             content = content

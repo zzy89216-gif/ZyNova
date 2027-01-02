@@ -91,10 +91,11 @@ object ControlManager {
     /**
      * 播种内置按键布局预设后刷新列表。
      *
-     * 新用户（布局目录为空）只得到 4 个内置预设、默认选中生存均衡，
+     * 新用户（布局目录为空）得到全部 9 个内置预设、默认选中生存均衡，
      * 旧的内置默认布局已不再随包提供；老用户已有布局（旧默认、自定义、
-     * 导入）一个不删不覆盖、当前选中不切走，只补缺失的预设。
-     * 播种只做一次，之后用户删掉的预设不会被塞回。规则见
+     * 导入）一个不删不覆盖、当前选中不切走，只补他还没见过的那批新预设，
+     * 删掉的旧预设不会被塞回；内容与上一版随包文件逐字节一致的未改旧
+     * 预设自动刷新到新版（如摇杆加大），改过的不碰。规则见
      * [BuiltinControlPresets.plan]。
      *
      * @param context 访问assets的上下文
@@ -107,17 +108,42 @@ object ControlManager {
                 }
                 .map { it.name }
                 .toSet()
+            // 已有预设文件算哈希，用来判断旧预设是否未改过（可自动刷新）
+            val existingPresetSha256 = BuiltinControlPresets.presets
+                .filter { it.fileName in existingFileNames && it.previousContentSha256.isNotEmpty() }
+                .mapNotNull { preset ->
+                    runCatching {
+                        preset.fileName to sha256Hex(
+                            File(PathManager.DIR_CONTROL_LAYOUTS, preset.fileName).readBytes()
+                        )
+                    }.getOrNull()
+                }
+                .toMap()
             val plan = BuiltinControlPresets.plan(
                 existingFileNames = existingFileNames,
                 seededVersion = AllSettings.builtinControlPresetsSeededVersion.getValue(),
-                selectedFileName = AllSettings.controlLayout.getValue()
+                selectedFileName = AllSettings.controlLayout.getValue(),
+                existingPresetSha256 = existingPresetSha256
             )
             if (plan.toCopy.isNotEmpty()) {
-                unpackBuiltinPresets(context, plan.toCopy)
+                unpackBuiltinPresets(context, plan.toCopy, overwrite = false)
             }
-            // 全部预设文件都在了才记播种完成；拷贝失败下次启动再补
-            val allSeeded = BuiltinControlPresets.presets.all { preset ->
+            if (plan.toRefresh.isNotEmpty()) {
+                // 只覆盖哈希确认未改过的旧预设，改过的不在清单里
+                unpackBuiltinPresets(context, plan.toRefresh, overwrite = true)
+            }
+            // 本轮要补/要刷新的都落地了才记播种完成；拷贝失败下次启动再补。
+            // 用户删掉的旧预设不在本轮清单里，不会因为它缺席就永远记不上
+            // 新版本号、进而把删掉的新预设又塞回来。
+            val allSeeded = plan.toCopy.all { preset ->
                 File(PathManager.DIR_CONTROL_LAYOUTS, preset.fileName).exists()
+            } && plan.toRefresh.all { preset ->
+                // 刷新落地后内容哈希不再是上一版的，才算真的刷上了
+                runCatching {
+                    sha256Hex(
+                        File(PathManager.DIR_CONTROL_LAYOUTS, preset.fileName).readBytes()
+                    ) != preset.previousContentSha256
+                }.getOrDefault(false)
             }
             if (allSeeded) {
                 AllSettings.builtinControlPresetsSeededVersion
@@ -199,22 +225,29 @@ object ControlManager {
     }
 
     /**
-     * 把内置预设从 assets 拷贝到布局目录。overwrite=false：
-     * 同名文件已存在（包括用户改过的预设）一律不覆盖。
+     * 把内置预设从 assets 拷贝到布局目录。overwrite=false 时同名文件
+     * 已存在（包括用户改过的预设）一律不覆盖；overwrite=true 只用于
+     * 哈希确认未改过的旧预设刷新。
      */
     private suspend fun unpackBuiltinPresets(
         context: Context,
-        presets: List<BuiltinControlPresets.Preset>
+        presets: List<BuiltinControlPresets.Preset>,
+        overwrite: Boolean
     ) = withContext(Dispatchers.IO) {
         presets.forEach { preset ->
             try {
                 val file = File(PathManager.DIR_CONTROL_LAYOUTS, preset.fileName)
-                context.copyAssetFile(fileName = preset.assetPath, output = file, overwrite = false)
+                context.copyAssetFile(fileName = preset.assetPath, output = file, overwrite = overwrite)
             } catch (e: Exception) {
                 Logger.warning(TAG, "Failed to unpack builtin control preset ${preset.fileName}", e)
             }
         }
     }
+
+    /** 内容 SHA-256（小写十六进制），判断旧预设是否未改过用。 */
+    private fun sha256Hex(bytes: ByteArray): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it) }
 
     /**
      * 选择控制布局
