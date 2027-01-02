@@ -24,7 +24,8 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ZalithLauncher"
+// 根工程名是 ZyNova；主应用子项目仍叫 :ZalithLauncher（上游模块名，CI 任务与源集路径都按它走，不要改）。
+rootProject.name = "ZyNova"
 // 源码模块统一放在 modules/ 下，根目录只保留工程入口与文档。
 include(":ZalithLauncher")
 project(":ZalithLauncher").projectDir = file("modules/ZalithLauncher")

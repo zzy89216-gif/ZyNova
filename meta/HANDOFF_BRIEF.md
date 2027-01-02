@@ -205,3 +205,5 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 
 - Simple Voice Chat 安卓原生库（2027-01-02，未发版未真机）：自编 arm64 libopus/RNNoise/SpeexDSP/LAME+minimp3 + 原创 JNI 桥，启动前换进模组 jar 并备份原包，成功 use_natives=true（降噪/自动增益/MP3 录音）、失败回退 false；RNNoise int8 量化瘦身约 1.4 MB。源码、许可证与重编脚本在 modules/ZyNovaSimpleVoiceChat/（2027-01-02 从 modules/ZyNova/voicechat-natives/ 迁出单独成家，.so 仍在 jniLibs 打包位、兼容逻辑仍在 modules/ZyNova/ 覆盖层；README 逐库标清 BSD/LGPL/CC0/GPL 与 SVC 本体无许可证仅接口兼容）。
+
+- 仓库结构优化（2027-01-02，未发版）：不搬任何目录。补 `modules/README.md`（主线/溯源三层/独立一家分清）、`meta/README.md`（维护资料索引与冲突准绳）、`examples/README.md`（示例边界）；`meta/REPO_MAP.md` 补齐溯源三层、`examples/`、`plugins/`、`announcement.json`、`NOTICE`/`robots.txt`、`meta/patches/` 与改动同步表；根工程名 `rootProject.name` 由 ZalithLauncher 改 ZyNova（主应用子项目 `:ZalithLauncher` 不变）；AGENTS.md 第三节功能清单与第七节历史决定原文迁 `meta/AGENTS_DETAILS.md` 瘦身，AGENTS 留标题与链接。溯源三层、meta 审计、根目录惯例文件、announcement.json、i18n 同仓全部保留原位。
