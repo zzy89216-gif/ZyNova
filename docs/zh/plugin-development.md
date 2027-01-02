@@ -974,7 +974,7 @@ socket 拦截、步数限额、报错行号），`zynova.py` 是 home/ui API，
   读不到你当前登录账号的皮肤。
 
 **状态说清**：目前只有源码，未正式签名、未发布 APK、**未上架工坊**
-（工坊仍为 0 条），已随 v2-0102 提供源码模板，未正式签名、未发布 APK、未真机验证。工坊条目草稿放在
+（工坊仍为 0 条），已随当前正式版提供源码模板，未正式签名、未发布 APK、未真机验证。工坊条目草稿放在
 `examples/official-plugins/workshop-prep/` 准备目录，故意不进
 `plugins/listings/`——进 listings 就等于上架，CI 还会下载 APK
 核对签名指纹。正式签名、Release 直链、真机截图与上架 PR

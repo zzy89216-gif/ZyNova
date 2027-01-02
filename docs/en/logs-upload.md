@@ -8,4 +8,4 @@
 - A single log file larger than 2 MB cannot be uploaded (you will be asked to trim it or share only the relevant part).
 - Crash analysis happens on-device and uploads nothing.
 
-- The crash screen's diagnostic bundle (since v2-0102) redacts the game log and recent launcher logs, then packs them with instance details and the crash analysis into a zip for sharing. The existing launcher-log packing in Advanced settings is unchanged.
+- The crash screen's diagnostic bundle (in the current stable release) redacts the game log and recent launcher logs, then packs them with instance details and the crash analysis into a zip for sharing. The existing launcher-log packing in Advanced settings is unchanged.

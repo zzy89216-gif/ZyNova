@@ -115,7 +115,7 @@ To add your own content: Settings → Basics → Home → Manage news cards, the
   to the game list, enable performance mode, super resolution, frame interpolation and frame stabilization in the
   system; these visual switches are controlled by the system, and what is available depends on the phone and OS.
 
-## Server radar (since v2-0102)
+## Server radar (in the current stable release)
 
 Version settings → Server list is the server radar: the list holds the
 servers saved (favorited) for this instance, opening the page pings them
@@ -132,7 +132,7 @@ version. The play button joins through the existing quick-play path.
 - Recently-joined only records servers joined from the launcher; joining
   manually inside the game is not visible to the launcher.
 
-## Low-spec one-tap mode (since v2-0102)
+## Low-spec one-tap mode (in the current stable release)
 
 Settings → Game settings → "Low-spec one-tap mode" lightens the load on weaker phones with one switch:
 
