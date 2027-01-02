@@ -137,10 +137,23 @@ suspend fun downloadFileFromSources(
     urls: List<String>,
     outputFile: File,
     sha1: String? = null,
+    expectedSize: Long = -1L,
+    strictSizeCheck: Boolean = false,
+    requireArchiveHeader: Boolean = false,
     sizeCallback: (Long) -> Unit = {}
 ): Unit = try {
     withTimeout(DOWNLOAD_SOURCES_TIMEOUT.milliseconds) {
-        DownloadEngine.download(DownloadRequest(urls, outputFile, sha1), sizeCallback = sizeCallback)
+        DownloadEngine.download(
+            DownloadRequest(
+                urls = urls,
+                targetFile = outputFile,
+                sha1 = sha1,
+                expectedSize = expectedSize,
+                strictSizeCheck = strictSizeCheck,
+                requireArchiveHeader = requireArchiveHeader
+            ),
+            sizeCallback = sizeCallback
+        )
     }
 } catch (_: TimeoutCancellationException) {
     throw TimeoutException("Download timed out after ${DOWNLOAD_SOURCES_TIMEOUT}ms: $outputFile")

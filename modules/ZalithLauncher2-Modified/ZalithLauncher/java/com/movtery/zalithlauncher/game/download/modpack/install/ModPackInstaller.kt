@@ -289,11 +289,20 @@ class ModPackInstaller(
                             task.clearSpeed()
                         }
                     ) { report ->
+                        //网盘版没有直链（链接为空、大小 0）：别硬下空链接报英文错，
+                        //直接告诉用户去网盘。正常入口已分流，这里是最后一道兜底。
+                        val downloadUrl = version.platformDownloadUrl()
+                        if (!downloadUrl.startsWith("http") || version.platformFileSize() <= 0L) {
+                            throw java.io.IOException(
+                                context.getString(R.string.download_modpack_disk_only_hint)
+                            )
+                        }
                         downloadFileFromSources(
-                            urls = version
-                                .platformDownloadUrl()
-                                .mapMCIMMirrorUrls(),
+                            urls = downloadUrl.mapMCIMMirrorUrls(),
                             sha1 = version.platformSha1(),
+                            expectedSize = version.platformFileSize(),
+                            strictSizeCheck = true,
+                            requireArchiveHeader = true,
                             outputFile = installerFile,
                             sizeCallback = { size ->
                                 downloadedSize += size

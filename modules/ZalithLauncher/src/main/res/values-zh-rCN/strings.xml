@@ -302,6 +302,7 @@
     <string name="download_assets_bbsmc_disk_title">去网盘下载</string>
     <string name="download_assets_bbsmc_disk_text">这个包在网盘里。点确认去网盘下载，下载完回来导入。</string>
     <string name="download_assets_bbsmc_disk_pick">这个包在网盘里，选一个网盘去下载，下载完回来导入。</string>
+    <string name="download_modpack_disk_only_hint">这个整合包只有网盘版，启动器里下不了。点进详情页选版本，去网盘下载，下载完回来导入。</string>
     <string name="download_assets_filter_search_name">搜索名称</string>
     <string name="download_assets_filter_search_platform">目标平台</string>
     <string name="download_assets_filter_game_version">游戏版本</string>
@@ -2554,3 +2555,4 @@
     <string name="advanced_auth_cancel">取消并返回正版登录</string>
     <string name="advanced_auth_next">下一步</string>
 </resources>
+

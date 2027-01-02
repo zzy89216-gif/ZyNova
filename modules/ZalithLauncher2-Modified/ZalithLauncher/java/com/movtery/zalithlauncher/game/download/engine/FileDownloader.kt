@@ -127,8 +127,8 @@ class FileDownloader(
 
         while (true) {
             try {
-                runSingleAttempt(partFile)
-                verifyAndCommit(partFile, target)
+                val downloadedBytes = runSingleAttempt(partFile)
+                verifyAndCommit(partFile, target, downloadedBytes)
                 return
             } catch (e: CancellationException) {
                 partFile.delete()
@@ -138,7 +138,7 @@ class FileDownloader(
                 //关闭被协程取消打断的连接时可能抛 ClosedByInterruptException，不能当成普通网络失败
                 if (e.isInterruptedByCancellation()) throw cancellationOf(e)
 
-                if (e is ShaMismatchException) {
+                if (e is ShaMismatchException || e is ContentMismatchException) {
                     //校验失败前实际写过的源可能正在返回坏数据，计入主机健康让整批避开它
                     synchronized(contributedSources) {
                         contributedSources.toList()
@@ -169,11 +169,12 @@ class FileDownloader(
         }
     }
 
-    private suspend fun runSingleAttempt(partFile: File) {
+    /** 返回实际下载字节数（预分配会把 .part 撑到期望大小，不能拿文件长度当下载量） */
+    private suspend fun runSingleAttempt(partFile: File): Long {
         synchronized(contributedSources) { contributedSources.clear() }
         lastSourceFailure.set(null)
         val chain = SegmentChain(request.expectedSize.takeIf { it > 0 } ?: -1L)
-        withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.IO) {
             RandomAccessFile(partFile, "rw").use { randomAccess ->
                 val channel = randomAccess.channel
                 if (chain.totalSize >= 0) randomAccess.setLength(chain.totalSize)
@@ -188,6 +189,7 @@ class FileDownloader(
                 if (!chain.isComplete()) {
                     throw IOException("Incomplete download of ${request.targetFile.name}\n${sources.describe()}")
                 }
+                chain.totalDone()
             }
         }
     }
@@ -349,7 +351,8 @@ class FileDownloader(
     private fun Throwable.classifyDownloadFailure(): DownloadFailureReason {
         val code = findHttpCode()
         return when {
-            this is ShaMismatchException -> DownloadFailureReason.INTEGRITY
+            this is ShaMismatchException || this is ContentMismatchException ->
+                DownloadFailureReason.INTEGRITY
             code == 403 -> DownloadFailureReason.FORBIDDEN
             code == 404 || code == 410 -> DownloadFailureReason.NOT_FOUND
             code == 502 || code == 503 || code == 504 -> DownloadFailureReason.SOURCE_UNAVAILABLE
@@ -402,7 +405,7 @@ class FileDownloader(
         DownloadFailureReason.SERVER_ERROR -> "下载服务器返回错误（5xx）"
         DownloadFailureReason.SOURCE_UNAVAILABLE -> "下载源暂时不可用（镜像或官方源返回 502/503/504）"
         DownloadFailureReason.NETWORK -> "网络连接失败（DNS 解析失败、超时或连接被重置）"
-        DownloadFailureReason.INTEGRITY -> "文件完整性校验失败（sha1 不一致）"
+        DownloadFailureReason.INTEGRITY -> "文件校验没过（大小或格式不对）"
         DownloadFailureReason.UNKNOWN -> "未知错误"
     }
 
@@ -518,7 +521,21 @@ class FileDownloader(
         }
     }
 
-    private suspend fun verifyAndCommit(partFile: File, target: File) {
+    private suspend fun verifyAndCommit(partFile: File, target: File, downloadedBytes: Long) {
+        //大小 + ZIP/JAR 头校验排在 sha1 前面：BBSMC 的 sha1 不可信已停用，
+        //55B 验证码拦截页只能靠这两关拦下，不能当真文件提交。
+        val header = ByteArray(4)
+        val headerRead = runCatching {
+            partFile.inputStream().use { it.read(header) }
+        }.getOrDefault(-1)
+        downloadContentMismatch(
+            fileName = target.name,
+            expectedSize = request.expectedSize,
+            strictSizeCheck = request.strictSizeCheck,
+            downloadedBytes = downloadedBytes,
+            header = if (headerRead > 0) header.copyOf(headerRead) else ByteArray(0),
+            requireArchiveHeader = request.requireArchiveHeader
+        )?.let { throw ContentMismatchException(it) }
         request.sha1?.let { expected ->
             val actual = calculateFileSha1(partFile)
             if (!actual.equals(expected, ignoreCase = true)) {
@@ -551,6 +568,9 @@ class FileDownloader(
         bytes: Long,
         elapsedNanos: Long
     ) : IOException("Transfer rate ${bytes * NANOS_PER_SEC / elapsedNanos} B/s is below the floor")
+
+    /** 大小/ZIP 头校验没过：message 直接是给用户看的人话 */
+    private class ContentMismatchException(message: String) : IOException(message)
 
     private class ShaMismatchException(
         targetName: String,
@@ -598,3 +618,4 @@ class FileDownloader(
         private const val NANOS_PER_SEC = 1_000_000_000L
     }
 }
+
