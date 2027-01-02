@@ -128,7 +128,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
   不替改）→ 扫三样（名称简介真实+截图测试证据、作者仓库与 Release
   对应、无索取账号密钥）→ 合并即上架，用户刷新工坊可见，启用仍走
   警告+锁屏验密。更新 PR 看版本号递增、指纹不变才正常；指纹变了
-  CI 默认拦截，核对原因后加 `cert-change-approved` 标签放行。
+  CI 默认拦截，核对原因后加 `🔏签名变更已批准` 标签放行。
   下架：删 `plugins/listings/` 该插件记录文件推送即可。
 - **开发者做插件四步**：复制 `examples/plugin-sample/` → manifest 声明
   Service（`com.zynova.plugin.EXTENSION`）→ 协议消息（1001 握手，
