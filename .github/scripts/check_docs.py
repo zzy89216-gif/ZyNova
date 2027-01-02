@@ -4,7 +4,8 @@
 
 维护者 2026-12 要求把文档检查恢复成独立工作流，覆盖：
 1. docs/zh 与 docs/en 篇数、文件名一一对应；
-2. docs 索引把每篇文档都登记了，且索引标题 == 正文 H1；
+2. docs 主索引只登记顶层文档（许可证只留一个入口），66 个组件页只在
+   licenses.md 许可证目录页登记，且登记标题 == 正文 H1；
 3. 全仓 Markdown 相对链接（含图片）没有坏链；
 4. 用户文档（docs/）里不出现当前启动器版本号（AGENTS 第五节规则 4）；
 5. i18n/<语言>/README.md 都更新到了当前版本（gradle.properties 的 launcher_version_name），
@@ -98,10 +99,10 @@ def check_index(lang):
     )
     for title, filename in re.findall(pattern, index):
         registered.setdefault(filename, title)
+    # 主索引只登记顶层文档；许可证组件页不进主索引，只在 licenses.md 目录页列举
+    if any(name.startswith("licenses/") for name in registered):
+        problems.append(f"docs/{lang}/README.md 主索引不应登记许可证组件页，只保留 licenses.md 入口")
     names = [n for n in sorted(os.listdir(folder)) if n.endswith(".md")]
-    sub = os.path.join(folder, "licenses")
-    if os.path.isdir(sub):
-        names += ["licenses/" + n for n in sorted(os.listdir(sub)) if n.endswith(".md")]
     for name in names:
         if name == "README.md":
             continue
@@ -115,6 +116,26 @@ def check_index(lang):
         elif norm(registered[name]) != norm(h1[0]):
             problems.append(f"docs/{lang}/{name} 索引标题与 H1 不一致：「{registered[name]}」≠「{h1[0]}」")
 
+
+def check_licenses_directory(lang):
+    folder = DOCS_ZH if lang == "zh" else DOCS_EN
+    directory = read(os.path.join(folder, "licenses.md"))
+    registered = {}
+    for title, filename in re.findall(r"\[([^\]]+)\]\(licenses/([A-Za-z0-9_\-]+\.md)(?:#[^)]*)?\)", directory):
+        registered.setdefault(filename, title)
+    sub = os.path.join(folder, "licenses")
+    for name in sorted(os.listdir(sub)):
+        if not name.endswith(".md"):
+            continue
+        if name not in registered:
+            problems.append(f"docs/{lang}/licenses.md 许可证目录没有登记 {name}")
+            continue
+        hs = headings(read(os.path.join(sub, name)))
+        h1 = [t for lvl, t in hs if lvl == 1]
+        if len(h1) != 1:
+            problems.append(f"docs/{lang}/licenses/{name} 的 H1 数量为 {len(h1)}")
+        elif norm(registered[name]) != norm(h1[0]):
+            problems.append(f"docs/{lang}/licenses/{name} 目录标题与 H1 不一致：「{registered[name]}」≠「{h1[0]}」")
 
 def check_links():
     for path in md_files():
@@ -179,6 +200,8 @@ def main():
     check_pairs()
     check_index("zh")
     check_index("en")
+    check_licenses_directory("zh")
+    check_licenses_directory("en")
     check_links()
     check_no_version_in_user_docs(version)
     check_i18n(version)

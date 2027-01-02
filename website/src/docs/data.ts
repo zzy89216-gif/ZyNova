@@ -131,8 +131,11 @@ export function primaryGroups(lang: string): { title: string; ids: string[] }[] 
       }
     }
   }
+  // Licenses component pages live only in the standalone licenses
+  // directory (docs/<lang>/licenses.md), never in the main doc list.
   const rest = [...ALL_DOCS.values()]
-    .filter(d => d.section === primary && !seen.has(d.id)).map(d => d.id).sort()
+    .filter(d => d.section === primary && !seen.has(d.id)
+      && !d.path.includes('/licenses/')).map(d => d.id).sort()
   if (rest.length) groups.push({ title: primary === 'zh' ? '其他' : 'More', ids: rest })
   return groups.filter(g => g.ids.length)
 }

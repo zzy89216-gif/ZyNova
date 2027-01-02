@@ -18,6 +18,7 @@ function catOf(d: DocArticle): Cat {
   const base = d.id.split('/').pop() ?? ''
   if (base === 'CHANGELOG' || base === 'version-history' || base === 'release') return 'changelog'
   if (/^(licenses?|LICENSE|THIRD_PARTY_NOTICES|TRADEMARK)$/.test(base)
+    || d.path.includes('/licenses/')
     || d.path.includes('/assets/licenses/')) return 'license'
   if (d.section === 'plugins' || base.startsWith('plugin')) return 'plugins'
   if (base.startsWith('ai-') || base === 'api-keys') return 'ai'

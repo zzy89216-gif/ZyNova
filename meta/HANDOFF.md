@@ -80,7 +80,7 @@
 | 文件 | 内容 |
 |---|---|
 | `docs/README.md` | **中英双语文档入口**（跳转到 `docs/zh/` 或 `docs/en/`） |
-| `docs/zh/README.md` / `docs/en/README.md` | 中文 / 英文总索引，各列 87 篇 + 许可证目录 66 篇，文件名一一对应 |
+| `docs/zh/README.md` / `docs/en/README.md` | 中文 / 英文总索引，各列 87 篇（许可证只留一个入口，66 篇组件页只在 `licenses.md` 目录页列举），文件名一一对应 |
 | `docs/{zh,en}/install.md` / `first-launch.md` / `choose-apk.md` | 安装、首次启动、安装包说明（官网只链通用包，分架构包在 Release 资产） |
 | `docs/{zh,en}/usage.md` / `install-*.md` / `export-modpack.md` | 日常使用、游戏/模组/整合包/资源/光影/存档、导出 |
 | `docs/{zh,en}/music-player.md` | 内置音乐播放器（#77，28.2.3 起） |
