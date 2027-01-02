@@ -14,9 +14,9 @@ ZyNova 从最早的 **2.5**（2026-09-06）到当前版本，每一个版本都�
 - 28.3.1 是当年废弃的开发分支、从未写入版本号，无对应版本分支；
   `28.1.0 LTS`、`28.2.0 测试版` 是同版本号的阶段名，归入对应版本分支。
 
-当前正式版 **28.9.9**（2027-01-01），官网与 README 主下载为 28.9.9 通用包（Discord 游戏状态转正）。最新测试版 **28.9.11**（2027-01-02，预发布，未真机验证）：修复 BBSMC 资源全部下不了（一键只选直链、下载大小与 ZIP/JAR 头校验）、免责声明下一步灰色与慢滑抽搐修复（真全屏、只看一次）、几个小彩蛋、仓库结构说明优化、议题标签全中文带表情；工坊仍为 0 条。
+当前正式版 **28.9.9**（2027-01-01），官网与 README 主下载为 28.9.9 通用包（Discord 游戏状态转正）。最新测试版 **28.9.12**（2027-01-02，预发布，未真机验证）：BBSMC 全链路再修——泰坦生存主文件卡 0%（55B 验证码拦截页被反复重试）改立刻报人话失败不重试，光影/资源包/存档自动选版不卡加载器、版本标注落后选最新直链版，空链接/网盘版全入口分流并改提示文案；工坊仍为 0 条。
 
-## 全部历史版本（103 版 + 28.8.1 未发布）
+## 全部历史版本（104 版 + 28.8.1 未发布）
 
 | 版本 | 类型 | 日期 | 提交 | 分支 | Release |
 |---|---|---|---|---|---|
@@ -124,3 +124,4 @@ ZyNova 从最早的 **2.5**（2026-09-06）到当前版本，每一个版本都�
 | 28.9.9 | 正式版 | 2027-01-01 | `3ea55c7` | [release/v28.9.9](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.9) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.9) |
 | 28.9.10 | 测试版 | 2027-01-02 | `d5f9a7e` | [release/v28.9.10](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.10) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.10) |
 | 28.9.11 | 测试版 | 2027-01-02 | `2d06457` | [release/v28.9.11](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.11) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.11) |
+| 28.9.12 | 测试版 | 2027-01-02 | `5340344` | [release/v28.9.12](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.12) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.12) |

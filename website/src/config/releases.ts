@@ -2,6 +2,13 @@
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {
+    version: "28.9.12",
+    channel: "pre",
+    date: "2027-01-02",
+    notes: ["测试版（预发布，未真机验证）：BBSMC 全链路再修——整合包主文件卡 0%（55B 验证码拦截页被反复重试）改立刻报人话失败不重试。", "光影/资源包/存档自动选版不卡加载器、版本标注落后选最新直链版；空链接/网盘版全入口分流，提示前往详情页点地址跳转下载。", "正式版仍为 28.9.9，官网主下载仍是 28.9.9 通用包，本测试版只在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.12",
+  },
+  {
     version: "28.9.11",
     channel: "pre",
     date: "2027-01-02",
