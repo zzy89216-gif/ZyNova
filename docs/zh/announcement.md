@@ -188,7 +188,7 @@ GitHub raw → GitHub API 兜底。启动后异步拉取不阻塞首屏，
   "buttonUrl": "https://github.com/zzy89216-gif/ZyNova",
   "startsAt": "2026-12-25T00:00:00+08:00",
   "endsAt": "2027-01-15T00:00:00+08:00",
-  "minVersionCode": 287900,
+  "minVersionCode": 2905000,
   "maxVersionCode": 0,
   "font": {
     "family": "MyAnnouncementFont",

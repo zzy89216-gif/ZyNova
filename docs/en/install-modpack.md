@@ -28,16 +28,12 @@ Modpacks are not regular resources; do not use the resource install path.
 Supported formats include Modrinth (.mrpack), CurseForge, MultiMC / Prism and HMCL exports.
 Unsupported archives tell you why up front instead of failing halfway through.
 
-## Pre-import check (Modpack Doctor, not in a release yet)
-
-> This feature is merged into the development mainline but **not yet in a
-> release** so not seeing the report
-> in the release build is expected.
+## Pre-import check (Modpack Doctor, since v2-0102)
 
 When importing a local modpack, after unpacking and recognizing the format
 but before installing, the launcher runs a check and shows a report:
 
-- Format (Modrinth / CurseForge / MultiMC / MCBBS), Minecraft version, mod loader;
+- Format (Modrinth / CurseForge / MultiMC / MCBBS local pack format — MCBBS here is only local pack-format recognition; the BBSMC download source has been removed entirely), Minecraft version, mod loader;
 - Required Java version inferred from the Minecraft version (unknown versions
   are reported as unknown, never guessed);
 - Duplicate mods/files, required files without a download link, invalid links;

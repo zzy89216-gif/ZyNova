@@ -6,7 +6,7 @@
 
 ## Built-in control layout presets
 
-Settings → Control layouts includes 9 built-in presets (author: zzy), arranged for phone landscape screens and natural thumb reach, with the centre kept as clear as possible for looking around. The movement joystick is enlarged in every preset:
+Settings → Control layouts includes 9 built-in presets (author: zzy), arranged for phone landscape screens and natural thumb reach, with the centre kept as clear as possible for looking around. The movement joystick is enlarged in every preset, and the preset option cards are smaller and denser so more fit on one screen (the detail pane on the right is compact too):
 
 - **Survival Balanced**: everyday survival. Joystick under the left thumb; attack, use, jump and sneak inside the right thumb arc; inventory near the top right. This is the default selection for new users.
 - **PvP Quick**: bigger attack and use buttons close to the right thumb, jump and sneak low in the thumb arc, inventory and sprint pulled in for fast switching.

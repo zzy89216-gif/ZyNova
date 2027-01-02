@@ -2,14 +2,14 @@
 
 ## 查了什么
 仓库结构、README（正式版 v2-0102、通用包、完整对比表、AI 门槛、实验性分离）、
-website 源码（React 18 + Vite + HashRouter，中英 i18n，releases/links 配置）、
-截图资产（public/shots 6 张，均为旧版界面，文案如实标注）、docs 中英各 87 篇、
+website 源码（React 18 + Vite + HashRouter，中英日 i18n，releases/links 配置）、
+截图资产（public/shots 7 张，均为旧版界面，文案如实标注）、docs 中英各 87 篇、
 README 五语介绍页（简体中文/English/日本語/한국어/繁體中文）、插件工坊 index 为空（0 条）、构建与部署（website.yml）。
 
 ## 旧站问题
 1. 首屏是 GSAP 钉住滚动 500% 的形态巡游：信息页先要交互才给信息，违 Bret Victor
    「信息软件交互是税」；也伤性能与可达性。
-2. index.html meta 最新正式版 28.9.5。
+2. index.html meta 最新正式版 28.9.5（当时；现行已是 v2-0102）。
 3. 19 行完整对比表全摊首页，密度过高；功能清单正式/实验混排。
 4. 次级文字对比度偏低。
 
@@ -21,7 +21,7 @@ README 五语介绍页（简体中文/English/日本語/한국어/繁體中文�
 - Norman / 设计系统：默认即产品——正文对比度、44px 触控、焦点可见、reduced-motion 沿用；
   实验性虚线框物理分离，默认不靠设置补救。
 - Dan Abramov / Carmack：数据流不断——版本与链接仍只从 releases.ts/links.ts 读；
-  删 GSAP 巡游后首屏 JS 与长任务下降（依赖仍在 package.json，未改 lock，避免 CI 风险）。
+  删 GSAP 巡游后首屏 JS 与长任务下降（gsap 依赖已从 package.json 移除）。
 
 ## 页面结构（首页）
 首屏（是什么+证据+下载+四项证明）→ 按用途选 → 三步开始+真实截图条 →

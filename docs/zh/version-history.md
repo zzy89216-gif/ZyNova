@@ -15,9 +15,9 @@ ZyNova 从最早的 **2.5**（2026-09-06）到当前版本，每一个版本都�
 - 28.3.1 是当年废弃的开发分支、从未写入版本号，无对应版本分支；
   `28.1.0 LTS`、`28.2.0 测试版` 是同版本号的阶段名，归入对应版本分支。
 
-当前正式版 **v2-0102**（2027-01-02，日期式命名首版），官网与 README 主下载为 v2-0102 通用包：28.9.10–28.9.14 测试版累计转正（七个新功能、正版登录优先、免责声明只看一次、输入法修复、Simple Voice Chat 手机适配实验性、彻底移除 BBSMC、小彩蛋语言分流、标签全中文带表情、结构优化、工坊索引修复），按键预设扩到 9 种且摇杆全部加大、选项卡片缩小；工坊仍为 0 条。上一正式版 28.9.9，最新测试版 28.9.14 内容已转正。
+当前正式版 **v2-0102**（2027-01-02，日期式命名首版），官网与 README 主下载为 v2-0102 通用包：28.9.10–28.9.14 测试版累计转正（七个新功能、正版登录优先、免责声明只看一次、输入法修复、Simple Voice Chat 手机适配实验性、彻底移除 BBSMC、小彩蛋语言分流、标签全中文带表情、结构优化、工坊索引修复），按键预设扩到 9 种且摇杆全部加大、选项卡片缩小；工坊仍为 0 条。上一正式版 28.9.9，上一测试版 28.9.14 内容已转正。
 
-## 全部历史版本（108 版 + 28.8.1 未发布）
+## 全部历史版本（107 版 + 28.8.1 未发布，共 108 条版本分支）
 
 | 版本 | 类型 | 日期 | 提交 | 分支 | Release |
 |---|---|---|---|---|---|
@@ -105,7 +105,7 @@ ZyNova 从最早的 **2.5**（2026-09-06）到当前版本，每一个版本都�
 | 28.7.11 | 测试版 | 2026-12-25 | `af51cd08` | [release/v28.7.11](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.11) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.11) |
 | 28.7.12 | 测试版 | 2026-12-25 | `75329e77` | [release/v28.7.12](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.7.12) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.7.12) |
 | 28.8.0 | 正式版 | 2026-12-25 | `db409470` | [release/v28.8.0](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.0) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.0) |
-| 28.8.1 | 未发布（仅版本分支、无 Release，当时最新正式版为 28.8.0，现为 28.9.9） | 2026-12-26 | `6d81ba3` | [release/v28.8.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.1) | — |
+| 28.8.1 | 未发布（仅版本分支、无 Release，当时最新正式版为 28.8.0，现为 v2-0102） | 2026-12-26 | `6d81ba3` | [release/v28.8.1](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.1) | — |
 | 28.8.2 | 测试版 | 2026-12-26 | `0f211ca` | [release/v28.8.2](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.2) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.2) |
 | 28.8.3 | 测试版 | 2026-12-26 | `f6ff1c8` | [release/v28.8.3](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.3) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.3) |
 | 28.8.4 | 测试版 | 2026-12-26 | `5eee3b4` | [release/v28.8.4](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.8.4) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.8.4) |

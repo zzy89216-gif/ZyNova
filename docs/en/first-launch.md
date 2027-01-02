@@ -1,6 +1,6 @@
 # First launch
 
-Every cold start first shows the opening splash: the icon appears for about 0.7 seconds, then settles for about 0.9 seconds, and can be tapped to skip. New users then complete the initial three documents and age verification, grant public-directory permission, wait for extraction, and enter the main screen.
+Every cold start first shows the opening splash: the icon appears for about 0.7 seconds, then settles for about 0.9 seconds, and can be tapped to skip. New users then complete the region check, public-directory permission, the three documents and age verification, wait for extraction, and enter the main screen.
 
 ## 0. Region check and storage permission
 
@@ -18,7 +18,7 @@ On first launch you get three documents in order. **Each one must be scrolled to
 3. Getting Started + Regions and Governing Law
 
 - **The language follows your system language; the terms follow your region.** The same document reads differently for a user in China and a user in the United States (data-protection law, regulator, age of majority, dispute venue).
-- **Upgrading does not show them again.** Re-acceptance of the three documents is required only when the terms change substantively (age verification is not repeated; the previous age group is kept); changing the system language or time zone no longer triggers it. New users complete the three documents plus age verification.
+- **Upgrading does not show them again.** Re-acceptance of the three documents is required only when the terms change substantively (age verification is not repeated; the previous age group is kept); changing the system language or time zone no longer triggers it. New users complete the three documents plus age verification. The disclaimer page is shown only once after you agree (separate from re-accepting the three documents after a substantive terms change).
 - If your region is not supported yet, a block screen appears with an exit button and shows the detection basis (country / time zone / language).
 
 ## 2. Upgrading: data migration

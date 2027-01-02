@@ -6,17 +6,13 @@ missing dependencies, mod load failure, duplicate mods, Java version, memory, re
 
 It is heuristic; the log is authoritative.
 
-## Renderer retry and diagnostic bundle (not in a stable release yet)
-
-The following is merged into the development mainline and has not shipped in a stable release yet; the stable crash screen does not have these entries.
+## Renderer retry and diagnostic bundle (since v2-0102)
 
 - When a crash looks renderer-related or is an unknown graphics crash, the crash screen offers "Retry with another renderer": it picks the next untried renderer that fits the instance and device, in the existing fallback order, and shows what it switches to and what was already tried. At most 2 automatic retries per instance. It applies to the next launch of that instance only and does not change your renderer setting.
 - Clear non-renderer crashes (missing dependencies, memory, Java version, and so on) do not get this entry; follow the analysis result first.
 - "Share diagnostic bundle" on the crash screen packs the game log, recent launcher logs, instance details (Minecraft / loader / Java / renderer / memory / mod list) and the analysis result into one zip via the system share sheet. Logs are redacted before packing; account tokens, AI keys and signing material are never included. Anything that could not be captured is stated as such in the bundle summary.
 
-## Plain-language error dictionary expansion (not in a stable release yet)
-
-The following is merged into the development mainline and has not shipped in a stable release yet.
+## Plain-language error dictionary expansion (since v2-0102)
 
 - The local dictionary now backs one global entry point: both the crash screen and the
   global error dialog run the same local rules first, turning raw errors into

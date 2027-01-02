@@ -181,5 +181,5 @@ Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 2. Register new files in this index and in `docs/README.md`.
 3. Never write secrets, tokens, internal addresses or personal data here.
 4. Keep version numbers and UI paths verifiable; say "as of the current UI" when unsure.
-5. The localized `README*.md` files (24 languages) are maintained separately; Chinese may be playful, other languages must stay factual.
-
+5. The localized intro pages (5 languages: Simplified Chinese / English / Japanese / Korean / Traditional Chinese) are maintained separately; Chinese may be playful, other languages must stay factual.
+6. Every article exists in both Chinese (`docs/zh/`) and English (`docs/en/`) with the same filename; change one, sync the other. Four long articles (announcement, custom-home, custom-home-python, plugin-development) are abridged core English editions; the Chinese edition is authoritative and linked from each.

@@ -1,5 +1,7 @@
 # PCL-CE 联机移植可行性研究（含 Android 落地与 28.6.0 方案）
 
+> 已归档入仓（`meta/research/`）：2026-12-11 前后研究快照，参考用，非现行规则；与现行口径冲突时以 AGENTS.md / 交接为准。
+
 - 研究时间：2026-12-11
 - 工作目录：`/root/workspace`（**本文只写到 research 目录，未修改 ZyNova 仓库、未 git add/commit/push**）
 - 参考对象：

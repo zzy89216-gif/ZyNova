@@ -1,10 +1,13 @@
 # Accounts and login
 
-## Three entry points
+## Four entry points
 
-1. **Microsoft account**: device-code flow; no client secret and no redirect URI needed.
-2. **Offline account**: only a username; used for offline play and some servers.
-3. **Third-party auth**: Authlib-Injector server URL + account.
+1. **Microsoft account**: device-code flow; no client secret and no redirect URI needed. Official-account login comes first.
+2. **LittleSkin quick login**: enter account and password directly; the server address is built in (see `login-thirdparty.md`).
+3. **Offline account**: only a username; used for offline play and some servers.
+4. **Third-party auth**: Authlib-Injector server URL + account.
+
+> The offline / third-party / LittleSkin entries only show in the **Chinese UI**; other languages keep Microsoft login only. Switching language hides the entries, it does not delete existing accounts.
 
 ## Microsoft login flow
 

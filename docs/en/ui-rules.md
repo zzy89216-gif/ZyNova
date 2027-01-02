@@ -1,6 +1,6 @@
 # ZyNova UI Rules
 
-Set by zhou on 2026-12-31. Read this and AGENTS.md before changing UI.
+Set by zhou on 2026-12-31. Read this and AGENTS.md before changing UI. These are design rules; some items are not landed yet (e.g. top-bar shape, renaming About & Plugins) — see usage.md for the current UI.
 
 ## Goal
 Look like the ZL2 author made it: simple, refined. Features and business logic unchanged; background image and effects untouched.

@@ -7,7 +7,7 @@
 > 在自己的进程里运行，宿主绑定它的 Service、用 Messenger + Bundle 通信。
 > 工坊只上架 APK 插件一种形态，不上架 JSON、Python 脚本或其他文件；
 > JSON 布局与 Python 脚本是 **APK 插件内部生成首界面的两种写法**，
-> 本地粘贴 JSON/Python 只作开发预览调试，正式分发必须打包成 APK 走工坊。
+> 本地粘贴 Python 只作开发预览调试（JSON 本地导入/预览入口已删除）；正式分发必须打包成 APK 走工坊。
 > 用户侧只装 APK，启用时走警告 + 锁屏验密，批准绑定包名与签名指纹。
 >
 > **边界：首界面能力只改首界面**（主页布局、侧边栏、启动按钮、顶栏、背景）；
@@ -79,7 +79,7 @@ ZyNova 仓库里改示例。至少改这四处：
 `./gradlew`。不要把 ZyNova 主工程的 wrapper、签名文件或
 `local.properties` 复制进插件仓库。
 
-### 第 2 步：先只声明四项能力
+### 第 2 步：先只声明五项能力
 
 基础示范只用 `home_card,theme,page,events,state`。把示例清单中
 Service 的能力改成：
@@ -476,7 +476,7 @@ JSON 写法动态拼布局时解析同一份 JSON 即可。
 - 按钮回调：布局按钮写 `id` + `action: plugin_callback`，
   点击时宿主发 `MSG_HOME_LAYOUT_BUTTON`（1008）带 `button_id`，
   插件处理后可重新注册一份新布局刷新首界面。
-- 本地粘贴 JSON/Python 只作开发预览调试（设置 → 插件里的预览区，
+- 本地粘贴 Python 只作开发预览调试（JSON 本地导入/预览入口已删除；设置 → 插件里的预览区，
   Python 预览靠官方支持插件 APK 当运行时）；正式分发打包进 APK 走工坊，
   不要发 JSON/.py 文件让用户导入。
 - 皮肤模型：布局里放 `{ "type": "skin_preview", "height": 320, "animation": "idle", "rotate": true }`
@@ -777,7 +777,7 @@ zynova-(作者名)-(名称)
   令牌、验证码。皮肤预览 `skin_preview` 由宿主渲染当前账号
   皮肤模型，插件只能声明组件与样式，拿不到皮肤文件路径与
   账号凭据，不许借皮肤/账号卡片做仿冒登录界面。
-- **只改首界面**：下载、设置等其他页面内部布局与功能不开放，
+- **只改首界面**：下载、设置等其他页面内部布局与功能不开放（API v2 在页面底部追加入口卡片除外），
   插件按钮只能跳转。禁止伪造系统弹窗、支付界面、锁屏界面，
   禁止用画布/图片盖住设置入口与启动按钮，禁止绕过启用警告
   与锁屏验密的任何写法。
@@ -887,7 +887,7 @@ socket 拦截、步数限额、报错行号），`zynova.py` 是 home/ui API，
 | 现象 | 先查什么 |
 |---|---|
 | 装了插件列表里没有 | Service 是否 exported、action 是否拼写 `com.zynova.plugin.EXTENSION`、包名是否与宿主相同（同包名被跳过） |
-| 能看见但启用失败/提示 API 版本不支持 | `API_VERSION` 是否声明为 1、是否写在 Service meta-data 上、设备是否设了锁屏凭据 |
+| 能看见但启用失败/提示 API 版本不支持 | `API_VERSION` 是否声明为 1 或 2、是否写在 Service meta-data 上、设备是否设了锁屏凭据 |
 | 启用后没收到 HELLO | Service 是否加了权限保护、进程是否崩溃（logcat）、是否被熔断（管理页状态） |
 | 发了卡片/主题/订阅没生效 | CAPABILITIES 有没有声明对应能力；字段是否超上限；card_id 是否合规；消息是否超 10 秒 60 条限流被静默丢弃 |
 | 代办动作回 ok=false | 看回执 message：未知动作、能力未声明、节流、实例找不到、target 不合法、启动被时间锁/运行中拦截 |
@@ -911,8 +911,8 @@ socket 拦截、步数限额、报错行号），`zynova.py` 是 home/ui API，
 **JSON 和 Python 选哪个？** 布局固定选 JSON（包体小）；
 要按数据算布局选 Python（包体 +15~25MB）。详见 Python 册选择表。
 
-**本地预览的 JSON/home.py 能直接发给用户用吗？** 不能作为正式分发。
-本地粘贴/导入只作开发预览调试；给别人用必须打包 APK 走工坊，
+**本地预览的 home.py 能直接发给用户用吗？** 不能作为正式分发。
+本地粘贴只作开发预览调试（JSON 本地导入/预览入口已删除）；给别人用必须打包 APK 走工坊，
 用户只装 APK、启用警告+验密。
 
 **一定要上工坊吗？** 不一定。APK 直接发给用户安装启用也可以，
@@ -941,7 +941,7 @@ socket 拦截、步数限额、报错行号），`zynova.py` 是 home/ui API，
 - 独立进程 + Messenger 数据协议，代码不进宿主，令牌/密钥/私有数据不进协议。
 - 能力声明强制门控，批准页人话列清能干什么与不能干什么，
   启用警告 + 锁屏验密，批准绑包名+签名指纹，换签名重新批准。
-- 界面贡献可覆盖任意 surface（见下节），坏布局回退、连续失败熔断、
+- 界面贡献只在各页面底部追加入口卡片（见下节），不能删除或替换官方界面项；坏布局回退、连续失败熔断、
   恢复入口保留。
 - 宿主对全部插件消息做校验与限流，代办动作白名单+节流，
   启动过全部宿主检查。
@@ -974,7 +974,7 @@ socket 拦截、步数限额、报错行号），`zynova.py` 是 home/ui API，
   读不到你当前登录账号的皮肤。
 
 **状态说清**：目前只有源码，未正式签名、未发布 APK、**未上架工坊**
-（工坊仍为 0 条），也未随正式版发布、未真机验证。工坊条目草稿放在
+（工坊仍为 0 条），已随 v2-0102 提供源码模板，未正式签名、未发布 APK、未真机验证。工坊条目草稿放在
 `examples/official-plugins/workshop-prep/` 准备目录，故意不进
 `plugins/listings/`——进 listings 就等于上架，CI 还会下载 APK
 核对签名指纹。正式签名、Release 直链、真机截图与上架 PR
@@ -1049,7 +1049,7 @@ Python 经官方运行时声明扩展（见下）。原生库由插件在**自�
   账户入口同样读不到密钥。
 - 底层能力：`native_code` C/C++/Rust 由插件进程自行加载；
   Rust 引擎走 `engine` 入口卡片由插件拉起。
-- 事件系统：实际发射 `game_launched` / `game_exited` /
+- 事件系统：实际发射 `game_launched` /（`game_exited` 发射路径有问题、可能收不到、尚未真机验证）/
   `instance_changed` / `download_finished` 四类；
   `download_started`、`settings_changed`、`account_changed`、
   `renderer_changed`、`version_installed`、`plugin_registered`

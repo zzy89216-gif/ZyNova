@@ -4,6 +4,12 @@
 
 ## 三、这个版本实现了什么（别重复造）
 
+### v2-0102 新增（2027-01-02 正式版，28.9.10–28.9.14 转正）
+- 九种按键布局预设（生存均衡/PVP 快捷/建筑建造/左手模式/大型整合包/模组探索/红石工程/疾跑探索/全键位，创作者 zzy），摇杆全部加大、预设选项卡片缩小；老用户只补新预设、删掉不塞回、未改旧预设刷新大摇杆。
+- 七个新功能：崩溃换渲染器、一键诊断包、整合包医生、服务器雷达、低配一键模式、报错说人话、三个官方示范插件源码模板（examples/official-plugins，未上架，工坊仍 0 条）。
+- 正版登录优先；免责声明只看一次；输入法自定义文本框修复；Simple Voice Chat 手机适配（实验性，modules/ZyNovaSimpleVoiceChat，真机语音通话未全验）；BBSMC 下载彻底移除（来源只剩 Modrinth/CurseForge）；小彩蛋语言分流；议题标签全中文带表情（32 个）；插件工坊索引检查已修复。
+- 版本号日期式命名（v2-0102 首个）；旧版应用内更新检查可能不弹本版，需手动下载覆盖。
+
 ### 首次启动合规流程（`modules/ZalithLauncher/.../onboarding/`）
 - **3 份合并文档**，每份**必须滑到底部**（`derivedStateOf` 判断 scrollState 到底）+ **逐份勾选**才能下一步；换页重置勾选**并把滚动位置复位到顶部**；最后选年龄（**仅新用户**；条款更新时老用户重走三份条款但跳过年龄步，保留原年龄段）。三份文档末尾统一附加 GPL-3.0 + 第七条附加条款说明段（`LegalDocuments.additionalTermsNotice`）。
 - 正文由 `LegalDocuments` 组装：**该语言正文 + 该国家/地区的补充条款**（数据法、监管机构、未成年年龄、争议管辖），
@@ -136,7 +142,7 @@
   Key 缺失时 CurseForge 请求走 MCIM 镜像兜底，不会崩。
 - **签名密钥不更换、证书指纹公开**：Release 与 Debug 共用 `modules/ZalithLauncher/zalith_launcher_debug.jks`
   （别名 `movtery_zalith_debug`，口令是上游公开默认值）；换密钥会让老用户无法覆盖安装，**不要动**。
-  官方证书 SHA-256 指纹公布在 `README.md` / `README_EN.md` 的「校验安装包 / Verify the APK」一节，跨版本稳定，不用每版重算。
+  官方证书 SHA-256 指纹公布在官网下载页（website/src/config/releases.ts 的 FINGERPRINT，与 meta/official-signature.json 同值），跨版本稳定，不用每版重算。
 - **「返回游戏」入口在顶栏「主界面」胶囊旁，任何页面都显示，不再放回底部悬浮胶囊**（28.5.5 起；28.5.4 曾在标题旁且只在主界面显示）：游戏在后台时点主界面任何「启动游戏」都等同
   「返回游戏」（只拦 `LaunchGameViewModel.tryLaunch`，**不要**拦快速加入服务器 / 存档）；`VMActivity` 会话存活判断
   继续用心跳 + `:game` 进程，不要改回只靠进程 importance。

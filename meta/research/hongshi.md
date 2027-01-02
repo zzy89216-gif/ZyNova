@@ -1,5 +1,7 @@
 # 红石联机（Hongshi tunnels）移植评估与最小实现
 
+> 已归档入仓（`meta/research/`）：2026-12-11 前后研究快照，参考用，非现行规则；与现行口径冲突时以 AGENTS.md / 交接为准。
+
 > 只读研究 + 实现记录。研究时间：**2026-12-11（Asia/Shanghai）**。
 > 研究对象：`Axolotl-Launcher/Axolotl`（Rust/Tauri，GPL-3.0）的联机实现、`hongshi.site` 官方服务与仓库、
 > 以及 ZyNova 侧的纯 Kotlin 落地方案。

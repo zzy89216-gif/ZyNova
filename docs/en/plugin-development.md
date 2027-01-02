@@ -624,7 +624,7 @@ or list a debug-signed build.
 
 ## API v2 plugin extensions (in the current stable release, experimental)
 
-> **Version scope**: everything in this section shipped in the
+> **Version scope**: everything in this section shipped in
 > an earlier beta and is **included in the current stable release**. The protocol is not frozen. Actual wiring, plainly:
 > only **download mirror rules** and the **game launch-argument
 > hook** truly enter host pipelines. Surfaces, entries, engines and
@@ -712,7 +712,7 @@ plugins should declare `API_VERSION=2`.
   likewise cannot read secrets.
 - Low level: `native_code` C/C++/Rust loads in the plugin process;
   Rust engines launch via the `engine` entry card.
-- Events: actually emitted are `game_launched`, `game_exited`,
+- Events: actually emitted are `game_launched`, (`game_exited` emission path is broken, may never be received, not yet verified on a real device),
   `instance_changed` and `download_finished`. `download_started`,
   `settings_changed`, `account_changed`, `renderer_changed`,
   `version_installed` and `plugin_registered` are only in the

@@ -1,4 +1,4 @@
-> Latest stable: **28.9.9** universal APK · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk)
+> Latest stable: **v2-0102** universal APK · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v2-0102/ZyNova-v2-0102.apk)
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../docs/assets/readme/header-dark.png">
