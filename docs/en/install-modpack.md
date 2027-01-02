@@ -31,7 +31,7 @@ Unsupported archives tell you why up front instead of failing halfway through.
 ## Pre-import check (Modpack Doctor, not in a release yet)
 
 > This feature is merged into the development mainline but **not yet in a
-> release** (the current release is still 28.9.9), so not seeing the report
+> release** so not seeing the report
 > in the release build is expected.
 
 When importing a local modpack, after unpacking and recognizing the format
