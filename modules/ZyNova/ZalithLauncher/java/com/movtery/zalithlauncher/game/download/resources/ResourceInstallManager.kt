@@ -103,6 +103,11 @@ sealed class ResourceMatchException(
      * 手动安装会和自动加入的那一份形成两个副本。
      * 该开关关闭后不会再抛出这个异常。
      */
+    /** 只有网盘版，启动器下载不了，要去详情页点地址跳转下载 */
+    class DiskOnly : ResourceMatchException(
+        "This resource is only available via an external download page"
+    )
+
     class Blacklisted : ResourceMatchException(
         "Fabric API is installed automatically and cannot be downloaded manually"
     )
@@ -287,17 +292,22 @@ object ResourceInstallManager {
             throw ResourceMatchException.QueryFailed(e)
         }
 
-        return versions
-            .sortedByDescending { it.publishedAt }
-            .firstOrNull { version ->
-                isCompatibleWith(
-                    version = version,
-                    type = type,
-                    minecraftVersion = info.minecraftVersion,
-                    loaderName = loaderName
-                )
-            }
-            ?: throw ResourceMatchException.NoCompatibleVersion(info.minecraftVersion, loaderName)
+        val sorted = versions.sortedByDescending { it.publishedAt }
+        sorted.firstOrNull { version ->
+            isCompatibleWith(version, type, info.minecraftVersion, loaderName)
+        }?.let { return it }
+        //光影/资源包/存档不卡加载器，游戏版本标注也常落后于新版实例
+        //（如实例 26.4.1、光影只标到 26.3）：有直链就选最新版，
+        //不要报「没有兼容版本」把用户挡在外面。
+        if (!type.requiresLoader) {
+            sorted.firstOrNull { it.file != null }?.let { return it }
+        }
+        //版本都在但全是网盘版（没直链文件）：明说去详情页跳转下载，
+        //不要误报成实例不兼容。
+        if (sorted.isNotEmpty() && sorted.all { it.file == null }) {
+            throw ResourceMatchException.DiskOnly()
+        }
+        throw ResourceMatchException.NoCompatibleVersion(info.minecraftVersion, loaderName)
     }
 
     /**

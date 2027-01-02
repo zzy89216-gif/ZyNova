@@ -299,9 +299,9 @@
     <string name="download_assets_bbsmc_source">Source: BBSMC</string>
     <string name="download_assets_bbsmc_disk_badge">Cloud drive</string>
     <string name="download_assets_bbsmc_disk_title">Download from cloud drive</string>
-    <string name="download_assets_bbsmc_disk_text">This pack is on a cloud drive. Tap confirm to download it there, then import it here.</string>
-    <string name="download_assets_bbsmc_disk_pick">This pack is on a cloud drive. Pick one to download it, then import it here.</string>
-    <string name="download_modpack_disk_only_hint">This modpack is only on a cloud drive and cannot be downloaded in the launcher. Open its page, pick a version, download it from the cloud drive, then import it here.</string>
+    <string name="download_assets_bbsmc_disk_text">The launcher cannot download this resource. Go to its detail page and tap the address beside it to download it there, then import it here.</string>
+    <string name="download_assets_bbsmc_disk_pick">The launcher cannot download this resource. Go to its detail page and tap the address beside it to download it there, or pick an address below, then import it here.</string>
+    <string name="download_modpack_disk_only_hint">The launcher cannot download this modpack. Go to its detail page and tap the address beside it to download it there, then import it here.</string>
     <string name="download_assets_filter_search_name">Search Name</string>
     <string name="download_assets_filter_search_platform">Target Platform</string>
     <string name="download_assets_filter_game_version">Game Version</string>

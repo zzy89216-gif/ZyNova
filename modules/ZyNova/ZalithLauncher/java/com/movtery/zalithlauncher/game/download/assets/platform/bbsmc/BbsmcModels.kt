@@ -111,8 +111,7 @@ class BbsmcFile(
 
     /** 是不是能直接下载的文件：有文件名、有大小、链接是 http。 */
     fun isDirect(): Boolean =
-        fileName.isNotBlank() && size > 0L &&
-            (url.startsWith("https://") || url.startsWith("http://"))
+        size > 0L && (url.startsWith("https://") || url.startsWith("http://"))
 }
 
 /**
@@ -403,7 +402,14 @@ class BbsmcVersion(
 
     /** 这个版本怎么下：直链、网盘、或不可用。 */
     fun download(): BbsmcDownload =
-        classifyBbsmcDownload(diskOnly, diskUrls.toList(), files.toList())
+        when (val result = classifyBbsmcDownload(diskOnly, diskUrls.toList(), files.toList())) {
+            //既没直链也没网盘链接（空链接/大小 0）：不能让安装器硬下空链接报英文错，
+            //统一分流到详情页地址，用户点旁边的地址跳转进去下载。
+            BbsmcDownload.Unavailable -> BbsmcDownload.Disk(
+                listOf(BbsmcDiskUrl("", bbsmcProjectUrl(projectId)))
+            )
+            else -> result
+        }
 
     /** 是不是网盘包。界面标「网盘」用。 */
     fun isDiskOnly(): Boolean = download() is BbsmcDownload.Disk

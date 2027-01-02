@@ -138,7 +138,12 @@ class FileDownloader(
                 //关闭被协程取消打断的连接时可能抛 ClosedByInterruptException，不能当成普通网络失败
                 if (e.isInterruptedByCancellation()) throw cancellationOf(e)
 
-                if (e is ShaMismatchException || e is ContentMismatchException) {
+                if (e is ContentMismatchException) {
+                    //验证码拦截页/大小格式不对是确定性失败：立刻报错，
+                    //不要重试+冷却把任务拖成卡 0% 几分钟。
+                    throw toDownloadFailure(e, e, target)
+                }
+                if (e is ShaMismatchException) {
                     //校验失败前实际写过的源可能正在返回坏数据，计入主机健康让整批避开它
                     synchronized(contributedSources) {
                         contributedSources.toList()
@@ -435,6 +440,24 @@ class FileDownloader(
     private fun checkStatus(response: Response, rangeFrom: Long, rangedRequest: Boolean, source: SourceSet.Source, chain: SegmentChain): ResponseBody {
         val code = response.code
         val body = response.body ?: throw HttpResultException(code, "Empty body")
+        //BBSMC CDN 被验证码挡时返回 200 + 55B HTML 拦截页：
+        //资源下载（严格大小/压缩包）拿到 HTML 立刻判失败，不要当文件流慢慢重试。
+        if ((request.requireArchiveHeader || request.strictSizeCheck) &&
+            body.contentType()?.subtype?.contains("html", ignoreCase = true) == true
+        ) {
+            throw ContentMismatchException(
+                "下载源返回了验证码/拦截页，不是真文件。启动器下载不了，" +
+                    "请前往详情页点旁边的地址跳转进去下载，下载完回来导入。"
+            )
+        }
+        if (!rangedRequest && request.strictSizeCheck && request.expectedSize > 0 &&
+            body.contentLength() in 1 until request.expectedSize
+        ) {
+            throw ContentMismatchException(
+                "下载到的文件大小不对（${body.contentLength()} / ${request.expectedSize} 字节），" +
+                    "多半是验证码/拦截页。启动器下载不了，请前往详情页点旁边的地址跳转进去下载。"
+            )
+        }
         when (code) {
             416 -> throw AbandonedSegmentException()
 

@@ -85,6 +85,16 @@ fun downloadSingleForVersions(
     onFileCancelled: (zip: File, folder: File) -> Unit = { _, _ -> },
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit
 ) {
+    //网盘版/空链接不进下载：明说去详情页点地址跳转下载，别硬下空链接报英文错
+    if (!version.platformDownloadUrl().startsWith("http")) {
+        submitError(
+            ErrorViewModel.ThrowableMessage(
+                title = androidText(R.string.download_assets_install_failed),
+                message = androidText(R.string.download_assets_bbsmc_disk_text)
+            )
+        )
+        return
+    }
     //M-27：platformFileName/platformSha1 来自平台 API，是不可信输入，
     //拼路径前必须 canonical 落在目标目录内，越界直接放弃这次下载
     val cacheFile = File(PathManager.DIR_CACHE, "assets")
@@ -231,6 +241,9 @@ fun mapExceptionToMessage(e: Throwable): AndroidStringText {
 
     return when {
         //Fabric API 手动下载黑名单
+        e is ResourceMatchException.DiskOnly ->
+            androidText(R.string.download_assets_bbsmc_disk_text)
+
         e is ResourceMatchException.Blacklisted ->
             androidText(R.string.download_assets_install_fabric_api_blacklisted)
 

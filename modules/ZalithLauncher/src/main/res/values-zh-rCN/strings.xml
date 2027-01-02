@@ -300,9 +300,9 @@
     <string name="download_assets_bbsmc_source">来源：BBSMC</string>
     <string name="download_assets_bbsmc_disk_badge">网盘</string>
     <string name="download_assets_bbsmc_disk_title">去网盘下载</string>
-    <string name="download_assets_bbsmc_disk_text">这个包在网盘里。点确认去网盘下载，下载完回来导入。</string>
-    <string name="download_assets_bbsmc_disk_pick">这个包在网盘里，选一个网盘去下载，下载完回来导入。</string>
-    <string name="download_modpack_disk_only_hint">这个整合包只有网盘版，启动器里下不了。点进详情页选版本，去网盘下载，下载完回来导入。</string>
+    <string name="download_assets_bbsmc_disk_text">启动器下载不了这个资源。请前往详情页，点旁边的地址跳转进去下载，下载完回来导入。</string>
+    <string name="download_assets_bbsmc_disk_pick">启动器下载不了这个资源。请前往详情页，点旁边的地址跳转进去下载；下面选一个地址也可以，下载完回来导入。</string>
+    <string name="download_modpack_disk_only_hint">启动器下载不了这个整合包。请前往详情页，点旁边的地址跳转进去下载，下载完回来导入。</string>
     <string name="download_assets_filter_search_name">搜索名称</string>
     <string name="download_assets_filter_search_platform">目标平台</string>
     <string name="download_assets_filter_game_version">游戏版本</string>

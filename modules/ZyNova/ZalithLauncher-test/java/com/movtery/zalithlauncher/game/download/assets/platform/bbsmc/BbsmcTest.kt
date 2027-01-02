@@ -75,12 +75,11 @@ class BbsmcTest {
     }
 
     @Test
-    fun emptyFileNameOrZeroSizeIsNotDirect() {
+    fun zeroSizeIsNotDirect() {
         val result = classifyBbsmcDownload(
             diskOnly = false,
             diskUrls = emptyList(),
             files = listOf(
-                file("", 1024L, "https://cdn.bbsmc.net/pack.zip"),
                 file("pack.zip", 0L, "https://cdn.bbsmc.net/pack.zip")
             )
         )
@@ -195,6 +194,32 @@ class BbsmcTest {
         assertEquals("pack.zip", version.platformFileName())
         assertEquals(2048L, version.platformFileSize())
         assertEquals(null, version.platformSha1())
+    }
+
+    @Test
+    fun emptyUrlVersionFallsBackToDetailPage() {
+        //光影手动选版曾报空 URL：没直链没网盘链接也要分流到详情页，不能硬下空链接
+        val sample = """
+            {"name":"shader 1.0","version_number":"1.0","game_versions":["26.3"],
+            "loaders":["iris"],"id":"v2","project_id":"p2",
+            "files":[{"url":"","filename":"","primary":true,"size":0}],
+            "disk_only":false,"disk_urls":[]}
+        """.trimIndent()
+        val version = json.decodeFromString<BbsmcVersion>(sample)
+        val download = version.download()
+        assertTrue(download is BbsmcDownload.Disk)
+        assertEquals("https://bbsmc.net/project/p2", (download as BbsmcDownload.Disk).links.first().url)
+        assertEquals("", version.platformDownloadUrl())
+    }
+
+    @Test
+    fun blankFilenameWithSizeIsStillDirect() {
+        val result = classifyBbsmcDownload(
+            diskOnly = false,
+            diskUrls = emptyList(),
+            files = listOf(file("", 2048L, "https://cdn.bbsmc.net/shader.zip"))
+        )
+        assertTrue(result is BbsmcDownload.Direct)
     }
 
     @Test
