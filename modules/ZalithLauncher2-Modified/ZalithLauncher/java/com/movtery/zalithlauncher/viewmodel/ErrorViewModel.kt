@@ -41,6 +41,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.game.crash.ErrorDictionary
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.theme.showThemed
 import com.movtery.zalithlauncher.ui.toAndroidString
@@ -61,17 +62,43 @@ class ErrorViewModel : ViewModel() {
     }
 
     /**
-     * 通用的错误信息展示对话框
+     * 通用的错误信息展示对话框（全局统一入口）。
+     *
+     * 原始报错先过本地词典（[ErrorDictionary]，无网可用）：命中就把
+     * 「原因 + 修法」附在原文下面；词典没有才提示可主动去问 AI 助手，
+     * 不自动联网、不强制联网。
      */
     suspend fun showErrorDialog(
         context: Context,
         tm: ThrowableMessage
     ) {
         withContext(Dispatchers.Main) {
+            val rawMessage = tm.message.toAndroidString(context).toString()
+            val findings = runCatching { ErrorDictionary.explain(rawMessage) }
+                .getOrDefault(emptyList())
+            val explained = if (findings.isNotEmpty()) {
+                buildString {
+                    append(rawMessage)
+                    append("\n\n")
+                    append(context.getString(R.string.error_dict_title))
+                    findings.forEach { finding ->
+                        append("\n• ")
+                        append(context.getString(finding.title, *finding.args.toTypedArray()))
+                        append("\n  ")
+                        append(context.getString(finding.detail, *finding.args.toTypedArray()))
+                        append("\n  ")
+                        append(context.getString(finding.action, *finding.args.toTypedArray()))
+                    }
+                }
+            } else if (rawMessage.isNotBlank()) {
+                rawMessage + "\n\n" + context.getString(R.string.error_dict_ai_hint)
+            } else {
+                rawMessage
+            }
             //展示一个一次性的错误信息对话框
             MaterialAlertDialogBuilder(context)
                 .setTitle(tm.title.toAndroidString(context))
-                .setMessage(tm.message.toAndroidString(context))
+                .setMessage(explained)
                 .setPositiveButton(R.string.generic_confirm) { dialog, _ ->
                     dialog.dismiss()
                 }.setCancelable(false)

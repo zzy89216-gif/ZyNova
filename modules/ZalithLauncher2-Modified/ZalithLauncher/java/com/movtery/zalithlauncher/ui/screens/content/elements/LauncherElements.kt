@@ -252,7 +252,7 @@ fun LaunchGameOperation(
         is LaunchGameOperation.NoAccount -> {
             LaunchedEffect(Unit) {
                 eventViewModel.sendToast(androidText(R.string.game_launch_no_account))
-                //直接进入账号管理界面，打开离线登录 / 认证服务器菜单
+                //直接进入账号管理界面，正版登录优先
                 toAccountManageScreen(FirstLoginMenu.NORMAL)
                 launchGameViewModel.updateOperation(LaunchGameOperation.None)
             }

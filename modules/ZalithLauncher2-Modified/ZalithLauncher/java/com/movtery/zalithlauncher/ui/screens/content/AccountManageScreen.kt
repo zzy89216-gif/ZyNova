@@ -36,7 +36,13 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -70,6 +76,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -83,6 +94,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.utils.network.isInsecureHttpUrl
 import com.movtery.zalithlauncher.context.COPY_LABEL_ACCOUNT_UUID
 import com.movtery.zalithlauncher.game.account.Account
+import com.movtery.zalithlauncher.game.account.AdvancedAuthGate
 import com.movtery.zalithlauncher.game.account.AccountsManager
 import com.movtery.zalithlauncher.game.account.auth_server.data.AuthServer
 import com.movtery.zalithlauncher.game.account.isAuthServerAccount
@@ -95,7 +107,6 @@ import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.ModelAnimation
 import com.movtery.zalithlauncher.ui.components.PlayerSkin
-import com.movtery.zalithlauncher.ui.components.ScalingActionButton
 import com.movtery.zalithlauncher.ui.components.ScalingLabel
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.SimpleEditDialog
@@ -103,9 +114,9 @@ import com.movtery.zalithlauncher.ui.components.SimpleListDialog
 import com.movtery.zalithlauncher.ui.components.SimpleListItem
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.content.elements.AccountItem
+import com.movtery.zalithlauncher.ui.screens.content.elements.AdvancedAuthDisclaimerDialog
 import com.movtery.zalithlauncher.ui.screens.content.elements.AccountOperation
 import com.movtery.zalithlauncher.ui.screens.content.elements.AccountSkinOperation
-import com.movtery.zalithlauncher.ui.screens.content.elements.AuthEntryPolicy
 import com.movtery.zalithlauncher.ui.screens.content.elements.ChangeSkinDialog
 import com.movtery.zalithlauncher.ui.screens.content.elements.LocalLoginDialog
 import com.movtery.zalithlauncher.ui.screens.content.elements.LocalLoginOperation
@@ -207,7 +218,7 @@ fun AccountManageScreen(
     LaunchedEffect(Unit) {
         when (key.loginMenu) {
             FirstLoginMenu.NONE -> {}
-            //议题 #17：「添加账号」默认直接进入 Microsoft 正版登录
+            //正版登录优先：「添加账号」默认直接进入 Microsoft 正版登录
             FirstLoginMenu.NORMAL -> openAddAccountEntry(actions)
         }
 
@@ -364,13 +375,82 @@ private fun ActionsLayout(
             }
         }
 
-        //添加账号
-        ScalingActionButton(
-            modifier = Modifier
-                .fillMaxWidth(),
-            onClick = { openAddAccountEntry(actions) }
+        //添加账号：正版登录优先
+        var showAdvancedDisclaimer by remember { mutableStateOf(false) }
+        AddAccountButton(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { openAddAccountEntry(actions) },
+            onAdvancedEntry = { showAdvancedDisclaimer = true }
+        )
+        if (showAdvancedDisclaimer) {
+            AdvancedAuthDisclaimerDialog(
+                onCancel = {
+                    showAdvancedDisclaimer = false
+                    openAddAccountEntry(actions)
+                },
+                onProceed = {
+                    showAdvancedDisclaimer = false
+                    actions.onIntent(
+                        AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login)
+                    )
+                }
+            )
+        }
+    }
+}
+
+/**
+ * 「添加账号」按钮：正版登录优先，普通点击直接进入 Microsoft 正版登录。
+ *
+ * 高级入口带可感知反馈（按压缩放 + 触发时震动）、防误触
+ * （必须持续按住达到门槛、松手或滑开即取消）与无障碍动作标签。
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun AddAccountButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    onAdvancedEntry: () -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.95f else 1f,
+        label = "AddAccountButtonScale"
+    )
+    val baseViewConfiguration = LocalViewConfiguration.current
+    val viewConfiguration = remember(baseViewConfiguration) {
+        object : ViewConfiguration by baseViewConfiguration {
+            override val longPressTimeoutMillis: Long = AdvancedAuthGate.ADVANCED_ENTRY_HOLD_MILLIS
+        }
+    }
+    CompositionLocalProvider(LocalViewConfiguration provides viewConfiguration) {
+        Box(
+            modifier = modifier
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .clip(MaterialTheme.shapes.extraLarge)
+                .background(MaterialTheme.colorScheme.primary)
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = onClick,
+                    onLongClickLabel = stringResource(R.string.advanced_auth_a11y_label),
+                    onLongClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onAdvancedEntry()
+                    }
+                )
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            contentAlignment = Alignment.Center
         ) {
-            MarqueeText(text = stringResource(R.string.account_add_new_account))
+            MarqueeText(
+                text = stringResource(R.string.account_add_new_account),
+                color = MaterialTheme.colorScheme.onPrimary
+            )
         }
     }
 }
@@ -430,19 +510,13 @@ private fun LoginMenuOperation(
 }
 
 /**
- * 打开「添加账号」入口
+ * 打开「添加账号」入口：正版登录优先。
  *
- * 议题 #17：ZyNova 以 Microsoft 正版认证作为默认登录方式，
- * 默认不再展示离线 / 第三方认证入口，因此这里**直接进入 Microsoft 登录说明弹窗**，
- * 少一层只有一个选项的菜单（项目原则：Context First, Less Steps）。
- *
- * 当 [AuthEntryPolicy.USE_LOGIN_MENU] 为 true（离线 / 第三方入口被重新启用）时，
- * 自动恢复为原先的登录菜单，**不需要改动任何调用点**。
+ * ZyNova 以 Microsoft 正版认证作为默认登录方式，
+ * 这里**直接进入 Microsoft 登录说明弹窗**。
  */
 private fun openAddAccountEntry(actions: AccountActions) {
-    if (AuthEntryPolicy.USE_LOGIN_MENU) {
-        actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
-    } else if (!isMicrosoftLogging()) {
+    if (!isMicrosoftLogging()) {
         //已有微软登录任务在进行时，不再重复发起设备代码流
         actions.onIntent(
             AccountManageIntent.UpdateMicrosoftLoginOp(MicrosoftLoginOperation.Tip)
