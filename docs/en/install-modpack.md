@@ -28,7 +28,7 @@ Modpacks are not regular resources; do not use the resource install path.
 Supported formats include Modrinth (.mrpack), CurseForge, MultiMC / Prism and HMCL exports.
 Unsupported archives tell you why up front instead of failing halfway through.
 
-## Pre-import check (Modpack Doctor, since v2-0102)
+## Pre-import check (Modpack Doctor, in the current stable release)
 
 When importing a local modpack, after unpacking and recognizing the format
 but before installing, the launcher runs a check and shows a report:
