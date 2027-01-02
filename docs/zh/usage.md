@@ -82,7 +82,7 @@
 - 使用 Simple Voice Chat 等语音模组时，进入游戏前会申请麦克风（录音）权限；允许后游戏内的语音模组才能采集麦克风。
 - 没有弹出授权或之前点过拒绝：到「版本设置 → 检查麦克风」点一次测试重新授权，或在系统设置里为 ZyNova 打开麦克风权限。
 - 语音聊天播放 / 录音使用 OpenAL，优先 Oboe（AAudio），失败时自动回退 OpenSL。
-- Simple Voice Chat 官方不支持安卓：它自带的桌面原生库在安卓上加载不了（会报 `libm.so.6` 之类的错误），ZyNova 也不能分发或改编它的原生库。ZyNova 改为自编安卓 arm64 原生库（libopus / RNNoise / SpeexDSP 上游开源源码，BSD 许可证；JNI 桥为 ZyNova 原创）：启动前把自编库换进模组 jar（原 jar 备份为 `.zynova-original`），成功则 `use_natives=true`，降噪和自动增益可用，MP3 语音录音仍未实现；换库失败或非 arm64 时回退 `use_natives=false` 纯 Java Opus，不崩。真机通话尚未验证，属实验性。
+- Simple Voice Chat 官方不支持安卓：它自带的桌面原生库在安卓上加载不了（会报 `libm.so.6` 之类的错误），ZyNova 也不能分发或改编它的原生库。ZyNova 改为自编安卓 arm64 原生库（libopus / RNNoise / SpeexDSP 上游开源源码，BSD 许可证；JNI 桥为 ZyNova 原创）：启动前把自编库换进模组 jar（原 jar 备份为 `.zynova-original`），成功则 `use_natives=true`，降噪、自动增益和 MP3 语音录音（LAME 编码、minimp3 解码）可用；换库失败或非 arm64 时回退 `use_natives=false` 纯 Java Opus，不崩。真机通话尚未验证，属实验性。
 - 麦克风和扬声器还要靠第三方 **Android Audio Shim**（Modrinth，MIT，仅 arm64，Android 8.0+）：从 <https://modrinth.com/mod/android-audio-shim> 下载后把 jar 放进该实例的 `mods` 文件夹，进游戏再到 Simple Voice Chat 设置里选新的麦克风源。它不会出现在游戏内模组列表里，这是正常现象。ZyNova 不内置这个 Shim。实例里有 Simple Voice Chat 但没有 Shim 时，点启动会先弹出引导，可以去 Modrinth 下载，也可以仍然启动（语音可能没有声音）。
 - 这个适配是**实验性的，尚未在真机上完整验证**：模组实际加载、Shim 的麦克风 / 扬声器、选麦克风源后的通话效果都还没有真机结论，遇到问题请到仓库提交议题并附日志。
 
