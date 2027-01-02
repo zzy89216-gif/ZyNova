@@ -20,7 +20,7 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 - `src/pages/`：`Home`、`Product`、`Download`、`Changelog`、`Docs`、`Community`、`About`。
 - `src/i18n/zh.ts` / `en.ts` / `ja.ts`：**全部文案**（导航、页脚、各页内容）；三语 key 对齐，缺 key 会编译失败。
 - `scripts/postbuild.mjs`：构建后生成 `EN/`、`JA/`、`zh-CN/` 入口页与 `404.html`。
-- `public/shots/`：真实截图（`home`、`ai-install`、`download`、`task`、`renderer`、`renderer-list`、`multiplayer`、`music`）。
+- `public/shots/`：真实截图（`home`、`ai-install`、`download`、`multiplayer`、`renderer`、`vulkan-driver`、`music`，共 7 张）。
 - `public/sitemap.xml` / `robots.txt`：站点地址固定为 `https://zzy89216-gif.github.io/ZyNova/`。
 
 ## 页面与路由
@@ -33,7 +33,7 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 - 页脚最下方有语言切换（当前语言 → 另一种语言）。
 - 改文案必须**同时**改 `zh.ts`、`en.ts`、`ja.ts`；漏 key 直接编译报错。
 - 页面里的图片一律用 `asset('shots/...')`，不要写相对路径（`/EN/` 子路径下会 404）。
-- `npm run build` 会生成 `dist/`、`dist/EN/`、`dist/zh-CN/`、`dist/404.html`；镜像站构建也需跑 `node scripts/postbuild.mjs dist-mirror`。
+- `npm run build` 会生成 `dist/`、`dist/EN/`、`dist/zh-CN/`、`dist/JA/`、`dist/404.html`；镜像站构建也需跑 `node scripts/postbuild.mjs dist-mirror`。
 - 已知：截图是应用中文界面，英文站暂时复用；若以后补英文截图，可按语言切换 `shots/` 目录。
 
 ## 设计规范（摘要）
@@ -63,7 +63,7 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 部署由 `.github/workflows/website.yml` 完成：推送到 `main` 且包含 `website/**` 变更时，自动构建并发布到 GitHub Pages（`build_type: workflow`）。
 
 ## 镜像站（Cloudflare Pages，已自动部署）
-- 线上镜像：<https://zynova-launcher.pages.dev/>（Cloudflare Pages 项目名 `zynova`；`zynova.pages.dev` 已被占用，所以是 `-9gi` 后缀）。
+- 线上镜像：<https://zynova-launcher.pages.dev/>（Cloudflare Pages 域名 `zynova-launcher.pages.dev`）。
   与主站同源构建，但**根路径默认中文**（国内镜像）；英文走 `/EN/`。
 - 部署：`.github/workflows/website.yml` 在发布 GitHub Pages 之外，用 `vite build --base=/ --outDir dist-mirror` 再构建一份，
   再 `wrangler pages deploy` 到 Cloudflare Pages。需要的仓库 Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`；
@@ -89,7 +89,7 @@ React 18 + TypeScript + Vite 5 + react-router-dom（HashRouter）。纯静态，
 - 发版同步清单：`releases.ts`（版本/日期/链接/要点）→ `i18n/zh.ts` + `en.ts` + `ja.ts`（三语文案）→ `public/shots/`（界面截图）→ 推送。
 
 ## 已知待办
-- 文档页目前只链接到仓库内的 Markdown 文档；若未来单独建文档站，改 `links.ts` 与 `Docs` 页。
+- 文档页已站内阅读（构建时读仓库 `docs/` 源文件生成）；改文档只改源文件，推送后官网自动跟上。
 - `public/sitemap.xml` 列主站根、`/EN/`、`/zh-CN/`、`/JA/` 四个入口；HashRouter 的多路由收录有限，如需完整 SEO 可改 BrowserRouter + 404 兜底。
 - OG 分享图当前复用 `shots/home.jpg`，可替换为专用 1200×630 图。
 - 未做 Lighthouse 实测。

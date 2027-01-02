@@ -1,6 +1,6 @@
 # FAQ
 
-**Root/Shizuku?** Not needed to play.
+**Root/Shizuku?** Not needed to play; only a few advanced device features use them.
 **Microsoft login?** Yes, device-code flow; offline and third-party are also available.
 **Why does my re-signed / modified build show a red block screen?** Official builds verify the APK signature.
 Forks and custom builds should change the package name and branding (a different package name is not blocked);

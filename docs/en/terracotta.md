@@ -1,6 +1,6 @@
 # Terracotta multiplayer (P2P)
 
-No port forwarding, no server, and **both sides install ZyNova**. Entry: **Multiplayer** in the top bar
+No port forwarding, no server, and **both sides install ZyNova or a compatible Scaffolding client** (experimental, not yet verified between two real devices). Entry: **Multiplayer** in the top bar
 (pick "Terracotta" in the floating switcher at the bottom of the screen).
 The same switcher also has **PCL multiplayer** (shares the Terracotta EasyTier + Scaffolding core and accepts
 PCL-CE 3.0 Scaffolding room codes `U/XXXX-XXXX-XXXX-XXXX`) and **Hongshi multiplayer** (Hongshi public relay

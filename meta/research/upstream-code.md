@@ -1,5 +1,7 @@
 # 上游 ZalithLauncher2 → ZyNova 28.5.4 移植评估（代码级）
 
+> 已归档入仓（`meta/research/`）：2026-12-11 前后研究快照，参考用，非现行规则；与现行口径冲突时以 AGENTS.md / 交接为准。
+
 > **只读研究**：本文件在仓库外（`/root/workspace/research/`），未修改 ZyNova 任何文件，未做 git 操作。
 >
 > - 上游基线：`github.com/ZalithLauncher/ZalithLauncher2` main = `a9d21a81`（Merge #2416，2026-12-11），

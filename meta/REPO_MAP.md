@@ -6,10 +6,10 @@
 
 | 条目 | 用途 |
 |---|---|
-| [`README.md`](../README.md) / [`README_EN.md`](../README_EN.md) | 项目介绍、下载与校验、快速开始（中 / 英，中文为默认主语言） |
+| [`README.md`](../README.md) / [`README_EN.md`](../README_EN.md) | 项目介绍、下载与版本说明（中 / 英，中文为默认主语言） |
 | [`AGENTS.md`](../AGENTS.md) | 接手必读：状态、发版流程、文档规则、历史决定 |
 | [`SECURITY.md`](../SECURITY.md) | 安全说明、漏洞报告渠道与已公开事件记录 |
-| [`website/`](../website/README.md) | 官方网站源码（React + Vite，推送后自动发布到 GitHub Pages） |
+| [`website/`](../website/README.md) | 官方网站源码（React + Vite，推送后自动发布到 GitHub Pages 与 Cloudflare Pages 镜像（zynova-launcher.pages.dev）） |
 | `build.gradle.kts` / `settings.gradle.kts` | 根构建脚本与子项目声明 |
 | `gradle.properties` / `gradle/` / `gradlew` / `gradlew.bat` | 根工程属性与 Gradle Wrapper |
 | `LICENSE` | GPL-3.0 + 第七条附加条款全文（附加条款 + GPL-3.0 原文） |

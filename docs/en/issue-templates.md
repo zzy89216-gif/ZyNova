@@ -1,13 +1,16 @@
 # Issue templates
 
-GitHub Issues currently offers six templates:
+GitHub Issues currently offers seven templates:
 
 - 💥 Crash / cannot launch
 - 🎨 Rendering / visuals
 - 📦 Download / install
 - 🔐 Login / account
 - 💡 Feature request
+- 🧩 插件投稿 / 工坊 (plugin submission / workshop)
 - ❓ Other / not sure
+
+Issue labels are all in Chinese with emoji (e.g. ⏳等待处理 waiting, 🚧正在处理 in progress, ✅完成 done), 32 in total.
 
 Pick "Other" if unsure, or ask on Discord first.
 

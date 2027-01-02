@@ -1,6 +1,6 @@
 # 陶瓦联机（P2P）
 
-不开端口、不需要服务器，**双方都要装 ZyNova**。入口：顶部「多人联机」（屏幕中下方的悬浮菜单里选「陶瓦」）。
+不开端口、不需要服务器，**双方装 ZyNova 或兼容的 Scaffolding 客户端**（实验性、未双端真机验证）。入口：顶部「多人联机」（屏幕中下方的悬浮菜单里选「陶瓦」）。
 同一个悬浮菜单里还有 **PCL 联机**（与陶瓦共用同一套 EasyTier + Scaffolding 内核，支持 PCL-CE 3.0 的 Scaffolding 房间码 `U/XXXX-XXXX-XXXX-XXXX`）与 **红石联机**（Hongshi 公共 relay 隧道：房主建房后把 `<节点>:<端口>` 发给访客直接连接）。PCL 与红石都是**实验性**功能，互通性尚未经过双端真机验证，遇到问题请回报。
 游戏内也能直接进：打开启动器菜单 →「多人联机」，会**在游戏内直接打开全屏联机页**，选「陶瓦」区块；关闭或按返回一步回到游戏（**游戏不退出**）。
 
@@ -74,5 +74,5 @@
 
 支持与 FCL、HMCL、PCL CE（陶瓦）等 Scaffolding 客户端互通，对面不一定非要用本启动器。
 
-与[樱花内网穿透](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/frp.md)的区别：陶瓦双方都要装 ZyNova、走 P2P；
+与[樱花内网穿透](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/frp.md)的区别：陶瓦双方装 ZyNova 或兼容 Scaffolding 客户端、走 P2P；
 樱花只要房主有账号，对方用原版客户端也能连。

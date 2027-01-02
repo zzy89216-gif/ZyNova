@@ -17,6 +17,7 @@ export default function Download() {
       pre ? d.pre.text.replace('{v}', pre.version).replace('{d}', pre.date) : d.pre.none,
       <ExtLink key="pre" href={pre ? pre.url : LINKS.releases}>{d.pre.cta}</ExtLink>,
     ],
+    [d.upgrade.title, d.upgrade.text],
     [d.single.title, d.single.text],
     [d.launch.title, d.launch.text],
   ]

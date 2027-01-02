@@ -2,7 +2,7 @@
 
 - **MobileGlues 在 Minecraft 26.3 及之后版本上启动即崩**：这是渲染器上游缺陷（初始化渲染器时除零）。
   上游 MobileGlues 2.0.1.1 仍未修复该问题（相关上游 issue 还开着）；ZyNova 内置构建已叠加缓冲对齐修复补丁，但未经真机验证，拦截暂时保留；
-  启动器会在启动前拦截并说明原因，请改用 Ironized Zink。
+  手动选 MobileGlues 跑 26.3+ 会在启动前被拦截并说明原因；默认/自动选择会自动回退 Ironized Zink。
 - 资源下载页列表行里的安装按钮暂未按会话禁用：重复点击会给可读提示、不会重复开始，也不会再按错误上报，
   以顶部任务栏里的进度为准。
 - Ironized Zink 需要设备 Vulkan 驱动可用；失败时先降低它的 OpenGL 版本，或换 MobileGlues / GL4ES。

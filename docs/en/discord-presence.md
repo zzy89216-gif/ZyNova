@@ -4,7 +4,7 @@ ZyNova is a Minecraft: Java Edition launcher for Android. On the main and other 
 
 ## How to enable
 
-- Settings → Launcher settings → “Discord Rich Presence (Experimental)”, on by default, can be turned off anytime.
+- Settings → Basics → “Discord Rich Presence (Experimental)”, on by default, can be turned off anytime.
 - The Discord app must be installed and signed in on the phone; without it, presence is skipped automatically and game launch is unaffected.
 - “Show server address in presence” is off by default. Only when you turn it on is the server address configured for the current version shown.
 

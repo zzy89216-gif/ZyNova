@@ -102,7 +102,7 @@ ZyNova 是开源软件。**你自己、你的朋友、任何拿到 APK 的人，
 | 2 | 提供**完整对应源码**（GPL/AGPL 要求） | ✅ 公开仓库 <https://github.com/zzy89216-gif/ZyNova> |
 | 3 | 附**第三方声明**（组件清单 + 许可证 + 版权） | ✅ `meta/THIRD_PARTY_NOTICES.md`，并打进 APK `assets/licenses/` |
 | 4 | 主要第三方组件的**许可证原文**可查 | ✅ 应用内「设置 → 关于与插件 → 开源与合规」逐项可点开 |
-| 5 | **AGPL-3.0**（Terracotta）单独说明，且二进制未修改 | ✅ 声明第 4 节 + 关于与插件页显著提示 |
+| 5 | **AGPL-3.0**（Terracotta）单独说明，且二进制未修改 | ✅ 本页第三节 + 关于与插件页显著提示 |
 | 6 | LGPL 组件保持**可替换**（独立 `.so`，不静态链接） | ✅ MobileGlues / LTW-Turbo / MobileGL / sora-editor 均为独立库 |
 | 7 | 不删除、不替换上游**署名与版权头** | ✅ 源码头部与 `LICENSE` 保留 |
 | 8 | 不使用上游名称/商标做**背书暗示** | ✅ README 与非官方声明均已写明「无隶属关系」 |

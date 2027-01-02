@@ -1,5 +1,7 @@
 # ZyNova 内置依赖审计 + MobileGlues「MC 26.3 进不去」是否已修
 
+> 已归档入仓（`meta/research/`）：2026-12-11 前后研究快照，参考用，非现行规则；与现行口径冲突时以 AGENTS.md / 交接为准。
+
 > 只读研究任务（task-2）。研究时间：**2026-12-11（Asia/Shanghai）**。
 > 审计对象：仓库 `ZyNova` @ `8a514ac`（`main`，版本 28.5.3 / versionCode 285003）里随包分发的预编译二进制与 AAR。
 > 本文件不是仓库文档；**本任务未对 ZyNova 仓库做任何写入**，也未执行 `git add/commit/push`。
