@@ -124,3 +124,10 @@ repository for the field format, review points and delisting rules.
 For submission questions, plugin development help and suggestions, please
 **open an issue** and choose the "🧩 插件投稿 / 工坊" template;
 listing still goes through the PR flow.
+
+The official sample plugins (FPS Theme / Server List / Skin Viewer)
+currently exist only as source templates in
+`examples/official-plugins/` for authors to copy. They are **not listed
+in the workshop yet** and have not shipped with any stable release, so
+not finding them in the workshop is expected; they will appear as
+regular listings once published.

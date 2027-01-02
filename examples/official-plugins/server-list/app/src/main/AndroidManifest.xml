@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="服务器列表"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <!-- 插件 Service：宿主绑定它并通过 Messenger 通信 -->
+        <service
+            android:name=".PluginService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.zynova.plugin.EXTENSION" />
+            </intent-filter>
+            <!-- 只用 v1 能力，声明 1 兼容最广；宿主接受 1..当前版本 -->
+            <meta-data
+                android:name="com.zynova.plugin.API_VERSION"
+                android:value="1" />
+            <!-- 能力最小声明：只写真正用到的，批准页会逐项列给用户 -->
+            <meta-data
+                android:name="com.zynova.plugin.CAPABILITIES"
+                android:value="home_card,page" />
+            <meta-data
+                android:name="com.zynova.plugin.DESCRIPTION"
+                android:value="官方示范插件：保存常用服务器地址并 ping 在线人数/延迟/版本；联网只连你自己填的服务器" />
+        </service>
+
+        <!-- 插件全屏页面（宿主从主页卡片/管理页拉起） -->
+        <activity
+            android:name=".PluginPageActivity"
+            android:exported="true"
+            android:label="服务器列表">
+            <intent-filter>
+                <action android:name="com.zynova.plugin.EXTENSION_PAGE" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

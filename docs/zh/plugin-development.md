@@ -956,6 +956,31 @@ socket 拦截、步数限额、报错行号），`zynova.py` 是 home/ui API，
 `examples/plugin-sample/` 与 `examples/python-home-support/`（示范工程）
 
 
+## 官方示范插件（源码模板，未上架）
+
+官方先做三个能直接抄改的示范插件，源码在仓库
+`examples/official-plugins/`，总说明见
+[官方示范插件 README](../../examples/official-plugins/README.md)。
+三个都是独立 APK 工程、只用协议 v1 能力、无第三方依赖：
+
+- **帧率主题**（`fps-theme/`，能力 `home_card,theme,page,state,events`，
+  不联网）：按屏幕刷新率档位选主题配色预设，主页卡片显示当前实例，
+  事件订阅刷新副标题。协议不提供游戏内实时帧率，不显示也不伪造 FPS。
+- **服务器列表**（`server-list/`，能力 `home_card,page`）：本地保存
+  常用服务器，点刷新在插件自己进程 ping 延迟/人数/版本/MOTD；
+  不支持 SRV 记录与基岩版。
+- **皮肤查看**（`skin-viewer/`，能力 `home_card,page`）：输入正版
+  玩家名查 Mojang 公开接口预览皮肤。协议永不提供账号名/UUID/令牌，
+  读不到你当前登录账号的皮肤。
+
+**状态说清**：目前只有源码，未正式签名、未发布 APK、**未上架工坊**
+（工坊仍为 0 条），也未随正式版发布、未真机验证。工坊条目草稿放在
+`examples/official-plugins/workshop-prep/` 准备目录，故意不进
+`plugins/listings/`——进 listings 就等于上架，CI 还会下载 APK
+核对签名指纹。正式签名、Release 直链、真机截图与上架 PR
+差哪几步，见该目录 README。抄改时换自己的包名与签名，
+不要沿用官方包名、不要用 debug 包上架。
+
 ## API v2 插件扩展（当前正式版含，实验性）
 
 > **版本口径**：本节能力自早期测试版起提供，**当前正式版已包含**。协议未冻结。先说清实际接线程度：
