@@ -181,6 +181,9 @@ object Renderers {
                         ?.let { it in VULKAN_RENDERER_IDS } == true,
             minGlEsVersionCode = runCatching { minGlEsVersionCode }.getOrDefault(0),
             isExperimental = runCatching { isExperimental }.getOrDefault(false),
+            //插件版渲染器唯一标识符是包名，已知必崩名单靠名字/id 识别（议题 #167）
+            name = runCatching { getRendererName() }.getOrNull(),
+            rendererId = runCatching { getRendererId() }.getOrNull(),
         )
 
     /** 回退顺序：Krypton Wrapper → Ironized Zink → GL4ES → MobileGlues（再按双门控过滤） */
