@@ -8,8 +8,8 @@ r"""校验 plugins/listings/ 下的插件工坊上架记录（一个插件一个
 - 与基线比对身份字段：同文件名改包名/作者/download 仓库、改名（删旧加新
   同包名）、versionCode 降级、同 versionCode 换 downloadUrl、删除他人
   条目、非作者修改已有条目，都算「身份变更」，默认拦截；维护者确认后
-  加 identity-change-approved 标签才放行，且一次 PR 最多放行一条。
-- 已有条目 certSha256 变化默认拦截；维护者加 cert-change-approved
+  加 身份变更已批准 标签才放行，且一次 PR 最多放行一条。
+- 已有条目 certSha256 变化默认拦截；维护者加 签名变更已批准
   标签才放行，同样最多放行一条。标签在 PR 有新 push（synchronize）
   或重开（reopened）时由 workflow 自动摘除并按未放行处理，必须重新
   评审新 head 后再加标签（M-18）。
@@ -60,7 +60,7 @@ r"""校验 plugins/listings/ 下的插件工坊上架记录（一个插件一个
 - PLUGIN_CHANGED_FILES_FILE：PR 变更文件 JSON 列表
   [{"filename": ..., "status": ..., "previous_filename": ...}]。
   只要 PR 动了 plugins/listings/，就必须只动该目录；一次最多一个
-  记录文件，改名（删旧+加新）需 identity-change-approved 标签。
+  记录文件，改名（删旧+加新）需 身份变更已批准 标签。
 - PLUGIN_PR_AUTHOR / PLUGIN_REPO_OWNER：作者绑定检查用。
 - PLUGIN_INDEX_ALLOW_CERT_CHANGE=1 / PLUGIN_INDEX_ALLOW_IDENTITY_CHANGE=1：
   标签放行（workflow 按标签与事件类型计算，synchronize/reopened
@@ -675,7 +675,7 @@ def compare_with_baseline(current, baseline, allow_cert, allow_identity,
             add(cert_changes, key,
                 f"{safe(pkg or base_pkg)}: 已有条目的签名指纹发生变化"
                 "（换签名必须在 PR 中显式说明原因，维护者确认后加 "
-                "cert-change-approved 标签才放行）")
+                "签名变更已批准 标签才放行）")
         if pr_author and entry != base_entry:
             base_author = entry_text(base_entry, "author")
             if base_author and pr_author not in (base_author, repo_owner):
@@ -720,8 +720,8 @@ def compare_with_baseline(current, baseline, allow_cert, allow_identity,
                 "手动 workflow_dispatch 放行确认）")
 
     for bucket, allowed, label_name, kind in (
-        (cert_changes, allow_cert, "cert-change-approved", "签名指纹变更"),
-        (identity_changes, allow_identity, "identity-change-approved", "身份变更"),
+        (cert_changes, allow_cert, "签名变更已批准", "签名指纹变更"),
+        (identity_changes, allow_identity, "身份变更已批准", "身份变更"),
     ):
         for key, messages in bucket.items():
             for msg in messages:
@@ -774,11 +774,11 @@ def check_changed_files_scope(allow_identity):
         is_rename = len(listing_items) == 2 and statuses in (
             ["added", "removed"], ["renamed"], ["modified", "renamed"])
         if is_rename and allow_identity:
-            warn("本次为改名（删旧+加新），已由 identity-change-approved 标签放行")
+            warn("本次为改名（删旧+加新），已由 身份变更已批准 标签放行")
         else:
             error(f"一次 PR 最多改一个上架记录文件，本次改了 {len(listing_items)} 个: "
                   f"{safe(', '.join(i['filename'] for i in listing_items[:10]))}"
-                  "（改名删旧+加新需维护者加 identity-change-approved 标签；"
+                  "（改名删旧+加新需维护者加 身份变更已批准 标签；"
                   "更新多个插件请拆 PR）")
 
 

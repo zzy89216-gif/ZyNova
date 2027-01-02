@@ -435,9 +435,9 @@ keys/BOM rejected, no subdirectories/symlinks/non-JSON in
 
 Updates: new Release + PR changing only your record's
 version fields and URL. Signature change: update `certSha256`,
-explain in the PR, needs `cert-change-approved` label after review;
+explain in the PR, needs `签名变更已批准` label after review;
 identity changes (package/author/download repo/rename/downgrade/
-touching others' records) need `identity-change-approved`. Labels
+touching others' records) need `身份变更已批准`. Labels
 bind to the reviewed head and drop on new pushes. Delisting removes
 the record and stops new downloads (CDN cache may lag); installed
 copies are generally not remotely disabled. Exception: a plugin
@@ -474,13 +474,13 @@ There are no legacy exceptions: the workshop currently lists 0 plugins (the Star
   live only in Actions Secrets or a secure local backup — never
   in the repo, chat, issues, PRs, or the workshop record.
   Changing signature is an identity change: it needs the
-  `cert-change-approved` label, a stated reason, and users
+  `签名变更已批准` label, a stated reason, and users
   re-approve with warning + lock-screen verification.
 - **Repository naming**: only `zynova-(author)-(name)`, all
   lowercase, author segment equals the `downloadUrl` owner;
   `official` is reserved for the maintainer. Renaming the repo,
   owner, package, or author is an identity change
-  (`identity-change-approved`), never a silent swap.
+  (`身份变更已批准`), never a silent swap.
 - **APK only**: the workshop lists standalone-process APK
   plugins only. JSON/Python are in-plugin authoring styles, not
   distribution formats. No script/theme/zip packs, nothing that

@@ -25,7 +25,7 @@ CI 还会下载 `downloadUrl` 的 APK 核对包名与签名指纹；
 1. 定正式签名：生成/指定固定 keystore，私钥离线保管，
    永不进仓库、聊天或 PR；三个插件可用同一把官方签名
    （指纹一致，用户启用时认同一个来源）或各自独立，
-   一旦上架不要轻易换（换签名要走 `cert-change-approved` 审核，
+   一旦上架不要轻易换（换签名要走 `签名变更已批准` 审核，
    老用户重新警告验密）。
 2. 构建正式包：本地放 `keystore.properties` 后
    `./gradlew :app:assembleRelease`，用
