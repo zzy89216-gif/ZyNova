@@ -185,3 +185,4 @@ Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 5. The localized intro pages (5 languages: Simplified Chinese / English / Japanese / Korean / Traditional Chinese) are maintained separately; Chinese may be playful, other languages must stay factual.
 6. Every article exists in both Chinese (`docs/zh/`) and English (`docs/en/`) with the same filename; change one, sync the other. Four long articles (announcement, custom-home, custom-home-python, plugin-development) are abridged core English editions; the Chinese edition is authoritative and linked from each.
 
+<sub>· [The History of ZyNova](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/history.md)</sub>

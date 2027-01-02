@@ -189,7 +189,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 
 - Simple Voice Chat 安卓适配（实验性，未发版）：启动前检测 mods 有 voicechat 时自动把客户端配置 `use_natives` 设 `false`（纯 Java Opus，降噪 / 自动增益 / 录音不可用），缺第三方 Android Audio Shim（Modrinth，MIT，仅 arm64，用户自装进 mods 并在游戏内选麦克风源）时弹引导；ZyNova 不分发 SVC 原生库（无许可证、保留所有权利）也不内置 Shim。逻辑在 `game/voicechat/VoiceChatAndroidCompat.kt`（纯逻辑带单测），引导在 `LauncherElements` 启动前检查，配置准备在 `GameLaunchFlow` 共用模组扫描，麦克风权限沿用 `VMActivity` 既有申请。未真机验证：SVC 实际加载、Shim 麦克风 / 扬声器、选源后通话、最小配置被模组补全。
 - 插件示例真机已验证（发现/批准/卡片/主题/事件）；28.7.9 APK 已产出可下（编译修复 `f78b71a` 后构建全绿、Release 重建打包成功），待真机复验全链路/重连/实时同步/卸载/工坊下载校验安装。已知尾巴：`game_exited` 疑似空发、工坊下载取消不能真中断。28.7.5 真机验收维护者已确认没问题，销账。
-- 联机 PCL / 红石双端真机互通未验证；四种联机文档已齐全（陶瓦/PCL/红石/樱花，中英成对；文档中英各 87 篇 + 许可证目录各 66 篇）。
+- 联机 PCL / 红石双端真机互通未验证；四种联机文档已齐全（陶瓦/PCL/红石/樱花，中英成对；文档中英各 88 篇 + 许可证目录各 66 篇）。
 - 28.7.10 已发布、全量待真机：工坊源链各源/缓存明示、JSON 六预设与
   shell 全位置/长按菜单不双触发/canvas/tabs、home_layout 注册回调
   熔断、Python 支持插件打包运行/内嵌分发/包体实测、公告
@@ -197,7 +197,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
   云端编译与单测已绿（本机无 Java，只靠云端）。
 - 23 语言介绍页已补实验性插件条目（2026-12-24，翻译未逐字校对）。
 
-*最后更新：2027-01-02 晚（最新正式版 v2-0102 日期式命名首版、九种按键预设摇杆加大、28.8.1 未发布；插件 API v2 随正式版，文档中英各 87 篇 + 许可证目录各 66 篇；插件实验性、协议未冻结；真机未验项见正文）。*
+*最后更新：2027-01-02 晚（最新正式版 v2-0102 日期式命名首版、九种按键预设摇杆加大、28.8.1 未发布；插件 API v2 随正式版，文档中英各 88 篇 + 许可证目录各 66 篇；插件实验性、协议未冻结；真机未验项见正文）。*
 - 插件仓库命名规范（2026-12-24）：只能 `zynova-(作者名)-(名称)` 全小写 a-z/0-9/连字符，作者段=GitHub 用户名小写且与 downloadUrl owner 一致，名称段英文 kebab-case，official 作者段保留维护者，显示名可中文；CI 已校验打回并说明改名。28.7.11 工坊清空 0 条后无历史例外，所有条目一律按规范校验。
 
 - 渲染器更新（28.7.11 后续）：删除自动渲染器，旧 auto 配置全局与版本级迁移 MobileGlues；内置 6 渲染器（MobileGlues/Ironized Zink/GL4ES/LTW-Turbo/Krypton Wrapper 0.4.5/MobileGL 实验性，后三者仅 arm64）+ 3 Vulkan 驱动（Turnip 24.3.4/PanVK r11 Mali Android 12+/PurpleVK T-31v2 Adreno Android 11+）；渲染设置页删高级参数折叠与详细入口，参数在设置 → 高级设置全部开放，版本级可选渲染器与驱动。启动解析已改版本+设备能力双门控回退（见上④）。未真机验证：Krypton Wrapper/MobileGL/PanVK/PurpleVK 实机启动、26.4.1 点启动全链路。
