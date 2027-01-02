@@ -11,8 +11,8 @@ Chinese is the primary language: the Chinese docs are the source, English is the
 
 | 语言 / Language | 索引 / Index |
 |---|---|
-| 简体中文 | [中文文档（87 篇）](zh/README.md) |
-| English | [English docs (87 articles)](en/README.md) |
+| 简体中文 | [中文文档（87 篇 + 许可证目录 66 篇）](zh/README.md) |
+| English | [English docs (87 articles + 66 licenses pages)](en/README.md) |
 
 - 中文：安装、使用、渲染器、登录、收藏、音乐播放器、AI、崩溃排查、数据、构建。
 - English: installation, usage, renderers, login, favorites, music player, AI, troubleshooting, data, builds.

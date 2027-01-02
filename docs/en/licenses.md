@@ -1,4 +1,111 @@
-# Licenses & third-party notices
+# Licenses
+
+This is the licenses directory: every component ZyNova uses and everything ported into it, listed below. Each link opens the most detailed page for that component (what it is, source and authors, license, how it is used, modified or not, where attribution lives, redistribution basis). Chinese and English editions; Chinese at docs/zh/licenses.md. Anything unverified is said so, never invented.
+
+## Directory
+
+### This project and upstream
+
+| Component | License |
+|---|---|
+| [ZyNova Launcher](licenses/zynova.md) | GPL-3.0 + 第七条附加条款 |
+| [ZalithLauncher2](licenses/zalithlauncher2.md) | GPL-3.0 |
+| [Fold Craft Launcher (FCL)](licenses/fcl.md) | GPL-3.0 |
+| [HMCL](licenses/hmcl.md) | GPL-3.0 |
+| [PojavLauncher](licenses/pojavlauncher.md) | LGPL-3.0（应用内致谢入口文本） |
+| [PCL / PCL-CE / PCL-FE](licenses/pcl.md) | 参考与协议互通（未复制代码） |
+
+### Built-in renderers
+
+| Component | License |
+|---|---|
+| [MobileGlues](licenses/mobileglues.md) | LGPL-2.1 |
+| [Ironized Zink](licenses/ironized-zink.md) | GPL-3.0 |
+| [GL4ES](licenses/gl4es.md) | MIT |
+| [LTW-Turbo](licenses/ltw-turbo.md) | LGPL-3.0 |
+| [Krypton Wrapper](licenses/krypton-wrapper.md) | MIT |
+| [MobileGL](licenses/mobilegl.md) | LGPL-3.0 |
+
+### Graphics drivers and runtimes
+
+| Component | License |
+|---|---|
+| [Mesa (Zink / Kopper)](licenses/mesa.md) | MIT 为主（SGI-B、Khronos、Boost） |
+| [Turnip](licenses/turnip.md) | MIT (Mesa) |
+| [PanVK](licenses/panvk.md) | MIT 为主 (Mesa) |
+| [PurpleVK](licenses/purplevk.md) | 上游未声明许可证（底层 Mesa 以 MIT 为主） |
+| [ANGLE](licenses/angle.md) | BSD-3-Clause |
+| [SPIRV-Cross](licenses/spirv-cross.md) | MIT |
+| [OpenAL Soft](licenses/openal-soft.md) | LGPL-3.0 |
+| [SDL3](licenses/sdl3.md) | Zlib |
+| [sdl2-compat](licenses/sdl2-compat.md) | Zlib |
+| [LWJGL](licenses/lwjgl.md) | BSD-3-Clause |
+
+### Multiplayer, voice and presence
+
+| Component | License |
+|---|---|
+| [Terracotta](licenses/terracotta.md) | AGPL-3.0 |
+| [frp / frpc（樱花定制构建）](licenses/frpc.md) | Apache-2.0 |
+| [Discord Social SDK](licenses/discord-social-sdk.md) | 专有（Discord 条款，禁再分发 SDK 本体） |
+| [libopus（语音自编库）](licenses/svc-opus.md) | BSD-3-Clause |
+| [RNNoise（语音自编库）](licenses/svc-rnnoise.md) | BSD-3-Clause |
+| [SpeexDSP（语音自编库）](licenses/svc-speexdsp.md) | BSD-3-Clause |
+| [LAME + minimp3（语音自编库）](licenses/svc-lame-minimp3.md) | LGPL-2.0-or-later / CC0-1.0 |
+| [ZyNovaSimpleVoiceChat JNI 桥](licenses/svc-jni-bridge.md) | GPL-3.0 + 第七条附加条款 |
+
+### Plugins
+
+| Component | License |
+|---|---|
+| [插件系统与工坊](licenses/plugin-system.md) | GPL-3.0 + 第七条（宿主）/ 插件各自许可证 |
+| [官方示范插件与示例](licenses/official-demo-plugins.md) | GPL-3.0 + 第七条（源码模板） |
+
+### Third-party libraries
+
+| Component | License |
+|---|---|
+| [AndroidX（Core / Activity / Lifecycle / Navigation3 / Biometric / DocumentFile / WebKit / AppCompat / ConstraintLayout / SplashScreen）](licenses/androidx.md) | Apache-2.0 |
+| [Jetpack Compose / Material3 / Material Components](licenses/compose-material3.md) | Apache-2.0 |
+| [Media3 ExoPlayer](licenses/media3.md) | Apache-2.0 |
+| [Coil（Compose / GIF / SVG / Network Ktor3）](licenses/coil.md) | Apache-2.0 |
+| [Ktor（Client / Server / Serialization）](licenses/ktor.md) | Apache-2.0 |
+| [OkHttp / Okio](licenses/okhttp-okio.md) | Apache-2.0 |
+| [Gson](licenses/gson.md) | Apache-2.0 |
+| [kotlinx.coroutines](licenses/coroutines.md) | Apache-2.0 |
+| [Apache Commons（Codec / Compress / IO）](licenses/commons.md) | Apache-2.0 |
+| [XZ for Java / Zip4j](licenses/xz-zip4j.md) | 0BSD / MIT |
+| [MMKV](licenses/mmkv.md) | BSD-3-Clause |
+| [sora-editor / language-textmate](licenses/sora-editor.md) | LGPL-2.1 |
+| [tm4e (TextMate for Eclipse)](licenses/tm4e.md) | EPL-2.0 |
+| [ByteHook](licenses/bytehook.md) | MIT |
+| [Fishnet](licenses/fishnet.md) | Apache-2.0 |
+| [Haze](licenses/haze.md) | MIT |
+| [MaterialKolor / material-color-utilities](licenses/materialkolor.md) | MIT / Apache-2.0 |
+| [Compose RichText](licenses/richtext.md) | MIT |
+| [Reorderable](licenses/reorderable.md) | Apache-2.0 |
+| [Process Phoenix](licenses/process-phoenix.md) | Apache-2.0 |
+| [MiniDNS](licenses/minidns.md) | MIT |
+| [toml4j](licenses/toml4j.md) | MIT |
+| [LunarCalendar](licenses/lunarcalendar.md) | MIT |
+| [Maven Artifact](licenses/maven-artifact.md) | Apache-2.0 |
+| [OpenNBT](licenses/opennbt.md) | MIT |
+| [proxy-client-android (TouchController)](licenses/proxy-client.md) | LGPL-3.0 |
+| [SQLCipher / Room](licenses/sqlcipher-room.md) | BSD-style (Zetetic) / Apache-2.0 |
+| [Hilt (Dagger)](licenses/hilt.md) | Apache-2.0 |
+| [Desugar JDK Libs](licenses/desugar.md) | GPL-2.0 with Classpath Exception |
+| [BuildKeys（仅构建期）](licenses/buildkeys.md) | Apache-2.0 |
+
+### Native libraries and inherited binaries
+
+| Component | License |
+|---|---|
+| [JNA / libjnidispatch.so](licenses/jna-jnidispatch.md) | LGPL-2.1 or Apache-2.0（JNA 双许可，以上游为准） |
+| [libshaderconv.so](licenses/shaderconv.md) | 随上游继承（声明见应用内列表与上游） |
+| [libunpack200.so](licenses/unpack200.md) | 随上游继承（OpenJDK 系工具） |
+| [libepoxy / libtwitchsdk / libVkLayer_khronos_timeline_semaphore](licenses/inherited-native.md) | 随上游继承 |
+
+## Overview
 
 ZyNova is open source. **You, your friends and anyone who gets the APK may read, modify and redistribute it** —
 which is exactly why this page has to be explicit about whose code is whose, under which licence,

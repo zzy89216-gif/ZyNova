@@ -125,7 +125,7 @@ export function primaryGroups(lang: string): { title: string; ids: string[] }[] 
       const sec = line.match(/^###\s+(.+)$/)
       if (sec) { current = { title: sec[1].trim(), ids: [] }; groups.push(current); continue }
       if (!current) continue
-      for (const m of line.matchAll(new RegExp(`docs/${primary}/([\\w.-]+)\\.md`, 'g'))) {
+      for (const m of line.matchAll(new RegExp(`docs/${primary}/([\\w./-]+)\\.md`, 'g'))) {
         const id = `docs/${primary}/${m[1]}`
         if (ALL_DOCS.has(id) && !seen.has(id)) { seen.add(id); current.ids.push(id) }
       }
