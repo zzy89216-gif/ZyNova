@@ -388,7 +388,10 @@ fun LaunchGameOperation(
                     //或插件注入的渲染器），并明确告诉用户原因与建议（议题 #106 第 3、4 条）
                     RendererCompatibility.findKnownCrash(
                         runCatching { currentRenderer.getUniqueIdentifier() }.getOrNull(),
-                        mcVer
+                        mcVer,
+                        //插件版渲染器标识符是包名，靠名字/id 识别（议题 #167）
+                        runCatching { currentRenderer.getRendererName() }.getOrNull(),
+                        runCatching { currentRenderer.getRendererId() }.getOrNull(),
                     )?.let { crash ->
                         launchGameViewModel.updateOperation(
                             LaunchGameOperation.KnownCrashRenderer(currentRenderer, version, quickPlay, crash)
