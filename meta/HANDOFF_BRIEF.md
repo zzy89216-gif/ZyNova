@@ -43,7 +43,7 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - 条款版本 `CURRENT_LEGAL_VERSION=GPL-3.0-AT-2026-12-22`：老用户升级重新走初始三页，年龄验证不重走；
   新用户三页 + 年龄验证；已确认用户不弹窗。
 - 全架构发版共 6 个资产：通用包 `ZyNova-<版本>.apk`（官网与介绍页只链通用包）+ arm64-v8a/armeabi-v7a/x86/x86_64 分架构包（只在 Release 资产）+ `mapping.universal.zip`；正式版不勾预发布，预发行版保留不删。
-- 版本分支：测试版与正式版每版一条 `release/v版本号` 分支、永不删（合并 main 后也不删），共 103 条（2.5–28.9.10，含 28.8.1 仅分支未发布），清单见 `docs/zh/version-history.md`；以后发版固定建版本分支（AGENTS 第四节第 4.5 步）。
+- 版本分支：测试版与正式版每版一条 `release/v版本号` 分支、永不删（合并 main 后也不删），共 104 条（2.5–28.9.10，含 28.8.1 仅分支未发布），清单见 `docs/zh/version-history.md`；以后发版固定建版本分支（AGENTS 第四节第 4.5 步）。
 
 - **上游 ZL2 同步（2026-12-25，随 28.7.11 测试版）**：Vulkan 检测按 Minecraft 版本分档（26.2/26.3/26.4+，
   `VulkanRequirements.forMcVersion`，检测缓存带 `VULKAN_REQUIREMENTS_VERSION` 与档案键）；
