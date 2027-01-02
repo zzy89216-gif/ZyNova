@@ -64,15 +64,22 @@ import java.io.RandomAccessFile
 fun CrashAnalysisCard(
     logFile: File,
     modifier: Modifier = Modifier,
+    //崩溃页已统一读日志做分类时把结论传进来，避免同一份日志读两遍；
+    //null = 本卡片自己读（旧调用方式不变）。
+    precomputedFindings: List<CrashFinding>? = null,
 ) {
-    var findings by remember(logFile) { mutableStateOf<List<CrashFinding>?>(null) }
+    var findings by remember(logFile, precomputedFindings) {
+        mutableStateOf(precomputedFindings)
+    }
 
-    LaunchedEffect(logFile) {
-        findings = withContext(Dispatchers.IO) {
-            runCatching {
-                val text = readTail(logFile, 512 * 1024)
-                CrashAnalyzer.analyze(text)
-            }.getOrDefault(emptyList())
+    LaunchedEffect(logFile, precomputedFindings) {
+        if (precomputedFindings == null) {
+            findings = withContext(Dispatchers.IO) {
+                runCatching {
+                    val text = readTail(logFile, 512 * 1024)
+                    CrashAnalyzer.analyze(text)
+                }.getOrDefault(emptyList())
+            }
         }
     }
 

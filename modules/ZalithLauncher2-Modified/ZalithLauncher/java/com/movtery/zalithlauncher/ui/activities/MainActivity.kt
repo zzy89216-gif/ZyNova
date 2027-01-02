@@ -153,6 +153,7 @@ import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import com.movtery.zalithlauncher.viewmodel.VulkanCheckerViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -213,6 +214,14 @@ class MainActivity : BaseAppCompatActivity() {
      * 必须是 Compose 状态：`onNewIntent` 时界面的组合已经存在，只有改状态才能触发重组去消费。
      */
     private val openMultiplayerRequest = mutableStateOf(false)
+
+    /**
+     * 崩溃页点了「换一个渲染器重试」：要重新启动的实例名。
+     * 一次性渲染器覆盖已由崩溃页排队落盘，这里只负责走正常启动流程
+     * 把同一实例拉起来（账号刷新 / 年龄规则 / 启动检查一律不绕过）。
+     * 与 [openMultiplayerRequest] 同理必须是 Compose 状态，消费后立即清掉。
+     */
+    private val retryInstanceRequest = mutableStateOf<String?>(null)
 
     /**
      * 整合包导入 ViewModel
@@ -390,6 +399,8 @@ class MainActivity : BaseAppCompatActivity() {
         val isImporting = handleImportIfNeeded(intent)
         //处理「游戏内菜单 → 多人联机」的跨进程请求（进程被杀后从游戏返回时走这里）
         handleOpenMultiplayerIfNeeded(intent)
+        //崩溃页换渲染器重试：进程重建后从这里消费
+        handleRetryInstanceIfNeeded(intent)
 
         //加载渲染器/插件失败隔离：任一失败只记日志，不崩主进程、不挡另一项
         runCatching { Renderers.init() }
@@ -710,6 +721,46 @@ class MainActivity : BaseAppCompatActivity() {
                     }
                 }
 
+                //崩溃页换渲染器重试：等版本列表刷新完，按实例名找到版本后
+                //走正常启动流程；找不到 / 被年龄规则拦下就停在主界面，
+                //一次性覆盖仍在有效期内，用户手动点启动同样生效。
+                val retryInstance = retryInstanceRequest.value
+                if (retryInstance != null) {
+                    LaunchedEffect(retryInstance) {
+                        runCatching {
+                            //版本列表刷新是异步链（reloadPath → refresh），
+                            //waitForRefresh 在刷新还没开始时会立刻返回，
+                            //所以限时轮询等实例出现；超时就停在主界面，
+                            //一次性覆盖仍在有效期内，手动点启动同样生效。
+                            var version = VersionsManager.versions.value.firstOrNull {
+                                it.getVersionName() == retryInstance
+                            }
+                            var waitedMillis = 0L
+                            while (version == null && waitedMillis < 15_000L) {
+                                delay(250L)
+                                waitedMillis += 250L
+                                VersionsManager.waitForRefresh()
+                                version = VersionsManager.versions.value.firstOrNull {
+                                    it.getVersionName() == retryInstance
+                                }
+                            }
+                            if (version == null) {
+                                Logger.warning(
+                                    "MainActivity",
+                                    "Crash retry instance not found: $retryInstance"
+                                )
+                            } else if (allowLaunchUnderAgeRule()) {
+                                com.movtery.zalithlauncher.path.GameDirMigration
+                                    .ensureStorageAccess(this@MainActivity)
+                                launchGameViewModel.tryLaunch(version)
+                            }
+                        }.onFailure {
+                            Logger.warning("MainActivity", "Crash retry launch failed", it)
+                        }
+                        retryInstanceRequest.value = null
+                    }
+                }
+
                 //显示赞助支持的小弹窗
                 if (!isImporting && finishedGame.state >= 100 && showSponsorship.state) {
                     SimpleAlertDialog(
@@ -847,6 +898,7 @@ class MainActivity : BaseAppCompatActivity() {
         handleImportIfNeeded(intent)
         //从游戏里点「多人联机」回来时，MainActivity 往往还活着（singleTop + REORDER_TO_FRONT）
         handleOpenMultiplayerIfNeeded(intent)
+        handleRetryInstanceIfNeeded(intent)
         runCatching { Renderers.init(true) }
             .onFailure { Logger.error("MainActivity", "Failed to reload renderers", it) }
         runCatching { PluginLoader.loadAllPlugins(this, true) }
@@ -1181,6 +1233,19 @@ class MainActivity : BaseAppCompatActivity() {
         openMultiplayerRequest.value = true
     }
 
+    /**
+     * 处理崩溃页的换渲染器重试请求（[EXTRA_RETRY_INSTANCE]）。
+     * 读完立刻 `removeExtra`，理由同 [handleOpenMultiplayerIfNeeded]：
+     * Activity 重建时原始 intent 会再投递一次，不能重复自动启动。
+     */
+    private fun handleRetryInstanceIfNeeded(intent: Intent?) {
+        if (intent == null) return
+        val instance = intent.getStringExtra(EXTRA_RETRY_INSTANCE)
+            ?.takeIf { it.isNotBlank() } ?: return
+        intent.removeExtra(EXTRA_RETRY_INSTANCE)
+        retryInstanceRequest.value = instance
+    }
+
     private fun handleImportIfNeeded(intent: Intent?): Boolean {
         if (intent == null) return false
 
@@ -1363,5 +1428,12 @@ class MainActivity : BaseAppCompatActivity() {
          * （那一页同时有陶瓦 / 樱花内网穿透两种联机模式）。
          */
         const val EXTRA_OPEN_MULTIPLAYER = "EXTRA_OPEN_MULTIPLAYER"
+
+        /**
+         * 崩溃页「换一个渲染器重试」→ 回主界面重新启动指定实例。
+         * 只带实例名；换哪个渲染器由一次性覆盖状态决定，不经 Intent 传，
+         * 更不带账号信息。
+         */
+        const val EXTRA_RETRY_INSTANCE = "EXTRA_RETRY_INSTANCE"
     }
 }

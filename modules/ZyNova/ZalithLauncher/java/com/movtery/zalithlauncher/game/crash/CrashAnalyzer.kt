@@ -39,11 +39,23 @@ import com.movtery.zalithlauncher.R
  * 这里只做**基于日志文本的启发式判断**，不保证 100% 命中；
  * 目的是把「看日志找原因」变成「先看最可能的三五条」。
  */
+/**
+ * 一条结论与渲染器的关系，供崩溃页判定要不要提供「换渲染器重试」
+ * （见 [CrashRendererFallback.classify]）。默认 [UNKNOWN]：
+ * 没标注的规则不参与判定，绝不因为漏标就误导用户换渲染器。
+ */
+enum class CrashFindingKind {
+    RENDERER,
+    NON_RENDERER,
+    UNKNOWN,
+}
+
 data class CrashFinding(
     @StringRes val title: Int,
     @StringRes val detail: Int,
     @StringRes val action: Int,
     val args: List<String> = emptyList(),
+    val kind: CrashFindingKind = CrashFindingKind.UNKNOWN,
 )
 
 /**
@@ -99,7 +111,8 @@ object CrashAnalyzer {
                         title = R.string.crash_analysis_missing_title,
                         detail = R.string.crash_analysis_missing_detail,
                         action = R.string.crash_analysis_missing_action,
-                        args = listOf(missing, requestedBy)
+                        args = listOf(missing, requestedBy),
+                        kind = CrashFindingKind.NON_RENDERER
                     )
                 )
             }
@@ -111,7 +124,8 @@ object CrashAnalyzer {
                 CrashFinding(
                     title = R.string.crash_analysis_missing_generic_title,
                     detail = R.string.crash_analysis_missing_generic_detail,
-                    action = R.string.crash_analysis_missing_generic_action
+                    action = R.string.crash_analysis_missing_generic_action,
+                    kind = CrashFindingKind.NON_RENDERER
                 )
             )
         }
@@ -127,7 +141,8 @@ object CrashAnalyzer {
                     title = R.string.crash_analysis_mod_failed_title,
                     detail = R.string.crash_analysis_mod_failed_detail,
                     action = R.string.crash_analysis_mod_failed_action,
-                    args = listOf(mod)
+                    args = listOf(mod),
+                    kind = CrashFindingKind.NON_RENDERER
                 )
             )
         }
@@ -138,7 +153,8 @@ object CrashAnalyzer {
                 CrashFinding(
                     title = R.string.crash_analysis_duplicate_title,
                     detail = R.string.crash_analysis_duplicate_detail,
-                    action = R.string.crash_analysis_duplicate_action
+                    action = R.string.crash_analysis_duplicate_action,
+                    kind = CrashFindingKind.NON_RENDERER
                 )
             )
         }
@@ -151,7 +167,8 @@ object CrashAnalyzer {
                 CrashFinding(
                     title = R.string.crash_analysis_java_title,
                     detail = R.string.crash_analysis_java_detail,
-                    action = R.string.crash_analysis_java_action
+                    action = R.string.crash_analysis_java_action,
+                    kind = CrashFindingKind.NON_RENDERER
                 )
             )
         }
@@ -165,7 +182,8 @@ object CrashAnalyzer {
                 CrashFinding(
                     title = R.string.crash_analysis_memory_title,
                     detail = R.string.crash_analysis_memory_detail,
-                    action = R.string.crash_analysis_memory_action
+                    action = R.string.crash_analysis_memory_action,
+                    kind = CrashFindingKind.NON_RENDERER
                 )
             )
         }
@@ -176,7 +194,8 @@ object CrashAnalyzer {
                 CrashFinding(
                     title = R.string.crash_analysis_renderer_title,
                     detail = R.string.crash_analysis_renderer_detail,
-                    action = R.string.crash_analysis_renderer_action
+                    action = R.string.crash_analysis_renderer_action,
+                    kind = CrashFindingKind.RENDERER
                 )
             )
         }
@@ -187,7 +206,8 @@ object CrashAnalyzer {
                 CrashFinding(
                     title = R.string.crash_analysis_corrupt_title,
                     detail = R.string.crash_analysis_corrupt_detail,
-                    action = R.string.crash_analysis_corrupt_action
+                    action = R.string.crash_analysis_corrupt_action,
+                    kind = CrashFindingKind.NON_RENDERER
                 )
             )
         }
@@ -198,7 +218,8 @@ object CrashAnalyzer {
                 CrashFinding(
                     title = R.string.crash_analysis_class_title,
                     detail = R.string.crash_analysis_class_detail,
-                    action = R.string.crash_analysis_class_action
+                    action = R.string.crash_analysis_class_action,
+                    kind = CrashFindingKind.NON_RENDERER
                 )
             )
         }

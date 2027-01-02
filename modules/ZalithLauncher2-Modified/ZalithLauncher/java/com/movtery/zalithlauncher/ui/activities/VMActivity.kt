@@ -99,6 +99,9 @@ import com.movtery.zalithlauncher.bridge.ZLBridgeStates
 import com.movtery.zalithlauncher.coroutine.DataBridge
 import com.movtery.zalithlauncher.discord.DiscordPresence
 import com.movtery.zalithlauncher.game.account.Account
+import com.movtery.zalithlauncher.game.crash.CrashContextStore
+import com.movtery.zalithlauncher.game.crash.CrashLaunchContext
+import com.movtery.zalithlauncher.game.crash.RendererRetryStore
 import com.movtery.zalithlauncher.game.input.AWTCharSender
 import com.movtery.zalithlauncher.game.input.CharacterSenderStrategy
 import com.movtery.zalithlauncher.game.input.EfficientAndroidLWJGLKeycode
@@ -524,12 +527,33 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
             gamepadViewModel = gamepadViewModel,
             exitListener = { exitCode: Int, isSignal: Boolean ->
                 stopAllService()
+                //崩溃上下文：优先 GameLauncher 摘的快照（含本次实际渲染器）；
+                //启动早期就崩、快照还没摘时，退回启动 Intent 里的实例信息
+                //(只摘实例名 / MC 版本，绝不转发带账号的 LaunchConfig)。
+                val crashContext = CrashContextStore.current ?: runCatching {
+                    intent.extras
+                        ?.getParcelableSafely(INTENT_GAME_CONFIG, LaunchConfig::class.java)
+                        ?.version
+                        ?.let { version ->
+                            CrashLaunchContext(
+                                instanceName = version.getVersionName(),
+                                minecraftVersion = version.getMinecraftVersionOrNull(),
+                            )
+                        }
+                }.getOrNull()
                 if (exitCode != 0) {
                     val logPath = withLauncher {
                         getLogFile().absolutePath
                     }
-                    showExitMessage(this@VMActivity, exitCode, isSignal, logPath)
+                    showExitMessage(
+                        this@VMActivity, exitCode, isSignal, logPath, crashContext
+                    )
                 } else {
+                    //正常退出：这一局跑通了，清掉该实例的崩溃重试链
+                    RendererRetryStore.clearForInstance(
+                        this@VMActivity, crashContext?.instanceName
+                    )
+                    CrashContextStore.clear()
                     //重启启动器
                     ProcessPhoenix.triggerRebirth(this@VMActivity)
                 }
