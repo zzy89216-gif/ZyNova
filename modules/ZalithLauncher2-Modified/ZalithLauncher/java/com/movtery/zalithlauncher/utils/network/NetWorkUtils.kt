@@ -142,10 +142,16 @@ suspend fun downloadFileFromSources(
     requireArchiveHeader: Boolean = false,
     sizeCallback: (Long) -> Unit = {}
 ): Unit = try {
+    val validUrls = urls.filter { it.startsWith("https://") || it.startsWith("http://") }
+    if (validUrls.isEmpty()) {
+        throw IllegalStateException(
+            "启动器下载不了这个资源，请前往详情页点旁边的地址跳转进去下载，下载完回来导入。"
+        )
+    }
     withTimeout(DOWNLOAD_SOURCES_TIMEOUT.milliseconds) {
         DownloadEngine.download(
             DownloadRequest(
-                urls = urls,
+                urls = validUrls,
                 targetFile = outputFile,
                 sha1 = sha1,
                 expectedSize = expectedSize,

@@ -123,6 +123,17 @@ fun quickInstallAsset(
                     return@runTask
                 }
 
+                //网盘版/空链接不进下载：明说去详情页点地址跳转下载
+                if (!version.platformDownloadUrl().startsWith("http")) {
+                    submitError(
+                        ErrorViewModel.ThrowableMessage(
+                            title = androidText(R.string.download_assets_install_failed),
+                            message = androidText(R.string.download_assets_bbsmc_disk_text)
+                        )
+                    )
+                    return@runTask
+                }
+
                 //1. 统一模型转换
                 val resourceVersion = version.toResourceVersion(projectId ?: version.platformId())
 
@@ -291,6 +302,9 @@ private fun Throwable.toInstallMessage(instance: Version): AndroidStringText {
 
         is ResourceMatchException.NoCompatibleVersion ->
             androidText(R.string.download_assets_install_no_compatible_version, target)
+
+        is ResourceMatchException.DiskOnly ->
+            androidText(R.string.download_assets_bbsmc_disk_text)
 
         is ResourceMatchException.Blacklisted ->
             androidText(R.string.download_assets_install_fabric_api_blacklisted)

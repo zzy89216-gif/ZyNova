@@ -198,6 +198,32 @@ class BbsmcTest {
     }
 
     @Test
+    fun emptyUrlVersionFallsBackToDetailPage() {
+        //光影手动选版曾报空 URL：没直链没网盘链接也要分流到详情页，不能硬下空链接
+        val sample = """
+            {"name":"shader 1.0","version_number":"1.0","game_versions":["26.3"],
+            "loaders":["iris"],"id":"v2","project_id":"p2",
+            "files":[{"url":"","filename":"","primary":true,"size":0}],
+            "disk_only":false,"disk_urls":[]}
+        """.trimIndent()
+        val version = json.decodeFromString<BbsmcVersion>(sample)
+        val download = version.download()
+        assertTrue(download is BbsmcDownload.Disk)
+        assertEquals("https://bbsmc.net/project/p2", (download as BbsmcDownload.Disk).links.first().url)
+        assertEquals("", version.platformDownloadUrl())
+    }
+
+    @Test
+    fun blankFilenameWithSizeIsStillDirect() {
+        val result = classifyBbsmcDownload(
+            diskOnly = false,
+            diskUrls = emptyList(),
+            files = listOf(file("", 2048L, "https://cdn.bbsmc.net/shader.zip"))
+        )
+        assertTrue(result is BbsmcDownload.Direct)
+    }
+
+    @Test
     fun guardPage55BytesIsRejected() {
         //BBSMC CDN 直链实测返回 55B 验证码拦截页，不是真文件
         val guard = "<script src=\"/_guard/html.js?js=captcha_html\"></script>"

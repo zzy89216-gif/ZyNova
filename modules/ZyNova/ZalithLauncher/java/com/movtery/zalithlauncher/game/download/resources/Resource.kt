@@ -168,7 +168,12 @@ data class ResourceVersion(
     fun supportsGameVersion(minecraftVersion: String): Boolean {
         if (gameVersions.isEmpty()) return true
         val target = minecraftVersion.trim()
-        return gameVersions.any { it.trim().equals(target, ignoreCase = true) }
+        return gameVersions.any { candidate ->
+            val value = candidate.trim()
+            value.equals(target, ignoreCase = true) ||
+                //BBSMC 常只标大版本（如 26.4），实例是 26.4.1 时也算适配
+                target.startsWith("$value.") || value.startsWith("$target.")
+        }
     }
 
     /**
@@ -220,12 +225,17 @@ fun PlatformProject.toResource(type: ResourceType): Resource {
  * @param projectId 该版本所属的项目 ID（平台版本对象本身不携带项目 ID）
  */
 fun PlatformVersion.toResourceVersion(projectId: String): ResourceVersion {
-    val file = ResourceFile(
-        fileName = platformFileName(),
-        downloadUrls = platformDownloadUrl().mapMCIMMirrorUrls(),
-        sha1 = platformSha1(),
-        size = platformFileSize()
-    )
+    val downloadUrl = platformDownloadUrl()
+    //空链接/非 http 链接（BBSMC 网盘版）不是可下载文件：
+    //file 给 null，自动选版会跳过它，不会硬下空链接报英文错。
+    val file = if (downloadUrl.startsWith("https://") || downloadUrl.startsWith("http://")) {
+        ResourceFile(
+            fileName = platformFileName(),
+            downloadUrls = downloadUrl.mapMCIMMirrorUrls(),
+            sha1 = platformSha1(),
+            size = platformFileSize()
+        )
+    } else null
     return ResourceVersion(
         provider = platform(),
         projectId = projectId,
