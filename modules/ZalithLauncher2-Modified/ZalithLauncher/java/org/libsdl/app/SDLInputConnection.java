@@ -14,6 +14,9 @@ package org.libsdl.app;
 
 import androidx.annotation.Keep;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.text.Editable;
 import android.view.KeyEvent;
 import android.view.View;
@@ -59,12 +62,35 @@ class SDLInputConnection extends BaseInputConnection
 //        return super.sendKeyEvent(event);
         if(KeyEvent.ACTION_DOWN == event.getAction()){
             SDLActivity.onNativeKeyDown(event.getKeyCode());
+            // 部分输入法以按键事件而非 commitText 提交字符（如密码类输入）：
+            // 只转发按键时游戏文本框不插入文字，须与实体键盘一样补文本事件，
+            // 与 SDLActivity.handleKeyEvent 的处理保持一致。
+            int unicode = event.getUnicodeChar();
+            if (unicode > 0 && !Character.isISOControl(unicode) && !event.isCtrlPressed()) {
+                nativeCommitText(String.valueOf((char) unicode), 1);
+            }
         } else SDLActivity.onNativeKeyUp(event.getKeyCode());
         return true;
     }
 
     @Override
     public boolean commitText(CharSequence text, int newCursorPosition) {
+        if (text == null) {
+            return false;
+        }
+        String value = text.toString();
+        if (value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0) {
+            // 粘贴多行文本时去掉换行整段提交，与非 SDL 输入栏一致；
+            // 旧逻辑在 updateText 里把换行当回车，粘贴中途就把界面关掉、
+            // 后半段变成游戏按键，表现为粘贴不进去。纯换行仍按回车处理。
+            String stripped = value.replace("\n", "").replace("\r", "");
+            if (stripped.isEmpty()) {
+                SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_ENTER);
+                SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_ENTER);
+                return true;
+            }
+            text = stripped;
+        }
         if (!super.commitText(text, newCursorPosition)) {
             return false;
         }
@@ -73,7 +99,44 @@ class SDLInputConnection extends BaseInputConnection
     }
 
     @Override
+    public boolean performContextMenuAction(int id) {
+        // 输入法剪贴板面板的粘贴动作：基类没有可编辑视图承接、直接返回
+        // false，粘贴被吞。自己读剪贴板并提交，与非 SDL 输入栏一致。
+        if (id == android.R.id.paste) {
+            String clipText = readClipboardText();
+            if (clipText != null && !clipText.isEmpty()) {
+                return commitText(clipText, 1);
+            }
+            return false;
+        }
+        return super.performContextMenuAction(id);
+    }
+
+    private String readClipboardText() {
+        try {
+            ClipboardManager clipboard = (ClipboardManager) SDL.getContext()
+                    .getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard == null) {
+                return null;
+            }
+            ClipData clip = clipboard.getPrimaryClip();
+            if (clip == null || clip.getItemCount() == 0) {
+                return null;
+            }
+            CharSequence text = clip.getItemAt(0).coerceToText(SDL.getContext());
+            return text == null ? null : text.toString();
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    @Override
     public boolean setComposingText(CharSequence text, int newCursorPosition) {
+        if (text == null) {
+            return false;
+        }
+        // 组合文本不带换行，避免 updateText 把换行误当回车
+        text = text.toString().replace("\n", "").replace("\r", "");
         if (!super.setComposingText(text, newCursorPosition)) {
             return false;
         }
