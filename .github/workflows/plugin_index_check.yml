@@ -16,8 +16,8 @@ name: Plugin Index Check
 # 保护 required check 而不卡死无关 PR。维护者需在仓库设置里把
 # required check 设为 plugin-index 并开启 dismiss stale approvals。
 #
-# 标签放行（M-18）：签名变更已批准 放行指纹变更、
-# 身份变更已批准 放行身份变更（改包名/author/download
+# 标签放行（M-18）：🔏签名变更已批准 放行指纹变更、
+# 🪪身份变更已批准 放行身份变更（改包名/author/download
 # 仓库/改名/降级/删改他人条目），各限一条。PR 有新 push
 # （synchronize）或重开（reopened）时，本 workflow 自动摘除两个
 # 标签且本次按未放行处理——维护者必须重新评审新 head 后再加标签，
@@ -71,8 +71,8 @@ jobs:
     if: >-
       github.event_name == 'pull_request_target' &&
       ((github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
-       github.event.label.name == '签名变更已批准' ||
-       github.event.label.name == '身份变更已批准')
+       github.event.label.name == '🔏签名变更已批准' ||
+       github.event.label.name == '🪪身份变更已批准')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -140,7 +140,7 @@ jobs:
                 issue_number: context.issue.number,
                 per_page: 100,
               });
-              for (const name of ['签名变更已批准', '身份变更已批准']) {
+              for (const name of ['🔏签名变更已批准', '🪪身份变更已批准']) {
                 if (labels.some(l => l.name === name)) {
                   await github.rest.issues.removeLabel({
                     owner: context.repo.owner,
@@ -165,8 +165,8 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           # synchronize/reopened 恒不放行（标签已被摘除/即将摘除），
           # 防止事件 payload 里残留的旧标签放行新内容（M-18）。
-          PLUGIN_INDEX_ALLOW_CERT_CHANGE: ${{ (github.event.action != 'synchronize' && github.event.action != 'reopened' && contains(github.event.pull_request.labels.*.name, '签名变更已批准')) && '1' || '0' }}
-          PLUGIN_INDEX_ALLOW_IDENTITY_CHANGE: ${{ (github.event.action != 'synchronize' && github.event.action != 'reopened' && contains(github.event.pull_request.labels.*.name, '身份变更已批准')) && '1' || '0' }}
+          PLUGIN_INDEX_ALLOW_CERT_CHANGE: ${{ (github.event.action != 'synchronize' && github.event.action != 'reopened' && contains(github.event.pull_request.labels.*.name, '🔏签名变更已批准')) && '1' || '0' }}
+          PLUGIN_INDEX_ALLOW_IDENTITY_CHANGE: ${{ (github.event.action != 'synchronize' && github.event.action != 'reopened' && contains(github.event.pull_request.labels.*.name, '🪪身份变更已批准')) && '1' || '0' }}
         run: |
           set +e
           echo "校验对象 head: $HEAD_SHA（基线 base: $BASE_SHA，校验脚本取基线版本）" \
