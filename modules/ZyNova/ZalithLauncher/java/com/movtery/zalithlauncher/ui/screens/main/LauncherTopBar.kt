@@ -197,12 +197,17 @@ fun LauncherTopBar(
                                     if (eggClicks >= eggTarget) {
                                         eggClicks = 0
                                         eggTarget = Random.nextInt(1, 6)
+                                        //中文跳哔哩哔哩，其他语言跳 YouTube 官方 MV。懂的都懂🌚
+                                        val eggUrl = if (
+                                            context.resources.configuration.locales[0].language == "zh"
+                                        ) {
+                                            "https://b23.tv/2oxw9Rp"
+                                        } else {
+                                            "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+                                        }
                                         runCatching {
                                             context.startActivity(
-                                                Intent(
-                                                    Intent.ACTION_VIEW,
-                                                    Uri.parse("https://b23.tv/2oxw9Rp")
-                                                )
+                                                Intent(Intent.ACTION_VIEW, Uri.parse(eggUrl))
                                             )
                                         }
                                     }
