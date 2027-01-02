@@ -203,4 +203,4 @@ namespace 仍为 `com.movtery.zalithlauncher`，**不要改 namespace**。
 - 2027-01-01 贡献者具名名单已删除（不能实时同步，维护者定）：README 五语只保留 contrib.rocks 自动头像图（URL 带 max=50&columns=10 强制刷新缓存），新贡献者靠自动图显示，不要再加具名文字名单。
 
 
-- Simple Voice Chat 安卓原生库第一批（2027-01-02，未发版未真机）：自编 arm64 libopus/RNNoise/SpeexDSP + 原创 JNI 桥，启动前换进模组 jar 并备份原包，成功 use_natives=true、失败回退 false；MP3 录音占位未实现。源码与重编脚本在 modules/ZyNova/voicechat-natives/。
+- Simple Voice Chat 安卓原生库（2027-01-02，未发版未真机）：自编 arm64 libopus/RNNoise/SpeexDSP/LAME+minimp3 + 原创 JNI 桥，启动前换进模组 jar 并备份原包，成功 use_natives=true（降噪/自动增益/MP3 录音）、失败回退 false；RNNoise int8 量化瘦身约 1.4 MB。源码、许可证与重编脚本在 modules/ZyNova/voicechat-natives/。

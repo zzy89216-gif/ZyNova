@@ -1,0 +1,9 @@
+minimp3 - https://github.com/lieff/minimp3
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty. See <http://creativecommons.org/publicdomain/zero/1.0/>.
+
+The single header (minimp3.h) is fetched at build time by build.sh
+with a pinned SHA-256; it is not modified.

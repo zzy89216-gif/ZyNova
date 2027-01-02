@@ -5,6 +5,8 @@
 
 ## [未发布]
 
+- Simple Voice Chat 安卓原生库第二批（实验性）：MP3 录音库不再占位，用 LAME 3.100 上游源码（LGPL-2.0-or-later，许可证与源码获取/重链接说明在 `modules/ZyNova/voicechat-natives/`）自编编码、minimp3（CC0）解码，arm64 `liblame4j.so` 约 268 KB；RNNoise 剥离冗余 float 权重走 int8 量化路径，`librnnoise4j.so` 约 5.4 MB → 1.4 MB。`build.sh` 全量重编四库验证通过（含此前 `$OLDPWD` 与输出路径 bug 修复），本地编解码往返测试通过。未发版、未真机验证，正式版仍为 28.9.9。
+
 - 工坊官方示范插件源码模板（分支 `feat/official-sample-plugins-20270102`）：官方先做三个可抄改的示范插件源码，放 `examples/official-plugins/`（不纳入主构建、只用协议 v1 能力、无第三方依赖）——帧率主题（主题预设+主页卡片+事件订阅，不联网；协议不提供游戏内帧率，不显示/不伪造 FPS）、服务器列表（本地存地址、插件自己 ping 延迟/人数/版本/MOTD，不支持 SRV 与基岩版）、皮肤查看（输入正版玩家名查 Mojang 公开接口预览皮肤，读不到当前登录账号）。工坊条目草稿放 `examples/official-plugins/workshop-prep/` 准备目录，未进 `plugins/listings/`（进 listings 等于上架且 CI 要下载 APK 核对签名），工坊仍为 0 条；正式签名、APK 构建发布与上架待维护者决策，debug 包不冒充正式包、私钥不进仓库。文档中英同步写明未上架/未随正式版发布，官网不加未发版宣传。未发版、未真机验证，正式版仍为 28.9.9。
 - 修复游戏内输入法在自定义文本框（模组/插件独立 UI，如服务器登录密码框）里唤得出却打不进字、粘贴也粘不进去（分支 `fix/ime-input-20270102`）：此前 IME 提交文本只发字符事件（非 SDL）或只发按键事件（SDL 部分路径），只监听 keyPressed 的自定义文本框与只在文本事件插入的原版输入框各有一边收不到。现 IME 提交文本按实体键盘完整转发（按键按下 → 字符/文本 → 按键抬起，原版输入框只插入一次、不会重复；中文等无对应实体键的字符仍只发字符）；SDL 输入连接补齐按键事件的文本提交、剪贴板粘贴动作与多行粘贴去换行整段提交（与非 SDL 输入栏一致）。新增字符→GLFW 键码映射纯逻辑单测。无新增用户可见文案，官网不加未发版宣传。未发版、未真机验证，正式版仍为 28.9.9。
 - Simple Voice Chat 安卓适配（实验性，启动器侧）：启动前检测实例 mods 里有没有 Simple Voice Chat，有则自动把 `config/voicechat/voicechat-client.properties` 的 `use_natives` 设为 `false`（保留其它配置，文件不存在则创建只含 `config_version=1` 与这一项的最小配置），让模组改走纯 Java Opus、不再加载桌面原生库崩溃，代价是降噪 / 自动增益 / 语音录音不可用；缺第三方 Android Audio Shim（Modrinth，MIT，仅 arm64）时点启动先弹引导（去 Modrinth 下载或仍然启动），ZyNova 不内置 Shim、也不分发 Simple Voice Chat 原生库（其本体与 opus4j / rnnoise4j / speex4j 无许可证文件、保留所有权利）。麦克风权限沿用进入游戏前的既有申请。应用内文案中英日齐全，用户文档中英同步并写明实验性与未真机完整验证，官网不加未发版宣传。未发版、未真机验证，正式版仍为 28.9.9。
