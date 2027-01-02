@@ -186,3 +186,5 @@ English: [docs/en/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 6. **每篇文档必须同时存在中文（`docs/zh/`）与英文（`docs/en/`）版本，文件名一致；改动一篇就同步另一篇。**
 
 > 用户文档集中在 `docs/`；更早的记录散落在 HANDOFF / README / CHANGELOG。
+
+<sub>· [ZyNova 发展史](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/history.md)</sub>

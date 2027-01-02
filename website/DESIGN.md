@@ -3,7 +3,7 @@
 ## 查了什么
 仓库结构、README（正式版 v2-0102、通用包、完整对比表、AI 门槛、实验性分离）、
 website 源码（React 18 + Vite + HashRouter，中英日 i18n，releases/links 配置）、
-截图资产（public/shots 7 张，均为旧版界面，文案如实标注）、docs 中英各 87 篇 + 许可证目录各 66 篇、
+截图资产（public/shots 7 张，均为旧版界面，文案如实标注）、docs 中英各 88 篇 + 许可证目录各 66 篇、
 README 五语介绍页（简体中文/English/日本語/한국어/繁體中文）、插件工坊 index 为空（0 条）、构建与部署（website.yml）。
 
 ## 旧站问题
