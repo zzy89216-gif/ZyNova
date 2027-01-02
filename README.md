@@ -49,7 +49,7 @@
 
 <p align="center">
   <a href="https://zynova-launcher.pages.dev/">官网</a> ·
-  <a href="docs/zh/README.md">安装指南</a> ·
+  <a href="docs/zh/README.md">用户文档</a> ·
   <a href="meta/CHANGELOG.md">更新日志</a> ·
   <a href="https://discord.gg/dbHTApYNYJ">Discord</a> ·
   <a href="https://x.com/ZyNovaProject">X</a> ·
