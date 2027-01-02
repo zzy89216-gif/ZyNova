@@ -26,6 +26,9 @@ import org.junit.After
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 /**
  * Simple Voice Chat 安卓适配纯逻辑单测：模组检测、配置改写、最小配置创建。
@@ -230,5 +233,104 @@ class VoiceChatAndroidCompatTest {
         )
         assertEquals(VoiceChatAndroidCompat.PrepareResult.ALREADY_DISABLED, result)
         assertEquals(original, file.readText())
+    }
+
+    // ---------- 自编安卓原生库换入模组 jar ----------
+
+    private fun fakeNativeLibDir(): File {
+        val dir = tempGameDir()
+        VoiceChatAndroidCompat.NATIVE_LIB_NAMES.forEach { name ->
+            File(dir, name).writeBytes("android-$name".toByteArray())
+        }
+        return dir
+    }
+
+    private fun fakeVoiceChatJar(dir: File, withNatives: Boolean = true): File {
+        val jar = File(dir, "voicechat-fabric-1.21.1-2.6.16.jar")
+        ZipOutputStream(jar.outputStream()).use { out ->
+            out.putNextEntry(ZipEntry("fabric.mod.json"))
+            out.write("{}".toByteArray())
+            out.closeEntry()
+            if (withNatives) {
+                VoiceChatAndroidCompat.NATIVE_LIB_NAMES.forEach { name ->
+                    out.putNextEntry(
+                        ZipEntry("${VoiceChatAndroidCompat.JAR_NATIVES_DIR}/$name")
+                    )
+                    out.write("desktop-$name".toByteArray())
+                    out.closeEntry()
+                }
+            }
+        }
+        return jar
+    }
+
+    private fun jarEntryBytes(jar: File, entryName: String): ByteArray? =
+        ZipFile(jar).use { zip ->
+            zip.getEntry(entryName)?.let { zip.getInputStream(it).readBytes() }
+        }
+
+    @Test
+    fun installsAndroidNativesIntoModJarWithBackup() {
+        val dir = tempGameDir()
+        val jar = fakeVoiceChatJar(dir)
+        val originalBytes = jar.readBytes()
+        val result = VoiceChatAndroidCompat.installAndroidNatives(jar, fakeNativeLibDir())
+        assertEquals(VoiceChatAndroidCompat.NativeInstallResult.INSTALLED, result)
+        VoiceChatAndroidCompat.NATIVE_LIB_NAMES.forEach { name ->
+            assertEquals(
+                "android-$name",
+                jarEntryBytes(jar, "${VoiceChatAndroidCompat.JAR_NATIVES_DIR}/$name")
+                    ?.decodeToString()
+            )
+        }
+        // 其它条目保留，原 jar 有备份
+        assertEquals("{}", jarEntryBytes(jar, "fabric.mod.json")?.decodeToString())
+        val backup = File(dir, jar.name + ".zynova-original")
+        assertTrue(backup.isFile)
+        assertTrue(originalBytes.contentEquals(backup.readBytes()))
+        // 幂等：再装一次不改文件
+        val afterFirst = jar.readBytes()
+        assertEquals(
+            VoiceChatAndroidCompat.NativeInstallResult.INSTALLED,
+            VoiceChatAndroidCompat.installAndroidNatives(jar, fakeNativeLibDir())
+        )
+        assertTrue(afterFirst.contentEquals(jar.readBytes()))
+    }
+
+    @Test
+    fun missingNativeLibsLeaveModJarAlone() {
+        val dir = tempGameDir()
+        val jar = fakeVoiceChatJar(dir)
+        val originalBytes = jar.readBytes()
+        val result = VoiceChatAndroidCompat.installAndroidNatives(jar, tempGameDir())
+        assertEquals(VoiceChatAndroidCompat.NativeInstallResult.LIBS_MISSING, result)
+        assertTrue(originalBytes.contentEquals(jar.readBytes()))
+        assertFalse(File(dir, jar.name + ".zynova-original").exists())
+    }
+
+    @Test
+    fun jarWithoutNativeEntriesIsLeftAlone() {
+        val dir = tempGameDir()
+        val jar = fakeVoiceChatJar(dir, withNatives = false)
+        val originalBytes = jar.readBytes()
+        val result = VoiceChatAndroidCompat.installAndroidNatives(jar, fakeNativeLibDir())
+        assertEquals(
+            VoiceChatAndroidCompat.NativeInstallResult.JAR_ENTRIES_MISSING, result
+        )
+        assertTrue(originalBytes.contentEquals(jar.readBytes()))
+    }
+
+    @Test
+    fun prepareCanEnableUseNatives() {
+        val gameDir = tempGameDir()
+        val file = configFile(gameDir)
+        file.parentFile!!.mkdirs()
+        file.writeText("config_version=1\nuse_natives=false\n")
+        VoiceChatAndroidCompat.prepareClientConfig(
+            gameDir,
+            VoiceChatAndroidCompat.Detection(hasVoiceChat = true, hasAudioShim = true),
+            useNatives = true
+        )
+        assertTrue(file.readText().contains("use_natives=true"))
     }
 }

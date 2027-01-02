@@ -34,6 +34,9 @@ package com.movtery.zalithlauncher.game.voicechat
 
 import java.io.File
 import java.io.IOException
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 /**
  * Simple Voice Chat 安卓适配（启动器侧，**实验性，未真机完整验证**）。
@@ -42,9 +45,13 @@ import java.io.IOException
  * - Simple Voice Chat 官方不支持安卓，它自带的桌面 Linux 原生库在安卓上
  *   加载会报 `libm.so.6` 之类的错误；其本体与 opus4j / rnnoise4j / speex4j
  *   没有许可证文件（保留所有权利），ZyNova **不能**分发或改编它的原生库。
- * - 客户端配置 `config/voicechat/voicechat-client.properties` 里
- *   `use_natives=false` 时，模组改走纯 Java 的 Opus 实现，不再加载原生库，
- *   代价是降噪、自动增益和语音录音不可用。
+ * - ZyNova 自编安卓版原生库（libopus / RNNoise / SpeexDSP 上游源码，
+ *   BSD 许可证，JNI 桥为 ZyNova 原创，只对齐公开 native 方法签名）：
+ *   启动前把 APK 里的 arm64 库换进模组 jar 的
+ *   `natives/linux-aarch64/`（原 jar 备份为 `.zynova-original`），
+ *   成功则 `use_natives=true`，降噪 / 自动增益可用，MP3 录音仍未实现。
+ * - 换库失败或非 arm64 时回退 `use_natives=false` 纯 Java Opus，
+ *   代价是降噪、自动增益和语音录音不可用，但不崩。
  * - 麦克风采集 / 扬声器播放靠第三方 Android Audio Shim（Modrinth，MIT，
  *   仅 arm64，AAudio 麦克风 + OpenSL ES 扬声器）：用户自己把它的 jar 放进
  *   实例 mods 文件夹，并在游戏内 Simple Voice Chat 设置里选新的麦克风源。
@@ -54,7 +61,8 @@ import java.io.IOException
  *
  * 本文件是纯逻辑（只依赖 java.io），方便单测：
  * 1. [detect]：从 mods 列表判断有没有 Simple Voice Chat / Audio Shim；
- * 2. [prepareClientConfig]：启动前把 `use_natives` 自动设为 `false`
+ * 2. [installAndroidNatives]：把自编安卓库换进模组 jar；
+ * 3. [prepareClientConfig]：按换库结果设置 `use_natives`
  *    （保留其它配置；文件不存在则创建最小配置）。
  */
 object VoiceChatAndroidCompat {
@@ -71,6 +79,25 @@ object VoiceChatAndroidCompat {
      * 其余选项不写，全部走模组默认值，由模组首次运行后自行补全。
      */
     const val CLIENT_CONFIG_VERSION = 1
+
+    /** ZyNova 自编安卓原生库文件名（与模组 jar 内 linux-aarch64 条目同名）。 */
+    val NATIVE_LIB_NAMES = listOf(
+        "libopus4j.so", "librnnoise4j.so", "libspeex4j.so", "liblame4j.so"
+    )
+
+    /** 模组 jar 内原生库目录（安卓 os.name=Linux、os.arch=aarch64 落到这里）。 */
+    const val JAR_NATIVES_DIR = "natives/linux-aarch64"
+
+    enum class NativeInstallResult {
+        /** 已换入安卓库（或本来就是安卓库）。 */
+        INSTALLED,
+
+        /** APK 里没有自编库（非 arm64 包），没动模组 jar。 */
+        LIBS_MISSING,
+
+        /** 模组 jar 里没有 linux-aarch64 原生库条目，没动它。 */
+        JAR_ENTRIES_MISSING
+    }
 
     /** mods 文件夹里的一个条目：文件名 + 已解析到的模组 ID（没解析到为 null）。 */
     data class ModEntry(
@@ -155,7 +182,10 @@ object VoiceChatAndroidCompat {
      * - 已经是 `false`：返回原文且 [RewriteResult.changed] 为 false，
      *   调用方不要重写文件（避免无意义地动用户配置的时间戳）。
      */
-    fun ensureUseNativesDisabled(content: String): RewriteResult {
+    fun ensureUseNativesDisabled(content: String): RewriteResult = ensureUseNatives(content, enabled = false)
+
+    fun ensureUseNatives(content: String, enabled: Boolean): RewriteResult {
+        val value = if (enabled) "true" else "false"
         val keyLine = Regex("""^(\s*)use_natives(\s*[=:]\s*|\s+)(.*?)\s*$""")
         val bareKeyLine = Regex("""^(\s*)use_natives\s*$""")
         var found = false
@@ -166,17 +196,17 @@ object VoiceChatAndroidCompat {
             when {
                 match != null -> {
                     found = true
-                    if (match.groupValues[3].equals("false", ignoreCase = true)) {
+                    if (match.groupValues[3].equals(value, ignoreCase = true)) {
                         rawLine
                     } else {
                         changed = true
-                        "${match.groupValues[1]}use_natives=false"
+                        "${match.groupValues[1]}use_natives=$value"
                     }
                 }
                 bareKeyLine.matches(line) -> {
                     found = true
                     changed = true
-                    "${bareKeyLine.matchEntire(line)!!.groupValues[1]}use_natives=false"
+                    "${bareKeyLine.matchEntire(line)!!.groupValues[1]}use_natives=$value"
                 }
                 else -> rawLine
             }
@@ -189,7 +219,7 @@ object VoiceChatAndroidCompat {
             }
         }
         val separator = if (content.isEmpty() || content.endsWith("\n")) "" else "\n"
-        return RewriteResult(content + separator + "use_natives=false\n", changed = true)
+        return RewriteResult(content + separator + "use_natives=$value\n", changed = true)
     }
 
     /**
@@ -197,7 +227,7 @@ object VoiceChatAndroidCompat {
      * `use_natives=false`，其余选项走模组默认值、由模组自行补全。
      * 不预填其它键，避免和模组版本默认值漂移。
      */
-    fun minimalClientProperties(): String = buildString {
+    fun minimalClientProperties(useNatives: Boolean = false): String = buildString {
         appendLine("# Simple Voice Chat client config")
         appendLine("# Created by ZyNova before first launch so the mod does not try to load")
         appendLine("# desktop native libraries on Android. Other options keep their defaults")
@@ -205,7 +235,7 @@ object VoiceChatAndroidCompat {
         appendLine("# The config version - Used for migration")
         appendLine("# WARNING: DO NOT CHANGE THIS VALUE")
         appendLine("config_version=$CLIENT_CONFIG_VERSION")
-        appendLine("use_natives=false")
+        appendLine("use_natives=$useNatives")
     }
 
     /**
@@ -217,11 +247,15 @@ object VoiceChatAndroidCompat {
      * 不能因为语音配置写不进去就拦住用户进游戏。
      */
     @Throws(IOException::class)
-    fun prepareClientConfig(gameDir: File, detection: Detection): PrepareResult {
+    fun prepareClientConfig(
+        gameDir: File,
+        detection: Detection,
+        useNatives: Boolean = false
+    ): PrepareResult {
         if (!detection.hasVoiceChat) return PrepareResult.NOT_PRESENT
         val configFile = File(gameDir, "config/voicechat/voicechat-client.properties")
         if (configFile.isFile) {
-            val rewrite = ensureUseNativesDisabled(configFile.readText(Charsets.UTF_8))
+            val rewrite = ensureUseNatives(configFile.readText(Charsets.UTF_8), useNatives)
             if (!rewrite.changed) return PrepareResult.ALREADY_DISABLED
             writeAtomically(configFile, rewrite.content)
             return PrepareResult.UPDATED
@@ -234,8 +268,80 @@ object VoiceChatAndroidCompat {
         if (!parent.isDirectory && !parent.mkdirs() && !parent.isDirectory) {
             throw IOException("Failed to create voice chat config directory: $parent")
         }
-        writeAtomically(configFile, minimalClientProperties())
+        writeAtomically(configFile, minimalClientProperties(useNatives))
         return PrepareResult.CREATED
+    }
+
+
+    /**
+     * 把 ZyNova 自编安卓原生库换进 Simple Voice Chat 模组 jar 的
+     * `natives/linux-aarch64/`，模组自己的加载器解压后就能在安卓加载。
+     *
+     * - [nativeLibDir] 是 APK 的 nativeLibraryDir，里面须有 [NATIVE_LIB_NAMES]
+     *   四个库（只有 arm64 包带），缺任何一个就不动模组 jar；
+     * - jar 里没有对应条目（版本太旧 / 结构变了）也不动；
+     * - 首次换库前把原 jar 备份为 `<jar名>.zynova-original`，不覆盖已有备份；
+     * - 已经是安卓库时直接返回 INSTALLED，不重复改写；
+     * - 失败抛 [IOException]，调用方回退 `use_natives=false` 照常启动。
+     */
+    @Throws(IOException::class)
+    fun installAndroidNatives(modJar: File, nativeLibDir: File): NativeInstallResult {
+        val libs = NATIVE_LIB_NAMES.map { File(nativeLibDir, it) }
+        if (libs.any { !it.isFile || it.length() == 0L }) {
+            return NativeInstallResult.LIBS_MISSING
+        }
+        val replacements = NATIVE_LIB_NAMES.associateWith { name ->
+            File(nativeLibDir, name).readBytes()
+        }
+        ZipFile(modJar).use { zip ->
+            val entries = zip.entries().toList()
+            val nativeEntries = entries.filter {
+                it.name.startsWith("$JAR_NATIVES_DIR/") &&
+                    it.name.removePrefix("$JAR_NATIVES_DIR/") in NATIVE_LIB_NAMES
+            }
+            if (nativeEntries.size != NATIVE_LIB_NAMES.size) {
+                return NativeInstallResult.JAR_ENTRIES_MISSING
+            }
+            val alreadyInstalled = nativeEntries.all { entry ->
+                val name = entry.name.removePrefix("$JAR_NATIVES_DIR/")
+                zip.getInputStream(entry).readBytes().contentEquals(replacements.getValue(name))
+            }
+            if (alreadyInstalled) return NativeInstallResult.INSTALLED
+        }
+        val backup = File(modJar.parentFile, modJar.name + ".zynova-original")
+        if (!backup.exists()) {
+            modJar.copyTo(backup)
+        }
+        val temp = File(modJar.parentFile, modJar.name + ".zynova-tmp")
+        try {
+            ZipFile(modJar).use { zip ->
+                ZipOutputStream(temp.outputStream().buffered()).use { out ->
+                    for (entry in zip.entries()) {
+                        val name = entry.name.removePrefix("$JAR_NATIVES_DIR/")
+                        val replacement = if (entry.name.startsWith("$JAR_NATIVES_DIR/")) {
+                            replacements[name]
+                        } else {
+                            null
+                        }
+                        out.putNextEntry(ZipEntry(entry.name))
+                        if (replacement != null) {
+                            out.write(replacement)
+                        } else if (!entry.isDirectory) {
+                            zip.getInputStream(entry).copyTo(out)
+                        }
+                        out.closeEntry()
+                    }
+                }
+            }
+            if (!temp.renameTo(modJar)) {
+                temp.copyTo(modJar, overwrite = true)
+                temp.delete()
+            }
+        } catch (e: IOException) {
+            temp.delete()
+            throw e
+        }
+        return NativeInstallResult.INSTALLED
     }
 
     /** 先写同目录临时文件再改名，避免写一半进程被杀留下残缺配置。 */
@@ -260,3 +366,4 @@ object VoiceChatAndroidCompat {
         }
     }
 }
+
