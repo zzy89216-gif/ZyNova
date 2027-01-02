@@ -47,7 +47,7 @@ Latest stable <b>v2-0102</b> · Android 8.0+ · universal APK (per-ABI packages 
 
 <p align="center">
   <a href="https://zynova-launcher.pages.dev/">Website</a> ·
-  <a href="docs/en/README.md">Install guide</a> ·
+  <a href="docs/en/README.md">User docs</a> ·
   <a href="meta/CHANGELOG.md">Changelog</a> ·
   <a href="https://discord.gg/dbHTApYNYJ">Discord</a> ·
   <a href="https://x.com/ZyNovaProject">X</a> ·
