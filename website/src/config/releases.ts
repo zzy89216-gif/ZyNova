@@ -2,11 +2,11 @@
 export type Release = { version: string; channel: 'stable' | 'pre'; date: string; notes: string[]; url: string }
 export const RELEASES: Release[] = [
   {
-    version: "未发布",
+    version: "28.9.10",
     channel: "pre",
-    date: "2027-01-01",
-    notes: ["未发布（已合并 main、未发版、未真机验证，正式版仍为 28.9.9）：修复导入整合包卡在下载界面——模组链接解析逐个加 30 秒超时，单个失败不再拖死整体导入，解析阶段显示已解析/总数进度。"],
-    url: "https://github.com/zzy89216-gif/ZyNova/pull/161",
+    date: "2027-01-02",
+    notes: ["测试版（预发布，未真机验证）：崩溃兜底换渲染器、一键诊断包、整合包医生导入前体检、服务器雷达批量 ping 排序、低配一键模式、报错说人话本地词典、正版登录优先。", "修复输入法在自定义文本框打不进字与粘贴、插件版 MobileGlues 绕过 26.3 黑屏拦截、导入整合包卡下载界面。Simple Voice Chat 安卓适配（实验性）：自编安卓原生库，降噪与自动增益可用，MP3 录音库已自编，需第三方音频垫片。工坊官方示范插件只有源码模板、未上架，工坊仍为 0 条。", "正式版仍为 28.9.9，官网主下载仍是 28.9.9 通用包，本测试版只在 Release 资产。"],
+    url: "https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.10",
   },
   {
     version: "28.9.9",
