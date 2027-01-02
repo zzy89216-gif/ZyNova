@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,6 +63,9 @@ import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.download.jvm_server.JvmCrashException
 import com.movtery.zalithlauncher.game.download.jvm_server.isProcessStartRefused
+import com.movtery.zalithlauncher.game.download.modpack.doctor.DoctorIssueCode
+import com.movtery.zalithlauncher.game.download.modpack.doctor.DoctorReport
+import com.movtery.zalithlauncher.game.download.modpack.doctor.DoctorSeverity
 import com.movtery.zalithlauncher.game.download.modpack.install.ModpackImporter
 import com.movtery.zalithlauncher.game.download.modpack.install.PackNotSupportedException
 import com.movtery.zalithlauncher.game.download.modpack.install.UnsupportedPackReason
@@ -126,6 +130,24 @@ class ModpackImportViewModel : ViewModel() {
     var importOperation by mutableStateOf<ModpackImportOperation>(ModpackImportOperation.None)
     var versionNameOperation by mutableStateOf<VersionNameOperation>(VersionNameOperation.None)
     var confirmMobileDataOperation by mutableStateOf<ConfirmMobileDataOperation>(ConfirmMobileDataOperation.None)
+
+    /** 整合包医生体检报告：非 null 时弹报告等用户决定继续/取消 */
+    var doctorReport by mutableStateOf<DoctorReport?>(null)
+        private set
+    private var doctorContinuation: CancellableContinuation<Boolean>? = null
+
+    suspend fun waitForDoctorReport(report: DoctorReport): Boolean {
+        return suspendCancellableCoroutine { cont ->
+            doctorContinuation = cont
+            doctorReport = report
+        }
+    }
+
+    fun confirmDoctorReport(continueImport: Boolean) {
+        doctorContinuation?.resume(continueImport)
+        doctorContinuation = null
+        doctorReport = null
+    }
 
     //等待用户输入版本名称相关
     private var versionNameContinuation: CancellableContinuation<String>? = null
@@ -197,7 +219,8 @@ class ModpackImportViewModel : ViewModel() {
             uri = uri,
             scope = TaskSystem.appScope,
             waitForVersionName = ::waitForVersionName,
-            waitForConfirmMobileData = ::waitForConfirmMobileData
+            waitForConfirmMobileData = ::waitForConfirmMobileData,
+            waitForDoctorReport = ::waitForDoctorReport
         )
         importer = newImporter
 
@@ -290,6 +313,7 @@ class ModpackImportViewModel : ViewModel() {
         importOperation = ModpackImportOperation.None
         versionNameOperation = VersionNameOperation.None
         confirmMobileDataOperation = ConfirmMobileDataOperation.None
+        confirmDoctorReport(false)
     }
 
     /**
@@ -306,6 +330,10 @@ class ModpackImportViewModel : ViewModel() {
         versionNameContinuation = null
         confirmMobileData?.takeIf { it.isActive }?.resume(true)
         confirmMobileData = null
+        //体检报告没人看了就默认继续，不让导入挂死
+        doctorContinuation?.takeIf { it.isActive }?.resume(true)
+        doctorContinuation = null
+        doctorReport = null
         versionNameOperation = VersionNameOperation.None
         confirmMobileDataOperation = ConfirmMobileDataOperation.None
     }
@@ -482,4 +510,85 @@ fun ModpackConfirmUseMobileDataOperation(
             )
         }
     }
+}
+
+@Composable
+private fun doctorIssueText(code: DoctorIssueCode, detail: String): String {
+    val res = when (code) {
+        DoctorIssueCode.FORMAT_UNKNOWN -> R.string.modpack_doctor_issue_format_unknown
+        DoctorIssueCode.GAME_VERSION_MISSING -> R.string.modpack_doctor_issue_game_version_missing
+        DoctorIssueCode.JAVA_UNKNOWN -> R.string.modpack_doctor_issue_java_unknown
+        DoctorIssueCode.LOADER_MISSING -> R.string.modpack_doctor_issue_loader_missing
+        DoctorIssueCode.NO_FILES -> R.string.modpack_doctor_issue_no_files
+        DoctorIssueCode.DUPLICATE_PATH -> R.string.modpack_doctor_issue_duplicate_path
+        DoctorIssueCode.DUPLICATE_MOD -> R.string.modpack_doctor_issue_duplicate_mod
+        DoctorIssueCode.MISSING_DOWNLOAD -> R.string.modpack_doctor_issue_missing_download
+        DoctorIssueCode.BAD_URL -> R.string.modpack_doctor_issue_bad_url
+        DoctorIssueCode.LINK_UNREACHABLE -> R.string.modpack_doctor_issue_link_unreachable
+        DoctorIssueCode.LINKS_SKIPPED -> R.string.modpack_doctor_issue_links_skipped
+    }
+    return if (detail.isBlank()) stringResource(res) else stringResource(res, detail)
+}
+
+/**
+ * 整合包医生报告弹窗：人话结论 + 逐条问题，用户决定继续装还是取消。
+ * 报告只提示风险，不替用户做决定（格式不支持等硬失败仍走原有报错）。
+ */
+@Composable
+fun ModpackDoctorReportDialog(
+    report: DoctorReport?,
+    onConfirm: (Boolean) -> Unit
+) {
+    val current = report ?: return
+    val scrollState = rememberScrollState()
+    AlertDialog(
+        onDismissRequest = { onConfirm(false) },
+        title = {
+            Text(text = stringResource(R.string.modpack_doctor_title))
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fadeEdge(state = scrollState)
+                    .verticalScrollWithBar(state = scrollState),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = stringResource(
+                        when (current.verdict) {
+                            DoctorSeverity.OK -> R.string.modpack_doctor_verdict_ok
+                            DoctorSeverity.WARN -> R.string.modpack_doctor_verdict_warn
+                            DoctorSeverity.ERROR -> R.string.modpack_doctor_verdict_error
+                        }
+                    )
+                )
+                Text(
+                    text = stringResource(
+                        R.string.modpack_doctor_summary,
+                        current.format ?: stringResource(R.string.modpack_doctor_unknown),
+                        current.gameVersion ?: stringResource(R.string.modpack_doctor_unknown),
+                        current.loader ?: stringResource(R.string.modpack_doctor_unknown),
+                        current.requiredJava?.toString()
+                            ?: stringResource(R.string.modpack_doctor_unknown),
+                        current.fileCount,
+                        current.checkedLinks,
+                        current.failedLinks
+                    )
+                )
+                current.issues.forEach { issue ->
+                    Text(text = "• " + doctorIssueText(issue.code, issue.detail))
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onConfirm(true) }) {
+                MarqueeText(text = stringResource(R.string.modpack_doctor_continue))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onConfirm(false) }) {
+                Text(text = stringResource(R.string.generic_cancel))
+            }
+        }
+    )
 }

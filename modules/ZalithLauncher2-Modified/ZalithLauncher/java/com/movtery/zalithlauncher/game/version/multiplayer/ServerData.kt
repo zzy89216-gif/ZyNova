@@ -94,6 +94,7 @@ data class ServerData(
      * @param requestSave 请求保存整个服务器列表
      */
     suspend fun load(
+        timeoutMillis: Long = 15000,
         requestSave: (reason: String) -> Unit = {}
     ) {
         withContext(Dispatchers.Main) {
@@ -104,7 +105,7 @@ data class ServerData(
             val ip = ServerAddress.parse(originIp)
 
             val resolvedAddress = ip.resolve()
-            val result = pingServer(resolvedAddress)
+            val result = pingServer(resolvedAddress, timeoutMillis = timeoutMillis)
 
             val icon0 = result.status.favicon?.icon
             //检查远端返回的图标是否和本地保存的不同

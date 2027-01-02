@@ -2477,4 +2477,27 @@
     <string name="settings_mobilegl_sfpew_title">SimpleFPEWrapper 模式</string>
     <string name="settings_mobilegl_sfpew_summary">经 SimpleFPEWrapper 加载 MobileGL，适合旧版本（1.16.5 及以下）。关闭为 MobileGL 直连模式。</string>
 
+    <string name="modpack_doctor_title">整合包医生：导入前体检</string>
+    <string name="modpack_doctor_verdict_ok">没发现问题，可以导入。</string>
+    <string name="modpack_doctor_verdict_warn">大概率能装，但先看这些风险：</string>
+    <string name="modpack_doctor_verdict_error">这个包大概率装不上，原因如下：</string>
+    <string name="modpack_doctor_summary">格式：%1$s · Minecraft：%2$s · 加载器：%3$s · 需要 Java：%4$s · 文件：%5$d 个 · 已查链接：%6$d 条，连不上：%7$d 条</string>
+    <string name="modpack_doctor_unknown">未知</string>
+    <string name="modpack_doctor_continue">继续导入</string>
+    <string name="modpack_doctor_issue_format_unknown">没认出整合包格式，启动器可能不支持这个包。</string>
+    <string name="modpack_doctor_issue_game_version_missing">包里没声明 Minecraft 版本。</string>
+    <string name="modpack_doctor_issue_java_unknown">看不出 Minecraft %1$s 需要哪个 Java，启动器会自动选。</string>
+    <string name="modpack_doctor_issue_loader_missing">没声明模组加载器，模组可能加载不了。</string>
+    <string name="modpack_doctor_issue_no_files">包里没声明任何文件。</string>
+    <string name="modpack_doctor_issue_duplicate_path">文件重复声明：%1$s</string>
+    <string name="modpack_doctor_issue_duplicate_mod">模组重复：%1$s（只有一份会生效）</string>
+    <string name="modpack_doctor_issue_missing_download">必需文件缺下载链接：%1$s</string>
+    <string name="modpack_doctor_issue_bad_url">下载链接无效：%1$s</string>
+    <string name="modpack_doctor_issue_link_unreachable">下载链接现在连不上：%1$s</string>
+    <string name="modpack_doctor_issue_links_skipped">还有 %1$s 条链接没查，避免体检拖太久。</string>
+    <string name="servers_radar_sort_default">排序：默认</string>
+    <string name="servers_radar_sort_latency">排序：延迟</string>
+    <string name="servers_radar_sort_players">排序：人数</string>
+    <string name="servers_radar_sort_recent">排序：最近</string>
+    <string name="servers_radar_sort_name">排序：名称</string>
 </resources>
