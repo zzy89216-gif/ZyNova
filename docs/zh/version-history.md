@@ -16,7 +16,7 @@ ZyNova 从最早的 **2.5**（2026-09-06）到当前版本，每一个版本都�
 
 当前正式版 **28.9.9**（2027-01-01），官网与 README 主下载为 28.9.9 通用包（Discord 游戏状态转正）。最新测试版 **28.9.13**（2027-01-02，预发布，未真机验证）：彻底移除 BBSMC 下载，资源来源只剩 Modrinth 与 CurseForge，旧设置回退默认、本地导入不受影响；小彩蛋中文跳哔哩哔哩、其他语言跳 YouTube；工坊仍为 0 条。
 
-## 全部历史版本（104 版 + 28.8.1 未发布）
+## 全部历史版本（105 版 + 28.8.1 未发布）
 
 | 版本 | 类型 | 日期 | 提交 | 分支 | Release |
 |---|---|---|---|---|---|
@@ -125,3 +125,4 @@ ZyNova 从最早的 **2.5**（2026-09-06）到当前版本，每一个版本都�
 | 28.9.10 | 测试版 | 2027-01-02 | `d5f9a7e` | [release/v28.9.10](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.10) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.10) |
 | 28.9.11 | 测试版 | 2027-01-02 | `2d06457` | [release/v28.9.11](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.11) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.11) |
 | 28.9.12 | 测试版 | 2027-01-02 | `5340344` | [release/v28.9.12](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.12) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.12) |
+| 28.9.13 | 测试版 | 2027-01-02 | `43163e0` | [release/v28.9.13](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.13) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.13) |
