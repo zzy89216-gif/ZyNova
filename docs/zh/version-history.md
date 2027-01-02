@@ -126,3 +126,4 @@ ZyNova 从最早的 **2.5**（2026-09-06）到当前版本，每一个版本都�
 | 28.9.11 | 测试版 | 2027-01-02 | `2d06457` | [release/v28.9.11](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.11) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.11) |
 | 28.9.12 | 测试版 | 2027-01-02 | `5340344` | [release/v28.9.12](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.12) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.12) |
 | 28.9.13 | 测试版 | 2027-01-02 | `43163e0` | [release/v28.9.13](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.13) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.13) |
+| 28.9.14 | 测试版 | 2027-01-02 | `4255dcf` | [release/v28.9.14](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.14) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.14) |
