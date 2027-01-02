@@ -35,6 +35,7 @@ English: [docs/en/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [安装游戏本体](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/install-game.md) |
 | [安装模组](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/install-mod.md) |
 | [安装整合包](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/install-modpack.md) |
+| [服务器雷达](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/server-radar.md) |
 | [安装资源包](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/install-resourcepack.md) |
 | [安装光影](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/install-shader.md) |
 | [安装 / 导入存档](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/zh/install-world.md) |

@@ -49,6 +49,9 @@ import com.movtery.zalithlauncher.game.download.InstallHistoryResult
 import com.movtery.zalithlauncher.game.download.InstallJournal
 import com.movtery.zalithlauncher.game.download.InstallTargetRegistry
 import com.movtery.zalithlauncher.game.download.modpack.platform.ALL_PACK_PARSER
+import com.movtery.zalithlauncher.game.download.modpack.doctor.DoctorRejectedException
+import com.movtery.zalithlauncher.game.download.modpack.doctor.DoctorReport
+import com.movtery.zalithlauncher.game.download.modpack.doctor.ModpackDoctor
 import com.movtery.zalithlauncher.game.download.modpack.platform.AbstractPack
 import com.movtery.zalithlauncher.game.path.GamePathManager
 import com.movtery.zalithlauncher.game.version.installed.VersionFolders
@@ -85,6 +88,8 @@ class ModpackImporter(
     private val scope: CoroutineScope,
     private val waitForVersionName: suspend (String) -> String,
     private val waitForConfirmMobileData: suspend () -> Boolean,
+    /** 整合包医生：解析后、安装前把体检报告给用户看，返回 false 表示不继续。默认直接继续。 */
+    private val waitForDoctorReport: suspend (DoctorReport) -> Boolean = { true },
 ) {
     private val taskExecutor = TaskFlowExecutor(scope)
     val taskFlow: StateFlow<List<TitledTask>> = taskExecutor.tasksFlow
@@ -168,8 +173,8 @@ class ModpackImporter(
                 releaseTarget()
                 //议题 #73：整合包导入失败/取消时干净回滚，避免留下半成品实例
                 InstallJournal.rollbackInterruptedModpackInstall(tempModPackRoot.absolutePath)
-                if (e is UsingMobileDataException) {
-                    //用户不希望使用移动网络：算取消，不算导入失败
+                if (e is UsingMobileDataException || e is DoctorRejectedException) {
+                    //用户不希望使用移动网络 / 看完体检报告决定不装：算取消，不算导入失败
                     InstallJournal.recordInstallFinished(
                         targetVersionName = historyTargetName(),
                         kind = InstallHistoryKind.MODPACK,
@@ -305,6 +310,18 @@ class ModpackImporter(
                         //整合包不受支持，或格式有误未能匹配
                         null
                     } ?: throw PackNotSupportedException(UnsupportedPackReason.UnsupportedFormat)
+
+                    //整合包医生：安装前体检（格式/Java/缺失/重复/链接探活），
+                    //报告先给用户看，用户决定继续才往下装；体检本身失败不挡导入。
+                    val doctorReport = runCatching { ModpackDoctor.check(packDir) }
+                        .onFailure { th ->
+                            if (th is CancellationException) throw th
+                            Logger.warning(TAG, "Modpack doctor check failed, continuing import", th)
+                        }
+                        .getOrNull()
+                    if (doctorReport != null && !waitForDoctorReport(doctorReport)) {
+                        throw DoctorRejectedException()
+                    }
 
                     //添加下一导入阶段的任务流
                     taskExecutor.addPhases(

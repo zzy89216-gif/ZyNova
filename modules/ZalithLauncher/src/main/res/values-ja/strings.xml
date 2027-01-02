@@ -1403,4 +1403,27 @@
     <string name="settings_advanced_mod_title">モッドと前提 API</string>
     <string name="settings_mod_api_lock_title">モッド API のロック</string>
     <string name="settings_mod_api_lock_summary">オンの場合、Fabric / Quilt / Legacy Fabric を選ぶと対応する前提 API が自動で追加され、モッド管理から個別に削除・無効化できません。オフの場合、自動追加は行われず、手動でのインストール・削除・無効化が可能になります。前提 API をインストールするかどうかは自分で決められます。</string>
+    <string name="modpack_doctor_title">Modpack Doctor：インポート前チェック</string>
+    <string name="modpack_doctor_verdict_ok">問題は見つかりませんでした。インポートできます。</string>
+    <string name="modpack_doctor_verdict_warn">おそらくインポートできますが、先にリスクを確認してください：</string>
+    <string name="modpack_doctor_verdict_error">このパックはインストールに失敗する可能性が高いです：</string>
+    <string name="modpack_doctor_summary">形式：%1$s · Minecraft：%2$s · ローダー：%3$s · 必要な Java：%4$s · ファイル：%5$d 件 · 確認したリンク：%6$d 件、接続不可：%7$d 件</string>
+    <string name="modpack_doctor_unknown">不明</string>
+    <string name="modpack_doctor_continue">このままインポート</string>
+    <string name="modpack_doctor_issue_format_unknown">形式を認識できません。このパックは未対応の可能性があります。</string>
+    <string name="modpack_doctor_issue_game_version_missing">Minecraft のバージョンが宣言されていません。</string>
+    <string name="modpack_doctor_issue_java_unknown">Minecraft %1$s に必要な Java が分かりません。自動で選択します。</string>
+    <string name="modpack_doctor_issue_loader_missing">Mod ローダーが宣言されていません。Mod が読み込めない可能性があります。</string>
+    <string name="modpack_doctor_issue_no_files">ファイルが宣言されていません。</string>
+    <string name="modpack_doctor_issue_duplicate_path">ファイルが重複しています：%1$s</string>
+    <string name="modpack_doctor_issue_duplicate_mod">Mod が重複しています：%1$s（有効になるのは1つだけです）</string>
+    <string name="modpack_doctor_issue_missing_download">必須ファイルのダウンロード先がありません：%1$s</string>
+    <string name="modpack_doctor_issue_bad_url">ダウンロードリンクが無効です：%1$s</string>
+    <string name="modpack_doctor_issue_link_unreachable">ダウンロードリンクに現在接続できません：%1$s</string>
+    <string name="modpack_doctor_issue_links_skipped">チェックを速くするため、残り %1$s 件のリンクは未確認です。</string>
+    <string name="servers_radar_sort_default">並び替え：標準</string>
+    <string name="servers_radar_sort_latency">並び替え：遅延</string>
+    <string name="servers_radar_sort_players">並び替え：人数</string>
+    <string name="servers_radar_sort_recent">並び替え：最近</string>
+    <string name="servers_radar_sort_name">並び替え：名前</string>
 </resources>

@@ -2507,4 +2507,27 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="settings_mobilegl_sfpew_title">SimpleFPEWrapper mode</string>
     <string name="settings_mobilegl_sfpew_summary">Load MobileGL through SimpleFPEWrapper for older Minecraft versions (1.16.5 and below). Off means direct MobileGL mode.</string>
 
+    <string name="modpack_doctor_title">Modpack Doctor: pre-import check</string>
+    <string name="modpack_doctor_verdict_ok">No problems found. You can import it.</string>
+    <string name="modpack_doctor_verdict_warn">It can probably be imported, but check these risks first:</string>
+    <string name="modpack_doctor_verdict_error">This pack will likely fail to install. Details:</string>
+    <string name="modpack_doctor_summary">Format: %1$s · Minecraft: %2$s · Loader: %3$s · Java needed: %4$s · Files: %5$d · Links checked: %6$d, unreachable: %7$d</string>
+    <string name="modpack_doctor_unknown">unknown</string>
+    <string name="modpack_doctor_continue">Import anyway</string>
+    <string name="modpack_doctor_issue_format_unknown">Format not recognized; the launcher may not support this pack.</string>
+    <string name="modpack_doctor_issue_game_version_missing">No Minecraft version declared in the pack.</string>
+    <string name="modpack_doctor_issue_java_unknown">Cannot tell which Java version Minecraft %1$s needs; the launcher will pick automatically.</string>
+    <string name="modpack_doctor_issue_loader_missing">No mod loader declared; mods may not load.</string>
+    <string name="modpack_doctor_issue_no_files">The pack declares no files.</string>
+    <string name="modpack_doctor_issue_duplicate_path">Duplicate file entry: %1$s</string>
+    <string name="modpack_doctor_issue_duplicate_mod">Duplicate mod jar: %1$s (only one copy will take effect)</string>
+    <string name="modpack_doctor_issue_missing_download">Missing download for required file: %1$s</string>
+    <string name="modpack_doctor_issue_bad_url">Invalid download link: %1$s</string>
+    <string name="modpack_doctor_issue_link_unreachable">Download link unreachable right now: %1$s</string>
+    <string name="modpack_doctor_issue_links_skipped">%1$s more links were not checked to keep the check fast.</string>
+    <string name="servers_radar_sort_default">Sort: Default</string>
+    <string name="servers_radar_sort_latency">Sort: Latency</string>
+    <string name="servers_radar_sort_players">Sort: Players</string>
+    <string name="servers_radar_sort_recent">Sort: Recent</string>
+    <string name="servers_radar_sort_name">Sort: Name</string>
 </resources>

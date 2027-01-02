@@ -35,6 +35,7 @@ Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [Installing the game](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-game.md) |
 | [Installing mods](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-mod.md) |
 | [Installing modpacks](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-modpack.md) |
+| [Server radar](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/server-radar.md) |
 | [Installing resource packs](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-resourcepack.md) |
 | [Installing shaders](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-shader.md) |
 | [Installing or importing worlds](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/install-world.md) |

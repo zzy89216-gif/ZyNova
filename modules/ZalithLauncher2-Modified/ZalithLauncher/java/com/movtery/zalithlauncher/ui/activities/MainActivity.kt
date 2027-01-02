@@ -146,6 +146,7 @@ import com.movtery.zalithlauncher.viewmodel.LocalHomePageViewModel
 import com.movtery.zalithlauncher.viewmodel.LogShareViewModel
 import com.movtery.zalithlauncher.viewmodel.LogsUploadViewModel
 import com.movtery.zalithlauncher.viewmodel.ModpackConfirmUseMobileDataOperation
+import com.movtery.zalithlauncher.viewmodel.ModpackDoctorReportDialog
 import com.movtery.zalithlauncher.viewmodel.ModpackImportOperation
 import com.movtery.zalithlauncher.viewmodel.ModpackImportViewModel
 import com.movtery.zalithlauncher.viewmodel.ModpackVersionNameOperation
@@ -807,6 +808,14 @@ class MainActivity : BaseAppCompatActivity() {
                     operation = modpackImportViewModel.confirmMobileDataOperation,
                     onConfirmUse = { use ->
                         modpackImportViewModel.confirmUseMobileData(use)
+                    }
+                )
+
+                //整合包医生体检报告：解析后、安装前等用户决定继续
+                ModpackDoctorReportDialog(
+                    report = modpackImportViewModel.doctorReport,
+                    onConfirm = { continueImport ->
+                        modpackImportViewModel.confirmDoctorReport(continueImport)
                     }
                 )
 
