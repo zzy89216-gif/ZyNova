@@ -1,0 +1,11 @@
+{
+  "name": "皮肤查看",
+  "description": "官方示范插件：输入正版玩家名查公开皮肤预览；不读取你的登录账号",
+  "author": "zzy89216-gif",
+  "packageName": "com.zynova.official.skinviewer",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "downloadUrl": "https://github.com/zzy89216-gif/zynova-zzy89216-gif-skin-viewer/releases/download/v1.0.0/skin-viewer-1.0.0.apk",
+  "certSha256": "TODO: 正式签名后用 apksigner verify --print-certs 填真实指纹",
+  "homepage": "https://github.com/zzy89216-gif/zynova-zzy89216-gif-skin-viewer"
+}

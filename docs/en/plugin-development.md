@@ -588,6 +588,40 @@ repository `plugins/README.md`, `examples/plugin-sample/`,
 `examples/python-home-support/`
 
 
+## Official sample plugins (source templates, not listed)
+
+Three official sample plugins you can copy and adapt live in
+`examples/official-plugins/`; see the
+[official sample plugins README](../../examples/official-plugins/README.md).
+Each is a standalone APK project using only protocol v1 capabilities
+with no third-party dependencies:
+
+- **FPS Theme** (`fps-theme/`, capabilities
+  `home_card,theme,page,state,events`, no network): theme color presets
+  picked by display refresh-rate tier, a home card showing the current
+  instance, and event subscriptions refreshing the subtitle. The
+  protocol does not expose in-game FPS, so it never displays or fakes
+  an FPS number.
+- **Server List** (`server-list/`, capabilities `home_card,page`):
+  save your servers locally and ping latency / players / version / MOTD
+  from the plugin's own process. No SRV-record or Bedrock support.
+- **Skin Viewer** (`skin-viewer/`, capabilities `home_card,page`):
+  enter a premium player name to preview their public skin via Mojang's
+  public APIs. The protocol never provides account name / UUID / token,
+  so it cannot read your currently signed-in account's skin.
+
+**Status, plainly**: source only for now — no release signing, no
+published APK, **not listed in the workshop** (still 0 listings), not
+shipped with any stable release, and not verified on a real device.
+Draft workshop entries sit in
+`examples/official-plugins/workshop-prep/` on purpose, not in
+`plugins/listings/`: entering listings means being listed, and CI
+downloads the APK to verify its signing fingerprint. That folder's
+README lists the remaining steps (release signing, Release download
+link, device screenshots, listing PR). When copying, use your own
+package name and signing key; never reuse the official package names
+or list a debug-signed build.
+
 ## API v2 plugin extensions (in the current stable release, experimental)
 
 > **Version scope**: everything in this section shipped in the

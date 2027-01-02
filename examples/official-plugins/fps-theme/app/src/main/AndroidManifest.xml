@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:label="帧率主题"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <!-- 插件 Service：宿主绑定它并通过 Messenger 通信 -->
+        <service
+            android:name=".PluginService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.zynova.plugin.EXTENSION" />
+            </intent-filter>
+            <!-- 只用 v1 能力，声明 1 兼容最广；宿主接受 1..当前版本 -->
+            <meta-data
+                android:name="com.zynova.plugin.API_VERSION"
+                android:value="1" />
+            <!-- 能力最小声明：只写真正用到的，批准页会逐项列给用户 -->
+            <meta-data
+                android:name="com.zynova.plugin.CAPABILITIES"
+                android:value="home_card,theme,page,state,events" />
+            <meta-data
+                android:name="com.zynova.plugin.DESCRIPTION"
+                android:value="官方示范插件：按屏幕刷新率选主题配色预设，主页卡片显示当前实例；不读取游戏内帧率" />
+        </service>
+
+        <!-- 插件全屏页面（宿主从主页卡片/管理页拉起） -->
+        <activity
+            android:name=".PluginPageActivity"
+            android:exported="true"
+            android:label="帧率主题">
+            <intent-filter>
+                <action android:name="com.zynova.plugin.EXTENSION_PAGE" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

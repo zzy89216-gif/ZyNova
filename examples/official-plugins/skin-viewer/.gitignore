@@ -1,0 +1,8 @@
+# 签名材料永不进仓库：keystore 与密码只放本地 / CI Secrets
+*.jks
+*.keystore
+keystore.properties
+.gradle/
+build/
+app/build/
+local.properties
