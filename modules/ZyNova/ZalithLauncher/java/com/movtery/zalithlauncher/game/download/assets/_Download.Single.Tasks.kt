@@ -202,6 +202,11 @@ private fun downloadSingleFile(
                             .platformDownloadUrl()
                             .mapMCIMMirrorUrls(),
                         sha1 = version.platformSha1(),
+                        expectedSize = version.platformFileSize(),
+                        strictSizeCheck = version.platformFileSize() > 0L,
+                        requireArchiveHeader =
+                            com.movtery.zalithlauncher.game.download.engine
+                                .isArchiveFileName(version.platformFileName()),
                         outputFile = file.ensureParentDirectory(),
                         sizeCallback = { size ->
                             downloadedSize += size

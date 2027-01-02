@@ -245,6 +245,11 @@ object ResourceDownloadManager {
                     urls = request.downloadUrls,
                     outputFile = target,
                     sha1 = request.sha1,
+                    expectedSize = request.size,
+                    strictSizeCheck = request.size > 0L,
+                    requireArchiveHeader =
+                        com.movtery.zalithlauncher.game.download.engine
+                            .isArchiveFileName(request.fileName),
                     sizeCallback = { delta ->
                         val current = downloadedBytes.addAndGet(delta)
                         onProgress(
@@ -292,3 +297,4 @@ object ResourceDownloadManager {
     /** 下载过程中产生的临时文件后缀 */
     private const val TEMP_FILE_SUFFIX = ".part"
 }
+

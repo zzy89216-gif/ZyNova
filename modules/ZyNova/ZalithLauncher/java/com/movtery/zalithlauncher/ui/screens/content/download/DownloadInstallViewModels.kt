@@ -45,6 +45,8 @@ import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.download.InstallTargetRegistry
 import com.movtery.zalithlauncher.game.download.assets.platform.Platform
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformVersion
+import com.movtery.zalithlauncher.game.download.assets.platform.bbsmc.BbsmcDownload
+import com.movtery.zalithlauncher.game.download.assets.platform.bbsmc.BbsmcVersion
 import com.movtery.zalithlauncher.game.download.assets.platform.getVersions
 import com.movtery.zalithlauncher.game.download.game.GameDownloadInfo
 import com.movtery.zalithlauncher.game.download.game.GameInstaller
@@ -561,15 +563,21 @@ class ModPackViewModel : ViewModel() {
                     .initAll(projectId)
             }
                 .onSuccess { versions ->
-                    //initAll 已按发布时间倒序，第一个就是最新版本
-                    val version = versions.firstOrNull()
+                    //initAll 已按发布时间倒序；一键只选有直链的最新版。
+                    //BBSMC 网盘版链接为空、大小 0，选了只会硬下空链接报错。
+                    val version = versions.firstOrNull { it.isDirectDownloadable() }
                     if (version == null) {
-                        //不要给用户一句英文的 "No downloadable version"：
-                        //指引他换一个整合包 / 去详情页选版本
+                        //没有直链版：有网盘版就明说去网盘，没有才说无可用版本
+                        val hasDisk = versions.any {
+                            (it as? BbsmcVersion)?.download() is BbsmcDownload.Disk
+                        }
                         operations.add(
                             ModPackInstallOperation.Error(
                                 IllegalStateException(
-                                    context.getString(R.string.download_modpack_no_version)
+                                    context.getString(
+                                        if (hasDisk) R.string.download_modpack_disk_only_hint
+                                        else R.string.download_modpack_no_version
+                                    )
                                 )
                             )
                         )
@@ -601,6 +609,22 @@ class ModPackViewModel : ViewModel() {
         version: PlatformVersion,
         iconUrl: String?
     ) {
+        //网盘版不进安装流程：版本列表点行、一键按钮都走这里，统一分流提示去网盘，
+        //不要让安装器拿空链接硬下再报英文错。
+        if (!version.isDirectDownloadable()) {
+            val isDisk = (version as? BbsmcVersion)?.download() is BbsmcDownload.Disk
+            operations.add(
+                ModPackInstallOperation.Error(
+                    IllegalStateException(
+                        context.getString(
+                            if (isDisk) R.string.download_modpack_disk_only_hint
+                            else R.string.download_modpack_no_version
+                        )
+                    )
+                )
+            )
+            return
+        }
         if (isBusy(version.platformId())) {
             Logger.info(
                 "InstallModpack",
@@ -810,4 +834,15 @@ class ModPackViewModel : ViewModel() {
         }
         //不主动取消安装：安装跑在 TaskSystem.appScope 上，是「后台静默」的
     }
+}
+
+
+
+/** 有没有能直接下载的文件：链接是 http 且大小大于 0。网盘版两者都不满足。 */
+private fun PlatformVersion.isDirectDownloadable(): Boolean {
+    //还没初始化的版本先放行，安装器里会补初始化并做最后一道兜底；
+    //这里直接读链接可能撞 lateinit 崩溃。BBSMC 恒为已初始化，网盘版能在这里拦住。
+    if (!isFileInitialized) return true
+    return platformDownloadUrl().let { it.startsWith("https://") || it.startsWith("http://") } &&
+        platformFileSize() > 0L
 }

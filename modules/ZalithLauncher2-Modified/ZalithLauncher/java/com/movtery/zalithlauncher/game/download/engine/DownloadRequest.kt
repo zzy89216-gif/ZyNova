@@ -47,8 +47,16 @@ class DownloadRequest(
     val urls: List<String>,
     val targetFile: File,
     val sha1: String? = null,
-    /** 已知的文件大小，未知时传 -1；仅用于预分配与进度统计，最终以实际响应为准 */
+    /** 已知的文件大小，未知时传 -1；用于预分配与进度统计 */
     val expectedSize: Long = -1L,
+    /**
+     * 严格大小校验：实际下载字节数必须与 [expectedSize] 一致。
+     * 资源下载（整合包/模组/光影）开启——BBSMC 直链曾返回 55B 验证码拦截页，
+     * 不校验就会把拦截页当真文件装上。游戏库等大小可能过时的场景不开。
+     */
+    val strictSizeCheck: Boolean = false,
+    /** ZIP/JAR 头校验：整合包/模组/光影/资源包都是 ZIP 容器，拦截页过不了这关 */
+    val requireArchiveHeader: Boolean = false,
     /** 调用方附带的上下文对象，在进度与成功回调中原样带回 */
     val tag: Any? = null
 ) {
@@ -57,6 +65,43 @@ class DownloadRequest(
     }
 
     override fun toString(): String = targetFile.name
+}
+
+/** 文件名是不是 ZIP 容器（整合包/模组/光影/资源包）：决定要不要做 ZIP 头校验 */
+fun isArchiveFileName(fileName: String): Boolean {
+    val lower = fileName.lowercase()
+    return lower.endsWith(".zip") || lower.endsWith(".jar") ||
+        lower.endsWith(".mrpack") || lower.endsWith(".litemod")
+}
+
+/** ZIP 头是否成立：普通条目 PK\x03\x04、空包 PK\x05\x06、跨卷 PK\x07\x08 */
+fun hasArchiveHeader(header: ByteArray): Boolean =
+    header.size >= 4 && header[0] == 'P'.code.toByte() && header[1] == 'K'.code.toByte() &&
+        ((header[2] == 3.toByte() && header[3] == 4.toByte()) ||
+            (header[2] == 5.toByte() && header[3] == 6.toByte()) ||
+            (header[2] == 7.toByte() && header[3] == 8.toByte()))
+
+/**
+ * 下载内容校验（纯逻辑，可单测）：不对就返回给用户看的人话，null 表示通过。
+ * @param downloadedBytes 实际下载字节数（不是预分配后的文件长度）
+ */
+fun downloadContentMismatch(
+    fileName: String,
+    expectedSize: Long,
+    strictSizeCheck: Boolean,
+    downloadedBytes: Long,
+    header: ByteArray,
+    requireArchiveHeader: Boolean
+): String? {
+    if (requireArchiveHeader && !hasArchiveHeader(header)) {
+        return "下载到的不是真文件（只有 $downloadedBytes B，格式也不对），" +
+            "多半是下载源返回了验证码/拦截页。稍后重试，或换个版本、去网盘下载。"
+    }
+    if (strictSizeCheck && expectedSize > 0 && downloadedBytes != expectedSize) {
+        return "下载到的文件大小不对（应为 $expectedSize B，实际 $downloadedBytes B），" +
+            "多半是下载源返回了验证码/拦截页。稍后重试，或换个版本、去网盘下载。"
+    }
+    return null
 }
 
 /** 沿因果链查找第一个 HTTP 状态异常，用于调用方识别 404 等语义 */
@@ -128,3 +173,4 @@ class HttpResultException(
     val code: Int,
     message: String
 ) : IOException(message)
+

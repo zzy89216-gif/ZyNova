@@ -25,6 +25,9 @@ import com.movtery.zalithlauncher.game.download.assets.platform.PlatformClasses
 import com.movtery.zalithlauncher.game.download.assets.platform.PlatformSearchFilter
 import com.movtery.zalithlauncher.game.download.assets.platform.SearchPlatform
 import com.movtery.zalithlauncher.game.download.assets.platform.UnsupportedClassesException
+import com.movtery.zalithlauncher.game.download.engine.downloadContentMismatch
+import com.movtery.zalithlauncher.game.download.engine.hasArchiveHeader
+import com.movtery.zalithlauncher.game.download.engine.isArchiveFileName
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertFalse
 import junit.framework.TestCase.assertTrue
@@ -193,4 +196,54 @@ class BbsmcTest {
         assertEquals(2048L, version.platformFileSize())
         assertEquals(null, version.platformSha1())
     }
+
+    @Test
+    fun guardPage55BytesIsRejected() {
+        //BBSMC CDN 直链实测返回 55B 验证码拦截页，不是真文件
+        val guard = "<script src=\"/_guard/html.js?js=captcha_html\"></script>"
+        assertEquals(55, guard.toByteArray().size)
+        val mismatch = downloadContentMismatch(
+            fileName = "shader.zip",
+            expectedSize = 1_000_000L,
+            strictSizeCheck = true,
+            downloadedBytes = 55L,
+            header = guard.toByteArray().copyOf(4),
+            requireArchiveHeader = true
+        )
+        assertTrue(mismatch != null && mismatch.contains("55"))
+    }
+
+    @Test
+    fun sizeMismatchIsRejectedEvenWithZipHeader() {
+        val mismatch = downloadContentMismatch(
+            fileName = "pack.zip",
+            expectedSize = 2048L,
+            strictSizeCheck = true,
+            downloadedBytes = 1024L,
+            header = byteArrayOf('P'.code.toByte(), 'K'.code.toByte(), 3, 4),
+            requireArchiveHeader = true
+        )
+        assertTrue(mismatch != null)
+    }
+
+    @Test
+    fun realArchivePasses() {
+        assertTrue(hasArchiveHeader(byteArrayOf('P'.code.toByte(), 'K'.code.toByte(), 3, 4)))
+        assertFalse(hasArchiveHeader("<scr".toByteArray()))
+        assertTrue(isArchiveFileName("a.mrpack"))
+        assertTrue(isArchiveFileName("a.jar"))
+        assertFalse(isArchiveFileName("a.png"))
+        assertEquals(
+            null,
+            downloadContentMismatch(
+                fileName = "pack.zip",
+                expectedSize = 2048L,
+                strictSizeCheck = true,
+                downloadedBytes = 2048L,
+                header = byteArrayOf('P'.code.toByte(), 'K'.code.toByte(), 3, 4),
+                requireArchiveHeader = true
+            )
+        )
+    }
 }
+

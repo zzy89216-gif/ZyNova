@@ -301,6 +301,7 @@
     <string name="download_assets_bbsmc_disk_title">Download from cloud drive</string>
     <string name="download_assets_bbsmc_disk_text">This pack is on a cloud drive. Tap confirm to download it there, then import it here.</string>
     <string name="download_assets_bbsmc_disk_pick">This pack is on a cloud drive. Pick one to download it, then import it here.</string>
+    <string name="download_modpack_disk_only_hint">This modpack is only on a cloud drive and cannot be downloaded in the launcher. Open its page, pick a version, download it from the cloud drive, then import it here.</string>
     <string name="download_assets_filter_search_name">Search Name</string>
     <string name="download_assets_filter_search_platform">Target Platform</string>
     <string name="download_assets_filter_game_version">Game Version</string>
@@ -2584,3 +2585,4 @@ Depending on the capabilities it declared below, it can add home cards, change t
     <string name="advanced_auth_cancel">Cancel and return to genuine sign-in</string>
     <string name="advanced_auth_next">Next</string>
 </resources>
+
