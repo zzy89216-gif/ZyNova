@@ -44,7 +44,17 @@ object SdlTextSender {
     @JvmStatic
     fun sendChar(character: Char) {
         if (!SdlBridge.sdlEnabled) return
+        // 按实体键盘顺序转发：按键按下 -> 文本 -> 按键抬起。只发文本时，
+        // 只监听按键事件的自定义文本框（模组/插件独立 UI）收不到；
+        // 原版输入框只在文本事件插入，不会重复。
+        val keyCode = EfficientAndroidLWJGLKeycode.getAndroidKeycode(character)
+        if (keyCode != KeyEvent.KEYCODE_UNKNOWN) {
+            SDLActivity.onNativeKeyDown(keyCode)
+        }
         SDLActivity.onNativeTextInput(character.toString())
+        if (keyCode != KeyEvent.KEYCODE_UNKNOWN) {
+            SDLActivity.onNativeKeyUp(keyCode)
+        }
     }
 
     @JvmStatic

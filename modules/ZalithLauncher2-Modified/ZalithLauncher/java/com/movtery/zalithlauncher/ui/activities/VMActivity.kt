@@ -129,6 +129,7 @@ import com.movtery.zalithlauncher.ui.base.ObserveFullScreenSetting
 import com.movtery.zalithlauncher.ui.components.rememberBoxSize
 import com.movtery.zalithlauncher.ui.control.input.HidableInputLayout
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
+import com.movtery.zalithlauncher.ui.control.input.TouchCharInput
 import com.movtery.zalithlauncher.ui.control.mouse.TouchCoordinateMapping
 import com.movtery.zalithlauncher.ui.screens.game.elements.OpenFolderLayer
 import com.movtery.zalithlauncher.ui.screens.game.elements.OpenFolderOperation
@@ -314,7 +315,23 @@ class VMViewModel : ViewModel() {
             return
         }
         forEach { char ->
-            sender.sendChar(char)
+            // IME 提交文本按实体键盘转发：有对应键的字符发按键按下/抬起并带
+            // 字符（sendKeycode 内含 char 事件），只监听 keyPressed 的自定义
+            // 文本框（模组/插件独立 UI，如服务器登录密码框）才能收到；原版
+            // EditBox 只在 charTyped 插入，不会重复。无对应键（中文等）仍只
+            // 发字符。JAR/AWT 模式保持原发送方式。
+            val glfwKey = TouchCharInput.glfwKeycodeForChar(char)
+            if (sender == LWJGLCharSender && glfwKey >= 0) {
+                var mods = CallbackBridge.getCurrentMods() and
+                    (LwjglGlfwKeycode.GLFW_MOD_CONTROL or LwjglGlfwKeycode.GLFW_MOD_ALT).inv()
+                if (TouchCharInput.needsShiftForChar(char)) {
+                    mods = mods or LwjglGlfwKeycode.GLFW_MOD_SHIFT
+                }
+                CallbackBridge.sendKeycode(glfwKey, char, 0, mods, true)
+                CallbackBridge.sendKeycode(glfwKey, char, 0, mods, false)
+            } else {
+                sender.sendChar(char)
+            }
         }
     }
 

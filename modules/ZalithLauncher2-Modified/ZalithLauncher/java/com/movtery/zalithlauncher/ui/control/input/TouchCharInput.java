@@ -521,6 +521,51 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
         return builder.toString();
     }
 
+    /**
+     * IME 提交字符对应的 GLFW 键码（无对应实体键返回 -1）。
+     * 游戏内自定义文本框（模组/插件独立 UI）不少只监听 keyPressed、
+     * 不监听 charTyped：IME 只发字符事件时键盘能唤出却打不进字。
+     * 转发时按实体键盘补齐按键按下/抬起 + 字符，两种文本框都能收到，
+     * 原版 EditBox 只在 charTyped 插入、不会重复。
+     * GLFW 可打印键码与 ASCII 一致（字母取大写键码）。
+     */
+    public static int glfwKeycodeForChar(char c) {
+        if (c >= 'a' && c <= 'z') return c - 'a' + 'A';
+        if (c >= 'A' && c <= 'Z') return c;
+        if (c >= '0' && c <= '9') return c;
+        switch (c) {
+            case ' ': return 32; // GLFW_KEY_SPACE
+            case '\'': case '"': return 39; // GLFW_KEY_APOSTROPHE
+            case ',': case '<': return 44; // GLFW_KEY_COMMA
+            case '-': case '_': return 45; // GLFW_KEY_MINUS
+            case '.': case '>': return 46; // GLFW_KEY_PERIOD
+            case '/': case '?': return 47; // GLFW_KEY_SLASH
+            case ';': case ':': return 59; // GLFW_KEY_SEMICOLON
+            case '=': case '+': return 61; // GLFW_KEY_EQUAL
+            case '[': case '{': return 91; // GLFW_KEY_LEFT_BRACKET
+            case '\\': case '|': return 92; // GLFW_KEY_BACKSLASH
+            case ']': case '}': return 93; // GLFW_KEY_RIGHT_BRACKET
+            case '`': case '~': return 96; // GLFW_KEY_GRAVE_ACCENT
+            case '!': return '1';
+            case '@': return '2';
+            case '#': return '3';
+            case '$': return '4';
+            case '%': return '5';
+            case '^': return '6';
+            case '&': return '7';
+            case '*': return '8';
+            case '(': return '9';
+            case ')': return '0';
+            default: return -1;
+        }
+    }
+
+    /** 该字符在实体键盘上是否需要 Shift（大写字母与上档符号） */
+    public static boolean needsShiftForChar(char c) {
+        if (c >= 'A' && c <= 'Z') return true;
+        return "!@#$%^&*()_+{}|:\"<>?~".indexOf(c) >= 0;
+    }
+
     private boolean canDeleteText() {
         Editable text = getText();
         if (text == null || text.length() == 0) {

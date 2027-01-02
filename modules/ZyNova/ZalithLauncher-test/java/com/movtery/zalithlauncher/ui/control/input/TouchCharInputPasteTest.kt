@@ -16,6 +16,8 @@
 package com.movtery.zalithlauncher.ui.control.input
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TouchCharInputPasteTest {
@@ -42,6 +44,44 @@ class TouchCharInputPasteTest {
     fun `pure newline strips to empty so caller treats it as enter`() {
         assertEquals("", TouchCharInput.stripNewlines("\n"))
         assertEquals("", TouchCharInput.stripNewlines("\r\n"))
+    }
+
+    @Test
+    fun `glfw keycode mapping covers password characters`() {
+        // 密码常用字符都必须有对应实体键，只监听 keyPressed 的
+        // 自定义文本框靠按键事件收字
+        assertEquals('A'.code, TouchCharInput.glfwKeycodeForChar('a'))
+        assertEquals('A'.code, TouchCharInput.glfwKeycodeForChar('A'))
+        assertEquals('Z'.code, TouchCharInput.glfwKeycodeForChar('z'))
+        assertEquals('0'.code, TouchCharInput.glfwKeycodeForChar('0'))
+        assertEquals('9'.code, TouchCharInput.glfwKeycodeForChar('9'))
+        assertEquals(32, TouchCharInput.glfwKeycodeForChar(' '))
+        assertEquals(45, TouchCharInput.glfwKeycodeForChar('-'))
+        assertEquals(45, TouchCharInput.glfwKeycodeForChar('_'))
+        assertEquals(46, TouchCharInput.glfwKeycodeForChar('.'))
+        assertEquals('1'.code, TouchCharInput.glfwKeycodeForChar('!'))
+        assertEquals('2'.code, TouchCharInput.glfwKeycodeForChar('@'))
+        assertEquals('8'.code, TouchCharInput.glfwKeycodeForChar('*'))
+        assertEquals(92, TouchCharInput.glfwKeycodeForChar('\\'))
+    }
+
+    @Test
+    fun `characters without a physical key return minus one`() {
+        assertEquals(-1, TouchCharInput.glfwKeycodeForChar('你'))
+        assertEquals(-1, TouchCharInput.glfwKeycodeForChar('é'))
+        assertEquals(-1, TouchCharInput.glfwKeycodeForChar('\n'))
+    }
+
+    @Test
+    fun `shift detection for uppercase and shifted symbols`() {
+        assertTrue(TouchCharInput.needsShiftForChar('A'))
+        assertTrue(TouchCharInput.needsShiftForChar('!'))
+        assertTrue(TouchCharInput.needsShiftForChar('_'))
+        assertTrue(TouchCharInput.needsShiftForChar('?'))
+        assertFalse(TouchCharInput.needsShiftForChar('a'))
+        assertFalse(TouchCharInput.needsShiftForChar('1'))
+        assertFalse(TouchCharInput.needsShiftForChar('-'))
+        assertFalse(TouchCharInput.needsShiftForChar(' '))
     }
 
     @Test

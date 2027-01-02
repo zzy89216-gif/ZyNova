@@ -233,8 +233,21 @@ public class CallbackBridge {
         nativeSendCharMods(keychar, modifiers);
         nativeSendChar(keychar);
         if (!SdlBridge.getSdlEnabled()) return;
-        SDLActivity.onNativeKeyDown(EfficientAndroidLWJGLKeycode.getAndroidKeycode(keychar));
-        SDLActivity.onNativeKeyUp(EfficientAndroidLWJGLKeycode.getAndroidKeycode(keychar));
+        try {
+            int androidKeycode = EfficientAndroidLWJGLKeycode.getAndroidKeycode(keychar);
+            if (androidKeycode != KeyEvent.KEYCODE_UNKNOWN) {
+                SDLActivity.onNativeKeyDown(androidKeycode);
+            }
+            // 与 sendKeycode 对齐：游戏只在 SDL_EVENT_TEXT_INPUT 里插入字符，
+            // 只发按键按下/抬起时 SDL 游戏内文本框打不进字。
+            if (isTextEventChar(keychar, modifiers) && SDLActivity.isSDLTextInputActive()) {
+                SDLActivity.onNativeTextInput(String.valueOf(keychar));
+            }
+            if (androidKeycode != KeyEvent.KEYCODE_UNKNOWN) {
+                SDLActivity.onNativeKeyUp(androidKeycode);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     public static void sendKeyPress(int keyCode, int modifiers, boolean status) {
