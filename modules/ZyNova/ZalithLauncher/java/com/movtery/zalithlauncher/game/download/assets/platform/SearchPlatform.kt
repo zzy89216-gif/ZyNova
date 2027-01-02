@@ -74,13 +74,6 @@ enum class SearchPlatform(
         platform = Platform.MODRINTH,
         displayName = Platform.MODRINTH.displayName,
         textRes = R.string.download_assets_platform_modrinth
-    ),
-
-    @SerialName("BBSMC")
-    BBSMC(
-        platform = Platform.BBSMC,
-        displayName = Platform.BBSMC.displayName,
-        textRes = R.string.download_assets_platform_bbsmc
     );
 
     /** 是否为「同时搜索全部来源」 */
@@ -91,11 +84,7 @@ enum class SearchPlatform(
         get() = this == ALL || platform == Platform.CURSEFORGE
 
     companion object {
-        /** 需要聚合搜索的全部具体来源 */
-        /**
-         * 聚合搜索包含的来源。BBSMC 不进聚合，单独选了才搜，
-         * 避免网盘包混进默认结果让用户以为都能一键装。
-         */
+        /** 聚合搜索包含的全部具体来源 */
         val ALL_PLATFORMS: List<Platform> = listOf(Platform.CURSEFORGE, Platform.MODRINTH)
 
         /**
@@ -104,7 +93,6 @@ enum class SearchPlatform(
         fun of(platform: Platform): SearchPlatform = when (platform) {
             Platform.CURSEFORGE -> CURSEFORGE
             Platform.MODRINTH -> MODRINTH
-            Platform.BBSMC -> BBSMC
         }
     }
 }

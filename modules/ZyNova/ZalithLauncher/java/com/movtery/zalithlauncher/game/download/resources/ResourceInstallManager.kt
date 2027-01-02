@@ -103,9 +103,9 @@ sealed class ResourceMatchException(
      * 手动安装会和自动加入的那一份形成两个副本。
      * 该开关关闭后不会再抛出这个异常。
      */
-    /** 只有网盘版，启动器下载不了，要去详情页点地址跳转下载 */
-    class DiskOnly : ResourceMatchException(
-        "This resource is only available via an external download page"
+    /** 没有可直接下载的文件 */
+    class NoDownloadableFile : ResourceMatchException(
+        "This resource has no directly downloadable file"
     )
 
     class Blacklisted : ResourceMatchException(
@@ -302,10 +302,10 @@ object ResourceInstallManager {
         if (!type.requiresLoader) {
             sorted.firstOrNull { it.file != null }?.let { return it }
         }
-        //版本都在但全是网盘版（没直链文件）：明说去详情页跳转下载，
+        //版本都在但全没有直链文件：明说没有可下载文件，
         //不要误报成实例不兼容。
         if (sorted.isNotEmpty() && sorted.all { it.file == null }) {
-            throw ResourceMatchException.DiskOnly()
+            throw ResourceMatchException.NoDownloadableFile()
         }
         throw ResourceMatchException.NoCompatibleVersion(info.minecraftVersion, loaderName)
     }

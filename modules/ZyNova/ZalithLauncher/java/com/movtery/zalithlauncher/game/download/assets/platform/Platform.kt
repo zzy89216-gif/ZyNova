@@ -49,7 +49,5 @@ enum class Platform(val displayName: String): Parcelable {
     @SerialName("CURSEFORGE")
     CURSEFORGE("CurseForge"),
     @SerialName("MODRINTH")
-    MODRINTH("Modrinth"),
-    @SerialName("BBSMC")
-    BBSMC("BBSMC")
+    MODRINTH("Modrinth")
 }

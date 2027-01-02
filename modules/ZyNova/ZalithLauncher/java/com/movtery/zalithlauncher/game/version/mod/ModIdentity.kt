@@ -157,8 +157,6 @@ object ModIdentity {
             when (platform) {
                 Platform.MODRINTH -> projectId.equals(api.modrinthId, ignoreCase = true)
                 Platform.CURSEFORGE -> api.curseForgeId?.let { projectId == it } == true
-                //BBSMC 项目 ID 未核实与受保护组件的对应关系，不认，宁缺勿错
-                Platform.BBSMC -> false
             }
         }
 

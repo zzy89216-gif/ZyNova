@@ -30,7 +30,7 @@ Inventory first, sample page (renderer settings) with before/after, then page by
 ## Safety (do not break features)
 Changing UI must not break features, especially must not make the app fail to open.
 - Before starting, confirm the current build compiles and opens; work on a branch; record pre-existing issues first.
-- List every button, switch and entry per page, especially ZyNova additions (AI, Music, Plugin, Workshop, Favorites, BBSMC); verify each still exists and works after the change.
+- List every button, switch and entry per page, especially ZyNova additions (AI, Music, Plugin, Workshop, Favorites); verify each still exists and works after the change.
 - UI only: do not change storage keys, data formats, navigation arguments or launch logic; ask zhou first if unavoidable.
 - Search for usages before deleting code.
 - One page at a time: compile, install, open, check against the feature list, then move on.

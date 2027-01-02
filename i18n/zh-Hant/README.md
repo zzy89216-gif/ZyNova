@@ -26,7 +26,7 @@
 <p align="center"><sub>預計累計裝機量 6,000+ 為維護者根據各渠道分發、下載等記錄估算，非精確統計；80% 為 2026-12-27 對 300 名用戶的調查。</sub></p>
 
 > 28.9.9（versionCode 2899000）為正式版，主下載為 28.9.9 通用包。Discord 遊戲狀態（實驗性）已轉正：主界面發呆、遊戲內正在玩，退出遊戲回發呆，圖示開箱即有。
-> 最新測試版 28.9.12（2027-01-02，預發布，未真機驗證）只在 [Release 資產](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.12)，主下載仍為正式版 28.9.9 通用包。
+> 最新測試版 28.9.13（2027-01-02，預發布，未真機驗證）只在 [Release 資產](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.13)，主下載仍為正式版 28.9.9 通用包。
 
 > 📌 **Latest stable: 28.9.9** (universal APK, Android 8.0+) · [Download](https://github.com/zzy89216-gif/ZyNova/releases/download/v28.9.9/ZyNova-28.9.9.apk)
 
@@ -48,7 +48,7 @@ Android 8.0 以上；下載 APK 後直接安裝，首次啟動依畫面提示操
 | 定位 | 基於上游深度修改，獨立名稱、包名、倉庫與發佈，非官方；GPL-3.0 + 附加條款 | 上游原版；GPL-3.0 + 附加命名條款 |
 | AI 助手 | 53 個工具，可查版本、裝資源、改設定、分析崩潰；自備 API Key | 無內建 AI Agent |
 | 裝模組前置 | 快捷安裝、收藏快捷下載、AI 安裝自動遞迴必需前置；詳情頁只裝所選，前置手動裝 | 下載彈窗必裝前置預設勾選，隨資源遞迴安裝 |
-| 資源來源 | Modrinth / CurseForge / BBSMC 實驗性（選全部不顯示、需單獨選 BBSMC 來源；標註來源；BBSMC 網盤包跳轉網盤下載後本地匯入，不代表推薦或授權） | Modrinth / CurseForge |
+| 資源來源 | Modrinth / CurseForge | Modrinth / CurseForge |
 | 收藏與歸檔 | 資源收藏 + 快捷下載；本地歸檔、SHA-256 去重 | 資源收藏 + 快捷下載；無本地歸檔 |
 | 渲染器 | 6 個：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo（實驗）/ Krypton Wrapper / MobileGL（實驗） | 7 個：Krypton Wrapper / GL4ES / Kopper Zink 等，可裝渲染器插件 |
 | Vulkan 驅動 | 內建 Turnip / PanVK / PurpleVK | 內建 Turnip 24.3.4；其餘經驅動插件接入 |

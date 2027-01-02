@@ -440,7 +440,7 @@ class FileDownloader(
     private fun checkStatus(response: Response, rangeFrom: Long, rangedRequest: Boolean, source: SourceSet.Source, chain: SegmentChain): ResponseBody {
         val code = response.code
         val body = response.body ?: throw HttpResultException(code, "Empty body")
-        //BBSMC CDN 被验证码挡时返回 200 + 55B HTML 拦截页：
+        //CDN 被验证码挡时返回 200 + 55B HTML 拦截页：
         //资源下载（严格大小/压缩包）拿到 HTML 立刻判失败，不要当文件流慢慢重试。
         if ((request.requireArchiveHeader || request.strictSizeCheck) &&
             body.contentType()?.subtype?.contains("html", ignoreCase = true) == true
@@ -545,7 +545,7 @@ class FileDownloader(
     }
 
     private suspend fun verifyAndCommit(partFile: File, target: File, downloadedBytes: Long) {
-        //大小 + ZIP/JAR 头校验排在 sha1 前面：BBSMC 的 sha1 不可信已停用，
+        //大小 + ZIP/JAR 头校验排在 sha1 前面：来源 sha1 不可信已停用，
         //55B 验证码拦截页只能靠这两关拦下，不能当真文件提交。
         val header = ByteArray(4)
         val headerRead = runCatching {

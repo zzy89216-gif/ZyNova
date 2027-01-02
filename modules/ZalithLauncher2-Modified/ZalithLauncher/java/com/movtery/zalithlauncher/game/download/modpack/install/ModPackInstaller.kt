@@ -294,7 +294,7 @@ class ModPackInstaller(
                         val downloadUrl = version.platformDownloadUrl()
                         if (!downloadUrl.startsWith("http") || version.platformFileSize() <= 0L) {
                             throw java.io.IOException(
-                                context.getString(R.string.download_modpack_disk_only_hint)
+                                context.getString(R.string.download_modpack_no_downloadable_file)
                             )
                         }
                         downloadFileFromSources(

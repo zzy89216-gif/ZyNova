@@ -40,7 +40,6 @@ import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.game.addons.mirror.MirrorPriority
 import com.movtery.zalithlauncher.game.addons.mirror.resolveMirrorPriority
 import com.movtery.zalithlauncher.game.download.assets.mapExceptionToMessage
-import com.movtery.zalithlauncher.game.download.assets.platform.bbsmc.BbsmcSearcher
 import com.movtery.zalithlauncher.game.download.assets.platform.curseforge.CurseForgeSearcher
 import com.movtery.zalithlauncher.game.download.assets.platform.curseforge.MCIM_CURSEFORGE_API
 import com.movtery.zalithlauncher.game.download.assets.platform.modrinth.MCIM_MODRINTH_API
@@ -72,8 +71,6 @@ private val mirrorModrinthSearcher = ModrinthSearcher(
     api = MCIM_MODRINTH_API,
     source = "MCIM Modrinth"
 )
-
-private val bbsmcSearcher = BbsmcSearcher()
 
 private val curseForgeSearcher = CurseForgeSearcher()
 private val mirrorCurseForgeSearcher = CurseForgeSearcher(
@@ -281,11 +278,6 @@ suspend fun searchAssets(
                             platformClasses = platformClasses
                         )
                     }
-                    Platform.BBSMC -> bbsmcSearcher.searchAssets(
-                        query = query,
-                        searchFilter = searchFilter,
-                        platformClasses = platformClasses
-                    )
                 }
                 lastResult = r
                 if (r.getAssetsPage(platformClasses).data.isNotEmpty()) break
@@ -336,10 +328,6 @@ suspend fun getVersions(
             pageCallback = pageCallback
         )
     }
-    Platform.BBSMC -> bbsmcSearcher.getVersions(
-        projectID = projectID,
-        pageCallback = pageCallback
-    )
 }
 
 /**
@@ -360,7 +348,6 @@ suspend fun getVersionById(
     ) { searcher ->
         searcher.getVersionById(versionID)
     }
-    Platform.BBSMC -> bbsmcSearcher.getVersionById(versionID)
 }
 
 
@@ -403,7 +390,6 @@ suspend fun <E> getProject(
             ) { searcher ->
                 searcher.getProject(projectID)
             }
-            Platform.BBSMC -> bbsmcSearcher.getProject(projectID)
         }
     }.fold(
         onSuccess = onSuccess,
@@ -437,7 +423,6 @@ suspend fun getProjectByVersion(
         ) { searcher ->
             searcher.getProject(projectId)
         }
-        Platform.BBSMC -> bbsmcSearcher.getProject(projectId)
     }
 }
 

@@ -74,7 +74,7 @@ export const zh = {
         ['定位', '基于上游深度修改，独立名称、包名、仓库与发布，非官方；GPL-3.0 + 附加条款', '上游原版；GPL-3.0 + 附加命名条款'],
         ['AI 助手', '53 个工具，可查版本、装资源、改配置、分析崩溃；自备 API Key，费用按服务商计价', '无内置 AI Agent'],
         ['装模组前置', '快捷安装（从版本管理进入）、收藏快捷下载、AI 安装自动递归下载必需前置；普通详情页安装只装所选文件，前置在弹窗里列出、点开手动装', '普通下载弹窗必装前置默认勾选（已装的不勾）、可选前置默认不勾，随主资源递归安装；快捷下载同样自动带必需前置'],
-        ['资源来源', 'Modrinth / CurseForge / BBSMC 实验性（选全部不显示、需单独选 BBSMC 来源；标注来源；BBSMC 网盘包跳转网盘下载后本地导入，不代表推荐或授权）', 'Modrinth / CurseForge'],
+        ['资源来源', 'Modrinth / CurseForge', 'Modrinth / CurseForge'],
         ['收藏与归档', '资源收藏 + 快捷下载（仅从版本管理进入时显示）；本地归档导入私有目录、SHA-256 去重', '资源收藏 + 快捷下载；无本地归档'],
         ['渲染器', '6 个：MobileGlues / Ironized Zink / GL4ES / LTW-Turbo（实验，arm64）/ Krypton Wrapper（arm64）/ MobileGL（实验，arm64）；启动按游戏版本与设备自动回退', '7 个：Krypton Wrapper / GL4ES / Kopper Zink / MobileGlues / VirGL / Freedreno (Adreno) / Panfrost (Mali)，另可装渲染器插件'],
         ['Vulkan 驱动', '内置 Turnip / PanVK / PurpleVK，GPU 不匹配回落系统驱动', '内置 Turnip 24.3.4；PanVK 等经 FCL 驱动插件接入，可选用系统驱动'],
@@ -208,7 +208,7 @@ export const zh = {
     renderer: { eyebrow: '渲染器', h2a: '6 个渲染器，', h2b: '按设备选', lead: '默认 MobileGlues，启动时按游戏版本与设备能力自动回退；花屏时可在设置 → 渲染设置手动切换（Vulkan 驱动选择常显），参数在设置 → 高级设置调整。', chips: ['MobileGlues', 'Ironized Zink', 'GL4ES', 'LTW-Turbo', 'Krypton Wrapper', 'MobileGL'], note: '后三者仅 arm64。', alt: '渲染设置页面' },
     ai: { eyebrow: 'AI Agent', h2a: '把操作交给一句话', lead: '默认接入 DeepSeek，也可以配置其他兼容模型。', items: ['53 个工具：安装、实例管理、设置、日志、启动、音乐、联机等。', '写操作有范围限制；删除文件先进回收站。', 'AI 对话与审计日志落盘前脱敏，云备份不包含账号库。'], cta: 'AI 工具文档' },
     lan: { eyebrow: '联机', h2a: '四种联机方式，', h2b: '按网络情况选择', lead: '陶瓦、PCL、红石与樱花内网穿透都在同一个联机页里，各自有独立的使用步骤；PCL 与红石仍是实验性功能，协议与互通性可能随网络情况变化。', chips: ['陶瓦', 'PCL 实验性', '红石实验性', '樱花'], cta: '联机文档', alt: '多人联机页面' },
-    download: { eyebrow: '下载与内容', h2a: '安装、更新、管理，', h2b: '都在一个入口', lead: '原版、Fabric、Forge、NeoForge、Quilt、OptiFine 与整合包都能安装；依赖自动解析，进度集中在任务菜单里，也可以随时取消。BBSMC 为实验性接入，资源下载选全部时不显示，需单独选 BBSMC 来源；可能存在众多 bug，欢迎提交议题。', chips: ['Modrinth', 'CurseForge', 'BBSMC 实验性（选全部不显示）', '整合包', '资源包 / 光影'], cta: '常见问题', alt: '下载与管理游戏版本' },
+    download: { eyebrow: '下载与内容', h2a: '安装、更新、管理，', h2b: '都在一个入口', lead: '原版、Fabric、Forge、NeoForge、Quilt、OptiFine 与整合包都能安装；依赖自动解析，进度集中在任务菜单里，也可以随时取消。', chips: ['Modrinth', 'CurseForge', '整合包', '资源包 / 光影'], cta: '常见问题', alt: '下载与管理游戏版本' },
   },
   download: {
     latest: { eyebrow: '最新正式版', lead: '完全免费、无广告。需要自备 Minecraft: Java Edition。安装后按提示完成初始三页与年龄段确认、公共目录权限与解压。', note: '请只从本仓库 Releases 下载；其他来源的安装包不是 ZyNova。', github: 'GitHub Releases' },

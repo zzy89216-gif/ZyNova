@@ -15,8 +15,8 @@ release branch, so any historical version can be reviewed as complete source cod
 - 28.3.1 was an abandoned development branch that never carried a version number, so it has no
   release branch; stage names such as `28.1.0 LTS` belong to their version branch.
 
-Current stable is **28.9.9** (2027-01-01); the website and README main download is the 28.9.9 universal APK (Discord Rich Presence in stable). Latest test build **28.9.12** (2027-01-02, prerelease, not verified on a real device): BBSMC full-chain fixes — modpack downloads stuck at 0% on the 55B captcha interstitial now fail fast with a plain message instead of retrying, shader/resource-pack auto version selection no longer blocked by loader or stale game-version labels, empty-link/netdisk versions diverted at every entry with clearer wording; the workshop still has 0 listings.
-## All historical versions (104 + 28.8.1 unreleased)
+Current stable is **28.9.9** (2027-01-01); the website and README main download is the 28.9.9 universal APK (Discord Rich Presence in stable). Latest test build **28.9.13** (2027-01-02, prerelease, not verified on a real device): BBSMC downloads removed entirely, leaving Modrinth and CurseForge as resource sources; old BBSMC settings fall back to the default and local imports are unaffected; the easter egg opens Bilibili for Chinese and YouTube for other languages; the workshop still has 0 listings.
+## All historical versions (105 + 28.8.1 unreleased)
 
 | Version | Type | Date | Commit | Branch | Release |
 |---|---|---|---|---|---|
@@ -125,3 +125,4 @@ Current stable is **28.9.9** (2027-01-01); the website and README main download 
 | 28.9.10 | Test | 2027-01-02 | `d5f9a7e` | [release/v28.9.10](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.10) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.10) |
 | 28.9.11 | Test | 2027-01-02 | `2d06457` | [release/v28.9.11](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.11) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.11) |
 | 28.9.12 | Test | 2027-01-02 | `5340344` | [release/v28.9.12](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.12) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.12) |
+| 28.9.13 | Test | 2027-01-02 | `43163e0` | [release/v28.9.13](https://github.com/zzy89216-gif/ZyNova/tree/release/v28.9.13) | [Release](https://github.com/zzy89216-gif/ZyNova/releases/tag/v28.9.13) |

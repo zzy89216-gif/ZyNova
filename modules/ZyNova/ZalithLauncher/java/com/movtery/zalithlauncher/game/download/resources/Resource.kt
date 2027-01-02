@@ -171,7 +171,7 @@ data class ResourceVersion(
         return gameVersions.any { candidate ->
             val value = candidate.trim()
             value.equals(target, ignoreCase = true) ||
-                //BBSMC 常只标大版本（如 26.4），实例是 26.4.1 时也算适配
+                //来源常只标大版本（如 26.4），实例是 26.4.1 时也算适配
                 target.startsWith("$value.") || value.startsWith("$target.")
         }
     }
@@ -226,7 +226,7 @@ fun PlatformProject.toResource(type: ResourceType): Resource {
  */
 fun PlatformVersion.toResourceVersion(projectId: String): ResourceVersion {
     val downloadUrl = platformDownloadUrl()
-    //空链接/非 http 链接（BBSMC 网盘版）不是可下载文件：
+    //空链接/非 http 链接不是可下载文件：
     //file 给 null，自动选版会跳过它，不会硬下空链接报英文错。
     val file = if (downloadUrl.startsWith("https://") || downloadUrl.startsWith("http://")) {
         ResourceFile(
