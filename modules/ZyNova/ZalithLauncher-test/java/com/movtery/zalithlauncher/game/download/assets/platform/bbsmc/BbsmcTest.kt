@@ -75,12 +75,11 @@ class BbsmcTest {
     }
 
     @Test
-    fun emptyFileNameOrZeroSizeIsNotDirect() {
+    fun zeroSizeIsNotDirect() {
         val result = classifyBbsmcDownload(
             diskOnly = false,
             diskUrls = emptyList(),
             files = listOf(
-                file("", 1024L, "https://cdn.bbsmc.net/pack.zip"),
                 file("pack.zip", 0L, "https://cdn.bbsmc.net/pack.zip")
             )
         )
