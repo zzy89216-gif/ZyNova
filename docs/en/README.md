@@ -172,8 +172,80 @@ Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 | [FAQ](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/faq.md) |
 | [Known issues and limits](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/known-issues.md) |
 | [Glossary](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/glossary.md) |
-| [Licenses & third-party notices](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses.md) |
+| [Licenses](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses.md) |
 | [ZyNova UI Rules](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/ui-rules.md) |
+
+### Licenses directory
+
+| Document |
+|---|
+| [ZyNova Launcher](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/zynova.md) |
+| [ZalithLauncher2](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/zalithlauncher2.md) |
+| [Fold Craft Launcher (FCL)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/fcl.md) |
+| [HMCL](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/hmcl.md) |
+| [PojavLauncher](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/pojavlauncher.md) |
+| [PCL / PCL-CE / PCL-FE](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/pcl.md) |
+| [MobileGlues](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/mobileglues.md) |
+| [Ironized Zink](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/ironized-zink.md) |
+| [GL4ES](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/gl4es.md) |
+| [LTW-Turbo](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/ltw-turbo.md) |
+| [Krypton Wrapper](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/krypton-wrapper.md) |
+| [MobileGL](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/mobilegl.md) |
+| [Mesa (Zink / Kopper)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/mesa.md) |
+| [Turnip](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/turnip.md) |
+| [PanVK](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/panvk.md) |
+| [PurpleVK](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/purplevk.md) |
+| [ANGLE](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/angle.md) |
+| [SPIRV-Cross](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/spirv-cross.md) |
+| [OpenAL Soft](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/openal-soft.md) |
+| [SDL3](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/sdl3.md) |
+| [sdl2-compat](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/sdl2-compat.md) |
+| [LWJGL](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/lwjgl.md) |
+| [Terracotta](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/terracotta.md) |
+| [frp / frpc（樱花定制构建）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/frpc.md) |
+| [Discord Social SDK](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/discord-social-sdk.md) |
+| [libopus（语音自编库）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/svc-opus.md) |
+| [RNNoise（语音自编库）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/svc-rnnoise.md) |
+| [SpeexDSP（语音自编库）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/svc-speexdsp.md) |
+| [LAME + minimp3（语音自编库）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/svc-lame-minimp3.md) |
+| [ZyNovaSimpleVoiceChat JNI 桥](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/svc-jni-bridge.md) |
+| [插件系统与工坊](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/plugin-system.md) |
+| [官方示范插件与示例](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/official-demo-plugins.md) |
+| [AndroidX（Core / Activity / Lifecycle / Navigation3 / Biometric / DocumentFile / WebKit / AppCompat / ConstraintLayout / SplashScreen）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/androidx.md) |
+| [Jetpack Compose / Material3 / Material Components](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/compose-material3.md) |
+| [Media3 ExoPlayer](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/media3.md) |
+| [Coil（Compose / GIF / SVG / Network Ktor3）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/coil.md) |
+| [Ktor（Client / Server / Serialization）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/ktor.md) |
+| [OkHttp / Okio](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/okhttp-okio.md) |
+| [Gson](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/gson.md) |
+| [kotlinx.coroutines](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/coroutines.md) |
+| [Apache Commons（Codec / Compress / IO）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/commons.md) |
+| [XZ for Java / Zip4j](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/xz-zip4j.md) |
+| [MMKV](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/mmkv.md) |
+| [sora-editor / language-textmate](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/sora-editor.md) |
+| [tm4e (TextMate for Eclipse)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/tm4e.md) |
+| [ByteHook](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/bytehook.md) |
+| [Fishnet](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/fishnet.md) |
+| [Haze](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/haze.md) |
+| [MaterialKolor / material-color-utilities](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/materialkolor.md) |
+| [Compose RichText](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/richtext.md) |
+| [Reorderable](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/reorderable.md) |
+| [Process Phoenix](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/process-phoenix.md) |
+| [MiniDNS](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/minidns.md) |
+| [toml4j](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/toml4j.md) |
+| [LunarCalendar](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/lunarcalendar.md) |
+| [Maven Artifact](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/maven-artifact.md) |
+| [OpenNBT](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/opennbt.md) |
+| [proxy-client-android (TouchController)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/proxy-client.md) |
+| [SQLCipher / Room](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/sqlcipher-room.md) |
+| [Hilt (Dagger)](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/hilt.md) |
+| [Desugar JDK Libs](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/desugar.md) |
+| [BuildKeys（仅构建期）](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/buildkeys.md) |
+| [JNA / libjnidispatch.so](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/jna-jnidispatch.md) |
+| [libshaderconv.so](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/shaderconv.md) |
+| [libunpack200.so](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/unpack200.md) |
+| [libepoxy / libtwitchsdk / libVkLayer_khronos_timeline_semaphore](https://github.com/zzy89216-gif/ZyNova/blob/main/docs/en/licenses/inherited-native.md) |
+
 
 ## Maintenance
 
@@ -183,3 +255,4 @@ Chinese: [docs/zh/README.md](https://github.com/zzy89216-gif/ZyNova/blob/main/do
 4. Keep version numbers and UI paths verifiable; say "as of the current UI" when unsure.
 5. The localized intro pages (5 languages: Simplified Chinese / English / Japanese / Korean / Traditional Chinese) are maintained separately; Chinese may be playful, other languages must stay factual.
 6. Every article exists in both Chinese (`docs/zh/`) and English (`docs/en/`) with the same filename; change one, sync the other. Four long articles (announcement, custom-home, custom-home-python, plugin-development) are abridged core English editions; the Chinese edition is authoritative and linked from each.
+

@@ -9,7 +9,7 @@
 4. 用户文档（docs/）里不出现当前启动器版本号（AGENTS 第五节规则 4）；
 5. i18n/<语言>/README.md 都更新到了当前版本（gradle.properties 的 launcher_version_name），
    且 i18n/README.md 语言索引登记齐全；
-6. 用户文档数量与 AGENTS 里写的「各 87 篇」一致（防止误删/误加）。
+6. 用户文档数量与 AGENTS 里写的「各 87 篇 + 许可证目录各 66 篇」一致（防止误删/误加）。
 
 只读脚本：任何检查失败以非 0 退出，CI 直接标红。
 """
@@ -75,6 +75,16 @@ def check_pairs():
         problems.append(f"docs/zh 与 docs/en 文件名不一致：{set(zh) ^ set(en)}")
     if len(zh) != 87 or len(en) != 87:
         problems.append(f"用户文档数量应为各 87 篇，实际 zh={len(zh)} en={len(en)}")
+    # 许可证目录子文件夹：中英成对、各 66 篇
+    for lang, folder in (("zh", DOCS_ZH), ("en", DOCS_EN)):
+        sub = os.path.join(folder, "licenses")
+        files = sorted(f for f in os.listdir(sub) if f.endswith(".md")) if os.path.isdir(sub) else []
+        if len(files) != 66:
+            problems.append(f"docs/{lang}/licenses 应为 66 篇，实际 {len(files)}")
+    zh_sub = sorted(os.listdir(os.path.join(DOCS_ZH, "licenses")))
+    en_sub = sorted(os.listdir(os.path.join(DOCS_EN, "licenses")))
+    if zh_sub != en_sub:
+        problems.append(f"许可证目录中英文件名不一致：{set(zh_sub) ^ set(en_sub)}")
 
 
 def check_index(lang):
@@ -84,12 +94,16 @@ def check_index(lang):
     pattern = (
         r"\[([^\]]+)\]\(https://github\.com/zzy89216-gif/ZyNova/blob/main/docs/"
         + lang
-        + r"/([A-Za-z0-9_\-]+\.md)(?:#[^)]*)?\)"
+        + r"/((?:licenses/)?[A-Za-z0-9_\-]+\.md)(?:#[^)]*)?\)"
     )
     for title, filename in re.findall(pattern, index):
         registered.setdefault(filename, title)
-    for name in sorted(os.listdir(folder)):
-        if not name.endswith(".md") or name == "README.md":
+    names = [n for n in sorted(os.listdir(folder)) if n.endswith(".md")]
+    sub = os.path.join(folder, "licenses")
+    if os.path.isdir(sub):
+        names += ["licenses/" + n for n in sorted(os.listdir(sub)) if n.endswith(".md")]
+    for name in names:
+        if name == "README.md":
             continue
         if name not in registered:
             problems.append(f"docs/{lang}/README.md 没有登记 {name}")
