@@ -53,11 +53,59 @@ class AdvancedAuthGateTest {
     }
 
     @Test
-    fun advancedEntryShowsDisclaimerFirst() {
+    fun advancedEntryShowsDisclaimerOnlyOnce() {
+        //没同意过：先看免责声明
         assertEquals(
             AdvancedAuthGate.EntryAction.SHOW_DISCLAIMER,
-            AdvancedAuthGate.onAdvancedEntry()
+            AdvancedAuthGate.onAdvancedEntry(disclaimerAccepted = false)
         )
+        //同意过一次：之后直接进选择页，不再看
+        assertEquals(
+            AdvancedAuthGate.EntryAction.SHOW_SELECTION,
+            AdvancedAuthGate.onAdvancedEntry(disclaimerAccepted = true)
+        )
+    }
+
+    @Test
+    fun existingAdvancedAccountForcedToReadOnceAfterUpdate() {
+        //已有离线/第三方账号、还没同意：强制看一次
+        assertTrue(
+            AdvancedAuthGate.needsForcedDisclaimer(
+                disclaimerAccepted = false, hasAdvancedAccount = true
+            )
+        )
+        //同意过：不再强制
+        assertFalse(
+            AdvancedAuthGate.needsForcedDisclaimer(
+                disclaimerAccepted = true, hasAdvancedAccount = true
+            )
+        )
+        //只有正版账号：不弹
+        assertFalse(
+            AdvancedAuthGate.needsForcedDisclaimer(
+                disclaimerAccepted = false, hasAdvancedAccount = false
+            )
+        )
+    }
+
+    @Test
+    fun advancedAccountDetection() {
+        //离线账号
+        assertTrue(AdvancedAuthGate.isAdvancedAccount("Local", null))
+        //第三方账号（带 otherBaseUrl）
+        assertTrue(
+            AdvancedAuthGate.isAdvancedAccount("SomeServer", "https://example.com/")
+        )
+        assertTrue(AdvancedAuthGate.isAdvancedAccount(null, "https://example.com/"))
+        //正版账号不算，哪怕字段有残留
+        assertFalse(AdvancedAuthGate.isAdvancedAccount("Microsoft", null))
+        assertFalse(
+            AdvancedAuthGate.isAdvancedAccount("Microsoft", "https://example.com/")
+        )
+        //无账号/字段为空不算
+        assertFalse(AdvancedAuthGate.isAdvancedAccount(null, null))
+        assertFalse(AdvancedAuthGate.isAdvancedAccount(null, "0"))
+        assertFalse(AdvancedAuthGate.isAdvancedAccount(null, ""))
     }
 
     @Test

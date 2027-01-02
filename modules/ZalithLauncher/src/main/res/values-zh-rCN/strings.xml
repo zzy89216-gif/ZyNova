@@ -2549,7 +2549,7 @@
     <string name="advanced_auth_section3_title">三、风险与责任豁免</string>
     <string name="advanced_auth_section3_body">第三方认证服务的安全性、稳定性、数据处理与持续可用性由其提供方负责，本启动器无法保证其兼容性、可用性或数据安全。请只在你信任的服务中填写凭据，并自行评估账号丢失、被封禁、存档损坏、无法进入服务器、隐私泄露等风险。\n\n在法律允许的最大范围内，因使用离线或第三方认证（包括凭据填写、第三方服务变更或中断、服务器拒绝连接等）造成的任何直接或间接损失，开发者不承担责任。本声明不排除法律规定不可排除的责任。</string>
     <string name="advanced_auth_section4_title">四、开源合规与协议变更</string>
-    <string name="advanced_auth_section4_body">ZyNova 以 GPL-3.0 加第七条附加条款发布；上游与第三方材料按各自原许可证使用，商标权利保留。复制、修改或再分发本软件时，须遵守相应许可证与附加条款，不得冒充官方或误导用户。\n\n本声明可能随版本更新而修订；每次进入本页面都须重新完整阅读并确认，继续使用即视为同意当时版本的全部条款。如不同意任何条款，请取消并返回正版登录，不要继续使用本功能。</string>
+    <string name="advanced_auth_section4_body">ZyNova 以 GPL-3.0 加第七条附加条款发布；上游与第三方材料按各自原许可证使用，商标权利保留。复制、修改或再分发本软件时，须遵守相应许可证与附加条款，不得冒充官方或误导用户。\n\n本声明可能随版本更新而修订；本页面只须完整阅读并确认一次，确认后继续使用即视为同意当时版本的全部条款，声明实质修订时可能要求重新确认。如不同意任何条款，请取消并返回正版登录，不要继续使用本功能。</string>
     <string name="advanced_auth_checkbox">我已完整阅读并同意上述全部条款，确认仅将此功能用于合法的测试与兼容场景</string>
     <string name="advanced_auth_cancel">取消并返回正版登录</string>
     <string name="advanced_auth_next">下一步</string>

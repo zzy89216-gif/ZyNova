@@ -30,6 +30,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import android.os.Build
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,47 +51,55 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.account.AdvancedAuthGate
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * 高级测试与外部认证协议免责声明（全屏）。
+ * 高级测试与外部认证协议免责声明（真全屏沉浸：隐藏状态栏与导航栏）。
  *
- * 样式与流程跟首次启动三篇条款一致：必须滑到最下面、勾选同意后
- * 「下一步」才亮起可点；没滑到底连勾选框都不可勾。
- * 每次打开都是全新状态，不记住同意（见 [AdvancedAuthGate]）。
+ * 必须滑到最下面、勾选同意后「下一步」才亮起可点；没滑到底连勾选框
+ * 都不可勾。同意只看一次，落盘记住由调用方负责（见 [AdvancedAuthGate]）。
+ *
+ * 门控只有一份状态：滑到底在滚动流里锁存（滑到过末尾就一直算数，
+ * 再往上滑不失效），勾选单独一份，「下一步」直接由两者算出。
+ * 此前滑到底状态经 LaunchedEffect 二次同步进另一份状态，真机出现
+ * 已滑到底且已勾选、按钮仍灰的同步丢失；缓慢滑动时同步写状态还会
+ * 反复重组整页造成抽搐。现滚动位置只在 effect 里读、不进组合，
+ * 锁存只写一次，滚动过程零重组。
  *
  * @param onCancel 取消并返回正版登录
- * @param onProceed 滑到底 + 勾选后点「下一步」，进入选择页
+ * @param onProceed 滑到底 + 勾选后点「下一步」
  */
 @Composable
 fun AdvancedAuthDisclaimerDialog(
     onCancel: () -> Unit,
     onProceed: () -> Unit,
 ) {
-    var state by remember { mutableStateOf(AdvancedAuthGate.freshDisclaimerState()) }
+    var agreed by remember { mutableStateOf(false) }
+    var reachedBottom by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
-    val atBottom by remember {
-        derivedStateOf {
-            scrollState.maxValue == 0 || scrollState.value >= scrollState.maxValue - 8
-        }
-    }
-    //滚动位置是唯一事实来源：滑到底才同步进门控状态
-    LaunchedEffect(atBottom) {
-        if (atBottom != state.scrolledToBottom) {
-            state = state.copy(scrolledToBottom = atBottom)
+    LaunchedEffect(scrollState) {
+        snapshotFlow {
+            val max = scrollState.maxValue
+            //maxValue 未布局时为 Int.MAX_VALUE；内容一屏装得下时为 0（算已到底）
+            max == 0 || (max != Int.MAX_VALUE && scrollState.value >= max - 8)
+        }.distinctUntilChanged().collect { atBottom ->
+            if (atBottom) reachedBottom = true
         }
     }
 
@@ -96,10 +107,39 @@ fun AdvancedAuthDisclaimerDialog(
         onDismissRequest = onCancel,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
             dismissOnBackPress = true,
             dismissOnClickOutside = false,
         )
     ) {
+        //真全屏：窗口铺满含刘海区，隐藏状态栏与导航栏，边缘滑动临时唤出
+        val view = LocalView.current
+        LaunchedEffect(view) {
+            val window = (view.parent as? DialogWindowProvider)?.window ?: return@LaunchedEffect
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                window.attributes = window.attributes.apply {
+                    layoutInDisplayCutoutMode =
+                        android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                window.setDecorFitsSystemWindows(false)
+                window.insetsController?.apply {
+                    hide(WindowInsets.Type.systemBars())
+                    systemBarsBehavior =
+                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                window.decorView.systemUiVisibility =
+                    android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                    android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                    android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            }
+        }
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
@@ -137,10 +177,10 @@ fun AdvancedAuthDisclaimerDialog(
                         body = stringResource(R.string.advanced_auth_section4_body)
                     )
                     Text(
-                        text = if (atBottom) stringResource(R.string.onboarding_reached_end)
+                        text = if (reachedBottom) stringResource(R.string.onboarding_reached_end)
                         else stringResource(R.string.onboarding_scroll_hint),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (atBottom) MaterialTheme.colorScheme.primary
+                        color = if (reachedBottom) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -150,16 +190,16 @@ fun AdvancedAuthDisclaimerDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .toggleable(
-                            value = state.agreed,
-                            enabled = AdvancedAuthGate.canAgree(atBottom),
+                            value = agreed,
+                            enabled = AdvancedAuthGate.canAgree(reachedBottom),
                             role = Role.Checkbox,
-                            onValueChange = { state = state.copy(agreed = it) }
+                            onValueChange = { agreed = it }
                         )
                         .padding(vertical = 4.dp)
                 ) {
                     Checkbox(
-                        checked = state.agreed,
-                        enabled = AdvancedAuthGate.canAgree(atBottom),
+                        checked = agreed,
+                        enabled = AdvancedAuthGate.canAgree(reachedBottom),
                         onCheckedChange = null
                     )
                     Text(
@@ -178,7 +218,7 @@ fun AdvancedAuthDisclaimerDialog(
                     }
                     Button(
                         modifier = Modifier.weight(1f),
-                        enabled = state.canProceed,
+                        enabled = AdvancedAuthGate.canProceed(reachedBottom, agreed),
                         onClick = onProceed
                     ) {
                         Text(stringResource(R.string.advanced_auth_next))
