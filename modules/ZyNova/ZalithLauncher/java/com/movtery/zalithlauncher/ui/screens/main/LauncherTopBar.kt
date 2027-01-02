@@ -30,13 +30,20 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,12 +65,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +90,7 @@ import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.theme.feativals.FestivalTitleText
 import com.movtery.zalithlauncher.utils.festival.LocalFestivals
+import kotlin.random.Random
 
 /**
  * 顶部栏：标题在左，入口图标在右（ZL2 式单行布局，无居中胶囊容器）。
@@ -91,6 +103,7 @@ import com.movtery.zalithlauncher.utils.festival.LocalFestivals
  * 顶栏下方还会挂一条 [MusicMiniPlayer]，只在**不是音乐页**且**有当前曲目**时出现，
  * 单独占一行，不挤占上面这条 64dp 顶栏。
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LauncherTopBar(
     mainScreenKey: TitledNavKey?,
@@ -116,6 +129,7 @@ fun LauncherTopBar(
     showMusicMiniPlayer: Boolean = true,
 ) {
     val festivals = LocalFestivals.current
+    val topBarContext = LocalContext.current
 
     val inMultiplayerScreen = mainScreenKey is NormalNavKey.Multiplayer
     val inDownloadScreen = mainScreenKey is NestedNavKey.Download
@@ -160,19 +174,54 @@ fun LauncherTopBar(
                         val style = MaterialTheme.typography.titleMedium
 
                         if (parent == null) {
-                            if (festivals.isEmpty()) {
-                                Text(
-                                    text = AllSettings.launcherDisplayTitle,
-                                    style = style,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            } else {
-                                FestivalTitleText(
-                                    festivals = festivals,
-                                    style = style,
-                                    maxLines = 1
-                                )
+                            //小彩蛋：连点标题，次数随机（1–5 下），到数直接打开链接，不弹确认。
+                            val context = LocalContext.current
+                            var eggClicks by remember { mutableIntStateOf(0) }
+                            var eggTarget by remember { mutableIntStateOf(Random.nextInt(1, 6)) }
+                            Box(
+                                modifier = Modifier.combinedClickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onLongClick = {
+                                        val lines = listOf(
+                                            "别戳了，标题也是有尊严的",
+                                            "你发现了什么？什么都没有🌚",
+                                            "再戳下去要收费了",
+                                            "懂的都懂",
+                                            "这都被你发现了"
+                                        )
+                                        Toast.makeText(context, lines.random(), Toast.LENGTH_SHORT).show()
+                                    }
+                                ) {
+                                    eggClicks++
+                                    if (eggClicks >= eggTarget) {
+                                        eggClicks = 0
+                                        eggTarget = Random.nextInt(1, 6)
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(
+                                                    Intent.ACTION_VIEW,
+                                                    Uri.parse("https://b23.tv/2oxw9Rp")
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
+                            ) {
+                                if (festivals.isEmpty()) {
+                                    Text(
+                                        text = AllSettings.launcherDisplayTitle,
+                                        style = style,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                } else {
+                                    FestivalTitleText(
+                                        festivals = festivals,
+                                        style = style,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         } else {
                             AndroidStringText(
@@ -212,7 +261,10 @@ fun LauncherTopBar(
                         selected = inAIChatScreen,
                         painter = painterResource(R.drawable.ic_ai_filled),
                         label = stringResource(R.string.ai_title),
-                        onClick = { if (!inAIChatScreen) toAIChat() }
+                        onClick = { if (!inAIChatScreen) toAIChat() },
+                        onLongClick = {
+                            Toast.makeText(topBarContext, "别戳了，AI 正在想了", Toast.LENGTH_SHORT).show()
+                        }
                     )
                     TopBarItem(
                         selected = inMultiplayerScreen,
@@ -242,7 +294,10 @@ fun LauncherTopBar(
                         selected = inSettingsScreen,
                         painter = painterResource(R.drawable.ic_settings_filled),
                         label = stringResource(R.string.generic_setting),
-                        onClick = { if (!inSettingsScreen) toSettingsScreen() }
+                        onClick = { if (!inSettingsScreen) toSettingsScreen() },
+                        onLongClick = {
+                            Toast.makeText(topBarContext, "设置里没有彩蛋，真的🌚", Toast.LENGTH_SHORT).show()
+                        }
                     )
 
                     // 任务小圆环：有任务且面板收起时出现
@@ -276,12 +331,14 @@ fun LauncherTopBar(
 /**
  * 入口行里的单个入口：未选中只显示图标，选中时展开文字。
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TopBarItem(
     selected: Boolean,
     painter: Painter,
     label: String,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val horizontalPadding by animateDpAsState(
         targetValue = if (selected) 12.dp else 8.dp,
@@ -295,7 +352,7 @@ private fun TopBarItem(
                 if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                 else Color.Transparent
             )
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = horizontalPadding, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

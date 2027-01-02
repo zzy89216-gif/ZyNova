@@ -5,6 +5,8 @@
 
 ## [未发布]
 
+- 新增几个小彩蛋（未发版）。
+
 - 文档与官网全量核查（2027-01-02）：文档中英各 87 篇、官网中英日三语、README 五语、交接双份与更新日志逐项核对版本口径（正式版 28.9.9 主下载、测试版 28.9.10 只在 Release 资产、未发修复不写成已上线）、工坊 0 条、公告两份一致、内部链接无死链；补更新日志 28.9.10 段插件版 MobileGlues 拦截条目，语音目录路径统一为 `modules/ZyNovaSimpleVoiceChat/`，版本分支数更正为 104 条。未发版。
 
 - 仓库结构说明优化（不搬目录）：新增 `modules/README.md`、`meta/README.md`、`examples/README.md` 分清主线/溯源三层/示例边界，`meta/REPO_MAP.md` 补齐漏记条目与同步表，根工程名改 ZyNova，AGENTS.md 功能清单与历史决定原文迁 `meta/AGENTS_DETAILS.md`。功能与产物不变，未发版，正式版仍为 28.9.9。
