@@ -467,68 +467,28 @@ fun AccountItem(
 }
 
 /**
- * 认证入口策略
+ * 认证入口策略：正版登录优先。
  *
- * ZyNova 同时提供 **Microsoft（正版）认证**、**离线登录** 与 **第三方认证** 三种登录方式。
- * 登录菜单把三者并列，由用户按自己的实际情况选择
- * （项目原则：Context First, Less Steps —— 但对认证方式而言，
- * 「不替用户决定他能用哪一种账号」比「少点一步」更重要）。
+ * ZyNova 同时提供 **Microsoft（正版）认证**、**离线登录** 与 **第三方认证**。
+ * 添加账号默认直接进入 Microsoft 正版登录；选择页（正版 / 离线 / 第三方 /
+ * 快捷登录）只在用户确认高级测试与外部认证协议免责声明后展示，
+ * 因此选择页内部四项完整展示，不再按界面语言隐藏。
  *
- * 27.3.0 曾把离线 / 第三方入口默认隐藏；27.4.0 起重新默认开启；
- * **28.2.0 起改为按界面语言判断**：中文界面展示，其他语言隐藏
- * （维护者要求；只收入口、不删账号，切回中文即恢复）。
- *
- * ⚠️ 这是**可逆的 UI 层开关**，不是删除。以下内容**全部保持原样**：
+ * ⚠️ 这是**可逆的 UI 层策略**，不是删除。以下内容**全部保持原样**：
  * - 底层认证实现（`game/account/offline`、`game/account/auth_server`、`game/account/yggdrasil`）
  * - 账号数据结构、`AccountType` 取值与**已有账号数据**（升级不会清理旧账号）
  * - Microsoft OAuth / 设备代码流（`MicrosoftAuthenticator`）
  * - 会话续期、皮肤 / 披风与游戏启动链路
  */
 object AuthEntryPolicy {
-    /**
-     * 当前界面语言是不是中文。
-     *
-     * 读取的是**应用内语言**（设置里切过的那个），没有设置时回退系统语言。
-     * 注意：这里只判断语言，不判断地区——繁体中文同样算"中文界面"。
-     */
-    private fun isChineseUi(): Boolean {
-        //⚠️ 这是每次重组都会走的热路径，而且它在**账号界面**上：
-        //一旦这里抛异常，表现就是「一进账号管理就崩」，所以整段都兜住。
-        //读不到就按「中文界面」处理——显示全部入口，总比直接崩掉好。
-        return runCatching {
-            val appLocales = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
-            //空列表不能取下标（会越界），官方文档写的是返回空列表而不是 null
-            val locale = if (appLocales.isEmpty) {
-                java.util.Locale.getDefault()
-            } else {
-                appLocales[0] ?: java.util.Locale.getDefault()
-            }
-            locale.language.equals("zh", ignoreCase = true)
-        }.getOrDefault(true)
-    }
+    /** 选择页内是否展示「离线登录」：确认免责声明后完整展示。 */
+    val SHOW_LOCAL_ENTRY: Boolean get() = true
 
-    /**
-     * 是否展示「离线登录」入口：**只有中文界面才展示**。
-     *
-     * 维护者要求：非中文用户看到的是"直接登录微软账号"，
-     * 离线 / 第三方入口不出现；从中文切到其他语言只是把入口收起来，
-     * **已有账号不删除**，切回中文会照常出现。
-     */
-    val SHOW_LOCAL_ENTRY: Boolean get() = isChineseUi()
+    /** 选择页内是否展示「第三方认证」：确认免责声明后完整展示。 */
+    val SHOW_THIRD_PARTY_ENTRY: Boolean get() = true
 
-    /** 是否展示「第三方认证」入口（添加认证服务器 + 已添加的服务器列表）：同样只在中文界面展示 */
-    val SHOW_THIRD_PARTY_ENTRY: Boolean get() = isChineseUi()
-
-    /**
-     * 是否仍把「登录菜单」作为「添加账号」的入口。
-     *
-     * 两个入口都开启时（当前默认），登录菜单包含 Microsoft / 离线 / 第三方三项，
-     * 因此「添加账号」照旧打开菜单；
-     * 若把上面两个开关都关掉，菜单里就只剩 Microsoft 一项，
-     * 此时「添加账号」直接进入 Microsoft 登录说明弹窗，少一层没有意义的菜单
-     * （项目原则：Context First, Less Steps）。
-     */
-    val USE_LOGIN_MENU: Boolean get() = SHOW_LOCAL_ENTRY || SHOW_THIRD_PARTY_ENTRY
+    /** 添加账号是否以选择页为入口：否，正版登录优先。 */
+    val USE_LOGIN_MENU: Boolean get() = false
 }
 
 @Composable
@@ -589,7 +549,7 @@ fun LoginMenuDialog(
                                     onDismissRequest()
                                 }
                             )
-                            //离线登录（入口可开关，见 AuthEntryPolicy）
+                            //离线登录
                             if (AuthEntryPolicy.SHOW_LOCAL_ENTRY) {
                                 LoginItem(
                                     modifier = Modifier.fillMaxWidth(),
@@ -602,7 +562,7 @@ fun LoginMenuDialog(
                             }
                         }
 
-                        //第三方认证（入口可开关，见 AuthEntryPolicy）
+                        //第三方认证
                         if (AuthEntryPolicy.SHOW_THIRD_PARTY_ENTRY) {
                             LazyColumn(
                                 modifier = Modifier.weight(1f),

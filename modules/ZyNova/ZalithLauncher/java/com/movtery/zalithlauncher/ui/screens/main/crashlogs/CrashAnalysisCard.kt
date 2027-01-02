@@ -111,6 +111,12 @@ fun CrashAnalysisCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                //本地词典没有结论时才提示 AI 兜底；不自动联网
+                Text(
+                    text = stringResource(R.string.error_dict_ai_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             } else {
                 current.forEach { finding ->
                     Column(
@@ -141,6 +147,16 @@ fun CrashAnalysisCard(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
+                }
+                if (current.all {
+                        it.title == R.string.crash_analysis_generic_title
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.error_dict_ai_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
