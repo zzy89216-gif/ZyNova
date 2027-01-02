@@ -5,7 +5,7 @@
 <p align="center"><sub>🌐 <a href="../../README.md">简体中文</a> · <a href="../../README_EN.md">English</a> · <a href="../ja/README.md">日本語</a> · <b>한국어</b> · <a href="../zh-Hant/README.md">繁體中文</a></sub></p>
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/stargazers"><img src="https://img.shields.io/github/stars/zzy89216-gif/ZyNova?style=for-the-badge&logo=github&label=STARS&color=e3b341" alt="Stars"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova"><img src="https://img.shields.io/github/stars/zzy89216-gif/ZyNova?style=for-the-badge&logo=github&label=STARS&color=e3b341" alt="Stars"></a>
   <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest"><img src="https://img.shields.io/github/v/release/zzy89216-gif/ZyNova?style=for-the-badge&logo=github&label=RELEASE&color=0969da" alt="Latest release"></a>
   <a href="https://github.com/zzy89216-gif/ZyNova/actions/workflows/build_apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/zzy89216-gif/ZyNova/build_apk.yml?branch=main&style=for-the-badge&logo=github&label=BUILD" alt="Build status"></a>
 </p>
@@ -62,7 +62,7 @@ Android 8.0 이상. APK를 바로 설치하고 첫 실행 시 화면 안내를 �
 | 데이터 디렉터리 | 공용 디렉터리 `/ZyNova/.Minecraft`, 모든 파일 접근 권한 필요 | 기본 앱 외부 디렉터리, 게임 디렉터리 선택 가능 |
 | Java 런타임 | 8 / 17 / 21 / 25 내장 | 8 / 17 / 21 / 25 내장, 2.9부터 업데이트 |
 | 계정과 키 | Microsoft / 오프라인 / 서드파티 + 옷장; 키는 Android Keystore로 암호화 | Microsoft / 오프라인 / 서드파티 + 옷장; 토큰은 Room DB |
-| 문서와 언어 | 중·영 문서 각 85편, 언어 소개 5페이지, 공식 사이트 중·영·일 | README 중문 / 영문 / 번체중문, 번역은 Weblate |
+| 문서와 언어 | 중·영 문서 각 87편, 언어 소개 5페이지, 공식 사이트 중·영·일 | README 중문 / 영문 / 번체중문, 번역은 Weblate |
 
 용도별 선택: 바닐라/모드팩은 정식 범용 APK; 모드를 많이 설치하면 빠른 설치/즐겨찾기 다운로드; 멀티는 테라코타/사쿠라부터; 이것저것 만져보려면 실험 기능 참고. 최신 정식 버전: 28.9.9.
 

@@ -15,7 +15,7 @@
 <p align="center"><sub>🌐 语言 / Languages: <b>简体中文</b> · <a href="README_EN.md">English</a> · <a href="i18n/ja/README.md">日本語</a> · <a href="i18n/ko/README.md">한국어</a> · <a href="i18n/zh-Hant/README.md">繁體中文</a></sub></p>
 
 <p align="center">
-  <a href="https://github.com/zzy89216-gif/ZyNova/stargazers"><img src="https://img.shields.io/github/stars/zzy89216-gif/ZyNova?style=for-the-badge&logo=github&label=STARS&color=e3b341" alt="Stars"></a>
+  <a href="https://github.com/zzy89216-gif/ZyNova"><img src="https://img.shields.io/github/stars/zzy89216-gif/ZyNova?style=for-the-badge&logo=github&label=STARS&color=e3b341" alt="Stars"></a>
   <a href="https://github.com/zzy89216-gif/ZyNova/releases/latest"><img src="https://img.shields.io/github/v/release/zzy89216-gif/ZyNova?style=for-the-badge&logo=github&label=RELEASE&color=0969da" alt="Latest release"></a>
   <a href="https://github.com/zzy89216-gif/ZyNova/actions/workflows/build_apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/zzy89216-gif/ZyNova/build_apk.yml?branch=main&style=for-the-badge&logo=github&label=BUILD" alt="Build status"></a>
 </p>
@@ -82,7 +82,7 @@
 | 数据目录 | 公共目录 `/ZyNova/.Minecraft`，需所有文件访问权限 | 默认应用外部目录，可选游戏目录 |
 | Java 运行时 | 内置 8 / 17 / 21 / 25 | 内置 8 / 17 / 21 / 25，2.9 起更新 |
 | 账号与密钥 | 微软 / 离线 / 第三方 + 衣橱；密钥经 Android Keystore 加密 | 微软 / 离线 / 第三方 + 衣橱；令牌存 Room 数据库 |
-| 文档与语言 | 中英文档各 86 篇、5 个语言介绍页，官网中英日三语 | README 中文 / 英文 / 繁体中文，翻译经 Weblate |
+| 文档与语言 | 中英文档各 87 篇、5 个语言介绍页，官网中英日三语 | README 中文 / 英文 / 繁体中文，翻译经 Weblate |
 
 按用途选：只玩原版 / 整合包下载正式版通用包；爱装模组用快捷安装 / 收藏下载；想联机先试陶瓦 / 樱花；爱折腾再看实验性功能。最新正式版：28.9.9。
 
